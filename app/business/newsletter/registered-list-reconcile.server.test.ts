@@ -250,7 +250,10 @@ describe("reconcileRegisteredList", () => {
   })
 
   it("hands a subscriber missing from Listmonk to the retry job", async () => {
-    given([consented("p8", 17, "gil@positiv.test")], [])
+    const someoneElse = subscriber(30, "other@positiv.test", [
+      [LISTMONK_REGISTERED_LIST_ID, "confirmed"],
+    ])
+    given([consented("p8", 17, "gil@positiv.test")], [someoneElse])
 
     const result = await reconcileRegisteredList()
 
@@ -281,5 +284,14 @@ describe("reconcileRegisteredList", () => {
 
     expect(result.success && result.data.failed).toBe(1)
     expect(vanished.lists.get(LISTMONK_REGISTERED_LIST_ID)).toBe("confirmed")
+  })
+
+  it("refuses to act when Listmonk returns no subscribers at all", async () => {
+    given([consented("p11", 20, "jo@positiv.test")], [])
+
+    const result = await reconcileRegisteredList()
+
+    expect(result.success).toBe(false)
+    expect(mockSet).not.toHaveBeenCalled()
   })
 })

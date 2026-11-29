@@ -70,6 +70,11 @@ export const reconcileRegisteredList = composable(async () => {
       all.errors[0]?.message ?? "Failed to read Listmonk subscribers",
     )
   }
+  if (all.data.length === 0 && consented.length > 0) {
+    throw new Error(
+      `Refusing to reconcile: Listmonk returned no subscribers but ${consented.length} are synced on the site`,
+    )
+  }
   const byId = new Map(all.data.map((subscriber) => [subscriber.id, subscriber]))
   const byEmail = new Map(
     all.data.map((subscriber) => [normalize(subscriber.email), subscriber]),
