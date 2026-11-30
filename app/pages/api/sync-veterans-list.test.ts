@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const { ENV, syncVeteransListmonkList, reconcileRegisteredList, logger } =
   vi.hoisted(() => ({
-  ENV: {} as Record<string, unknown>,
-  syncVeteransListmonkList: vi.fn(),
-  reconcileRegisteredList: vi.fn(),
-  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
-}))
+    ENV: {} as Record<string, unknown>,
+    syncVeteransListmonkList: vi.fn(),
+    reconcileRegisteredList: vi.fn(),
+    logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+  }))
 
 vi.mock("varlock/env", () => ({ ENV }))
 vi.mock("~/business/newsletter/veterans-list.server", () => ({

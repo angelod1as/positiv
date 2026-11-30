@@ -286,6 +286,21 @@ describe("reconcileRegisteredList", () => {
     expect(vanished.lists.get(LISTMONK_REGISTERED_LIST_ID)).toBe("confirmed")
   })
 
+  it("counts an email update even when putting the subscriber back then fails", async () => {
+    const staleAndVanished = subscriber(21, "old-k@positiv.test", [])
+    given([consented("p12", 21, "new-k@positiv.test")], [staleAndVanished])
+    fetchSpy.mockImplementation(async (input, init) =>
+      init?.method === "PUT"
+        ? ({ ok: false, status: 500, statusText: "boom", text: async () => "" } as Response)
+        : createFakeListmonk([staleAndVanished])(input as string, init),
+    )
+
+    const result = await reconcileRegisteredList()
+
+    expect(result.success && result.data.emailsUpdated).toBe(1)
+    expect(result.success && result.data.failed).toBe(1)
+  })
+
   it("refuses to act when Listmonk returns no subscribers at all", async () => {
     given([consented("p11", 20, "jo@positiv.test")], [])
 

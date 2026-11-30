@@ -20,11 +20,18 @@ import { getAllSubscribers, type ListSubscriber } from "./listmonk-lists.server"
 
 const normalize = (email: string) => email.trim().toLowerCase()
 
+type ReconcileStats = {
+  resubscribed: number
+  emailsUpdated: number
+  missing: number
+  failed: number
+}
+
 async function reconcileOne(
   row: { profile_id: string; email: string },
   found: ListSubscriber,
-): Promise<{ resubscribed: boolean; emailUpdated: boolean }> {
-  let emailUpdated = false
+  stats: ReconcileStats,
+): Promise<void> {
   if (normalize(found.email) !== normalize(row.email)) {
     const refreshed = await refreshNewsletterSubscriber(row.profile_id)
     if (!refreshed.success) {
@@ -32,14 +39,14 @@ async function reconcileOne(
         refreshed.errors[0]?.message ?? "Failed to update subscriber email",
       )
     }
-    emailUpdated = true
+    stats.emailsUpdated++
   }
 
   const onRegistered = found.lists.some(
     (list) => list.id === LISTMONK_REGISTERED_LIST_ID,
   )
   if (onRegistered) {
-    return { resubscribed: false, emailUpdated }
+    return
   }
 
   const added = await setListMembership(
@@ -52,7 +59,7 @@ async function reconcileOne(
       added.errors[0]?.message ?? "Failed to put subscriber back on Registered",
     )
   }
-  return { resubscribed: true, emailUpdated }
+  stats.resubscribed++
 }
 
 export const reconcileRegisteredList = composable(async () => {
@@ -80,7 +87,12 @@ export const reconcileRegisteredList = composable(async () => {
     all.data.map((subscriber) => [normalize(subscriber.email), subscriber]),
   )
 
-  const stats = { resubscribed: 0, emailsUpdated: 0, missing: 0, failed: 0 }
+  const stats: ReconcileStats = {
+    resubscribed: 0,
+    emailsUpdated: 0,
+    missing: 0,
+    failed: 0,
+  }
 
   for (const row of consented) {
     const storedId = row.listmonk_subscriber_id
@@ -118,9 +130,7 @@ export const reconcileRegisteredList = composable(async () => {
     }
 
     try {
-      const outcome = await reconcileOne(row, found)
-      if (outcome.resubscribed) stats.resubscribed++
-      if (outcome.emailUpdated) stats.emailsUpdated++
+      await reconcileOne(row, found, stats)
     } catch (error) {
       stats.failed++
       logger.warn("Failed to reconcile a Registered subscriber", {
