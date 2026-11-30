@@ -47,6 +47,16 @@ vi.mock("~/business/newsletter/listmonk-client.server", async (importOriginal) =
   removeSubscribersFromListBulk,
 }))
 
+// The reconciliation walks every synced subscription in the shared database;
+// its behaviour is covered by its own tests.
+vi.mock("~/business/newsletter/registered-list-reconcile.server", () => ({
+  reconcileRegisteredList: vi.fn(async () => ({
+    success: true,
+    data: { resubscribed: 0, emailsUpdated: 0, missing: 0, failed: 0 },
+    errors: [],
+  })),
+}))
+
 import { updateEventParticipantById } from "../application/event-participants.server"
 import { updateProfileAdminNotes } from "./profiles.server"
 import { updateEventStatus } from "../event/event.server"

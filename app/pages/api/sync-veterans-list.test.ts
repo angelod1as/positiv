@@ -1,14 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { ENV, syncVeteransListmonkList, logger } = vi.hoisted(() => ({
-  ENV: {} as Record<string, unknown>,
-  syncVeteransListmonkList: vi.fn(),
-  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
-}))
+const { ENV, syncVeteransListmonkList, reconcileRegisteredList, logger } =
+  vi.hoisted(() => ({
+    ENV: {} as Record<string, unknown>,
+    syncVeteransListmonkList: vi.fn(),
+    reconcileRegisteredList: vi.fn(),
+    logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+  }))
 
 vi.mock("varlock/env", () => ({ ENV }))
 vi.mock("~/business/newsletter/veterans-list.server", () => ({
   syncVeteransListmonkList,
+}))
+vi.mock("~/business/newsletter/registered-list-reconcile.server", () => ({
+  reconcileRegisteredList,
 }))
 vi.mock("~/lib/logger/logger.server", () => ({ logger }))
 
@@ -33,6 +38,11 @@ describe("api.sync-veterans-list", () => {
     syncVeteransListmonkList.mockResolvedValue({
       success: true,
       data: { added: 2, removed: 1, total: 40 },
+      errors: [],
+    })
+    reconcileRegisteredList.mockResolvedValue({
+      success: true,
+      data: { resubscribed: 1, emailsUpdated: 1, missing: 0, failed: 0 },
       errors: [],
     })
   })
@@ -86,7 +96,36 @@ describe("api.sync-veterans-list", () => {
     expect(await response.json()).toEqual({
       success: true,
       stats: { added: 2, removed: 1, total: 40 },
+      registered: { resubscribed: 1, emailsUpdated: 1, missing: 0, failed: 0 },
     })
+  })
+
+  it("reconciles the Registered list before syncing the Veterans list", async () => {
+    await call({
+      method: "POST",
+      headers: { Authorization: `Bearer ${SECRET}` },
+    })
+
+    expect(reconcileRegisteredList).toHaveBeenCalledOnce()
+    expect(
+      reconcileRegisteredList.mock.invocationCallOrder[0],
+    ).toBeLessThan(syncVeteransListmonkList.mock.invocationCallOrder[0])
+  })
+
+  it("still syncs the Veterans list when the reconciliation fails", async () => {
+    reconcileRegisteredList.mockResolvedValue({
+      success: false,
+      errors: [new Error("Listmonk is slow")],
+    })
+
+    const response = await call({
+      method: "POST",
+      headers: { Authorization: `Bearer ${SECRET}` },
+    })
+
+    expect(syncVeteransListmonkList).toHaveBeenCalled()
+    expect(logger.error).toHaveBeenCalled()
+    expect(response.status).toBe(500)
   })
 
   it("answers 500 when the sync fails", async () => {
