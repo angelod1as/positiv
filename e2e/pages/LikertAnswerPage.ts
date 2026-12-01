@@ -50,6 +50,25 @@ export class LikertAnswerPage extends BasePage {
     return this.page.getByRole('dialog', { name: 'Preencher pelo teclado' })
   }
 
+  reviewHeading(): Locator {
+    return this.page.getByRole('heading', { level: 2, name: 'Revise suas respostas' })
+  }
+
+  /** A statement's card on the review, holding its answer and comment. */
+  reviewCard(statement: string): Locator {
+    return this.page.getByRole('listitem').filter({
+      has: this.page.getByText(statement, { exact: true }),
+    })
+  }
+
+  editButton(statement: string): Locator {
+    return this.page.getByRole('button', { name: `Editar: ${statement}`, exact: true })
+  }
+
+  confirmButtons(): Locator {
+    return this.page.getByRole('button', { name: 'Confirmar e enviar' })
+  }
+
   /** Waits for a statement other than `previous` to show. */
   async expectMovedFrom(previous: string): Promise<string> {
     await expect(this.statement()).not.toHaveText(previous)

@@ -301,13 +301,38 @@ test.describe('POS-192: User Settings and Profile Management', () => {
         sixth = await likert.expectMovedFrom(fifth)
       })
 
-      await test.step('answering the last statements sends the scale', async () => {
+      await test.step('answering the last statements opens the review, sending nothing yet', async () => {
         await page.keyboard.press('1')
         await page.keyboard.press('Enter')
         await likert.expectMovedFrom(sixth)
         await likert.expectPosition(total, total)
         await page.keyboard.press('5')
         await page.keyboard.press('Enter')
+        await expect(likert.reviewHeading()).toBeVisible()
+        await expect(page).toHaveURL('/conta/escala/responder')
+        await expect(likert.reviewCard(answered[3])).toContainText('Depende')
+        await expect(likert.reviewCard(answered[3])).toContainText('linha 1')
+        await expect(likert.reviewCard(sixth)).toContainText('Discordo totalmente')
+      })
+
+      await test.step('an answer edited from the review comes straight back to it', async () => {
+        await likert.editButton(sixth).click()
+        await expect(likert.statement()).toHaveText(sixth)
+        await likert.expectPicked(1)
+        await page.keyboard.press('2')
+        await page.keyboard.press('Enter')
+        await expect(likert.reviewHeading()).toBeVisible()
+        await expect(likert.reviewCard(sixth)).toContainText('Discordo')
+        await expect(likert.reviewCard(sixth)).not.toContainText('Discordo totalmente')
+        await expect(likert.editButton(sixth)).toBeFocused()
+      })
+
+      await test.step('a refresh keeps the review, and confirming sends the scale', async () => {
+        await page.reload()
+        await likert.waitForHydration()
+        await expect(likert.reviewHeading()).toBeVisible()
+        await expect(likert.confirmButtons()).toHaveCount(2)
+        await likert.confirmButtons().first().click()
         await expect(page).toHaveURL('/conta/escala')
         await expect(page.getByText(likertPageCopy.sent)).toBeVisible()
       })
