@@ -6,9 +6,12 @@
  *
  * Requirements:
  * - LISTMONK_API_URL, LISTMONK_API_USERNAME, LISTMONK_API_PASSWORD in .env
+ * - LISTMONK_API_URL pointing at a local Listmonk (ops/newsletter/): the
+ *   script refuses any other host
  */
 
 import "varlock/auto-load"
+import { assertOnlyProductionReachesRealListmonk } from "~/business/newsletter/listmonk-host-guard.server"
 
 const TEST_LIST_ID = 5
 
@@ -36,6 +39,8 @@ function getListmonkConfig() {
       "Missing LISTMONK_API_URL, LISTMONK_API_USERNAME, or LISTMONK_API_PASSWORD"
     )
   }
+
+  assertOnlyProductionReachesRealListmonk(listmonkApiUrl)
 
   const credentials = Buffer.from(`${username}:${password}`).toString("base64")
 
