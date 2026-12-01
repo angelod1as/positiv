@@ -72,6 +72,13 @@ const answerScreen = async (
   await user.click(screen.getByRole("button", { name: "Continuar" }))
 }
 
+const confirmReview = async (user: ReturnType<typeof userEvent.setup>) => {
+  await screen.findByRole("heading", { name: "Revise suas respostas" })
+  await user.click(
+    screen.getAllByRole("button", { name: "Confirmar e enviar" })[0],
+  )
+}
+
 describe("LikertAnswerPage loader", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -175,6 +182,7 @@ describe("LikertAnswerPage", () => {
 
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Discordo totalmente")
+    await confirmReview(user)
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith("/conta/escala", {
@@ -196,6 +204,7 @@ describe("LikertAnswerPage", () => {
 
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Discordo totalmente")
+    await confirmReview(user)
 
     await waitFor(() => expect(navigate).toHaveBeenCalled())
     const sending = screen.getByRole("button", {
@@ -233,6 +242,7 @@ describe("LikertAnswerPage", () => {
 
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Discordo totalmente")
+    await confirmReview(user)
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(`/dashboard/${EVENT_ID}/regras`),
@@ -253,6 +263,7 @@ describe("LikertAnswerPage", () => {
     })
 
     await answerScreen(user, "Depende")
+    await confirmReview(user)
 
     expect(await screen.findByText("A escala mudou.")).toBeVisible()
     expect(navigate).not.toHaveBeenCalled()
@@ -271,6 +282,7 @@ describe("LikertAnswerPage", () => {
       eventId: null,
     })
     await answerScreen(user, "Depende")
+    await confirmReview(user)
 
     await waitFor(() => expect(fetch).toHaveBeenCalled())
     const [, init] = fetch.mock.calls[0] as [string, RequestInit]
@@ -319,6 +331,7 @@ describe("LikertAnswerPage", () => {
     })
 
     await answerScreen(user, "Depende")
+    await confirmReview(user)
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/entrar"))
     expect(navigate).not.toHaveBeenCalledWith("/conta/escala", {
@@ -342,6 +355,7 @@ describe("LikertAnswerPage", () => {
     })
 
     await answerScreen(user, "Depende")
+    await confirmReview(user)
 
     expect(
       await screen.findByText("Não foi possível salvar agora. Tente novamente."),
@@ -356,6 +370,27 @@ describe("LikertAnswerPage", () => {
     expect(
       await screen.findByRole("heading", { name: "Pergunto antes de tocar." }),
     ).toBeVisible()
+  })
+
+  it("comes back, after the tab closed, to the review once every statement is answered", async () => {
+    const user = userEvent.setup()
+    const fetch = answers({ ok: true })
+    const { unmount } = renderPage()
+    await answerScreen(user, "Concordo")
+    await answerScreen(user, "Depende")
+    await screen.findByRole("heading", { name: "Revise suas respostas" })
+    unmount()
+    sessionStorage.clear()
+
+    renderPage()
+
+    expect(
+      await screen.findByRole("heading", { name: "Revise suas respostas" }),
+    ).toBeVisible()
+    expect(fetch).not.toHaveBeenCalled()
+
+    await confirmReview(user)
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
   })
 
   it("comes back, after the tab closed, to the first statement still unanswered", async () => {
@@ -472,6 +507,7 @@ describe("LikertAnswerPage", () => {
     const { unmount } = renderPage()
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Depende")
+    await confirmReview(user)
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith("/conta/escala", {
         state: { likertSent: true },

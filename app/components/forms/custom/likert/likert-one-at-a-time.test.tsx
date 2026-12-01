@@ -33,6 +33,14 @@ const first = () =>
 const second = () =>
   screen.queryByRole("heading", { name: "Pergunto antes de tocar." })
 const comment = () => screen.getByRole("textbox", { name: /Comentário/ })
+const reviewHeading = () =>
+  screen.findByRole("heading", { name: "Revise suas respostas" })
+const edit = (statement: string) =>
+  screen.getByRole("button", { name: `Editar: ${statement}` })
+const card = (statement: string) =>
+  screen.getByText(statement, { selector: "li p" }).closest("li")
+const confirmButtons = () =>
+  screen.getAllByRole("button", { name: "Confirmar e enviar" })
 
 describe("LikertOneAtATime keyboard", () => {
   it.each([
@@ -89,6 +97,10 @@ describe("LikertOneAtATime keyboard", () => {
       await screen.findByRole("heading", { name: "Pergunto antes de tocar." }),
     ).toBeVisible()
     await user.keyboard("5{Enter}")
+    expect(await reviewHeading()).toBeVisible()
+    expect(commit).not.toHaveBeenCalled()
+
+    await user.keyboard("{Tab}{Enter}")
 
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(commit).toHaveBeenCalledWith({
@@ -191,5 +203,107 @@ describe("LikertOneAtATime keyboard", () => {
       "aria-keyshortcuts",
       "3",
     )
+  })
+})
+
+describe("LikertOneAtATime review", () => {
+  const answerAll = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.keyboard("2")
+    await user.click(comment())
+    await user.keyboard("Depende do dia{Control>}{Enter}{/Control}")
+    expect(second()).toBeVisible()
+    await user.keyboard("5{Enter}")
+    expect(await reviewHeading()).toBeVisible()
+  }
+
+  it("counts only the statements in the progress", () => {
+    setup()
+
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuemax",
+      "2",
+    )
+  })
+
+  it("shows every statement with its answer and comment before sending", async () => {
+    const { user, commit } = setup()
+    await answerAll(user)
+
+    const ciume = card("Sinto ciúme e tudo bem.")
+    expect(ciume).toHaveTextContent("Discordo")
+    expect(ciume).toHaveTextContent("Depende do dia")
+    expect(card("Pergunto antes de tocar.")).toHaveTextContent(
+      "Concordo totalmente",
+    )
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument()
+    expect(commit).not.toHaveBeenCalled()
+  })
+
+  it("sends from the confirm button at the top and at the bottom", async () => {
+    for (const which of [0, 1]) {
+      const { user, commit, onDone } = setup()
+      await answerAll(user)
+
+      expect(confirmButtons()).toHaveLength(2)
+      await user.click(confirmButtons()[which])
+
+      await waitFor(() => expect(onDone).toHaveBeenCalled())
+      expect(commit).toHaveBeenCalledWith({
+        ciume: { choice: "disagree", comment: "Depende do dia" },
+        consentimento: { choice: "strongly_agree" },
+      })
+      document.body.innerHTML = ""
+    }
+  })
+
+  it("edits an answer and comes straight back to the review", async () => {
+    const { user, commit } = setup()
+    await answerAll(user)
+
+    await user.click(edit("Sinto ciúme e tudo bem."))
+    expect(first()).toBeVisible()
+    expect(screen.getByRole("radio", { name: "Discordo" })).toBeChecked()
+
+    await user.keyboard("4{Enter}")
+
+    expect(await reviewHeading()).toBeVisible()
+    expect(card("Sinto ciúme e tudo bem.")).toHaveTextContent("Concordo")
+    expect(edit("Sinto ciúme e tudo bem.")).toHaveFocus()
+    expect(commit).not.toHaveBeenCalled()
+  })
+
+  it("ignores the answer shortcuts on the review", async () => {
+    const { user, commit } = setup()
+    await answerAll(user)
+
+    await user.keyboard("1{ArrowRight}{ArrowLeft}")
+
+    expect(await reviewHeading()).toBeVisible()
+    expect(card("Pergunto antes de tocar.")).toHaveTextContent(
+      "Concordo totalmente",
+    )
+    expect(commit).not.toHaveBeenCalled()
+  })
+
+  it("says it is sending while the answers go out", async () => {
+    const commit = vi.fn(() => new Promise<never>(() => {}))
+    const user = userEvent.setup()
+    render(
+      <FormRunner
+        questions={questions}
+        flow={buildLikertFlow(questions, commit)}
+        presentation={LikertOneAtATime}
+        pendingLabel="Enviando..."
+      />,
+    )
+    await answerAll(user)
+
+    await user.click(confirmButtons()[0])
+
+    const sending = await screen.findAllByRole("button", {
+      name: "Enviando...",
+    })
+    expect(sending).toHaveLength(2)
+    for (const button of sending) expect(button).toBeDisabled()
   })
 })

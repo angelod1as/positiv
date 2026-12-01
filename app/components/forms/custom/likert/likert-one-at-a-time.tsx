@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   LIKERT_CHOICES,
   type LikertAnswer,
 } from "~/components/forms/runtime/likert"
 import { OneAtATime } from "~/components/forms/runtime/presentations/one-at-a-time"
 import type { Presentation } from "~/components/forms/runtime/presentations/presentation.types"
+import { LikertReview } from "./likert-review"
 
 const isTyping = (target: HTMLElement) =>
   target.isContentEditable ||
@@ -20,13 +21,22 @@ const isTyping = (target: HTMLElement) =>
  * comment the keys type as usual; Ctrl or Cmd + Enter moves on and Escape
  * leaves the box. Listens on the document, so the keys work with nothing
  * focused, and stands aside inside a dialog.
+ *
+ * The statements end on a review of every answer, the flow's one screen
+ * holding them all, where nothing is sent until the person confirms.
  */
 export const LikertOneAtATime: Presentation = (props) => {
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const { questions } = props
+  const { questions, step, progress, focusFirstScreen, onRevisit } = props
   const question = questions.length === 1 ? questions[0] : undefined
   const isLikert = question?.input.kind === "likert"
+  const isReview = step?.kind === "screen"
+
+  // The review takes focus as it arrives, unless the run opened on it.
+  const [openedOnReview] = useState(isReview)
+  // The statement last opened from the review, whose card gets focus back.
+  const revisitedRef = useRef<string | null>(null)
 
   // Read through a ref, so the listener is attached once rather than after
   // every answer.
@@ -120,9 +130,37 @@ export const LikertOneAtATime: Presentation = (props) => {
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [isLikert])
 
+  if (isReview) {
+    const revisited = revisitedRef.current
+    return (
+      <LikertReview
+        {...props}
+        onRevisit={(questionId) => {
+          revisitedRef.current = questionId
+          onRevisit(questionId)
+        }}
+        focusOn={
+          revisited
+            ? { questionId: revisited }
+            : openedOnReview && !focusFirstScreen
+              ? null
+              : "heading"
+        }
+      />
+    )
+  }
+
   return (
     <div ref={containerRef}>
-      <OneAtATime {...props} />
+      <OneAtATime
+        {...props}
+        // The review closes the run, but it is not a statement to count.
+        progress={
+          progress && progress.index < progress.total
+            ? { ...progress, total: progress.total - 1 }
+            : null
+        }
+      />
     </div>
   )
 }
