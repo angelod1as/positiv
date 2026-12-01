@@ -50,6 +50,10 @@ test.describe('WEB-67: the Likert scale comes before the first application', () 
         if (index < total) await likert.expectMovedFrom(before)
       }
 
+      await expect(likert.reviewHeading()).toBeVisible()
+      await expect(likert.confirmButtons()).toHaveCount(2)
+      await likert.confirmButtons().last().click()
+
       await expect(page).toHaveURL(`/dashboard/${event.id}/regras`)
       expect(await applicationPage.isOnRulesPage()).toBe(true)
     } finally {

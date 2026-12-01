@@ -31,6 +31,15 @@ export const likertCopy = {
     strongly_agree: "Concordo totalmente",
   },
   commentLabel: "Comentário (opcional)",
+  review: {
+    title: "Revise suas respostas",
+    intro:
+      "Confira antes de enviar. Para mudar uma resposta, toque nela: depois de corrigir, você volta para cá.",
+    confirm: "Confirmar e enviar",
+    edit: "Editar",
+    editLabel: (statement: string) => `Editar: ${statement}`,
+    commentLabel: "Seu comentário",
+  },
   choiceRequired: "Escolha uma opção",
   commentTooLong: "O comentário pode ter até 5000 caracteres",
   keyboard: {

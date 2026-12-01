@@ -181,6 +181,9 @@ export function useFormRuntime({
   const pendingRef = useRef<string[]>([])
   const runningRef = useRef(false)
   const restoredRef = useRef(false)
+  // The step a revisit left, where the next advance returns instead of
+  // walking on through steps already answered.
+  const returnToRef = useRef<StepId | null>(null)
 
   const currentStep = flow.steps[currentStepId]
 
@@ -302,12 +305,32 @@ export function useFormRuntime({
   const goBack = useCallback(() => {
     if (runningRef.current || isDone || !previousStepId) return
 
+    returnToRef.current = null
     setLastMove("back")
     setFormError(null)
     setAdvanceRejection(null)
     stepRef.current = previousStepId
     setCurrentStepId(previousStepId)
   }, [isDone, previousStepId])
+
+  // Opens the step asking an answered question — from a summary, typically —
+  // and has the next advance come back here.
+  const revisit = useCallback(
+    (questionId: string) => {
+      if (runningRef.current || isDone) return
+
+      const target = stepOwning(questionId, flow.steps)
+      if (!target || !canShow(target, answersRef.current)) return
+
+      returnToRef.current = stepRef.current
+      setLastMove("back")
+      setFormError(null)
+      setAdvanceRejection(null)
+      stepRef.current = target
+      setCurrentStepId(target)
+    },
+    [flow, isDone],
+  )
 
   const onFirstTryWrongRef = useRef(onFirstTryWrong)
   useEffect(() => {
@@ -411,7 +434,9 @@ export function useFormRuntime({
       setCurrentStepId(origin)
     }
 
-    let destination = resolve(origin)
+    const returnTo = returnToRef.current
+    returnToRef.current = null
+    let destination = returnTo ?? resolve(origin)
 
     // Commit steps have nothing to render, so keep resolving until a visible one.
     while (destination !== "done") {
@@ -513,5 +538,6 @@ export function useFormRuntime({
     answer,
     advance,
     goBack,
+    revisit,
   }
 }

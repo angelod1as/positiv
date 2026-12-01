@@ -27,6 +27,7 @@ const draw = (overrides: Partial<PresentationProps> = {}) => {
       focusFirstScreen={false}
       canGoBack={false}
       onBack={vi.fn()}
+      onRevisit={vi.fn()}
       advanceRejection={null}
       onAnswer={onAnswer}
       onContinue={onContinue}

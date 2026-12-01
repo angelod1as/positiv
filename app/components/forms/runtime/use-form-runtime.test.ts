@@ -1014,6 +1014,124 @@ describe("useFormRuntime going back", () => {
   })
 })
 
+describe("useFormRuntime revisiting a question", () => {
+  const summaryFlow: Flow = {
+    start: "a",
+    steps: {
+      a: { kind: "question", id: "a" },
+      b: { kind: "question", id: "b" },
+      c: { kind: "question", id: "c" },
+      summary: { kind: "screen", ids: ["a", "b", "c"] },
+    },
+    next: (current) => {
+      if (current === "a") return "b"
+      if (current === "b") return "c"
+      if (current === "c") return "summary"
+      return "done"
+    },
+  }
+
+  const reachSummary = async (
+    result: { current: ReturnType<typeof useFormRuntime> },
+  ) => {
+    for (const id of ["a", "b", "c"]) {
+      await act(async () => {
+        result.current.answer(id, `resposta ${id}`)
+        await result.current.advance()
+      })
+    }
+    expect(result.current.currentStepId).toBe("summary")
+  }
+
+  it("opens the step asking the question", async () => {
+    const { result } = renderHook(() =>
+      useFormRuntime({ questions, flow: summaryFlow }),
+    )
+    await reachSummary(result)
+
+    act(() => {
+      result.current.revisit("a")
+    })
+
+    expect(result.current.currentStepId).toBe("a")
+    expect(result.current.answers.a).toBe("resposta a")
+  })
+
+  it("returns to where the revisit started, skipping the steps between", async () => {
+    const { result } = renderHook(() =>
+      useFormRuntime({ questions, flow: summaryFlow }),
+    )
+    await reachSummary(result)
+
+    act(() => {
+      result.current.revisit("a")
+    })
+    await act(async () => {
+      result.current.answer("a", "outra resposta")
+      await result.current.advance()
+    })
+
+    expect(result.current.currentStepId).toBe("summary")
+    expect(result.current.answers.a).toBe("outra resposta")
+  })
+
+  it("keeps the revisited question until its answer is valid", async () => {
+    const { result } = renderHook(() =>
+      useFormRuntime({ questions, flow: summaryFlow }),
+    )
+    await reachSummary(result)
+
+    act(() => {
+      result.current.revisit("b")
+    })
+    await act(async () => {
+      result.current.answer("b", "")
+      await result.current.advance()
+    })
+
+    expect(result.current.currentStepId).toBe("b")
+    expect(result.current.errors.b).toBe("Resposta obrigatória")
+
+    await act(async () => {
+      result.current.answer("b", "resposta corrigida")
+      await result.current.advance()
+    })
+
+    expect(result.current.currentStepId).toBe("summary")
+  })
+
+  it("walks on as usual after going back from the revisited question", async () => {
+    const { result } = renderHook(() =>
+      useFormRuntime({ questions, flow: summaryFlow }),
+    )
+    await reachSummary(result)
+
+    act(() => {
+      result.current.revisit("b")
+    })
+    act(() => {
+      result.current.goBack()
+    })
+    await act(async () => {
+      await result.current.advance()
+    })
+
+    expect(result.current.currentStepId).toBe("b")
+  })
+
+  it("refuses a question not answered yet, so nothing is skipped", () => {
+    const { result } = renderHook(() =>
+      useFormRuntime({ questions, flow: summaryFlow }),
+    )
+
+    act(() => {
+      result.current.revisit("c")
+    })
+
+    expect(result.current.currentStepId).toBe("a")
+  })
+})
+
 describe("useFormRuntime refused advance", () => {
   it("has nothing refused before anyone tries to advance", () => {
     const { result } = renderHook(() =>
