@@ -36,8 +36,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const eventId = new URL(request.url).searchParams.get("evento")
   assertUuidParams(eventId ?? undefined)
 
+  // Sanity down on a cold start: the page says the scale is unavailable
+  // instead of failing.
   const [scale, systemCopy] = await Promise.all([
-    likertScaleCache.get(),
+    likertScaleCache.get().catch(() => null),
     loadSystemCopy(likertSystemCopyPage, request),
   ])
 

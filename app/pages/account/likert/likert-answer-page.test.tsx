@@ -149,6 +149,18 @@ describe("LikertAnswerPage loader", () => {
     })
   })
 
+  it("hands no statements, rather than failing, when Sanity is down", async () => {
+    vi.mocked(canSeeLikert).mockResolvedValue(true)
+    vi.mocked(likertScaleCache.get).mockRejectedValue(new Error("fetch failed"))
+
+    expect(await runLoader()).toEqual({
+      statements: null,
+      profileId: "profile-1",
+      eventId: null,
+      systemCopy,
+    })
+  })
+
   it("sends someone who may not see the scale back to the account", async () => {
     vi.mocked(canSeeLikert).mockResolvedValue(false)
 
