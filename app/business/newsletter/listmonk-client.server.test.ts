@@ -1308,8 +1308,78 @@ describe("test-run guard", () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it("lets production reach a real host", async () => {
+  it("refuses a real host from the development server", async () => {
     await withEnv({
+      APP_ENV: "development",
+      NODE_ENV: "development",
+      LISTMONK_API_URL: "https://newsletter.example.com",
+    })
+
+    const result = await testConnection()
+
+    expect(result.success).toBe(false)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("refuses a real host from a production build served locally", async () => {
+    await withEnv({
+      APP_ENV: "development",
+      NODE_ENV: "production",
+      E2E_MODE: false,
+      LISTMONK_API_URL: "https://newsletter.example.com",
+    })
+
+    const result = await testConnection()
+
+    expect(result.success).toBe(false)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("refuses a real host from a script, which sets no environment", async () => {
+    await withEnv({
+      APP_ENV: undefined,
+      NODE_ENV: undefined,
+      LISTMONK_API_URL: "https://newsletter.example.com",
+    })
+
+    const result = await testConnection()
+
+    expect(result.success).toBe(false)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it("refuses a real host from the e2e server even when it says production", async () => {
+    await withEnv({
+      APP_ENV: "production",
+      NODE_ENV: "production",
+      E2E_MODE: true,
+      LISTMONK_API_URL: "https://newsletter.example.com",
+    })
+
+    const result = await testConnection()
+
+    expect(result.success).toBe(false)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    "https://listmonk.test",
+    "http://localhost:9000",
+  ])("lets the development server reach the local Listmonk at %s", async (url) => {
+    await withEnv({
+      APP_ENV: "development",
+      NODE_ENV: "development",
+      LISTMONK_API_URL: url,
+    })
+
+    const result = await testConnection()
+
+    expect(result.success).toBe(true)
+  })
+
+  it("lets the deployed production app reach a real host", async () => {
+    await withEnv({
+      APP_ENV: "production",
       NODE_ENV: "production",
       E2E_MODE: false,
       LISTMONK_API_URL: "https://newsletter.example.com",
@@ -1322,6 +1392,132 @@ describe("test-run guard", () => {
       "https://newsletter.example.com/api/subscribers",
       expect.anything()
     )
+  })
+})
+
+describe("test-address guard", () => {
+  let fetchSpy: MockInstance
+  let configured: Record<string, unknown>
+
+  const subscriber = (email: string) => ({
+    id: 7,
+    email,
+    name: "Someone",
+    lists: [{ id: 4 }],
+    attribs: {},
+  })
+
+  beforeEach(async () => {
+    const { ENV } = await import("varlock/env")
+    configured = { ...ENV }
+    Object.assign(ENV, {
+      APP_ENV: "production",
+      NODE_ENV: "production",
+      E2E_MODE: false,
+      LISTMONK_API_URL: "https://newsletter.example.com",
+    })
+    fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { ...subscriber("x"), results: [], id: 1 } }),
+    } as Response)
+  })
+
+  afterEach(async () => {
+    const { ENV } = await import("varlock/env")
+    for (const key of Object.keys(ENV)) {
+      Reflect.deleteProperty(ENV, key)
+    }
+    Object.assign(ENV, configured)
+    fetchSpy.mockRestore()
+    vi.clearAllMocks()
+  })
+
+  const testAddresses = [
+    "test-1764600000-signup@example.com",
+    "admin@example.com",
+    "someone@mail.example.org",
+    "someone@example.net",
+    "someone@positiv.test",
+    "someone@nowhere.invalid",
+    "someone@machine.localhost",
+    "someone@site.example",
+    "Test-Run@EXAMPLE.COM",
+  ]
+
+  it.each(testAddresses)(
+    "refuses to subscribe %s to the real Listmonk",
+    async (email) => {
+      const result = await addSubscriber({
+        email,
+        name: "Someone",
+        lists: [4],
+        attributes: {},
+      })
+
+      expect(result.success).toBe(false)
+      expect(fetchSpy).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(testAddresses)(
+    "refuses to write %s onto a subscriber of the real Listmonk",
+    async (email) => {
+      const result = await updateSubscriberById(7, {
+        email,
+        name: "Someone",
+        attributes: {},
+      })
+
+      expect(result.success).toBe(false)
+      expect(fetchSpy).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(testAddresses)(
+    "refuses to update %s on the real Listmonk",
+    async (email) => {
+      const result = await setSubscriberAttribs(subscriber(email), {
+        email_token: "t",
+      })
+
+      expect(result.success).toBe(false)
+      expect(fetchSpy).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    "someone@gmail.com",
+    "someone@example.com.br",
+    "someone@myexample.com",
+    "someone@positiv.testing.com",
+  ])("lets a real address like %s through", async (email) => {
+    const result = await addSubscriber({
+      email,
+      name: "Someone",
+      lists: [4],
+      attributes: {},
+    })
+
+    expect(result.success).toBe(true)
+  })
+
+  it("lets a test address reach a local Listmonk", async () => {
+    const { ENV } = await import("varlock/env")
+    Object.assign(ENV, {
+      APP_ENV: "development",
+      NODE_ENV: "development",
+      LISTMONK_API_URL: "http://localhost:9000",
+    })
+
+    const result = await addSubscriber({
+      email: "admin@example.com",
+      name: "Someone",
+      lists: [5],
+      attributes: {},
+    })
+
+    expect(result.success).toBe(true)
+    expect(fetchSpy).toHaveBeenCalled()
   })
 })
 
