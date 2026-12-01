@@ -1,0 +1,157 @@
+import { stegaClean } from "@sanity/client/stega"
+import type { z } from "zod"
+import { zod } from "~/lib/helpers/zod"
+import { type PortableText, portableTextSchema } from "./content.schema"
+import { unknownVariables } from "./placeholders"
+import type { SystemCopyField, SystemCopyPage } from "./system-copy-pages"
+
+// A text as the page renders it: plain text and the code's Markdown fallback
+// are strings, a rich text published in the Studio is Portable Text.
+export type SystemText =
+  | { format: "plain"; text: string }
+  | { format: "markdown"; text: string }
+  | { format: "blocks"; blocks: PortableText }
+
+export type SystemCopy<Key extends string> = Record<Key, SystemText>
+
+export type ResolvedSystemCopy<Key extends string> = {
+  copy: SystemCopy<Key>
+  problems: string[]
+}
+
+type KeyOf<Page extends SystemCopyPage> = Extract<
+  keyof Page["fallback"],
+  string
+>
+
+const keysOf = <Page extends SystemCopyPage>(page: Page) =>
+  Object.keys(page.fields) as KeyOf<Page>[]
+
+export function systemCopyQuery(page: SystemCopyPage): string {
+  return `*[_id == "${page.documentId}"][0]{ ${keysOf(page).join(", ")} }`
+}
+
+export function fallbackSystemCopy<Page extends SystemCopyPage>(
+  page: Page,
+): SystemCopy<KeyOf<Page>> {
+  return Object.fromEntries(
+    keysOf(page).map((key) => [
+      key,
+      {
+        format: page.fields[key].format === "rich" ? "markdown" : "plain",
+        text: page.fallback[key],
+      },
+    ]),
+  ) as SystemCopy<KeyOf<Page>>
+}
+
+const blockText = (blocks: PortableText) =>
+  blocks
+    .map((block) => block.children.map((span) => span.text).join(""))
+    .join("\n")
+
+const knownVariables = (text: string, field: SystemCopyField) =>
+  unknownVariables(text, field.variables).length === 0
+
+const unknownVariableError =
+  "uses a {{variable}} outside the field's documented set"
+
+// Draft reads carry invisible stega characters for the Presentation overlay:
+// the checks run on the clean text, and the value keeps its encoding.
+function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
+  if (field.format === "plain") {
+    return zod
+      .string()
+      .refine((text) => stegaClean(text).trim().length > 0, {
+        error: "cannot be blank",
+      })
+      .refine((text) => knownVariables(stegaClean(text), field), {
+        error: unknownVariableError,
+      })
+      .transform((text) => ({ format: "plain" as const, text }))
+  }
+
+  return portableTextSchema
+    .refine((blocks) => stegaClean(blockText(blocks)).trim().length > 0, {
+      error: "cannot be blank",
+    })
+    .refine((blocks) => knownVariables(stegaClean(blockText(blocks)), field), {
+      error: unknownVariableError,
+    })
+    .transform((blocks) => ({ format: "blocks" as const, blocks }))
+}
+
+// The contract `pnpm test:contract` holds published content to: every field
+// present and valid. The site itself is more forgiving, see resolveSystemCopy.
+export function systemCopyContract(page: SystemCopyPage) {
+  return zod.object(
+    Object.fromEntries(
+      keysOf(page).map((key) => [key, fieldSchema(page.fields[key])]),
+    ),
+  )
+}
+
+// Each field is parsed on its own, so one invalid text falls back to its code
+// copy without taking the rest of the page's texts down with it.
+export function resolveSystemCopy<Page extends SystemCopyPage>(
+  page: Page,
+  document: unknown,
+): ResolvedSystemCopy<KeyOf<Page>> {
+  const fallback = fallbackSystemCopy(page)
+  if (document === null || typeof document !== "object") {
+    return {
+      copy: fallback,
+      problems: [`The ${page.title} system copy is not published`],
+    }
+  }
+
+  const fields = document as Record<string, unknown>
+  const problems: string[] = []
+  const copy = Object.fromEntries(
+    keysOf(page).map((key) => {
+      const result = fieldSchema(page.fields[key]).safeParse(fields[key])
+      if (result.success) return [key, result.data]
+      problems.push(
+        `The ${page.title} system copy field ${key} failed validation: ${zod.prettifyError(result.error)}`,
+      )
+      return [key, fallback[key]]
+    }),
+  ) as SystemCopy<KeyOf<Page>>
+
+  return { copy, problems }
+}
+
+const variablePattern = /\{\{([^{}]*)\}\}/g
+
+const fill = (text: string, values: Record<string, string>) =>
+  text.replace(variablePattern, (token, raw: string) => {
+    const name = raw.trim()
+    return Object.hasOwn(values, name) ? values[name] : token
+  })
+
+export function withValues(
+  value: SystemText,
+  values: Record<string, string>,
+): SystemText {
+  if (value.format !== "blocks") {
+    return { ...value, text: fill(value.text, values) }
+  }
+  return {
+    format: "blocks",
+    blocks: value.blocks.map((block) => ({
+      ...block,
+      children: block.children.map((span) => ({
+        ...span,
+        text: fill(span.text, values),
+      })),
+    })),
+  }
+}
+
+// For a place that takes a string, not elements: a form error, an attribute.
+export function systemCopyText(value: SystemText): string {
+  if (value.format !== "blocks") return value.text
+  return value.blocks
+    .map((block) => block.children.map((span) => span.text).join(""))
+    .join("\n\n")
+}
