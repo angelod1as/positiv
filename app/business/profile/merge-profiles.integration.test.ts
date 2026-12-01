@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sql } from "kysely"
 import {
@@ -379,6 +380,95 @@ describe("merge_profiles - Integration Tests", () => {
     expect(backup.source_profile).toMatchObject({ id: source.id, email: source.email })
     expect(backup.target_profile.id).toBe(target.id)
     expect(backup.event_participant_ids).toEqual([participant.id])
+  })
+
+  it("refuses a profile that does not exist", async () => {
+    const { target } = await createPair("missing")
+
+    await expect(merge(randomUUID(), target.id)).rejects.toThrow(/not found/)
+    await expect(merge(target.id, randomUUID())).rejects.toThrow(/not found/)
+  })
+
+  it("handles every table that references profiles", async () => {
+    const { rows } = await sql<{ reference: string }>`
+      SELECT c.conrelid::regclass::text || '.' || a.attname AS reference
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+       WHERE c.contype = 'f' AND c.confrelid = 'public.profiles'::regclass
+       ORDER BY 1
+    `.execute(kysely)
+
+    expect(rows.map(({ reference }) => reference)).toEqual([
+      "app_settings.updated_by",
+      "email_consents.profile_id",
+      "event_invites.profile_id",
+      "event_participants.profile_id",
+      "likert_submissions.profile_id",
+      "newsletter_subscriptions.profile_id",
+      "payments.created_by",
+    ])
+  })
+
+  it("is undone by the runbook's SQL, row for row", async () => {
+    const source = await createTestProfile(tracker, kysely, {
+      user_id: null,
+      email: `test-merge-old-undo-${testId}@example.com`,
+      cpf: "52998224725",
+      is_veteran: true,
+      became_veteran_date: "2023-08-26T20:00:00Z",
+    })
+    const target = await createTestProfile(tracker, kysely, {
+      user_id: null,
+      email: `test-merge-new-undo-${testId}@example.com`,
+      is_veteran: true,
+      became_veteran_date: "2025-11-15T15:30:00Z",
+    })
+    const event = await createEvent("Undo")
+    const sharedInviteEvent = await createEvent("Undo shared invite")
+    await createTestEventParticipant(tracker, kysely, { profile_id: source.id, event_id: event.id })
+    await createTestEventInvite(tracker, kysely, {
+      profile_id: source.id,
+      event_id: sharedInviteEvent.id,
+      token: randomUUID(),
+    })
+    await createTestEventInvite(tracker, kysely, {
+      profile_id: target.id,
+      event_id: sharedInviteEvent.id,
+      token: randomUUID(),
+    })
+    await kysely
+      .insertInto("newsletter_subscriptions")
+      .values([
+        { profile_id: source.id, listmonk_subscriber_id: 600000 + (testId % 99999), consent_given: true },
+        { profile_id: target.id, listmonk_subscriber_id: 500000 + (testId % 99999), consent_given: true },
+      ])
+      .execute()
+
+    const snapshot = async () => {
+      const ids = [source.id, target.id]
+      return {
+        profiles: await kysely.selectFrom("profiles").selectAll().where("id", "in", ids).orderBy("id").execute(),
+        participants: await kysely.selectFrom("event_participants").select(["id", "profile_id"]).where("profile_id", "in", ids).orderBy("id").execute(),
+        invites: await kysely.selectFrom("event_invites").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
+        subscriptions: await kysely.selectFrom("newsletter_subscriptions").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
+        consents: await kysely.selectFrom("email_consents").selectAll().where("profile_id", "in", ids).orderBy("profile_id").execute(),
+      }
+    }
+    const before = await snapshot()
+
+    await merge(source.id, target.id)
+    const { id: mergeId } = await kysely
+      .selectFrom("profile_merges")
+      .select("id")
+      .where("source_profile_id", "=", source.id)
+      .executeTakeFirstOrThrow()
+
+    const runbook = readFileSync("docs/profile-merge-runbook.md", "utf8")
+    const undo = runbook.match(/^BEGIN;$[\s\S]*?^COMMIT;$/m)?.[0]
+    expect(undo).toBeDefined()
+    await sql.raw((undo ?? "").replaceAll(":'merge'", `'${mergeId}'`)).execute(kysely)
+
+    expect(await snapshot()).toEqual(before)
   })
 
   it("is reachable only by the database owner", async () => {
