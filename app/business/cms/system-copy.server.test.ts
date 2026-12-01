@@ -9,7 +9,7 @@ import {
 } from "./system-copy.server"
 
 vi.mock("~/lib/logger/logger.server", () => ({
-  logger: { error: vi.fn() },
+  logger: { error: vi.fn(), warn: vi.fn() },
 }))
 
 vi.mock("./draft-mode.server", () => ({
@@ -54,6 +54,16 @@ describe("readSystemCopy", () => {
     expect(copy.answerIntro).toEqual(published.answerIntro)
     expect(copy.empty).toEqual(fallback.empty)
     expect(logger.error).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("readSystemCopy before the migration has run", () => {
+  it("warns, rather than raising an error every minute, while the document is not published", async () => {
+    const copy = await readSystemCopy(page, { fetch: vi.fn().mockResolvedValue(null) })
+
+    expect(copy).toEqual(fallback)
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(logger.error).not.toHaveBeenCalled()
   })
 })
 

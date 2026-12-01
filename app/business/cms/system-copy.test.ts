@@ -14,6 +14,7 @@ const page = {
   documentId: "systemCopyExample",
   title: "Exemplo",
   slug: "exemplo",
+  screens: [],
   fallback: {
     intro: "Olá, {{nome}}.",
     notice: "Leia **com calma**.",
@@ -78,10 +79,11 @@ describe("resolveSystemCopy", () => {
   })
 
   it("falls back to code for the whole page when the document is missing", () => {
-    const { copy, problems } = resolveSystemCopy(page, null)
+    const { copy, problems, published } = resolveSystemCopy(page, null)
 
     expect(copy).toEqual(fallbackSystemCopy(page))
-    expect(problems).toEqual(["The Exemplo system copy is not published"])
+    expect(published).toBe(false)
+    expect(problems).toEqual([])
   })
 
   it("falls back to code only for the field that is invalid", () => {

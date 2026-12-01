@@ -9,16 +9,7 @@ import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { systemCopyPreviewCopy as copy } from "~/copy/preview"
 import { createMetaArray } from "~/lib/helpers/meta"
-import paths from "~/lib/paths"
 import type { Route } from "./+types/system-copy-preview-page"
-
-const {
-  preview: { LIKERT_ANSWER_PREVIEW },
-} = paths
-
-const SCREENS: Record<string, { label: string; to: string }[]> = {
-  likert: [{ label: copy.answerScreen, to: LIKERT_ANSWER_PREVIEW }],
-}
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const page = SYSTEM_COPY_PAGES.find(({ slug }) => slug === loaderData?.slug)
@@ -51,10 +42,10 @@ const SystemCopyPreviewPage = ({ loaderData }: Route.ComponentProps) => {
       <p className="text-muted-foreground">{copy.intro}</p>
 
       <ul className="flex flex-wrap gap-4">
-        {(SCREENS[page.slug] ?? []).map(({ label, to }) => (
-          <li key={to}>
-            <Link to={to} className="underline">
-              {label}
+        {page.screens.map(({ title, path }) => (
+          <li key={path}>
+            <Link to={path} className="underline">
+              {copy.screenLink(title)}
             </Link>
           </li>
         ))}

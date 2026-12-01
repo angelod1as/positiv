@@ -39,10 +39,14 @@ export async function readSystemCopy<Page extends SystemCopyPage>(
   page: Page,
   client: SystemCopyClient = createSanityClient(),
 ): Promise<SystemCopy<KeyOf<Page>>> {
-  const { copy, problems } = resolveSystemCopy(
+  const { copy, published, problems } = resolveSystemCopy(
     page,
     await client.fetch(systemCopyQuery(page)),
   )
+  // Expected until the migration has created the document: not an incident.
+  if (!published) {
+    logger.warn(`The ${page.title} system copy is not published, using the code copy`)
+  }
   logProblems(problems)
   return copy
 }

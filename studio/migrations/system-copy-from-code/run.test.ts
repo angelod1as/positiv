@@ -67,6 +67,7 @@ describe("systemCopyDocument", () => {
       documentId: "systemCopyExample",
       title: "Exemplo",
       slug: "exemplo",
+      screens: [],
       fallback: { notice: "Leia **com calma** e [as regras](/regras)." },
       fields: {
         notice: { title: "Aviso", description: "Fim.", format: "rich", variables: [] },

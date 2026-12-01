@@ -58,6 +58,7 @@ describe("the Escala de Likert system copy document", () => {
       documentId: "systemCopyExample",
       title: "Exemplo",
       slug: "exemplo",
+      screens: [],
       fallback: { intro: "Oi", notice: "**Oi**" },
       fields: {
         intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },

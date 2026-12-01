@@ -81,7 +81,7 @@ describe("SystemCopyPreviewPage", () => {
       screen.getByText(likertSystemCopyPage.fallback.historyIntro),
     ).toBeVisible()
     expect(
-      screen.getByRole("link", { name: "Ver a tela de responder" }),
+      screen.getByRole("link", { name: "Ver: Tela de responder" }),
     ).toHaveAttribute("href", "/previa/textos/likert/responder")
   })
 })

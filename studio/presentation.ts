@@ -9,14 +9,8 @@ import { SYSTEM_COPY_PAGES } from "../app/business/cms/system-copy-pages"
 import paths from "../app/lib/paths"
 
 const {
-  preview: { SYSTEM_COPY_PREVIEW, LIKERT_ANSWER_PREVIEW },
+  preview: { SYSTEM_COPY_PREVIEW },
 } = paths
-
-// The screens, beyond the text preview, where a page's system copy can be seen
-// for real in the Presentation tool — without signing in, in draft mode only.
-const systemCopyScreens: Record<string, { title: string; href: string }[]> = {
-  likert: [{ title: "Tela de responder", href: LIKERT_ANSWER_PREVIEW }],
-}
 
 const systemCopyLocations: DocumentLocationResolvers = Object.fromEntries(
   SYSTEM_COPY_PAGES.map((page) => [
@@ -26,7 +20,7 @@ const systemCopyLocations: DocumentLocationResolvers = Object.fromEntries(
       tone: "positive",
       locations: [
         { title: "Prévia de textos", href: SYSTEM_COPY_PREVIEW(page.slug) },
-        ...(systemCopyScreens[page.slug] ?? []),
+        ...page.screens.map(({ title, path }) => ({ title, href: path })),
       ],
     }),
   ]),

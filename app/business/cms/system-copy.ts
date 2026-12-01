@@ -16,6 +16,7 @@ export type SystemCopy<Key extends string> = Record<Key, SystemText>
 
 export type ResolvedSystemCopy<Key extends string> = {
   copy: SystemCopy<Key>
+  published: boolean
   problems: string[]
 }
 
@@ -45,10 +46,12 @@ export function fallbackSystemCopy<Page extends SystemCopyPage>(
   ) as SystemCopy<KeyOf<Page>>
 }
 
+// Paragraphs are joined by a blank line, so a {{token}} is never fabricated by
+// gluing two of them end to end.
 const blockText = (blocks: PortableText) =>
   blocks
     .map((block) => block.children.map((span) => span.text).join(""))
-    .join("\n")
+    .join("\n\n")
 
 const knownVariables = (text: string, field: SystemCopyField) =>
   unknownVariables(text, field.variables).length === 0
@@ -99,10 +102,7 @@ export function resolveSystemCopy<Page extends SystemCopyPage>(
 ): ResolvedSystemCopy<KeyOf<Page>> {
   const fallback = fallbackSystemCopy(page)
   if (document === null || typeof document !== "object") {
-    return {
-      copy: fallback,
-      problems: [`The ${page.title} system copy is not published`],
-    }
+    return { copy: fallback, published: false, problems: [] }
   }
 
   const fields = document as Record<string, unknown>
@@ -118,7 +118,7 @@ export function resolveSystemCopy<Page extends SystemCopyPage>(
     }),
   ) as SystemCopy<KeyOf<Page>>
 
-  return { copy, problems }
+  return { copy, published: true, problems }
 }
 
 const variablePattern = /\{\{([^{}]*)\}\}/g
@@ -150,8 +150,5 @@ export function withValues(
 
 // For a place that takes a string, not elements: a form error, an attribute.
 export function systemCopyText(value: SystemText): string {
-  if (value.format !== "blocks") return value.text
-  return value.blocks
-    .map((block) => block.children.map((span) => span.text).join(""))
-    .join("\n\n")
+  return value.format === "blocks" ? blockText(value.blocks) : value.text
 }
