@@ -3,7 +3,7 @@ import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { getLikertSubmission } from "~/business/profile/likert-submissions.server"
 import { Button } from "~/components/atoms/button/button"
-import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/likert-answer-scale"
+import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { likertPageCopy as copy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
@@ -63,19 +63,13 @@ const LikertSubmissionPage = ({ loaderData }: Route.ComponentProps) => {
       <div className="flex flex-col gap-8">
         <ol className="flex flex-col gap-6">
           {answers.map(({ statementText, answer, comment }, index) => (
-            <li
+            <LikertAnsweredStatement
               key={index}
-              className="flex flex-col gap-3 rounded-lg border p-4"
-            >
-              <p className="font-semibold">{statementText}</p>
-              <LikertAnswerScale answer={answer} />
-              {comment ? (
-                <div className="border-l-2 pl-3 text-sm text-muted-foreground">
-                  <p className="sr-only">{copy.commentLabel}</p>
-                  <p>{comment}</p>
-                </div>
-              ) : null}
-            </li>
+              statementText={statementText}
+              answer={answer}
+              comment={comment}
+              commentLabel={copy.commentLabel}
+            />
           ))}
         </ol>
 

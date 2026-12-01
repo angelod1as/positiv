@@ -56,22 +56,25 @@ describe("LikertSubmission", () => {
     expect(screen.getByText(/10 de novembro de 2026/)).toBeInTheDocument()
   })
 
-  it("shows one row per statement with the answer and the comment", () => {
+  it("shows each statement as a card with the answer on the colour scale and the comment", () => {
     renderPage()
 
-    const rows = screen.getAllByRole("row").slice(1)
-    expect(rows).toHaveLength(2)
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(2)
 
-    const first = within(rows[0])
+    const first = within(items[0])
     expect(
       first.getByText("Sinto ciúme e sei conversar sobre isso."),
     ).toBeInTheDocument()
-    expect(first.getByText("Concordo")).toBeInTheDocument()
+    expect(first.getByText("Concordo").dataset.side).toBe("agree")
     expect(first.getByText("Depende do dia.")).toBeInTheDocument()
 
-    const second = within(rows[1])
-    expect(second.getByText("Discordo totalmente")).toBeInTheDocument()
-    expect(second.getByText("—")).toBeInTheDocument()
+    const second = within(items[1])
+    expect(second.getByText("Discordo totalmente").dataset.side).toBe(
+      "disagree",
+    )
+    expect(items[1]).not.toHaveTextContent("—")
+    expect(screen.queryByRole("table")).not.toBeInTheDocument()
   })
 
   it("goes back to the person's page", () => {

@@ -1,0 +1,39 @@
+import { render, screen } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+import { LikertAnsweredStatement } from "./likert-answered-statement"
+
+const renderStatement = (comment: string | null) =>
+  render(
+    <ol>
+      <LikertAnsweredStatement
+        statementText="Sinto ciúme e sei conversar sobre isso."
+        answer={4}
+        comment={comment}
+        commentLabel="Comentário"
+      />
+    </ol>,
+  )
+
+describe("LikertAnsweredStatement", () => {
+  it("shows the statement with its answer on the colour scale", () => {
+    renderStatement(null)
+
+    const item = screen.getByRole("listitem")
+    expect(item).toHaveTextContent("Sinto ciúme e sei conversar sobre isso.")
+    expect(screen.getByText("Concordo").dataset.side).toBe("agree")
+  })
+
+  it("shows the comment, named for screen readers", () => {
+    renderStatement("Depende do dia.")
+
+    expect(screen.getByText("Depende do dia.")).toBeVisible()
+    expect(screen.getByText("Comentário")).toHaveClass("sr-only")
+  })
+
+  it("shows nothing in place of a missing comment", () => {
+    renderStatement(null)
+
+    expect(screen.queryByText("Comentário")).not.toBeInTheDocument()
+    expect(screen.getByRole("listitem")).not.toHaveTextContent("—")
+  })
+})
