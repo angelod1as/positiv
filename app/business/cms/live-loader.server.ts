@@ -60,16 +60,20 @@ export function loadDraftSnapshotQuery(
   return result
 }
 
-async function buildDraftSnapshotQuery(
+function buildDraftSnapshotQuery(
   loadQuery: LoadQuery,
+): Promise<DraftSnapshotQuery> {
+  return loadDraftQuery(siteSnapshotQuery, loadQuery)
+}
+
+// A draft read of any query, seeded for live mode: the page that renders it
+// subscribes with useQuery and the Studio pushes later edits over postMessage.
+export async function loadDraftQuery(
+  query: string,
+  loadQuery: LoadQuery = serverLoadQuery,
 ): Promise<DraftSnapshotQuery> {
   if (loadQuery === serverLoadQuery) ensureServerClient()
   const params = {}
-  const initial = await loadQuery(siteSnapshotQuery, params)
-  return {
-    initial,
-    query: siteSnapshotQuery,
-    params,
-    clientConfig: liveClientConfig(),
-  }
+  const initial = await loadQuery(query, params)
+  return { initial, query, params, clientConfig: liveClientConfig() }
 }
