@@ -16,6 +16,10 @@ const FEEDBACK_COMMIT = "/api/feedback"
 const EMAILS = "/emails"
 const EMAILS_COMMIT = "/api/emails"
 
+// PREVIEW — only in the Studio's Presentation tool, in draft mode
+const SYSTEM_COPY_PREVIEW = (slug: string) => `/previa/textos/${slug}`
+const LIKERT_ANSWER_PREVIEW = `${SYSTEM_COPY_PREVIEW("likert")}/responder`
+
 ////////
 // PRIVATE
 ////////
@@ -141,6 +145,10 @@ const paths = {
     REGISTER_COMMIT,
     LOGIN_COMMIT,
     FORGOT_PASSWORD_COMMIT,
+  },
+  preview: {
+    SYSTEM_COPY_PREVIEW,
+    LIKERT_ANSWER_PREVIEW,
   },
   payment: {
     PAYMENT,
