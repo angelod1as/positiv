@@ -1091,6 +1091,13 @@ describe("useFormRuntime revisiting a question", () => {
 
     expect(result.current.currentStepId).toBe("b")
     expect(result.current.errors.b).toBe("Resposta obrigatória")
+
+    await act(async () => {
+      result.current.answer("b", "resposta corrigida")
+      await result.current.advance()
+    })
+
+    expect(result.current.currentStepId).toBe("summary")
   })
 
   it("walks on as usual after going back from the revisited question", async () => {
