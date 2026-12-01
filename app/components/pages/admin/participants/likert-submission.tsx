@@ -1,17 +1,8 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react"
 import type { LikertSubmission as LikertSubmissionData } from "~/business/profile/likert-submissions.server"
 import { Link } from "~/components/atoms/link/link"
-import { LIKERT_CHOICES } from "~/components/forms/runtime/likert"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table"
+import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { adminParticipantsCopy } from "~/copy/admin/participants"
-import { likertCopy } from "~/copy/forms"
 import { formatDateTime } from "~/lib/helpers/format-date-time"
 import paths from "~/lib/paths"
 
@@ -32,11 +23,6 @@ type LikertSubmissionProps = {
   submission: LikertSubmissionData
   newerId: string | null
   olderId: string | null
-}
-
-const answerLabel = (answer: number) => {
-  const choice = LIKERT_CHOICES[answer - 1]
-  return choice ? likertCopy.choices[choice] : String(answer)
 }
 
 export const LikertSubmission = ({
@@ -90,30 +76,17 @@ export const LikertSubmission = ({
         )}
       </nav>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-1/2">{copy.statement}</TableHead>
-            <TableHead>{copy.answer}</TableHead>
-            <TableHead>{copy.comment}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {submission.answers.map((answer) => (
-            <TableRow key={answer.statementKey}>
-              <TableCell className="whitespace-normal align-top">
-                {answer.statementText}
-              </TableCell>
-              <TableCell className="align-top font-semibold">
-                {answerLabel(answer.answer)}
-              </TableCell>
-              <TableCell className="whitespace-normal align-top text-muted-foreground">
-                {answer.comment ?? copy.noComment}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <ol className="flex flex-col gap-6">
+        {submission.answers.map((answer) => (
+          <LikertAnsweredStatement
+            key={answer.statementKey}
+            statementText={answer.statementText}
+            answer={answer.answer}
+            comment={answer.comment}
+            commentLabel={copy.comment}
+          />
+        ))}
+      </ol>
     </div>
   )
 }

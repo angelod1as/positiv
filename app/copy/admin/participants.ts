@@ -97,10 +97,7 @@ export const adminParticipantsCopy = {
     back: "Voltar para a participante",
     newer: "Envio mais novo",
     older: "Envio anterior",
-    statement: "Afirmação",
-    answer: "Resposta",
     comment: "Comentário",
-    noComment: "—",
     notFound: "Envio da escala não encontrado.",
   },
   eventHistory: {

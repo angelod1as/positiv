@@ -5,7 +5,10 @@ import { cn } from "~/lib/utils"
 const TONES = [
   { side: "disagree", className: "bg-likert-1 text-white" },
   { side: "disagree", className: "bg-likert-2 text-neutral-900" },
-  { side: "neutral", className: "bg-likert-3 text-white" },
+  {
+    side: "neutral",
+    className: "bg-likert-3 text-white dark:bg-neutral-300 dark:text-neutral-900",
+  },
   { side: "agree", className: "bg-likert-4 text-neutral-900" },
   { side: "agree", className: "bg-likert-5 text-white" },
 ] as const
@@ -35,8 +38,8 @@ export function LikertAnswerScale({ answer }: { answer: number }) {
               data-point
               data-selected={String(selected)}
               className={cn(
-                "h-3 w-6 rounded-sm",
-                selected ? point.className : "bg-muted",
+                "h-3.5 w-7 rounded-sm border border-foreground/30",
+                selected ? point.className : "bg-transparent",
               )}
             />
           )

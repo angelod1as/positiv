@@ -773,27 +773,23 @@ test.describe("Admin User Management", () => {
     await expect(page).toHaveURL(
       new RegExp(`/admin/participantes/${profileId}/escala/[\\w-]+$`),
     )
-    const cell = (name: string) =>
-      page.getByRole("cell", { name, exact: true })
-    const row = (text: string) =>
-      page.getByRole("row").filter({ has: cell(text) })
+    const card = (text: string) =>
+      page
+        .getByRole("listitem")
+        .filter({ has: page.getByText(text, { exact: true }) })
     for (const { text } of statements) {
-      await expect(cell(text)).toHaveCount(1)
+      await expect(card(text)).toHaveCount(1)
     }
     await expect(
-      row(statements[0].text).getByRole("cell", {
-        name: "Concordo totalmente",
+      card(statements[0].text).getByText("Concordo totalmente", {
         exact: true,
       }),
     ).toBeVisible()
     await expect(
-      row(statements[0].text).getByRole("cell", { name: comment, exact: true }),
+      card(statements[0].text).getByText(comment, { exact: true }),
     ).toBeVisible()
     await expect(
-      row(statements[1].text).getByRole("cell", {
-        name: "Discordo",
-        exact: true,
-      }),
+      card(statements[1].text).getByText("Discordo", { exact: true }),
     ).toBeVisible()
   })
 })
