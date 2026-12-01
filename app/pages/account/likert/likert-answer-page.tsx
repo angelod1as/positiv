@@ -85,9 +85,6 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
   // Drawn in the browser, where the run is kept, so the server renders no order.
   const [order, setOrder] = useState<string[] | null>(null)
 
-  // Once the save lands the run has nothing left to draw, but the next page
-  // may take a while to load: without this the screen goes blank and reads as
-  // stuck.
   const [isLeaving, setIsLeaving] = useState(false)
 
   useEffect(() => {
@@ -159,9 +156,11 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
               onDone={() => {
                 clearLikertOrder(draftScope)
                 setIsLeaving(true)
-                void (eventId
-                  ? navigate(EVENT_RULES(eventId))
-                  : navigate(LIKERT, { state: { likertSent: true } }))
+                if (eventId) {
+                  void navigate(EVENT_RULES(eventId))
+                } else {
+                  void navigate(LIKERT, { state: { likertSent: true } })
+                }
               }}
             />
           ) : (
