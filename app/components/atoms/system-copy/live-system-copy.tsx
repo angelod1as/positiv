@@ -10,8 +10,6 @@ type LiveSystemCopyProps<Key extends string> = {
   onCopy: (copy: SystemCopy<Key>) => void
 }
 
-// Reports the live draft up and renders nothing, so the page keeps its tree
-// and never remounts when this code loads.
 export function LiveSystemCopy<Key extends string>({
   page,
   query,

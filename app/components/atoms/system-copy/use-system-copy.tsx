@@ -9,8 +9,7 @@ type KeyOf<Page extends SystemCopyPage> = Extract<
   string
 >
 
-// The page's texts, following the draft live inside the Studio's Presentation
-// tool. Render `live` anywhere in the page: it draws nothing.
+// Render `live` anywhere in the page: it draws nothing.
 export function useSystemCopy<Page extends SystemCopyPage>(
   page: Page,
   loaded: LoadedSystemCopy<KeyOf<Page>>,

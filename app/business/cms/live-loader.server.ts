@@ -66,8 +66,6 @@ function buildDraftSnapshotQuery(
   return loadDraftQuery(siteSnapshotQuery, loadQuery)
 }
 
-// A draft read of any query, seeded for live mode: the page that renders it
-// subscribes with useQuery and the Studio pushes later edits over postMessage.
 export async function loadDraftQuery(
   query: string,
   loadQuery: LoadQuery = serverLoadQuery,

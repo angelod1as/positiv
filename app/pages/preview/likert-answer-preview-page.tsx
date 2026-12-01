@@ -17,8 +17,6 @@ const {
   preview: { SYSTEM_COPY_PREVIEW },
 } = paths
 
-// A stand-in participant: the run is kept under this scope in the Editor's own
-// browser, never under a real person's.
 const SAMPLE_PROFILE_ID = "previa"
 
 export function meta({}: Route.MetaArgs) {
@@ -39,7 +37,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { statements: scale?.statements ?? null, systemCopy }
 }
 
-// Nothing is sent: the preview only walks the Editor through the screens.
 const commitNothing = async (): Promise<CommitResult> => ({ ok: true })
 
 const LikertAnswerPreviewPage = ({ loaderData }: Route.ComponentProps) => {

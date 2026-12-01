@@ -51,22 +51,20 @@ export async function submitLikertAnswers({
   answers: Record<string, unknown>
   viewer: Viewer | null | undefined
 }): Promise<CommitResult> {
-  const copy = await loadPublishedSystemCopy(likertSystemCopyPage)
-  const unavailable: CommitResult = {
-    ok: false,
-    errors: [],
-    message: systemCopyText(copy.unavailable),
+  const refuse = async (
+    key: "unavailable" | "scaleChanged",
+  ): Promise<CommitResult> => {
+    const copy = await loadPublishedSystemCopy(likertSystemCopyPage)
+    return { ok: false, errors: [], message: systemCopyText(copy[key]) }
   }
 
-  if (!viewer || !(await canSeeLikert(viewer))) return unavailable
+  if (!viewer || !(await canSeeLikert(viewer))) return refuse("unavailable")
 
   const scale = await likertScaleCache.get()
-  if (!scale) return unavailable
+  if (!scale) return refuse("unavailable")
 
   const submission = buildLikertSubmission(scale, answers)
-  if (!submission) {
-    return { ok: false, errors: [], message: systemCopyText(copy.scaleChanged) }
-  }
+  if (!submission) return refuse("scaleChanged")
 
   await saveLikertSubmission(viewer, submission)
   return { ok: true }

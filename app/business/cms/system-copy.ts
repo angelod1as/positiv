@@ -5,8 +5,6 @@ import { type PortableText, portableTextSchema } from "./content.schema"
 import { unknownVariables } from "./placeholders"
 import type { SystemCopyField, SystemCopyPage } from "./system-copy-pages"
 
-// A text as the page renders it: plain text and the code's Markdown fallback
-// are strings, a rich text published in the Studio is Portable Text.
 export type SystemText =
   | { format: "plain"; text: string }
   | { format: "markdown"; text: string }
@@ -84,8 +82,6 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
     .transform((blocks) => ({ format: "blocks" as const, blocks }))
 }
 
-// The contract `pnpm test:contract` holds published content to: every field
-// present and valid. The site itself is more forgiving, see resolveSystemCopy.
 export function systemCopyContract(page: SystemCopyPage) {
   return zod.object(
     Object.fromEntries(
@@ -148,7 +144,6 @@ export function withValues(
   }
 }
 
-// For a place that takes a string, not elements: a form error, an attribute.
 export function systemCopyText(value: SystemText): string {
   return value.format === "blocks" ? blockText(value.blocks) : value.text
 }

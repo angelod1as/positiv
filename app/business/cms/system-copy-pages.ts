@@ -3,8 +3,6 @@
 import { likertSystemCopy } from "../../copy/system/likert"
 import paths from "../../lib/paths"
 
-// Plain text renders as written; rich text is Portable Text in the Studio and
-// Markdown in the code fallback, both limited to bold, italic and links.
 export type SystemCopyFormat = "plain" | "rich"
 
 export type SystemCopyField = {
@@ -14,8 +12,6 @@ export type SystemCopyField = {
   readonly variables: readonly string[]
 }
 
-// A real screen of the page, drawn with a sample participant in the Studio's
-// Presentation tool, besides the text preview every page gets.
 export type SystemCopyScreen = { readonly title: string; readonly path: string }
 
 export type SystemCopyPage<Key extends string = string> = {

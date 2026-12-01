@@ -31,7 +31,7 @@ export type LoadedSystemCopy<Key extends string> = {
 
 function logProblems(problems: string[]): void {
   for (const problem of problems) {
-    logger.error(`${problem}, using the code copy`)
+    logger.warn(`${problem}, using the code copy`)
   }
 }
 
@@ -67,8 +67,6 @@ function cacheFor<Page extends SystemCopyPage>(
   return cache as SystemCopyCache<Page>
 }
 
-// Never throws and never waits past the timeout: a page whose texts cannot be
-// read renders the code copy.
 export async function loadPublishedSystemCopy<Page extends SystemCopyPage>(
   page: Page,
   cache: SystemCopyCache<Page> = cacheFor(page),
@@ -93,8 +91,6 @@ export async function loadPublishedSystemCopy<Page extends SystemCopyPage>(
   }
 }
 
-// In draft mode — the Studio's Presentation tool — the page reads the draft and
-// hands the browser the live query, so an edit shows before it is published.
 export async function loadSystemCopy<Page extends SystemCopyPage>(
   page: Page,
   request: Request,

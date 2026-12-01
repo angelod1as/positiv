@@ -32,8 +32,7 @@ export function systemCopyDocument(page: SystemCopyPage): SystemCopyDocument {
   }
 }
 
-// Copies the texts in code into one published document per page. Only creates:
-// a document that already exists holds an Editor's text and is left alone.
+// Only creates: an existing document holds an Editor's text.
 export async function run(
   args: string[],
   connect: (dataset: string) => Store,

@@ -245,4 +245,13 @@ describe("submitLikertAnswers", () => {
     expect(result.ok).toBe(false)
     expect(saveLikertSubmission).not.toHaveBeenCalled()
   })
+  it("saves answers without waiting on the page texts", async () => {
+    const result = await submitLikertAnswers({
+      answers: { ciume: { choice: "agree" } },
+      viewer: person,
+    })
+
+    expect(result).toEqual({ ok: true })
+    expect(loadPublishedSystemCopy).not.toHaveBeenCalled()
+  })
 })

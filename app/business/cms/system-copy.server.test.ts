@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 describe("readSystemCopy", () => {
-  it("fetches the page's document and resolves it, logging each invalid field", async () => {
+  it("fetches the page's document and resolves it, warning about each invalid field", async () => {
     const fetch = vi.fn().mockResolvedValue({
       ...page.fallback,
       answerIntro: "As perguntas estão em ordem aleatória.",
@@ -53,7 +53,7 @@ describe("readSystemCopy", () => {
     expect(fetch).toHaveBeenCalledWith(systemCopyQuery(page))
     expect(copy.answerIntro).toEqual(published.answerIntro)
     expect(copy.empty).toEqual(fallback.empty)
-    expect(logger.error).toHaveBeenCalledTimes(1)
+    expect(logger.warn).toHaveBeenCalledTimes(1)
   })
 })
 

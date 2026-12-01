@@ -42,8 +42,6 @@ function fieldFor(name: string, field: SystemCopyField) {
       })
 }
 
-// The fields come from the texts in code, so a text added there shows up here
-// with its title, and the site and the Studio never disagree on the names.
 export function systemCopyType(page: SystemCopyPage) {
   return defineType({
     name: page.documentId,
