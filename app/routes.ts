@@ -17,11 +17,13 @@ export default [
   ...devOnly,
 
   // PREVIEW — the Studio's Presentation tool, in draft mode only
-  route("/previa/textos/:slug", "pages/preview/system-copy-preview-page.tsx"),
-  route(
-    "/previa/textos/likert/responder",
-    "pages/preview/likert-answer-preview-page.tsx",
-  ),
+  layout("pages/preview/layout.tsx", [
+    route("/previa/textos/:slug", "pages/preview/system-copy-preview-page.tsx"),
+    route(
+      "/previa/textos/likert/responder",
+      "pages/preview/likert-answer-preview-page.tsx",
+    ),
+  ]),
 
   // API ROUTES (internal endpoints)
   route("/api/process-campaigns", "pages/api/process-campaigns.ts"),
