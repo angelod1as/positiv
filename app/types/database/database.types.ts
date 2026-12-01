@@ -319,6 +319,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profile_merges": {
+                  Row: {
+                    "backup": NonNullable<Json>,"id": string,"merged_at": string,"report": NonNullable<Json>,"source_profile_id": string,"target_profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "backup": NonNullable<Json>,"id"?: string,"merged_at"?: string,"report": NonNullable<Json>,"source_profile_id": string,"target_profile_id": string
+                  }
+                  Update: {
+                    "backup"?: NonNullable<Json>,"id"?: string,"merged_at"?: string,"report"?: NonNullable<Json>,"source_profile_id"?: string,"target_profile_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "approved_to_attend": Database["public"]['Enums']["approved_to_attend_enum"],"basic_data_filled": boolean,"became_veteran_date": string | null,"cpf": string | null,"cpf_exempt": boolean,"created_at": string,"date_of_birth": string | null,"email": string,"flag": Database["public"]['Enums']["profile_flag_enum"],"flag_notes": string | null,"full_name": string | null,"gender": (string)[] | null,"general_notes": string | null,"how_came_to_us": string | null,"id": string,"is_veteran": boolean | null,"non_monogamy_not_living": boolean,"non_monogamy_since": number | null,"orientation": (string)[] | null,"phone": number | null,"phone_is_international": boolean,"places_attended": (string)[] | null,"pronouns": (string)[] | null,"provider_customer_id": string | null,"race_color": (string)[] | null,"rg": string | null,"rg_issuer": string | null,"social_name": string | null,"user_id": string | null,"where_lives": string | null
@@ -411,6 +425,9 @@ isOneToOne: false
                            },
 "get_vault_secret":
 { Args: { "secret_name": string }; Returns: string
+                           },
+"merge_profiles":
+{ Args: { "p_dry_run"?: boolean,"p_source": string,"p_target": string }; Returns: Json
                            },
 "update_event_statuses_automatically":
 { Args: Record<PropertyKey, never>; Returns: Json
