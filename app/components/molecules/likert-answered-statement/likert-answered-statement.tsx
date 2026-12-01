@@ -20,7 +20,7 @@ export function LikertAnsweredStatement({
       {comment ? (
         <div className="border-l-2 pl-3 text-sm text-muted-foreground">
           <p className="sr-only">{commentLabel}</p>
-          <p className="whitespace-pre-line">{comment}</p>
+          <p>{comment}</p>
         </div>
       ) : null}
     </li>
