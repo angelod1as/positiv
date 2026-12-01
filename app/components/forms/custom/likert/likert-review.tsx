@@ -7,7 +7,7 @@ import {
   type LikertAnswer,
 } from "~/components/forms/runtime/likert"
 import type { PresentationProps } from "~/components/forms/runtime/presentations/presentation.types"
-import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/likert-answer-scale"
+import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { likertCopy } from "~/copy/forms"
 
 type LikertReviewProps = Pick<
@@ -98,25 +98,16 @@ export function LikertReview({
           const point = answer?.choice
             ? LIKERT_CHOICES.indexOf(answer.choice) + 1
             : 0
-          const theme =
-            question.input.kind === "likert" ? question.input.theme : undefined
-
           return (
-            <li
+            <LikertAnsweredStatement
               key={question.id}
-              className="relative flex flex-col gap-3 rounded-lg border p-4 transition-colors hover:bg-muted"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-col gap-1">
-                  {theme ? (
-                    <p className="text-xs font-medium text-muted-foreground uppercase">
-                      {theme}
-                    </p>
-                  ) : null}
-                  <p className="font-semibold">{question.prompt}</p>
-                </div>
-
-                {/* Stretched over the card, so the whole card opens the statement. */}
+              statementText={question.prompt}
+              answer={point}
+              comment={answer?.comment ?? null}
+              commentLabel={likertCopy.review.commentLabel}
+              className="relative transition-colors hover:bg-muted"
+              action={
+                // Stretched over the card, so the whole card opens the statement.
                 <button
                   type="button"
                   data-question-id={question.id}
@@ -128,17 +119,8 @@ export function LikertReview({
                   <Pencil aria-hidden="true" className="size-4" />
                   {likertCopy.review.edit}
                 </button>
-              </div>
-
-              <LikertAnswerScale answer={point} />
-
-              {answer?.comment ? (
-                <div className="border-l-2 pl-3 text-sm text-muted-foreground">
-                  <p className="sr-only">{likertCopy.review.commentLabel}</p>
-                  <p className="whitespace-pre-line">{answer.comment}</p>
-                </div>
-              ) : null}
-            </li>
+              }
+            />
           )
         })}
       </ol>

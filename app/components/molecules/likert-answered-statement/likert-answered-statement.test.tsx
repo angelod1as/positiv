@@ -36,4 +36,22 @@ describe("LikertAnsweredStatement", () => {
     expect(screen.queryByText("Comentário")).not.toBeInTheDocument()
     expect(screen.getByRole("listitem")).not.toHaveTextContent("—")
   })
+
+  it("places an action beside the statement, inside the card", () => {
+    render(
+      <ol>
+        <LikertAnsweredStatement
+          statementText="Sinto ciúme e sei conversar sobre isso."
+          answer={4}
+          comment={null}
+          commentLabel="Comentário"
+          action={<button type="button">Editar</button>}
+        />
+      </ol>,
+    )
+
+    expect(screen.getByRole("listitem")).toContainElement(
+      screen.getByRole("button", { name: "Editar" }),
+    )
+  })
 })
