@@ -42,22 +42,25 @@ export function LikertReview({
   const listRef = useRef<HTMLOListElement>(null)
 
   const focusedRef = useRef(false)
+  // Read as the review arrives, not watched.
+  const arrivalFocusRef = useRef(focusOn)
 
   // Once, as the review arrives — but a disabled card cannot take focus, so
   // the arrival waits for the advance that brought it here to settle.
   useEffect(() => {
     if (focusedRef.current || isBusy) return
     focusedRef.current = true
-    if (!focusOn) return
+
+    const target = arrivalFocusRef.current
+    if (!target) return
 
     const card =
-      focusOn === "heading"
+      target === "heading"
         ? null
         : listRef.current?.querySelector<HTMLElement>(
-            `[data-question-id="${focusOn.questionId}"]`,
+            `[data-question-id="${CSS.escape(target.questionId)}"]`,
           )
     ;(card ?? headingRef.current)?.focus()
-    // focusOn is read as the review arrives, not watched.
   }, [isBusy])
 
   const confirm = (

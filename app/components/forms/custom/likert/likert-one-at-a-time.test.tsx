@@ -239,21 +239,32 @@ describe("LikertOneAtATime review", () => {
     expect(commit).not.toHaveBeenCalled()
   })
 
-  it("sends from the confirm button at the top and at the bottom", async () => {
-    for (const which of [0, 1]) {
-      const { user, commit, onDone } = setup()
-      await answerAll(user)
+  it.each([
+    ["top", 0],
+    ["bottom", 1],
+  ])("sends from the confirm button at the %s", async (_, which) => {
+    const { user, commit, onDone } = setup()
+    await answerAll(user)
 
-      expect(confirmButtons()).toHaveLength(2)
-      await user.click(confirmButtons()[which])
+    expect(confirmButtons()).toHaveLength(2)
+    await user.click(confirmButtons()[which])
 
-      await waitFor(() => expect(onDone).toHaveBeenCalled())
-      expect(commit).toHaveBeenCalledWith({
-        ciume: { choice: "disagree", comment: "Depende do dia" },
-        consentimento: { choice: "strongly_agree" },
-      })
-      document.body.innerHTML = ""
-    }
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(commit).toHaveBeenCalledWith({
+      ciume: { choice: "disagree", comment: "Depende do dia" },
+      consentimento: { choice: "strongly_agree" },
+    })
+  })
+
+  it("counts the statement being edited among the statements only", async () => {
+    const { user } = setup()
+    await answerAll(user)
+
+    await user.click(edit("Pergunto antes de tocar."))
+
+    const progress = screen.getByRole("progressbar")
+    expect(progress).toHaveAttribute("aria-valuenow", "2")
+    expect(progress).toHaveAttribute("aria-valuemax", "2")
   })
 
   it("edits an answer and comes straight back to the review", async () => {
