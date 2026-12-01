@@ -3,6 +3,7 @@ import { redirect, useNavigate } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
+import { Button } from "~/components/atoms/button/button"
 import { Copy } from "~/components/atoms/copy/copy"
 import { buildLikertFlow } from "~/components/forms/custom/likert/build-likert-flow"
 import { buildLikertQuestions } from "~/components/forms/custom/likert/build-likert-questions"
@@ -84,6 +85,8 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
   // Drawn in the browser, where the run is kept, so the server renders no order.
   const [order, setOrder] = useState<string[] | null>(null)
 
+  const [isLeaving, setIsLeaving] = useState(false)
+
   useEffect(() => {
     if (!statements) return
 
@@ -152,7 +155,12 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
               pendingLabel={copy.sending}
               onDone={() => {
                 clearLikertOrder(draftScope)
-                void navigate(eventId ? EVENT_RULES(eventId) : LIKERT)
+                setIsLeaving(true)
+                if (eventId) {
+                  void navigate(EVENT_RULES(eventId))
+                } else {
+                  void navigate(LIKERT, { state: { likertSent: true } })
+                }
               }}
             />
           ) : (
@@ -162,6 +170,13 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
               <Skeleton className="h-10 w-32" />
             </div>
           )}
+          <div role="status">
+            {isLeaving ? (
+              <Button className="w-full" disabled>
+                {copy.sending}
+              </Button>
+            ) : null}
+          </div>
         </>
       ) : (
         <Copy>{copy.unavailable}</Copy>

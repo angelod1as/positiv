@@ -1,9 +1,10 @@
-import { Link, redirect } from "react-router"
+import { Link, redirect, useLocation } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
 import { Button } from "~/components/atoms/button/button"
 import { Copy } from "~/components/atoms/copy/copy"
+import { Alert, AlertDescription } from "~/components/ui/alert"
 import { likertPageCopy as copy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
 import { formatDateTime } from "~/lib/helpers/format-date-time"
@@ -43,12 +44,21 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 const LikertPage = ({ loaderData }: Route.ComponentProps) => {
   const { submissions } = loaderData
   const answered = submissions.length > 0
+  const location = useLocation()
+  const justSent =
+    (location.state as { likertSent?: boolean } | null)?.likertSent === true
 
   return (
     <>
       <h1>{copy.title}</h1>
 
       <div className="flex flex-col gap-8">
+        {justSent ? (
+          <Alert role="status">
+            <AlertDescription>{copy.sent}</AlertDescription>
+          </Alert>
+        ) : null}
+
         <Copy>{copy.historyIntro}</Copy>
 
         <Button to={LIKERT_ANSWER}>

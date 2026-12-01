@@ -17,6 +17,7 @@ vi.mock("~/business/profile/likert-submissions.server", () => ({
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
+import { likertPageCopy } from "~/copy/account"
 import LikertPage, { loader } from "./likert-page"
 
 type PageProps = Parameters<typeof LikertPage>[0]
@@ -30,9 +31,9 @@ const runLoader = () =>
     params: {},
   } as unknown as LoaderArgs)
 
-const renderPage = (loaderData: PageProps["loaderData"]) =>
+const renderPage = (loaderData: PageProps["loaderData"], state?: unknown) =>
   render(
-    <MemoryRouter initialEntries={["/conta/escala"]}>
+    <MemoryRouter initialEntries={[{ pathname: "/conta/escala", state }]}>
       <LikertPage {...({ loaderData } as PageProps)} />
     </MemoryRouter>,
   )
@@ -75,6 +76,23 @@ describe("LikertPage loader", () => {
 })
 
 describe("LikertPage", () => {
+  it("confirms the answers just sent", () => {
+    renderPage(
+      { submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }] },
+      { likertSent: true },
+    )
+
+    expect(screen.getByRole("status")).toHaveTextContent(likertPageCopy.sent)
+  })
+
+  it("confirms nothing when nobody just sent answers", () => {
+    renderPage({
+      submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }],
+    })
+
+    expect(screen.queryByText(likertPageCopy.sent)).toBeNull()
+  })
+
   it("invites someone who never answered to answer", () => {
     renderPage({ submissions: [] })
 

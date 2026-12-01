@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { emailConsentCopy, emailsPageCopy } from '../../../app/copy/emails'
+import { likertPageCopy } from '../../../app/copy/account'
 import { agreeToTermsCopy } from '../../../app/copy/dashboard'
 import { headerCopy } from '../../../app/copy/layout'
 import { LikertAnswerPage } from '../../pages/LikertAnswerPage'
@@ -308,6 +309,7 @@ test.describe('POS-192: User Settings and Profile Management', () => {
         await page.keyboard.press('5')
         await page.keyboard.press('Enter')
         await expect(page).toHaveURL('/conta/escala')
+        await expect(page.getByText(likertPageCopy.sent)).toBeVisible()
       })
 
       await test.step('the history gains the submission, holding the answers given', async () => {
