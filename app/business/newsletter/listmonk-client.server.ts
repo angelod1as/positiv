@@ -1,6 +1,11 @@
 import { composable } from "composable-functions"
 import { ENV } from "varlock/env"
 import { logger } from "~/lib/logger/logger.server"
+import {
+  assertOnlyProductionReachesRealListmonk,
+  isReservedHost,
+  isTestAddress,
+} from "./listmonk-host-guard.server"
 
 interface AddSubscriberParams {
   email: string
@@ -23,26 +28,13 @@ interface ListmonkSearchResponse {
   }
 }
 
-const RESERVED_TEST_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-const RESERVED_TEST_SUFFIXES = [".localhost", ".test", ".invalid"]
-
-// A test run is either a vitest process (NODE_ENV) or the e2e server, whose
-// build forces NODE_ENV to production, so E2E_MODE is what marks it. Either
-// way only an RFC 2606/6761 reserved host is allowed: a developer's .env holds
-// real credentials, and a test must never reach a Listmonk that sends mail.
-function assertTestRunStaysOffRealListmonk(listmonkApiUrl: string) {
-  if (ENV.NODE_ENV !== "test" && !ENV.E2E_MODE) {
-    return
-  }
-
+function assertTestAddressStaysOffRealListmonk(email: string) {
+  const { listmonkApiUrl } = getListmonkConfig()
   const { hostname } = new URL(listmonkApiUrl)
-  const reserved =
-    RESERVED_TEST_HOSTS.includes(hostname) ||
-    RESERVED_TEST_SUFFIXES.some((suffix) => hostname.endsWith(suffix))
 
-  if (!reserved) {
+  if (isTestAddress(email) && !isReservedHost(hostname)) {
     throw new Error(
-      `Refusing to reach Listmonk at ${hostname} from a test run`
+      `Refusing to write a test address to Listmonk at ${hostname}`
     )
   }
 }
@@ -58,7 +50,7 @@ export function getListmonkConfig() {
     throw new Error("Listmonk API credentials not configured")
   }
 
-  assertTestRunStaysOffRealListmonk(listmonkApiUrl)
+  assertOnlyProductionReachesRealListmonk(listmonkApiUrl)
 
   const basicAuthHeader = `Basic ${Buffer.from(
     `${listmonkApiUsername}:${listmonkApiPassword}`
@@ -298,6 +290,8 @@ export const setSubscriberAttribs = composable(
       return
     }
 
+    assertTestAddressStaysOffRealListmonk(subscriber.email)
+
     await updateSubscriberAttributes(
       subscriber.id,
       subscriber.email,
@@ -320,6 +314,8 @@ export const addSubscriber = composable(
     if (ENV.E2E_MODE) {
       return { subscriberId: 0 }
     }
+
+    assertTestAddressStaysOffRealListmonk(params.email)
 
     const existingSubscriber = await getSubscriberByEmail(params.email)
 
@@ -371,6 +367,8 @@ export const updateSubscriberById = composable(
     if (ENV.E2E_MODE) {
       return { found: true }
     }
+
+    assertTestAddressStaysOffRealListmonk(params.email)
 
     const { listmonkApiUrl, headers } = getListmonkConfig()
 
