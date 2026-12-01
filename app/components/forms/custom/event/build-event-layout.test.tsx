@@ -30,6 +30,7 @@ const draw = (answers: Answers = {}) => {
       focusFirstScreen={false}
       canGoBack={false}
       onBack={vi.fn()}
+      onRevisit={vi.fn()}
       advanceRejection={null}
       onAnswer={onAnswer}
       onContinue={vi.fn()}

@@ -52,6 +52,11 @@ export type PresentationProps = {
   onAnswer: (id: string, value: unknown) => void
   onContinue: () => void
   onBack: () => void
+  /**
+   * Opens the step asking an answered question, and has the next advance come
+   * back to this one — for a summary that lets an answer be corrected.
+   */
+  onRevisit: (questionId: string) => void
   continueLabel: string
   /** What the button says while a commit is in flight, in place of the label. */
   pendingLabel: string

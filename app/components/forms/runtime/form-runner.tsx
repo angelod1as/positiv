@@ -161,6 +161,7 @@ export function FormRunner({
         void runtime.advance()
       }}
       onBack={runtime.goBack}
+      onRevisit={runtime.revisit}
       continueLabel={continueLabel}
       pendingLabel={pendingLabel}
       renderQuestion={renderQuestion}
