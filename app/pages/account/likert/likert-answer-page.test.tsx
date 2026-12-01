@@ -176,13 +176,37 @@ describe("LikertAnswerPage", () => {
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Discordo totalmente")
 
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/conta/escala"))
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith("/conta/escala", {
+        state: { likertSent: true },
+      }),
+    )
     const [url, init] = fetch.mock.calls[0] as [string, RequestInit]
     expect(url).toBe("/api/account/escala")
     expect(JSON.parse(String(init.body))).toEqual({
       ciume: { choice: "agree" },
       consentimento: { choice: "strongly_disagree" },
     })
+  })
+
+  it("keeps saying it is sending until the next page arrives", async () => {
+    const user = userEvent.setup()
+    const fetch = answers({ ok: true })
+    renderPage()
+
+    await answerScreen(user, "Concordo")
+    await answerScreen(user, "Discordo totalmente")
+
+    await waitFor(() => expect(navigate).toHaveBeenCalled())
+    const sending = screen.getByRole("button", {
+      name: likertPageCopy.sending,
+    })
+    expect(sending).toBeVisible()
+    expect(sending).toBeDisabled()
+
+    await user.click(sending)
+    await user.keyboard("{Enter}")
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it("says why the scale comes before the application", async () => {
@@ -291,7 +315,10 @@ describe("LikertAnswerPage", () => {
     await answerScreen(user, "Depende")
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/entrar"))
-    expect(navigate).not.toHaveBeenCalledWith("/conta/escala")
+    expect(navigate).not.toHaveBeenCalledWith(
+      "/conta/escala",
+      expect.anything(),
+    )
   })
 
   it("keeps the run when the server answers with something else", async () => {
@@ -440,7 +467,11 @@ describe("LikertAnswerPage", () => {
     const { unmount } = renderPage()
     await answerScreen(user, "Concordo")
     await answerScreen(user, "Depende")
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/conta/escala"))
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith("/conta/escala", {
+        state: { likertSent: true },
+      }),
+    )
     unmount()
 
     vi.mocked(Math.random).mockReturnValue(0)
