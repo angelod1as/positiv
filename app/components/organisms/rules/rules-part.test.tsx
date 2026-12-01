@@ -87,11 +87,17 @@ describe("RulesPart", () => {
     ).toHaveClass("border-b-0")
   })
 
-  it("shows a rule's highlight in an alert", () => {
+  it("shows a rule's highlight in a red callout, titled under the rule", () => {
     renderWithRouter(<RulesPart title="Regras Gerais" rules={rules} />)
 
-    const alert = screen.getByRole("alert")
-    expect(alert).toHaveTextContent("👀 Olhar tira pedaço, sim! 👀")
-    expect(alert).toHaveTextContent("Ser encarade pode ser muito ruim.")
+    const callout = screen.getByRole("note")
+    expect(callout).toHaveClass("border-red", "bg-red/10")
+    expect(callout).toHaveTextContent("Ser encarade pode ser muito ruim.")
+    expect(
+      screen.getByRole("heading", {
+        level: 4,
+        name: "👀 Olhar tira pedaço, sim! 👀",
+      }),
+    ).toBeInTheDocument()
   })
 })

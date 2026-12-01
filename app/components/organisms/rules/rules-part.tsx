@@ -1,6 +1,5 @@
 import type { Rule } from "~/business/cms/rules.schema"
 import { LongRichText } from "~/components/atoms/rich-text/rich-text"
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 
 type RulesPartProps = {
   title?: string | null
@@ -21,14 +20,19 @@ export const RulesPart = ({ title, subtitle, rules }: RulesPartProps) => (
         <h3>{rule.title}</h3>
         <LongRichText value={rule.body} />
         {rule.highlight && (
-          <Alert className="flex flex-col gap-4">
+          <div
+            role="note"
+            className="flex flex-col gap-2 rounded-xl border-2 border-red bg-red/10 p-5"
+          >
             {rule.highlight.title && (
-              <AlertTitle>{rule.highlight.title}</AlertTitle>
+              <h4 className="text-lg font-bold leading-snug">
+                {rule.highlight.title}
+              </h4>
             )}
-            <AlertDescription className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4">
               <LongRichText value={rule.highlight.body} />
-            </AlertDescription>
-          </Alert>
+            </div>
+          </div>
         )}
       </div>
     ))}
