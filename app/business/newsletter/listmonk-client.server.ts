@@ -4,6 +4,7 @@ import { logger } from "~/lib/logger/logger.server"
 import {
   assertOnlyProductionReachesRealListmonk,
   isReservedHost,
+  isTestAddress,
 } from "./listmonk-host-guard.server"
 
 interface AddSubscriberParams {
@@ -25,19 +26,6 @@ interface ListmonkSearchResponse {
   data: {
     results: ListmonkSubscriber[]
   }
-}
-
-const RESERVED_TEST_DOMAINS = ["example.com", "example.net", "example.org"]
-const RESERVED_TEST_TLDS = [".test", ".invalid", ".localhost", ".example"]
-
-function isTestAddress(email: string) {
-  const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase()
-
-  return (
-    RESERVED_TEST_DOMAINS.some(
-      (reserved) => domain === reserved || domain.endsWith(`.${reserved}`)
-    ) || RESERVED_TEST_TLDS.some((tld) => domain.endsWith(tld))
-  )
 }
 
 function assertTestAddressStaysOffRealListmonk(email: string) {
