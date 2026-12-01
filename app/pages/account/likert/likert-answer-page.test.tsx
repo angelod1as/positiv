@@ -203,6 +203,7 @@ describe("LikertAnswerPage", () => {
     })
     expect(sending).toBeVisible()
     expect(sending).toBeDisabled()
+    expect(screen.queryByRole("radio")).toBeNull()
 
     await user.click(sending)
     await user.keyboard("{Enter}")
@@ -235,6 +236,9 @@ describe("LikertAnswerPage", () => {
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(`/dashboard/${EVENT_ID}/regras`),
     )
+    expect(
+      screen.getByRole("button", { name: likertPageCopy.sending }),
+    ).toBeDisabled()
   })
 
   it("says why a save was refused", async () => {
