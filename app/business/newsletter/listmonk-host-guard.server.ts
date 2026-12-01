@@ -36,7 +36,11 @@ export function assertOnlyProductionReachesRealListmonk(listmonkApiUrl: string) 
 }
 
 export function isTestAddress(email: string) {
-  const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase()
+  const domain = email
+    .slice(email.lastIndexOf("@") + 1)
+    .trim()
+    .replace(/\.+$/, "")
+    .toLowerCase()
 
   return (
     RESERVED_TEST_DOMAINS.some(

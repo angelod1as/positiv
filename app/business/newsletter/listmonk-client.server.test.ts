@@ -1444,6 +1444,8 @@ describe("test-address guard", () => {
     "someone@machine.localhost",
     "someone@site.example",
     "Test-Run@EXAMPLE.COM",
+    "someone@example.com.",
+    " someone@example.com ",
   ]
 
   it.each(testAddresses)(
