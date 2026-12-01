@@ -1,9 +1,12 @@
 import { Link, redirect, useLocation } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { Alert, AlertDescription } from "~/components/ui/alert"
 import { likertPageCopy as copy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
@@ -28,21 +31,26 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     return redirect(ACCOUNT)
   }
 
-  const submissions = await listLikertSubmissions(
-    currentProfile.id,
-    currentProfile,
-  )
+  const [submissions, systemCopy] = await Promise.all([
+    listLikertSubmissions(currentProfile.id, currentProfile),
+    loadSystemCopy(likertSystemCopyPage, request),
+  ])
 
   return {
     submissions: submissions.map(({ id, submittedAt }) => ({
       id,
       submittedAt: submittedAt.toISOString(),
     })),
+    systemCopy,
   }
 }
 
 const LikertPage = ({ loaderData }: Route.ComponentProps) => {
   const { submissions } = loaderData
+  const { copy: text, live } = useSystemCopy(
+    likertSystemCopyPage,
+    loaderData.systemCopy,
+  )
   const answered = submissions.length > 0
   const location = useLocation()
   const justSent =
@@ -50,16 +58,19 @@ const LikertPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <>
+      {live}
       <h1>{copy.title}</h1>
 
       <div className="flex flex-col gap-8">
         {justSent ? (
           <Alert role="status">
-            <AlertDescription>{copy.sent}</AlertDescription>
+            <AlertDescription>
+              <SystemCopy inline value={text.sent} />
+            </AlertDescription>
           </Alert>
         ) : null}
 
-        <Copy>{copy.historyIntro}</Copy>
+        <SystemCopy value={text.historyIntro} />
 
         <Button to={LIKERT_ANSWER}>
           {answered ? copy.answerAgain : copy.answer}
@@ -81,7 +92,7 @@ const LikertPage = ({ loaderData }: Route.ComponentProps) => {
             </ul>
           </section>
         ) : (
-          <p>{copy.empty}</p>
+          <SystemCopy value={text.empty} />
         )}
       </div>
     </>

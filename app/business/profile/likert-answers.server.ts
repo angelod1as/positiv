@@ -7,7 +7,9 @@ import {
   isLikertEnabled,
   isLikertRequired,
 } from "~/business/settings/app-settings.server"
-import { likertPageCopy } from "~/copy/account"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { buildLikertSubmission } from "./build-likert-submission"
 import {
   hasAnsweredLikert,
@@ -49,10 +51,11 @@ export async function submitLikertAnswers({
   answers: Record<string, unknown>
   viewer: Viewer | null | undefined
 }): Promise<CommitResult> {
+  const copy = await loadPublishedSystemCopy(likertSystemCopyPage)
   const unavailable: CommitResult = {
     ok: false,
     errors: [],
-    message: likertPageCopy.unavailable,
+    message: systemCopyText(copy.unavailable),
   }
 
   if (!viewer || !(await canSeeLikert(viewer))) return unavailable
@@ -62,7 +65,7 @@ export async function submitLikertAnswers({
 
   const submission = buildLikertSubmission(scale, answers)
   if (!submission) {
-    return { ok: false, errors: [], message: likertPageCopy.scaleChanged }
+    return { ok: false, errors: [], message: systemCopyText(copy.scaleChanged) }
   }
 
   await saveLikertSubmission(viewer, submission)
