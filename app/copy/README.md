@@ -20,6 +20,22 @@ These files are deliberately free of any `~`-aliased import so the Studio
 package can import them for its seed and migrations (see
 [Email copy lives in Sanity](../../docs/architecture/decisions/20261018-email-copy-lives-in-sanity.md)).
 
+A third case is growing: **system copy**, the sentences a participant reads on a
+Platform page — intros, notices, empty states, error and success messages.
+These are edited in the Studio, under **Sistema**, one document per page; the
+Escala de Likert is the first. `app/copy/system/` holds their code fallback: what
+the page shows when Sanity is down, slow or publishes an invalid text. **Once a
+page's texts are in Sanity, change them in the Studio, not here** — editing the
+fallback changes nothing the site shows. Buttons, labels, statuses, plurals and
+dates stay in the modules below (see
+[System copy lives in Sanity, with a code fallback](../../docs/architecture/decisions/20261201-system-copy-lives-in-sanity-with-a-code-fallback.md)).
+
+To move a page's sentences there: put them in a `app/copy/system/<page>.ts`
+module (no `~` imports — the Studio reads it), describe each one in
+`app/business/cms/system-copy-pages.ts` with its Portuguese title, and read them
+in the loader with `loadSystemCopy` and in the component with `useSystemCopy`
+and `SystemCopy`. A test fails if a text has no title.
+
 ## Editing an existing string
 
 1. Find the module for the area you are changing — `homepage.ts`, `events.ts`,
