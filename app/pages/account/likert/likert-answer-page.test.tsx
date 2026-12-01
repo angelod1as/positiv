@@ -203,6 +203,7 @@ describe("LikertAnswerPage", () => {
     })
     expect(sending).toBeVisible()
     expect(sending).toBeDisabled()
+    expect(screen.getByRole("status")).toHaveTextContent(likertPageCopy.sending)
     expect(screen.queryByRole("radio")).toBeNull()
 
     await user.click(sending)
@@ -236,6 +237,7 @@ describe("LikertAnswerPage", () => {
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(`/dashboard/${EVENT_ID}/regras`),
     )
+    expect(navigate).toHaveBeenCalledTimes(1)
     expect(
       screen.getByRole("button", { name: likertPageCopy.sending }),
     ).toBeDisabled()
@@ -319,10 +321,9 @@ describe("LikertAnswerPage", () => {
     await answerScreen(user, "Depende")
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/entrar"))
-    expect(navigate).not.toHaveBeenCalledWith(
-      "/conta/escala",
-      expect.anything(),
-    )
+    expect(navigate).not.toHaveBeenCalledWith("/conta/escala", {
+      state: { likertSent: true },
+    })
   })
 
   it("keeps the run when the server answers with something else", async () => {

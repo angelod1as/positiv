@@ -171,9 +171,11 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
             </div>
           )}
           {isLeaving ? (
-            <Button className="w-full" disabled>
-              {copy.sending}
-            </Button>
+            <div role="status">
+              <Button className="w-full" disabled>
+                {copy.sending}
+              </Button>
+            </div>
           ) : null}
         </>
       ) : (
