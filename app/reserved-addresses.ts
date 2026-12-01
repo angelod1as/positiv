@@ -14,6 +14,8 @@ export const reservedAddresses: readonly string[] = [
   "feedback",
   "newsletter",
   "pagamento",
+  // The Studio's preview of system copy, in draft mode only.
+  "previa",
   "registrar",
   "robots.txt",
   "sitemap.xml",
