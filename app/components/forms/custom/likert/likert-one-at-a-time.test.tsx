@@ -296,6 +296,28 @@ describe("LikertOneAtATime review", () => {
     expect(commit).not.toHaveBeenCalled()
   })
 
+  it("ignores the answer shortcuts on the review of a single statement", async () => {
+    const single = questions.slice(0, 1)
+    const commit = vi.fn().mockResolvedValue({ ok: true })
+    const user = userEvent.setup()
+    render(
+      <FormRunner
+        questions={single}
+        flow={buildLikertFlow(single, commit)}
+        presentation={LikertOneAtATime}
+      />,
+    )
+
+    await user.keyboard("2{Enter}")
+    expect(await reviewHeading()).toBeVisible()
+    await user.keyboard("5")
+
+    expect(card("Sinto ciúme e tudo bem.")).toHaveTextContent("Discordo")
+    expect(card("Sinto ciúme e tudo bem.")).not.toHaveTextContent(
+      "Concordo totalmente",
+    )
+  })
+
   it("says it is sending while the answers go out", async () => {
     const commit = vi.fn(() => new Promise<never>(() => {}))
     const user = userEvent.setup()

@@ -30,8 +30,10 @@ export const LikertOneAtATime: Presentation = (props) => {
 
   const { questions, step, progress, focusFirstScreen, onRevisit } = props
   const question = questions.length === 1 ? questions[0] : undefined
-  const isLikert = question?.input.kind === "likert"
   const isReview = step?.kind === "screen"
+  // A review of a single statement holds one question too, and must not
+  // answer to the shortcuts.
+  const isLikert = question?.input.kind === "likert" && !isReview
 
   // The review takes focus as it arrives, unless the run opened on it.
   const [openedOnReview] = useState(isReview)
