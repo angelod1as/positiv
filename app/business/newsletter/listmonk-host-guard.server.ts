@@ -3,6 +3,7 @@ import { ENV } from "varlock/env"
 const RESERVED_TEST_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 const RESERVED_TEST_SUFFIXES = [".localhost", ".test", ".invalid"]
 const RESERVED_TEST_DOMAINS = ["example.com", "example.net", "example.org"]
+const RESERVED_TEST_TLDS = [...RESERVED_TEST_SUFFIXES, ".example"]
 
 export function isReservedHost(hostname: string) {
   return (
@@ -40,6 +41,6 @@ export function isTestAddress(email: string) {
   return (
     RESERVED_TEST_DOMAINS.some(
       (reserved) => domain === reserved || domain.endsWith(`.${reserved}`)
-    ) || [...RESERVED_TEST_SUFFIXES, ".example"].some((tld) => domain.endsWith(tld))
+    ) || RESERVED_TEST_TLDS.some((tld) => domain.endsWith(tld))
   )
 }

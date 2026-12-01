@@ -1299,6 +1299,8 @@ describe("test-run guard", () => {
   it.each([
     "https://evil-localhost.com",
     "https://listmonk.test.example.com",
+    "https://localhost.evil.com",
+    "https://notlocalhost",
   ])("refuses %s, which only looks reserved", async (url) => {
     await withEnv({ NODE_ENV: "test", LISTMONK_API_URL: url })
 
