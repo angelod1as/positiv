@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest"
+
+import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { pathsOf } from "../../test/errors"
+import { validateDocumentOf } from "../../test/validate"
+import { systemCopyType, systemCopyTypes } from "./system-copy"
+
+const page = likertSystemCopyPage
+
+function validate(fields: Record<string, unknown>) {
+  return validateDocumentOf(page.documentId, fields)
+}
+
+describe("the Escala de Likert system copy document", () => {
+  it("is one document type per system copy page", () => {
+    expect(systemCopyTypes.map((type) => type.name)).toContain(
+      page.documentId,
+    )
+  })
+
+  it("has one field per text in code, titled in Portuguese", () => {
+    const type = systemCopyType(page)
+
+    expect(
+      type.fields.map((field) => ({ name: field.name, title: field.title })),
+    ).toEqual(
+      Object.entries(page.fields).map(([name, field]) => ({
+        name,
+        title: field.title,
+      })),
+    )
+  })
+
+  it("accepts the texts that are in code today", async () => {
+    expect(await validate({ ...page.fallback })).toEqual([])
+  })
+
+  it("requires every text", async () => {
+    expect(pathsOf(await validate({ ...page.fallback, answerIntro: undefined }))).toContain(
+      "answerIntro",
+    )
+  })
+
+  it("rejects a blank text", async () => {
+    expect(pathsOf(await validate({ ...page.fallback, empty: "   " }))).toContain(
+      "empty",
+    )
+  })
+
+  it("rejects a variable the field does not offer", async () => {
+    expect(
+      pathsOf(await validate({ ...page.fallback, sent: "Pronto, {{nome}}!" })),
+    ).toContain("sent")
+  })
+
+  it("draws plain texts as plain text and rich texts as formatted text", () => {
+    const type = systemCopyType({
+      documentId: "systemCopyExample",
+      title: "Exemplo",
+      slug: "exemplo",
+      fallback: { intro: "Oi", notice: "**Oi**" },
+      fields: {
+        intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },
+        notice: { title: "Aviso", description: "Fim.", format: "rich", variables: ["nome"] },
+      },
+    })
+
+    expect(type.fields.map((field) => field.type)).toEqual(["text", "richText"])
+    expect(type.fields[1].description).toContain("{{nome}}")
+  })
+})

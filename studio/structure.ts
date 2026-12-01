@@ -5,8 +5,10 @@ import { CogIcon } from "@sanity/icons/Cog"
 import { DocumentsIcon } from "@sanity/icons/Documents"
 import { EnvelopeIcon } from "@sanity/icons/Envelope"
 import { HomeIcon } from "@sanity/icons/Home"
+import { TextIcon } from "@sanity/icons/Text"
 import type { StructureResolver } from "sanity/structure"
 
+import { SYSTEM_COPY_PAGES } from "../app/business/cms/system-copy-pages"
 import { HOMEPAGE_PAGE_ID } from "./schemas/documents/page"
 import {
   EMAIL_TEMPLATES_ID,
@@ -81,6 +83,28 @@ export const structure: StructureResolver = (S) =>
             .schemaType("rules")
             .documentId(RULES_ID)
             .title("Regras"),
+        ),
+      S.listItem()
+        .title("Sistema")
+        .id("sistema")
+        .icon(TextIcon)
+        .child(
+          S.list()
+            .title("Sistema")
+            .items(
+              SYSTEM_COPY_PAGES.map((page) =>
+                S.listItem()
+                  .title(page.title)
+                  .id(page.documentId)
+                  .icon(TextIcon)
+                  .child(
+                    S.document()
+                      .schemaType(page.documentId)
+                      .documentId(page.documentId)
+                      .title(page.title),
+                  ),
+              ),
+            ),
         ),
       S.divider(),
       S.documentTypeListItem("person").title("Pessoas"),
