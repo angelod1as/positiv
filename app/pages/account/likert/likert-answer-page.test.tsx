@@ -34,10 +34,10 @@ import { getUserContext } from "~/business/auth/auth.server"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { likertPageCopy } from "~/copy/account"
-import { likertSystemCopy } from "~/copy/system/likert"
+import { likertAnswerSystemCopy } from "~/copy/system/likert"
 import { logger } from "~/lib/logger/logger.server"
 import LikertAnswerPage, { loader } from "./likert-answer-page"
 
@@ -54,7 +54,7 @@ const currentProfile = { id: "profile-1", permissions: [] }
 const EVENT_ID = "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c"
 
 const systemCopy = {
-  copy: fallbackSystemCopy(likertSystemCopyPage),
+  copy: fallbackSystemCopy(likertAnswerSystemCopyPage),
   live: null,
 }
 
@@ -265,7 +265,7 @@ describe("LikertAnswerPage", () => {
     renderPage({ statements, profileId: "profile-1", eventId: EVENT_ID })
 
     expect(
-      await screen.findByText(likertSystemCopy.beforeApplying),
+      await screen.findByText(likertAnswerSystemCopy.beforeApplying),
     ).toBeVisible()
   })
 
@@ -273,7 +273,7 @@ describe("LikertAnswerPage", () => {
     renderPage()
 
     await screen.findByRole("heading", { name: "Sinto ciúme e tudo bem." })
-    expect(screen.queryByText(likertSystemCopy.beforeApplying)).toBeNull()
+    expect(screen.queryByText(likertAnswerSystemCopy.beforeApplying)).toBeNull()
   })
 
   it("returns to the application once the answers are sent", async () => {

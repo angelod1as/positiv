@@ -1,6 +1,9 @@
 // Relative imports, not the ~ alias: the Studio package imports this module to
-// generate its "Sistema" documents, and its build cannot resolve ~.
-import { likertSystemCopy } from "../../copy/system/likert"
+// generate its system copy documents, and its build cannot resolve ~.
+import {
+  likertAnswerSystemCopy,
+  likertHistorySystemCopy,
+} from "../../copy/system/likert"
 import paths from "../../lib/paths"
 
 export type SystemCopyFormat = "plain" | "rich"
@@ -23,6 +26,14 @@ export type SystemCopyPage<Key extends string = string> = {
   readonly fields: Readonly<Record<Key, SystemCopyField>>
 }
 
+// An area groups the pages of one part of the site under "Sistema" in the
+// Studio, one document per page.
+export type SystemCopyArea = {
+  readonly id: string
+  readonly title: string
+  readonly pages: readonly SystemCopyPage[]
+}
+
 const plain = (title: string, description: string): SystemCopyField => ({
   title,
   description,
@@ -30,14 +41,14 @@ const plain = (title: string, description: string): SystemCopyField => ({
   variables: [],
 })
 
-export const likertSystemCopyPage = {
-  documentId: "systemCopyLikert",
-  title: "Escala de Likert",
-  slug: "likert",
+export const likertAnswerSystemCopyPage = {
+  documentId: "systemCopyLikertAnswer",
+  title: "Responder",
+  slug: "likert-responder",
   screens: [
     { title: "Tela de responder", path: paths.preview.LIKERT_ANSWER_PREVIEW },
   ],
-  fallback: likertSystemCopy,
+  fallback: likertAnswerSystemCopy,
   fields: {
     answerIntro: plain(
       "Texto antes das perguntas",
@@ -47,6 +58,24 @@ export const likertSystemCopyPage = {
       "Aviso antes da inscrição",
       "Aparece na tela de responder quando a pessoa chega pela inscrição de um evento.",
     ),
+    unavailable: plain(
+      "Escala indisponível",
+      "Aparece quando a escala não está publicada ou não pôde ser lida.",
+    ),
+    scaleChanged: plain(
+      "Escala mudou",
+      "Aparece ao enviar, quando as afirmações mudaram enquanto a pessoa respondia.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof likertAnswerSystemCopy>
+
+export const likertHistorySystemCopyPage = {
+  documentId: "systemCopyLikertHistory",
+  title: "Histórico",
+  slug: "likert-historico",
+  screens: [],
+  fallback: likertHistorySystemCopy,
+  fields: {
     sent: plain(
       "Confirmação de envio",
       "Aparece no histórico logo depois que a pessoa envia as respostas.",
@@ -59,17 +88,16 @@ export const likertSystemCopyPage = {
       "Histórico vazio",
       "Aparece no histórico quando a pessoa ainda não respondeu a escala.",
     ),
-    unavailable: plain(
-      "Escala indisponível",
-      "Aparece quando a escala não está publicada ou não pôde ser lida.",
-    ),
-    scaleChanged: plain(
-      "Escala mudou",
-      "Aparece ao enviar, quando as afirmações mudaram enquanto a pessoa respondia.",
-    ),
   },
-} as const satisfies SystemCopyPage<keyof typeof likertSystemCopy>
+} as const satisfies SystemCopyPage<keyof typeof likertHistorySystemCopy>
 
-export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
-  likertSystemCopyPage,
+export const SYSTEM_COPY_AREAS: readonly SystemCopyArea[] = [
+  {
+    id: "likert",
+    title: "Escala de Likert",
+    pages: [likertAnswerSystemCopyPage, likertHistorySystemCopyPage],
+  },
 ]
+
+export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] =
+  SYSTEM_COPY_AREAS.flatMap((area) => area.pages)

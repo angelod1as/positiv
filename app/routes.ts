@@ -20,7 +20,7 @@ export default [
   layout("pages/preview/layout.tsx", [
     route("/previa/textos/:slug", "pages/preview/system-copy-preview-page.tsx"),
     route(
-      "/previa/textos/likert/responder",
+      "/previa/textos/likert-responder/tela",
       "pages/preview/likert-answer-preview-page.tsx",
     ),
   ]),

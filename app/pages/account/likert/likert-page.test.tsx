@@ -22,9 +22,9 @@ import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertHistorySystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
-import { likertSystemCopy } from "~/copy/system/likert"
+import { likertHistorySystemCopy } from "~/copy/system/likert"
 import LikertPage, { loader } from "./likert-page"
 
 type PageProps = Parameters<typeof LikertPage>[0]
@@ -39,7 +39,7 @@ const runLoader = () =>
   } as unknown as LoaderArgs)
 
 const systemCopy = {
-  copy: fallbackSystemCopy(likertSystemCopyPage),
+  copy: fallbackSystemCopy(likertHistorySystemCopyPage),
   live: null,
 }
 
@@ -80,7 +80,7 @@ describe("LikertPage loader", () => {
       systemCopy,
     })
     expect(loadSystemCopy).toHaveBeenCalledWith(
-      likertSystemCopyPage,
+      likertHistorySystemCopyPage,
       expect.any(Request),
     )
     expect(listLikertSubmissions).toHaveBeenCalledWith(
@@ -123,7 +123,7 @@ describe("LikertPage", () => {
       { likertSent: true },
     )
 
-    expect(screen.getByRole("status")).toHaveTextContent(likertSystemCopy.sent)
+    expect(screen.getByRole("status")).toHaveTextContent(likertHistorySystemCopy.sent)
   })
 
   it("confirms nothing when nobody just sent answers", () => {
@@ -131,7 +131,7 @@ describe("LikertPage", () => {
       submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }],
     })
 
-    expect(screen.queryByText(likertSystemCopy.sent)).toBeNull()
+    expect(screen.queryByText(likertHistorySystemCopy.sent)).toBeNull()
   })
 
   it("invites someone who never answered to answer", () => {

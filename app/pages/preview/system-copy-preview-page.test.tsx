@@ -12,7 +12,7 @@ vi.mock("~/business/cms/system-copy.server", () => ({
 
 import { isDraftModeEnabled } from "~/business/cms/draft-mode.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import SystemCopyPreviewPage, { loader } from "./system-copy-preview-page"
 
@@ -21,7 +21,7 @@ type LoaderArgs = Parameters<typeof loader>[0]
 
 const systemCopy = {
   copy: {
-    ...fallbackSystemCopy(likertSystemCopyPage),
+    ...fallbackSystemCopy(likertAnswerSystemCopyPage),
     answerIntro: { format: "plain" as const, text: "Rascunho da introdução." },
   },
   live: null,
@@ -41,9 +41,12 @@ beforeEach(() => {
 
 describe("SystemCopyPreviewPage loader", () => {
   it("hands the page's texts in draft mode", async () => {
-    expect(await runLoader("likert")).toEqual({ slug: "likert", systemCopy })
+    expect(await runLoader("likert-responder")).toEqual({
+      slug: "likert-responder",
+      systemCopy,
+    })
     expect(loadSystemCopy).toHaveBeenCalledWith(
-      likertSystemCopyPage,
+      likertAnswerSystemCopyPage,
       expect.any(Request),
     )
   })
@@ -51,7 +54,7 @@ describe("SystemCopyPreviewPage loader", () => {
   it("does not exist outside the Studio's draft mode", async () => {
     vi.mocked(isDraftModeEnabled).mockResolvedValue(false)
 
-    await expect(runLoader("likert")).rejects.toMatchObject({ status: 404 })
+    await expect(runLoader("likert-responder")).rejects.toMatchObject({ status: 404 })
     expect(loadSystemCopy).not.toHaveBeenCalled()
   })
 
@@ -65,23 +68,23 @@ describe("SystemCopyPreviewPage", () => {
     render(
       <MemoryRouter>
         <SystemCopyPreviewPage
-          {...({ loaderData: { slug: "likert", systemCopy } } as unknown as PageProps)}
+          {...({ loaderData: { slug: "likert-responder", systemCopy } } as unknown as PageProps)}
         />
       </MemoryRouter>,
     )
 
     expect(
-      screen.getByRole("heading", { name: "Prévia de textos: Escala de Likert" }),
+      screen.getByRole("heading", { name: "Prévia de textos: Responder" }),
     ).toBeVisible()
-    for (const field of Object.values(likertSystemCopyPage.fields)) {
+    for (const field of Object.values(likertAnswerSystemCopyPage.fields)) {
       expect(screen.getByRole("heading", { name: field.title })).toBeVisible()
     }
     expect(screen.getByText("Rascunho da introdução.")).toBeVisible()
     expect(
-      screen.getByText(likertSystemCopyPage.fallback.historyIntro),
+      screen.getByText(likertAnswerSystemCopyPage.fallback.scaleChanged),
     ).toBeVisible()
     expect(
       screen.getByRole("link", { name: "Ver: Tela de responder" }),
-    ).toHaveAttribute("href", "/previa/textos/likert/responder")
+    ).toHaveAttribute("href", "/previa/textos/likert-responder/tela")
   })
 })

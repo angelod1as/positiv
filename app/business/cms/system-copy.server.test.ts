@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { fallbackSystemCopy, systemCopyQuery } from "./system-copy"
-import { likertSystemCopyPage } from "./system-copy-pages"
+import { likertAnswerSystemCopyPage } from "./system-copy-pages"
 import {
   loadPublishedSystemCopy,
   loadSystemCopy,
@@ -24,7 +24,7 @@ import { logger } from "~/lib/logger/logger.server"
 import { isDraftModeEnabled } from "./draft-mode.server"
 import { loadDraftQuery } from "./live-loader.server"
 
-const page = likertSystemCopyPage
+const page = likertAnswerSystemCopyPage
 const fallback = fallbackSystemCopy(page)
 const published = {
   ...fallback,
@@ -45,14 +45,14 @@ describe("readSystemCopy", () => {
     const fetch = vi.fn().mockResolvedValue({
       ...page.fallback,
       answerIntro: "As perguntas estão em ordem aleatória.",
-      empty: "",
+      unavailable: "",
     })
 
     const copy = await readSystemCopy(page, { fetch })
 
     expect(fetch).toHaveBeenCalledWith(systemCopyQuery(page))
     expect(copy.answerIntro).toEqual(published.answerIntro)
-    expect(copy.empty).toEqual(fallback.empty)
+    expect(copy.unavailable).toEqual(fallback.unavailable)
     expect(logger.warn).toHaveBeenCalledTimes(1)
   })
 })

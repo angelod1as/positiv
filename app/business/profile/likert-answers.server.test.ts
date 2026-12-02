@@ -7,7 +7,7 @@ import {
 import { PERMISSIONS } from "~/business/auth/permissions"
 import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
 import {
   canSeeLikert,
   mustAnswerLikertBeforeApplying,
@@ -28,7 +28,7 @@ vi.mock("~/business/cms/system-copy.server", () => ({
 }))
 
 const systemCopy = {
-  ...fallbackSystemCopy(likertSystemCopyPage),
+  ...fallbackSystemCopy(likertAnswerSystemCopyPage),
   unavailable: { format: "plain" as const, text: "Fora do ar, editado no Studio." },
   scaleChanged: { format: "plain" as const, text: "Mudou, editado no Studio." },
 }

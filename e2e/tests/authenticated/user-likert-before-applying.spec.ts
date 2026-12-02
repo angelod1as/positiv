@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { likertSystemCopy } from '../../../app/copy/system/likert'
+import { likertAnswerSystemCopy } from '../../../app/copy/system/likert'
 import { performUILogin } from '../../fixtures/auth'
 import { EventApplicationPage } from '../../pages/EventApplicationPage'
 import { LikertAnswerPage } from '../../pages/LikertAnswerPage'
@@ -37,7 +37,7 @@ test.describe('WEB-67: the Likert scale comes before the first application', () 
       await page.goto(`/dashboard/${event.id}/regras`)
 
       await expect(page).toHaveURL(`/conta/escala/responder?evento=${event.id}`)
-      await expect(page.getByText(likertSystemCopy.beforeApplying)).toBeVisible()
+      await expect(page.getByText(likertAnswerSystemCopy.beforeApplying)).toBeVisible()
       await expect(likert.statement()).toBeVisible()
       await likert.waitForHydration()
 

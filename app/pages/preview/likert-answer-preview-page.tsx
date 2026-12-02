@@ -1,6 +1,9 @@
 import { useNavigate } from "react-router"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import {
+  likertAnswerSystemCopyPage,
+  likertHistorySystemCopyPage,
+} from "~/business/cms/system-copy-pages"
 import { assertSystemCopyPreview } from "~/business/cms/system-copy-preview.server"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
@@ -31,7 +34,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const [scale, systemCopy] = await Promise.all([
     likertScaleCache.get().catch(() => null),
-    loadSystemCopy(likertSystemCopyPage, request),
+    loadSystemCopy(likertAnswerSystemCopyPage, request),
   ])
 
   return { statements: scale?.statements ?? null, systemCopy }
@@ -42,7 +45,7 @@ const commitNothing = async (): Promise<CommitResult> => ({ ok: true })
 const LikertAnswerPreviewPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
   const { copy: text, live } = useSystemCopy(
-    likertSystemCopyPage,
+    likertAnswerSystemCopyPage,
     loaderData.systemCopy,
   )
 
@@ -58,7 +61,9 @@ const LikertAnswerPreviewPage = ({ loaderData }: Route.ComponentProps) => {
         eventId={null}
         text={text}
         commit={commitNothing}
-        onSent={() => void navigate(SYSTEM_COPY_PREVIEW(likertSystemCopyPage.slug))}
+        onSent={() =>
+          void navigate(SYSTEM_COPY_PREVIEW(likertHistorySystemCopyPage.slug))
+        }
       />
     </>
   )

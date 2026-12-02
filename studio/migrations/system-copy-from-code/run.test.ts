@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 
 import {
-  likertSystemCopyPage,
+  likertAnswerSystemCopyPage,
+  likertHistorySystemCopyPage,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
 import { validateDocumentOf } from "../../test/validate"
@@ -30,7 +31,8 @@ describe("run", () => {
 
     expect(result.dryRun).toBe(true)
     expect(result.documents.map((document) => document._id)).toEqual([
-      "systemCopyLikert",
+      "systemCopyLikertAnswer",
+      "systemCopyLikertHistory",
     ])
     expect(store.createIfNotExists).not.toHaveBeenCalled()
   })
@@ -43,19 +45,22 @@ describe("run", () => {
 
     expect(connect).toHaveBeenCalledWith("production")
     expect(store.createIfNotExists).toHaveBeenCalledWith(
-      systemCopyDocument(likertSystemCopyPage),
+      systemCopyDocument(likertAnswerSystemCopyPage),
+    )
+    expect(store.createIfNotExists).toHaveBeenCalledWith(
+      systemCopyDocument(likertHistorySystemCopyPage),
     )
   })
 })
 
 describe("systemCopyDocument", () => {
   it("copies the texts in code into a document the Studio accepts", async () => {
-    const document = systemCopyDocument(likertSystemCopyPage)
+    const document = systemCopyDocument(likertHistorySystemCopyPage)
 
     expect(document).toEqual({
-      _id: "systemCopyLikert",
-      _type: "systemCopyLikert",
-      ...likertSystemCopyPage.fallback,
+      _id: "systemCopyLikertHistory",
+      _type: "systemCopyLikertHistory",
+      ...likertHistorySystemCopyPage.fallback,
     })
     const { _id, _type, ...fields } = document
     expect(_id).toBe(_type)

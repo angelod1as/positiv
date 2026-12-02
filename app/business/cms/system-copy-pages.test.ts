@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { SYSTEM_COPY_PAGES } from "./system-copy-pages"
+import { SYSTEM_COPY_AREAS, SYSTEM_COPY_PAGES } from "./system-copy-pages"
 
 describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
   "the %s system copy",
@@ -53,5 +53,26 @@ describe("the system copy pages", () => {
     expect(new Set(ids).size).toBe(ids.length)
     expect(new Set(slugs).size).toBe(slugs.length)
     ids.forEach((id) => expect(id).toMatch(/^systemCopy[A-Z]\w*$/))
+  })
+})
+
+describe("the system copy areas", () => {
+  it("put every page in exactly one area", () => {
+    const grouped = SYSTEM_COPY_AREAS.flatMap((area) => area.pages)
+
+    expect(grouped).toEqual([...SYSTEM_COPY_PAGES])
+    expect(new Set(grouped).size).toBe(grouped.length)
+  })
+
+  it("give the Escala de Likert one document for each of its pages", () => {
+    const likert = SYSTEM_COPY_AREAS.find((area) => area.id === "likert")
+
+    expect(likert?.title).toBe("Escala de Likert")
+    expect(
+      likert?.pages.map((page) => ({ id: page.documentId, title: page.title })),
+    ).toEqual([
+      { id: "systemCopyLikertAnswer", title: "Responder" },
+      { id: "systemCopyLikertHistory", title: "Histórico" },
+    ])
   })
 })

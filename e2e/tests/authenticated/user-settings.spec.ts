@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { emailConsentCopy, emailsPageCopy } from '../../../app/copy/emails'
-import { likertSystemCopy } from '../../../app/copy/system/likert'
+import { likertHistorySystemCopy } from '../../../app/copy/system/likert'
 import { agreeToTermsCopy } from '../../../app/copy/dashboard'
 import { headerCopy } from '../../../app/copy/layout'
 import { LikertAnswerPage } from '../../pages/LikertAnswerPage'
@@ -334,7 +334,7 @@ test.describe('POS-192: User Settings and Profile Management', () => {
         await expect(likert.confirmButtons()).toHaveCount(2)
         await likert.confirmButtons().first().click()
         await expect(page).toHaveURL('/conta/escala')
-        await expect(page.getByText(likertSystemCopy.sent)).toBeVisible()
+        await expect(page.getByText(likertHistorySystemCopy.sent)).toBeVisible()
       })
 
       await test.step('the history gains the submission, holding the answers given', async () => {

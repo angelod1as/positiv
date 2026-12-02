@@ -8,7 +8,7 @@ import {
   isLikertRequired,
 } from "~/business/settings/app-settings.server"
 import { systemCopyText } from "~/business/cms/system-copy"
-import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { buildLikertSubmission } from "./build-likert-submission"
 import {
@@ -54,7 +54,7 @@ export async function submitLikertAnswers({
   const refuse = async (
     key: "unavailable" | "scaleChanged",
   ): Promise<CommitResult> => {
-    const copy = await loadPublishedSystemCopy(likertSystemCopyPage)
+    const copy = await loadPublishedSystemCopy(likertAnswerSystemCopyPage)
     return { ok: false, errors: [], message: systemCopyText(copy[key]) }
   }
 

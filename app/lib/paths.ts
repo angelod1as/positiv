@@ -18,7 +18,7 @@ const EMAILS_COMMIT = "/api/emails"
 
 // PREVIEW — only in the Studio's Presentation tool, in draft mode
 const SYSTEM_COPY_PREVIEW = (slug: string) => `/previa/textos/${slug}`
-const LIKERT_ANSWER_PREVIEW = `${SYSTEM_COPY_PREVIEW("likert")}/responder`
+const LIKERT_ANSWER_PREVIEW = `${SYSTEM_COPY_PREVIEW("likert-responder")}/tela`
 
 ////////
 // PRIVATE

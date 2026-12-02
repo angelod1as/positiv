@@ -28,18 +28,20 @@ const locations = (
   }
 ).locations
 
-const systemCopyLikert = (
+const systemCopyLocations = (
   resolve as unknown as {
-    locations: Record<string, { resolve?: unknown; locations?: Location[] }>
+    locations: Record<string, { locations: Location[] }>
   }
-).locations.systemCopyLikert as { locations: Location[] }
+).locations
 
 describe("Presentation main documents", () => {
   it("maps the text preview of a page to its system copy document", () => {
-    const result = mainDocuments[0].resolve({ path: "/previa/textos/likert" })
+    const result = mainDocuments[0].resolve({
+      path: "/previa/textos/likert-responder",
+    })
 
     expect(result.filter).toBe("_id == $id")
-    expect(result.params).toEqual({ id: "systemCopyLikert" })
+    expect(result.params).toEqual({ id: "systemCopyLikertAnswer" })
   })
 
   it("maps a previewed path back to the Page at that address", () => {
@@ -78,10 +80,19 @@ describe("Presentation locations", () => {
 })
 
 describe("Presentation locations for system copy", () => {
-  it("shows the Escala de Likert texts in the text preview and on the real answer screen", () => {
-    expect(systemCopyLikert.locations).toEqual([
-      { title: "Prévia de textos", href: "/previa/textos/likert" },
-      { title: "Tela de responder", href: "/previa/textos/likert/responder" },
+  it("shows the answer texts in the text preview and on the real answer screen", () => {
+    expect(systemCopyLocations.systemCopyLikertAnswer.locations).toEqual([
+      { title: "Prévia de textos", href: "/previa/textos/likert-responder" },
+      {
+        title: "Tela de responder",
+        href: "/previa/textos/likert-responder/tela",
+      },
+    ])
+  })
+
+  it("shows the history texts in their own text preview", () => {
+    expect(systemCopyLocations.systemCopyLikertHistory.locations).toEqual([
+      { title: "Prévia de textos", href: "/previa/textos/likert-historico" },
     ])
   })
 })
