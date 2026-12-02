@@ -1,7 +1,6 @@
 // Relative imports, not the ~ alias: the Studio package imports this module to
 // generate its "Sistema" documents, and its build cannot resolve ~.
 import { likertSystemCopy } from "../../copy/system/likert"
-import paths from "../../lib/paths"
 
 export type SystemCopyFormat = "plain" | "rich"
 
@@ -12,13 +11,9 @@ export type SystemCopyField = {
   readonly variables: readonly string[]
 }
 
-export type SystemCopyScreen = { readonly title: string; readonly path: string }
-
 export type SystemCopyPage<Key extends string = string> = {
   readonly documentId: `systemCopy${string}`
   readonly title: string
-  readonly slug: string
-  readonly screens: readonly SystemCopyScreen[]
   readonly fallback: Readonly<Record<Key, string>>
   readonly fields: Readonly<Record<Key, SystemCopyField>>
 }
@@ -33,10 +28,6 @@ const plain = (title: string, description: string): SystemCopyField => ({
 export const likertSystemCopyPage = {
   documentId: "systemCopyLikert",
   title: "Escala de Likert",
-  slug: "likert",
-  screens: [
-    { title: "Tela de responder", path: paths.preview.LIKERT_ANSWER_PREVIEW },
-  ],
   fallback: likertSystemCopy,
   fields: {
     answerIntro: plain(

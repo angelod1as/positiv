@@ -46,12 +46,10 @@ describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
 )
 
 describe("the system copy pages", () => {
-  it("give every page its own document and preview address", () => {
+  it("give every page its own document", () => {
     const ids = SYSTEM_COPY_PAGES.map((page) => page.documentId)
-    const slugs = SYSTEM_COPY_PAGES.map((page) => page.slug)
 
     expect(new Set(ids).size).toBe(ids.length)
-    expect(new Set(slugs).size).toBe(slugs.length)
     ids.forEach((id) => expect(id).toMatch(/^systemCopy[A-Z]\w*$/))
   })
 })

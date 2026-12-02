@@ -28,20 +28,7 @@ const locations = (
   }
 ).locations
 
-const systemCopyLikert = (
-  resolve as unknown as {
-    locations: Record<string, { resolve?: unknown; locations?: Location[] }>
-  }
-).locations.systemCopyLikert as { locations: Location[] }
-
 describe("Presentation main documents", () => {
-  it("maps the text preview of a page to its system copy document", () => {
-    const result = mainDocuments[0].resolve({ path: "/previa/textos/likert" })
-
-    expect(result.filter).toBe("_id == $id")
-    expect(result.params).toEqual({ id: "systemCopyLikert" })
-  })
-
   it("maps a previewed path back to the Page at that address", () => {
     const result = mainDocuments.at(-1)!.resolve({ path: "/sobre/equipe" })
 
@@ -73,15 +60,6 @@ describe("Presentation locations", () => {
     expect(locations.siteSettings.message).toContain("todas as páginas")
     expect(locations.siteSettings.locations).toEqual([
       { title: "Página inicial", href: "/" },
-    ])
-  })
-})
-
-describe("Presentation locations for system copy", () => {
-  it("shows the Escala de Likert texts in the text preview and on the real answer screen", () => {
-    expect(systemCopyLikert.locations).toEqual([
-      { title: "Prévia de textos", href: "/previa/textos/likert" },
-      { title: "Tela de responder", href: "/previa/textos/likert/responder" },
     ])
   })
 })

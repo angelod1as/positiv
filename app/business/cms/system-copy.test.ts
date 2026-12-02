@@ -13,8 +13,6 @@ import type { SystemCopyPage } from "./system-copy-pages"
 const page = {
   documentId: "systemCopyExample",
   title: "Exemplo",
-  slug: "exemplo",
-  screens: [],
   fallback: {
     intro: "Olá, {{nome}}.",
     notice: "Leia **com calma**.",

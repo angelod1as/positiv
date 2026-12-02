@@ -57,8 +57,6 @@ describe("the Escala de Likert system copy document", () => {
     const type = systemCopyType({
       documentId: "systemCopyExample",
       title: "Exemplo",
-      slug: "exemplo",
-      screens: [],
       fallback: { intro: "Oi", notice: "**Oi**" },
       fields: {
         intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },
@@ -74,8 +72,6 @@ describe("the Escala de Likert system copy document", () => {
     const type = systemCopyType({
       documentId: "systemCopyExample",
       title: "Exemplo",
-      slug: "exemplo",
-      screens: [],
       fallback: { intro: "Oi", greeting: "Oi, {{nome}}" },
       fields: {
         intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest"
 // is not a uuid column.
 const APP = join(process.cwd(), "app")
 
-const NOT_A_UUID = new Set(["token", "slug"])
+const NOT_A_UUID = new Set(["token"])
 
 const ROUTE = /route\(\s*"([^"]+)",\s*"([^"]+)"/g
 const PARAM = /:(\w+)/g
