@@ -4,6 +4,10 @@
 - Date: 2026-12-01
 - Tags: architecture, cms, copy, reliability
 
+> **Amended (WEB-104).** The "one document per page" and "previewed in
+> Presentation" points are replaced by
+> [System copy is grouped by section, without a preview](./20261202-system-copy-is-grouped-by-section-without-a-preview.md).
+
 ## Context
 
 Every sentence the Platform shows a participant — the intro before the Likert

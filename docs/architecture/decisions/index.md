@@ -79,6 +79,7 @@ ADRs are immutable once accepted - only their status can change (deprecated or s
 | [2026-10-18](./20261018-email-copy-lives-in-sanity.md) | Email copy lives in Sanity, rendered through the shared placeholder renderer | Accepted |
 | [2026-10-18](./20261018-transactional-email-copy-falls-back-to-code.md) | Transactional email copy falls back to code when Sanity is down | Accepted |
 | [2026-12-01](./20261201-system-copy-lives-in-sanity-with-a-code-fallback.md) | System copy lives in Sanity, with a code fallback | Accepted |
+| [2026-12-02](./20261202-system-copy-is-grouped-by-section-without-a-preview.md) | System copy is grouped by section, without a preview | Accepted |
 
 ### Testing
 
