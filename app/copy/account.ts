@@ -58,15 +58,7 @@ export const accountCopy = {
 
 export const likertPageCopy = {
   title: "Escala de Likert",
-  answerIntro:
-    "Uma afirmação por vez: escolha o quanto você concorda com cada uma. O comentário é opcional. Se sair no meio, o que você já respondeu fica guardado neste navegador até você enviar.",
   sending: "Enviando...",
-  sent: "Suas respostas foram enviadas.",
-  beforeApplying:
-    "Antes de se inscrever, responda a escala. Basta uma vez: quando terminar, você volta direto para a sua inscrição.",
-  historyIntro:
-    "A equipe da Positiv lê suas respostas. Cada envio fica guardado com as afirmações como estavam quando você respondeu, e você pode responder de novo quando quiser.",
-  empty: "Você ainda não respondeu a escala.",
   answer: "Responder",
   answerAgain: "Responder de novo",
   historyTitle: "Seus envios",
@@ -74,10 +66,6 @@ export const likertPageCopy = {
   submissionTitle: (date: string) => `Respostas de ${date}`,
   commentLabel: "Seu comentário",
   backToHistory: "Voltar para o histórico",
-  unavailable:
-    "A escala não está disponível agora. Tente de novo mais tarde.",
-  scaleChanged:
-    "A escala mudou enquanto você respondia. Recarregue a página para responder à versão atual.",
 } as const
 
 export const basicDataValidation = {

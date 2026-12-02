@@ -17,6 +17,14 @@ vi.mock("~/business/cms/likert-scale-cache.server", () => ({
   likertScaleCache: { get: vi.fn() },
 }))
 
+vi.mock("~/lib/logger/logger.server", () => ({
+  logger: { error: vi.fn() },
+}))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>()
   return { ...actual, useNavigate: () => navigate }
@@ -25,7 +33,12 @@ vi.mock("react-router", async (importOriginal) => {
 import { getUserContext } from "~/business/auth/auth.server"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { likertPageCopy } from "~/copy/account"
+import { likertSystemCopy } from "~/copy/system/likert"
+import { logger } from "~/lib/logger/logger.server"
 import LikertAnswerPage, { loader } from "./likert-answer-page"
 
 type PageProps = Parameters<typeof LikertAnswerPage>[0]
@@ -40,6 +53,11 @@ const currentProfile = { id: "profile-1", permissions: [] }
 
 const EVENT_ID = "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c"
 
+const systemCopy = {
+  copy: fallbackSystemCopy(likertSystemCopyPage),
+  live: null,
+}
+
 const runLoader = (search = "") =>
   loader({
     request: new Request(`http://localhost/conta/escala/responder${search}`),
@@ -47,7 +65,8 @@ const runLoader = (search = "") =>
   } as unknown as LoaderArgs)
 
 const renderPage = (
-  loaderData: PageProps["loaderData"] = {
+  loaderData: Omit<PageProps["loaderData"], "systemCopy"> &
+    Partial<Pick<PageProps["loaderData"], "systemCopy">> = {
     statements,
     profileId: "profile-1",
     eventId: null,
@@ -55,7 +74,9 @@ const renderPage = (
 ) =>
   render(
     <MemoryRouter initialEntries={["/conta/escala/responder"]}>
-      <LikertAnswerPage {...({ loaderData } as PageProps)} />
+      <LikertAnswerPage
+        {...({ loaderData: { systemCopy, ...loaderData } } as PageProps)}
+      />
     </MemoryRouter>,
   )
 
@@ -85,6 +106,7 @@ describe("LikertAnswerPage loader", () => {
     vi.mocked(getUserContext).mockResolvedValue({
       currentProfile,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("hands the page the published statements and whose run it is", async () => {
@@ -95,6 +117,7 @@ describe("LikertAnswerPage loader", () => {
       statements,
       profileId: "profile-1",
       eventId: null,
+      systemCopy,
     })
   })
 
@@ -106,6 +129,7 @@ describe("LikertAnswerPage loader", () => {
       statements,
       profileId: "profile-1",
       eventId: EVENT_ID,
+      systemCopy,
     })
   })
 
@@ -126,7 +150,24 @@ describe("LikertAnswerPage loader", () => {
       statements: null,
       profileId: "profile-1",
       eventId: null,
+      systemCopy,
     })
+  })
+
+  it("hands no statements, rather than failing, when Sanity is down", async () => {
+    vi.mocked(canSeeLikert).mockResolvedValue(true)
+    vi.mocked(likertScaleCache.get).mockRejectedValue(new Error("fetch failed"))
+
+    expect(await runLoader()).toEqual({
+      statements: null,
+      profileId: "profile-1",
+      eventId: null,
+      systemCopy,
+    })
+    expect(logger.error).toHaveBeenCalledWith(
+      "Could not load the Likert scale",
+      { error: "fetch failed" },
+    )
   })
 
   it("sends someone who may not see the scale back to the account", async () => {
@@ -224,7 +265,7 @@ describe("LikertAnswerPage", () => {
     renderPage({ statements, profileId: "profile-1", eventId: EVENT_ID })
 
     expect(
-      await screen.findByText(likertPageCopy.beforeApplying),
+      await screen.findByText(likertSystemCopy.beforeApplying),
     ).toBeVisible()
   })
 
@@ -232,7 +273,7 @@ describe("LikertAnswerPage", () => {
     renderPage()
 
     await screen.findByRole("heading", { name: "Sinto ciúme e tudo bem." })
-    expect(screen.queryByText(likertPageCopy.beforeApplying)).toBeNull()
+    expect(screen.queryByText(likertSystemCopy.beforeApplying)).toBeNull()
   })
 
   it("returns to the application once the answers are sent", async () => {
@@ -485,6 +526,7 @@ describe("LikertAnswerPage", () => {
             loaderData: {
               statements: three.map((statement) => ({ ...statement })),
               profileId: "profile-1",
+              systemCopy,
             },
           } as PageProps)}
         />
@@ -567,6 +609,28 @@ describe("LikertAnswerPage", () => {
       name: "Use o teclado para preencher",
     })
     expect(link).toHaveClass("hidden", "pointer-fine:inline")
+  })
+
+  it("shows the texts published in the Studio", async () => {
+    renderPage({
+      statements,
+      profileId: "profile-1",
+      eventId: null,
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          answerIntro: {
+            format: "plain",
+            text: "As perguntas estão em ordem aleatória.",
+          },
+        },
+        live: null,
+      },
+    })
+
+    expect(
+      await screen.findByText("As perguntas estão em ordem aleatória."),
+    ).toBeVisible()
   })
 
   it("says the scale is unavailable when nothing is published", () => {

@@ -7,6 +7,7 @@ import { paymentMessages } from "./documents/payment-messages"
 import { person } from "./documents/person"
 import { rules } from "./documents/rules"
 import { siteSettings } from "./documents/site-settings"
+import { systemCopyTypes } from "./documents/system-copy"
 import { calloutText } from "./objects/callout-text"
 import { longRichText } from "./objects/long-rich-text"
 import { richText } from "./objects/rich-text"
@@ -62,4 +63,5 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   emailTemplates,
   likertScale,
   rules,
+  ...systemCopyTypes,
 ]

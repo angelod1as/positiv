@@ -14,10 +14,17 @@ vi.mock("~/business/profile/likert-submissions.server", () => ({
   listLikertSubmissions: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
-import { likertPageCopy } from "~/copy/account"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { likertSystemCopy } from "~/copy/system/likert"
 import LikertPage, { loader } from "./likert-page"
 
 type PageProps = Parameters<typeof LikertPage>[0]
@@ -31,10 +38,21 @@ const runLoader = () =>
     params: {},
   } as unknown as LoaderArgs)
 
-const renderPage = (loaderData: PageProps["loaderData"], state?: unknown) =>
+const systemCopy = {
+  copy: fallbackSystemCopy(likertSystemCopyPage),
+  live: null,
+}
+
+const renderPage = (
+  loaderData: Omit<PageProps["loaderData"], "systemCopy"> &
+    Partial<Pick<PageProps["loaderData"], "systemCopy">>,
+  state?: unknown,
+) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: "/conta/escala", state }]}>
-      <LikertPage {...({ loaderData } as PageProps)} />
+      <LikertPage
+        {...({ loaderData: { systemCopy, ...loaderData } } as PageProps)}
+      />
     </MemoryRouter>,
   )
 
@@ -44,6 +62,7 @@ describe("LikertPage loader", () => {
     vi.mocked(getUserContext).mockResolvedValue({
       currentProfile,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("lists the person's own submissions, newest first as stored", async () => {
@@ -58,7 +77,12 @@ describe("LikertPage loader", () => {
         { id: "b", submittedAt: "2026-11-18T17:00:00.000Z" },
         { id: "a", submittedAt: "2026-11-01T13:30:00.000Z" },
       ],
+      systemCopy,
     })
+    expect(loadSystemCopy).toHaveBeenCalledWith(
+      likertSystemCopyPage,
+      expect.any(Request),
+    )
     expect(listLikertSubmissions).toHaveBeenCalledWith(
       "profile-1",
       currentProfile,
@@ -76,13 +100,30 @@ describe("LikertPage loader", () => {
 })
 
 describe("LikertPage", () => {
+  it("shows the texts published in the Studio", () => {
+    renderPage({
+      submissions: [],
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          historyIntro: { format: "plain", text: "Lemos tudo com carinho." },
+          empty: { format: "plain", text: "Nada por aqui ainda." },
+        },
+        live: null,
+      },
+    })
+
+    expect(screen.getByText("Lemos tudo com carinho.")).toBeVisible()
+    expect(screen.getByText("Nada por aqui ainda.")).toBeVisible()
+  })
+
   it("confirms the answers just sent", () => {
     renderPage(
       { submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }] },
       { likertSent: true },
     )
 
-    expect(screen.getByRole("status")).toHaveTextContent(likertPageCopy.sent)
+    expect(screen.getByRole("status")).toHaveTextContent(likertSystemCopy.sent)
   })
 
   it("confirms nothing when nobody just sent answers", () => {
@@ -90,7 +131,7 @@ describe("LikertPage", () => {
       submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }],
     })
 
-    expect(screen.queryByText(likertPageCopy.sent)).toBeNull()
+    expect(screen.queryByText(likertSystemCopy.sent)).toBeNull()
   })
 
   it("invites someone who never answered to answer", () => {

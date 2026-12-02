@@ -7,7 +7,9 @@ import {
   isLikertEnabled,
   isLikertRequired,
 } from "~/business/settings/app-settings.server"
-import { likertPageCopy } from "~/copy/account"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { buildLikertSubmission } from "./build-likert-submission"
 import {
   hasAnsweredLikert,
@@ -49,21 +51,20 @@ export async function submitLikertAnswers({
   answers: Record<string, unknown>
   viewer: Viewer | null | undefined
 }): Promise<CommitResult> {
-  const unavailable: CommitResult = {
-    ok: false,
-    errors: [],
-    message: likertPageCopy.unavailable,
+  const refuse = async (
+    key: "unavailable" | "scaleChanged",
+  ): Promise<CommitResult> => {
+    const copy = await loadPublishedSystemCopy(likertSystemCopyPage)
+    return { ok: false, errors: [], message: systemCopyText(copy[key]) }
   }
 
-  if (!viewer || !(await canSeeLikert(viewer))) return unavailable
+  if (!viewer || !(await canSeeLikert(viewer))) return refuse("unavailable")
 
   const scale = await likertScaleCache.get()
-  if (!scale) return unavailable
+  if (!scale) return refuse("unavailable")
 
   const submission = buildLikertSubmission(scale, answers)
-  if (!submission) {
-    return { ok: false, errors: [], message: likertPageCopy.scaleChanged }
-  }
+  if (!submission) return refuse("scaleChanged")
 
   await saveLikertSubmission(viewer, submission)
   return { ok: true }

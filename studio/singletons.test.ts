@@ -47,6 +47,12 @@ describe("singletonActions", () => {
     ).toEqual(["publish", "discardChanges", "restore"])
   })
 
+  it("keeps the system copy of a page from being deleted, duplicated or unpublished", () => {
+    expect(
+      names(singletonActions(allActions, { schemaType: "systemCopyLikert" })),
+    ).toEqual(["publish", "discardChanges", "restore"])
+  })
+
   it("leaves every other document's actions alone", () => {
     expect(singletonActions(allActions, { schemaType: "person" })).toEqual(
       allActions,
@@ -70,6 +76,7 @@ describe("withoutSingletons", () => {
       { templateId: "paymentMessages" },
       { templateId: "likertScale" },
       { templateId: "rules" },
+      { templateId: "systemCopyLikert" },
       { templateId: "page" },
     ]
 

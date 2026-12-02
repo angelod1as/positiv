@@ -5,7 +5,9 @@ import {
   isLikertRequired,
 } from "~/business/settings/app-settings.server"
 import { PERMISSIONS } from "~/business/auth/permissions"
-import { likertPageCopy } from "~/copy/account"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import {
   canSeeLikert,
   mustAnswerLikertBeforeApplying,
@@ -20,6 +22,16 @@ import {
 vi.mock("~/business/cms/likert-scale-cache.server", () => ({
   likertScaleCache: { get: vi.fn() },
 }))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
+const systemCopy = {
+  ...fallbackSystemCopy(likertSystemCopyPage),
+  unavailable: { format: "plain" as const, text: "Fora do ar, editado no Studio." },
+  scaleChanged: { format: "plain" as const, text: "Mudou, editado no Studio." },
+}
 
 vi.mock("~/business/settings/app-settings.server", () => ({
   isLikertEnabled: vi.fn(),
@@ -154,6 +166,7 @@ describe("submitLikertAnswers", () => {
     vi.mocked(isLikertRequired).mockResolvedValue(false)
     vi.mocked(likertScaleCache.get).mockResolvedValue(scale)
     vi.mocked(saveLikertSubmission).mockResolvedValue({ id: "submission-1" })
+    vi.mocked(loadPublishedSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("saves the answers against the published scale, for the viewer", async () => {
@@ -186,7 +199,7 @@ describe("submitLikertAnswers", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: likertPageCopy.scaleChanged,
+      message: systemCopy.scaleChanged.text,
     })
     expect(saveLikertSubmission).not.toHaveBeenCalled()
   })
@@ -202,7 +215,7 @@ describe("submitLikertAnswers", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: likertPageCopy.unavailable,
+      message: systemCopy.unavailable.text,
     })
     expect(saveLikertSubmission).not.toHaveBeenCalled()
   })
@@ -218,7 +231,7 @@ describe("submitLikertAnswers", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: likertPageCopy.unavailable,
+      message: systemCopy.unavailable.text,
     })
     expect(saveLikertSubmission).not.toHaveBeenCalled()
   })
@@ -231,5 +244,15 @@ describe("submitLikertAnswers", () => {
 
     expect(result.ok).toBe(false)
     expect(saveLikertSubmission).not.toHaveBeenCalled()
+  })
+
+  it("saves answers without waiting on the page texts", async () => {
+    const result = await submitLikertAnswers({
+      answers: { ciume: { choice: "agree" } },
+      viewer: person,
+    })
+
+    expect(result).toEqual({ ok: true })
+    expect(loadPublishedSystemCopy).not.toHaveBeenCalled()
   })
 })

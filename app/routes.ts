@@ -16,6 +16,15 @@ const devOnly: RouteConfig =
 export default [
   ...devOnly,
 
+  // PREVIEW — the Studio's Presentation tool, in draft mode only
+  layout("pages/preview/layout.tsx", [
+    route("/previa/textos/:slug", "pages/preview/system-copy-preview-page.tsx"),
+    route(
+      "/previa/textos/likert/responder",
+      "pages/preview/likert-answer-preview-page.tsx",
+    ),
+  ]),
+
   // API ROUTES (internal endpoints)
   route("/api/process-campaigns", "pages/api/process-campaigns.ts"),
   route("/api/retry-newsletter-syncs", "pages/api/retry-newsletter-syncs.ts"),

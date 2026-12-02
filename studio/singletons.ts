@@ -1,5 +1,7 @@
 import type { DocumentActionComponent, TemplateItem } from "sanity"
 
+import { SYSTEM_COPY_PAGES } from "../app/business/cms/system-copy-pages"
+
 export const SITE_SETTINGS_ID = "siteSettings"
 
 export const PAYMENT_MESSAGES_ID = "paymentMessages"
@@ -16,6 +18,7 @@ const singletonTypes = [
   "emailTemplates",
   "likertScale",
   "rules",
+  ...SYSTEM_COPY_PAGES.map((page) => page.documentId),
 ]
 
 const actionsSingletonsKeep = ["publish", "discardChanges", "restore"]

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { loadDraftSnapshotQuery } from "./live-loader.server"
+import { loadDraftQuery, loadDraftSnapshotQuery } from "./live-loader.server"
 import { siteSnapshotQuery } from "./site-snapshot-query"
 
 const env = vi.hoisted<Record<string, unknown>>(() => ({}))
@@ -82,5 +82,24 @@ describe("loadDraftSnapshotQuery", () => {
     await expect(first).rejects.toThrow("over quota")
     await expect(second).rejects.toThrow("over quota")
     expect(loadQuery).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("loadDraftQuery", () => {
+  it("loads any query for live mode, with the publishable client config", async () => {
+    const loadQuery = fakeLoadQuery()
+
+    const result = await loadDraftQuery(`*[_id == "x"][0]`, loadQuery)
+
+    expect(loadQuery).toHaveBeenCalledWith(`*[_id == "x"][0]`, {})
+    expect(result.query).toBe(`*[_id == "x"][0]`)
+    expect(result.params).toEqual({})
+    expect(result.initial.data).toEqual({ query: `*[_id == "x"][0]`, params: {} })
+    expect(result.clientConfig).toEqual({
+      projectId: "8ojkallk",
+      dataset: "development",
+      apiVersion: expect.any(String),
+      studioUrl: "https://positiv.sanity.studio",
+    })
   })
 })

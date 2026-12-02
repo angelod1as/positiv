@@ -148,6 +148,29 @@ The rules quiz is not in Sanity: its questions and answers are
 `rulesQuestionsCopy` in `app/copy/events.ts`. A change to a rule that a
 question asks about needs the question changed there too.
 
+### Sistema (system copy)
+
+The **Sistema** section holds the sentences a participant reads on Platform
+pages, one singleton per page — so far **Escala de Likert**, at the fixed id
+`systemCopyLikert`. The fields are generated from
+`app/business/cms/system-copy-pages.ts`: each text in code becomes a field with
+its Portuguese title, plain text or rich text, and the `{{variables}}` it may
+use. Like the other singletons, only publish, discard changes and restore are
+kept.
+
+The site reads the published document with a 60-second cache and falls back to
+the code copy in `app/copy/system/`, field by field, when Sanity is down or a
+text is invalid. In the Presentation tool, opening a Sistema document shows its
+**Prévia de textos** (`/previa/textos/<page>`), every text under its title, and
+for the Likert page the real answer screen with a sample participant
+(`/previa/textos/likert/responder`), where nothing is saved. Both follow the
+draft live and exist only in draft mode.
+
+The documents were first created by the `system-copy-from-code` migration; see
+`migrations/README.md`. `refresh-dev` deletes from `development` whatever
+`production` lacks, so run the migration against `production` before relying on
+a refresh.
+
 ### Development mirrors production
 
 `development` is meant to look like production, so local development shows what
