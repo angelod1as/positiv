@@ -2,7 +2,7 @@ import { stegaClean } from "@sanity/client/stega"
 import type { z } from "zod"
 import { zod } from "~/lib/helpers/zod"
 import { type PortableText, portableTextSchema } from "./content.schema"
-import { unknownVariables } from "./placeholders"
+import { splitVariables, unknownVariables } from "./placeholders"
 import type { SystemCopyField, SystemCopyPage } from "./system-copy-pages"
 
 export type SystemText =
@@ -78,6 +78,9 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
     })
     .refine((blocks) => knownVariables(stegaClean(blockText(blocks)), field), {
       error: unknownVariableError,
+    })
+    .refine((blocks) => splitVariables(stegaClean(blocks)).length === 0, {
+      error: "has a {{variable}} split across formatted spans",
     })
     .transform((blocks) => ({ format: "blocks" as const, blocks }))
 }

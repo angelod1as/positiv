@@ -110,6 +110,34 @@ describe("resolveSystemCopy", () => {
     expect(problems[0]).toContain("intro")
   })
 
+  it("rejects a variable split across formatted spans, which could not be filled", () => {
+    const split = [
+      {
+        ...blocks("")[0],
+        children: [
+          { _type: "span" as const, _key: "s0", text: "Oi, {{no", marks: [] },
+          { _type: "span" as const, _key: "s1", text: "me}}", marks: ["strong"] },
+        ],
+      },
+    ]
+
+    const withNome = {
+      ...page,
+      fields: {
+        ...page.fields,
+        notice: { ...page.fields.notice, variables: ["nome"] },
+      },
+    }
+
+    expect(
+      resolveSystemCopy(withNome, { intro: "Oi", notice: blocks("{{nome}}") })
+        .copy.notice.format,
+    ).toBe("blocks")
+    expect(
+      resolveSystemCopy(withNome, { intro: "Oi", notice: split }).copy.notice,
+    ).toEqual(fallbackSystemCopy(withNome).notice)
+  })
+
   it("rejects a variable the field does not declare", () => {
     const { copy, problems } = resolveSystemCopy(page, {
       intro: "Oi, {{evento}}",

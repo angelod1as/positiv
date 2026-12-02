@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { renderTemplate, unknownVariables } from "./placeholders"
+import { renderTemplate, splitVariables, unknownVariables } from "./placeholders"
 
 const whitelist = ["nome", "evento", "link"] as const
 
@@ -67,5 +67,26 @@ describe("unknownVariables", () => {
 
   it("returns nothing for a template inside the whitelist", () => {
     expect(unknownVariables("{{nome}} {{ evento }}", whitelist)).toEqual([])
+  })
+})
+
+describe("splitVariables", () => {
+  const span = (text: string) => ({ text })
+
+  it("finds a {{variable}} whose braces sit in different spans", () => {
+    expect(
+      splitVariables([
+        { children: [span("Oi, {{no"), span("me}}!")] },
+      ]),
+    ).toEqual(["nome"])
+  })
+
+  it("accepts every variable written inside one span", () => {
+    expect(
+      splitVariables([
+        { children: [span("Oi, "), span("{{nome}}"), span("!")] },
+        { children: [span("{{evento}}")] },
+      ]),
+    ).toEqual([])
   })
 })

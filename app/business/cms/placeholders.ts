@@ -40,3 +40,26 @@ export function renderTemplate(
     return values[name]
   })
 }
+
+type SpanBlock = { readonly children?: readonly { readonly text?: string }[] }
+
+// A token whose braces sit in different spans — part of it bold, say — reads
+// fine once the spans are joined but cannot be filled span by span.
+export function splitVariables(blocks: readonly SpanBlock[]): string[] {
+  const split = new Set<string>()
+  for (const block of blocks) {
+    const spans = (block.children ?? []).map((span) => span.text ?? "")
+    let offset = 0
+    const inside = new Set<number>()
+    for (const text of spans) {
+      for (const match of text.matchAll(variablePattern)) {
+        inside.add(offset + match.index)
+      }
+      offset += text.length
+    }
+    for (const match of spans.join("").matchAll(variablePattern)) {
+      if (!inside.has(match.index)) split.add(match[1].trim())
+    }
+  }
+  return [...split]
+}

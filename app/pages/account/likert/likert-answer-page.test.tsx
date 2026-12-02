@@ -17,6 +17,10 @@ vi.mock("~/business/cms/likert-scale-cache.server", () => ({
   likertScaleCache: { get: vi.fn() },
 }))
 
+vi.mock("~/lib/logger/logger.server", () => ({
+  logger: { error: vi.fn() },
+}))
+
 vi.mock("~/business/cms/system-copy.server", () => ({
   loadSystemCopy: vi.fn(),
 }))
@@ -34,6 +38,7 @@ import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { likertPageCopy } from "~/copy/account"
 import { likertSystemCopy } from "~/copy/system/likert"
+import { logger } from "~/lib/logger/logger.server"
 import LikertAnswerPage, { loader } from "./likert-answer-page"
 
 type PageProps = Parameters<typeof LikertAnswerPage>[0]
@@ -159,6 +164,10 @@ describe("LikertAnswerPage loader", () => {
       eventId: null,
       systemCopy,
     })
+    expect(logger.error).toHaveBeenCalledWith(
+      "Could not load the Likert scale",
+      { error: "fetch failed" },
+    )
   })
 
   it("sends someone who may not see the scale back to the account", async () => {

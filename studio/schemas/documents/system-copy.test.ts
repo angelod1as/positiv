@@ -70,3 +70,22 @@ describe("the Escala de Likert system copy document", () => {
     expect(type.fields[1].description).toContain("{{nome}}")
   })
 })
+
+describe("a rich system copy field", () => {
+  it("rejects a variable split across formatted spans", async () => {
+    const { richSplitProblem } = await import("./system-copy")
+
+    expect(
+      richSplitProblem([
+        {
+          _type: "block",
+          _key: "b",
+          children: [
+            { _type: "span", _key: "s0", text: "Oi, {{no", marks: [] },
+            { _type: "span", _key: "s1", text: "me}}", marks: ["strong"] },
+          ],
+        },
+      ]),
+    ).toContain("{{nome}}")
+  })
+})

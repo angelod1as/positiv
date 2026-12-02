@@ -10,6 +10,7 @@ import { commitJson } from "~/components/forms/runtime/commit-json"
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { LikertAnswer } from "~/components/pages/likert/likert-answer"
 import { metaCopy } from "~/copy/meta"
+import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import { createMetaArray } from "~/lib/helpers/meta"
 import paths from "~/lib/paths"
@@ -39,7 +40,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Sanity down on a cold start: the page says the scale is unavailable
   // instead of failing.
   const [scale, systemCopy] = await Promise.all([
-    likertScaleCache.get().catch(() => null),
+    likertScaleCache.get().catch((error: unknown) => {
+      logger.error("Could not load the Likert scale", {
+        error: error instanceof Error ? error.message : String(error),
+      })
+      return null
+    }),
     loadSystemCopy(likertSystemCopyPage, request),
   ])
 

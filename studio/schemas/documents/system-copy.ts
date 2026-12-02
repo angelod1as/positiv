@@ -1,6 +1,7 @@
 import { TextIcon } from "@sanity/icons/Text"
 import { defineField, defineType, type PortableTextBlock } from "sanity"
 
+import { splitVariables } from "../../../app/business/cms/placeholders"
 import {
   SYSTEM_COPY_PAGES,
   type SystemCopyField,
@@ -12,6 +13,15 @@ const variablesHelp = (variables: readonly string[]) =>
   variables.length === 0
     ? "Sem variáveis."
     : `Variáveis: ${variables.map((name) => `{{${name}}}`).join(", ")}.`
+
+export function richSplitProblem(value: PortableTextBlock[] | undefined) {
+  const [split] = splitVariables(
+    (value ?? []) as { children?: { text?: string }[] }[],
+  )
+  return split === undefined
+    ? true
+    : `A variável {{${split}}} está com só uma parte formatada. Formate a variável inteira ou nenhuma parte dela.`
+}
 
 function fieldFor(name: string, field: SystemCopyField) {
   const validation = (value: string | PortableTextBlock[] | undefined) => {
@@ -38,7 +48,10 @@ function fieldFor(name: string, field: SystemCopyField) {
         description: `${description} Negrito, itálico e links.`,
         type: "richText",
         validation: (rule) =>
-          rule.required().custom<PortableTextBlock[]>(validation),
+          rule
+            .required()
+            .custom<PortableTextBlock[]>(validation)
+            .custom<PortableTextBlock[]>(richSplitProblem),
       })
 }
 
