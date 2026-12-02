@@ -85,10 +85,17 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
     .transform((blocks) => ({ format: "blocks" as const, blocks }))
 }
 
+// A document that predates its texts (the Escala de Likert's) lacks them until
+// the migration writes them: that gap is expected, not an invalid text.
+const joinsDocument = (page: SystemCopyPage) => page.documentType !== undefined
+
 export function systemCopyContract(page: SystemCopyPage) {
   return zod.object(
     Object.fromEntries(
-      keysOf(page).map((key) => [key, fieldSchema(page.fields[key]).nullish()]),
+      keysOf(page).map((key) => {
+        const schema = fieldSchema(page.fields[key])
+        return [key, joinsDocument(page) ? schema.nullish() : schema]
+      }),
     ),
   )
 }
@@ -108,7 +115,8 @@ export function resolveSystemCopy<Page extends SystemCopyPage>(
   const problems: string[] = []
   const copy = Object.fromEntries(
     keysOf(page).map((key) => {
-      if (fields[key] === null || fields[key] === undefined) {
+      const missing = fields[key] === null || fields[key] === undefined
+      if (missing && joinsDocument(page)) {
         return [key, fallback[key]]
       }
       const result = fieldSchema(page.fields[key]).safeParse(fields[key])
