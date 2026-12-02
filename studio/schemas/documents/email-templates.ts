@@ -112,14 +112,14 @@ const proseField = ({
 const ctaField = lineField({
   name: "cta",
   title: "Botão",
-  description: "O texto do botão. O link fica no código. Sem variáveis.",
+  description: "O texto do botão. O link fica no código.",
   blank: "O botão não pode ficar em branco.",
 })
 
 const headingField = lineField({
   name: "heading",
   title: "Título",
-  description: "O título grande no topo do e-mail. Sem variáveis.",
+  description: "O título grande no topo do e-mail.",
   blank: "O título não pode ficar em branco.",
 })
 
@@ -151,20 +151,20 @@ export const emailTemplates = defineType({
         lineField({
           name: "importantHeading",
           title: "Título dos avisos",
-          description: "O subtítulo da seção de avisos. Sem variáveis.",
+          description: "O subtítulo da seção de avisos.",
           blank: "O título dos avisos não pode ficar em branco.",
         }),
         lineField({
           name: "importantLead",
           title: "Introdução dos avisos",
-          description: "A frase antes da lista de avisos. Sem variáveis.",
+          description: "A frase antes da lista de avisos.",
           blank: "A introdução dos avisos não pode ficar em branco.",
         }),
         proseField({
           name: "notes",
           title: "Avisos",
           description:
-            "A lista de avisos: cada parágrafo vira um item. Negrito e itálico; sem links. Sem variáveis.",
+            "A lista de avisos: cada parágrafo vira um item. Negrito e itálico; sem links.",
           empty: "Os avisos precisam de pelo menos um item com texto.",
           variables: APPLICATION_MAIL_VARIABLES.notes,
         }),
@@ -194,7 +194,7 @@ export const emailTemplates = defineType({
           name: "closing",
           title: "Encerramento",
           description:
-            "Os parágrafos depois do botão. Negrito e itálico; sem links. Sem variáveis.",
+            "Os parágrafos depois do botão. Negrito e itálico; sem links.",
           empty: "O encerramento precisa de pelo menos um parágrafo com texto.",
           variables: PAYMENT_CONFIRMED_MAIL_VARIABLES.closing,
         }),
