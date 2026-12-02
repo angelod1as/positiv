@@ -5,6 +5,8 @@ import {
   duplicateKeys,
   LIKERT_KEY_PATTERN,
 } from "../../../app/business/cms/likert-key"
+import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyFields, systemCopyFieldsets } from "./system-copy"
 
 export function newLikertKey() {
   return crypto.randomUUID()
@@ -12,17 +14,12 @@ export function newLikertKey() {
 
 type Keyed = { key?: string }
 
-export const likertScale = defineType({
-  name: "likertScale",
-  title: "Escala de Likert",
-  type: "document",
-  icon: ClipboardIcon,
-  fields: [
-    defineField({
+const statements = defineField({
       name: "statements",
       title: "Afirmações",
       description:
-        "Essa página é a configuração da Escala de Likert aplicada nos participantes dos eventos. Ela pode mudar — perguntas podem ser adicionadas ou removidas — sem perda de dados.",
+        "As afirmações da Escala de Likert, respondidas uma por vez. Podem mudar — perguntas podem ser adicionadas ou removidas — sem perda de dados.",
+      fieldset: "answer",
       type: "array",
       validation: (rule) => rule.required().min(1),
       of: [
@@ -73,8 +70,20 @@ export const likertScale = defineType({
           preview: { select: { title: "text" } },
         }),
       ],
-    }),
-  ],
+    })
+
+// The statements sit right after the text that introduces them.
+const fields = systemCopyFields(likertSystemCopyPage).flatMap((field) =>
+  field.name === "answerIntro" ? [field, statements] : [field],
+)
+
+export const likertScale = defineType({
+  name: "likertScale",
+  title: "Escala de Likert",
+  type: "document",
+  icon: ClipboardIcon,
+  fieldsets: systemCopyFieldsets(likertSystemCopyPage),
+  fields,
   preview: {
     prepare: () => ({ title: "Escala de Likert" }),
   },

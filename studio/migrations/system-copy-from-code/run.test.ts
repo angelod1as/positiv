@@ -4,11 +4,31 @@ import {
   likertSystemCopyPage,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
+import { likertSystemCopy } from "../../../app/copy/system/likert"
 import { validateDocumentOf } from "../../test/validate"
 import { run, systemCopyDocument } from "./run"
 
 function fakeStore() {
-  return { createIfNotExists: vi.fn(async () => undefined) }
+  return {
+    createIfNotExists: vi.fn(async () => undefined),
+    fillMissing: vi.fn(async () => true),
+  }
+}
+
+const ownPage: SystemCopyPage<"notice"> = {
+  documentId: "systemCopyExample",
+  title: "Exemplo",
+  sections: { main: { title: "Exemplo", path: "/exemplo" } },
+  fallback: { notice: "Leia **com calma** e [as regras](/regras)." },
+  fields: {
+    notice: {
+      title: "Aviso",
+      description: "Fim.",
+      format: "rich",
+      variables: [],
+      section: "main",
+    },
+  },
 }
 
 describe("run", () => {
@@ -30,21 +50,38 @@ describe("run", () => {
 
     expect(result.dryRun).toBe(true)
     expect(result.documents.map((document) => document._id)).toEqual([
-      "systemCopyLikert",
+      "likertScale",
     ])
     expect(store.createIfNotExists).not.toHaveBeenCalled()
+    expect(store.fillMissing).not.toHaveBeenCalled()
   })
 
-  it("creates each page's document only where it does not exist yet, so an Editor's text is never overwritten", async () => {
+  it("only fills in the Escala de Likert texts it lacks, published and draft, so neither the statements nor an Editor's text is touched", async () => {
     const store = fakeStore()
     const connect = vi.fn(() => store)
 
     await run(["--dataset", "production", "--no-dry-run"], connect)
 
     expect(connect).toHaveBeenCalledWith("production")
-    expect(store.createIfNotExists).toHaveBeenCalledWith(
-      systemCopyDocument(likertSystemCopyPage),
+    expect(store.fillMissing).toHaveBeenCalledWith("likertScale", likertSystemCopy)
+    expect(store.fillMissing).toHaveBeenCalledWith(
+      "drafts.likertScale",
+      likertSystemCopy,
     )
+    expect(store.createIfNotExists).not.toHaveBeenCalled()
+  })
+
+  it("creates a page's own document only where it does not exist yet", async () => {
+    const store = fakeStore()
+
+    await run(["--dataset", "development", "--no-dry-run"], () => store, [
+      ownPage,
+    ])
+
+    expect(store.createIfNotExists).toHaveBeenCalledWith(
+      systemCopyDocument(ownPage),
+    )
+    expect(store.fillMissing).not.toHaveBeenCalled()
   })
 })
 
@@ -53,26 +90,21 @@ describe("systemCopyDocument", () => {
     const document = systemCopyDocument(likertSystemCopyPage)
 
     expect(document).toEqual({
-      _id: "systemCopyLikert",
-      _type: "systemCopyLikert",
+      _id: "likertScale",
+      _type: "likertScale",
       ...likertSystemCopyPage.fallback,
     })
-    const { _id, _type, ...fields } = document
-    expect(_id).toBe(_type)
-    expect(await validateDocumentOf(_type, fields)).toEqual([])
+    const { _type, ...fields } = document
+    const statements = [
+      { _type: "likertStatement", _key: "s1", key: "s1", text: "Exemplo." },
+    ]
+    expect(
+      await validateDocumentOf(_type, { ...fields, statements }),
+    ).toEqual([])
   })
 
   it("turns the Markdown of a rich text into Portable Text", () => {
-    const page: SystemCopyPage<"notice"> = {
-      documentId: "systemCopyExample",
-      title: "Exemplo",
-      fallback: { notice: "Leia **com calma** e [as regras](/regras)." },
-      fields: {
-        notice: { title: "Aviso", description: "Fim.", format: "rich", variables: [] },
-      },
-    }
-
-    const { notice } = systemCopyDocument(page) as unknown as {
+    const { notice } = systemCopyDocument(ownPage) as unknown as {
       notice: { style: string; children: { text: string; marks: string[] }[] }[]
     }
 

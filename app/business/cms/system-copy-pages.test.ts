@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { SYSTEM_COPY_PAGES } from "./system-copy-pages"
+import {
+  likertSystemCopyPage,
+  SYSTEM_COPY_PAGES,
+  type SystemCopyPage,
+} from "./system-copy-pages"
 
 describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
   "the %s system copy",
@@ -27,6 +31,15 @@ describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
       expect(undescribed).toEqual([])
     })
 
+    it("puts every text in a section that names the page where it appears", () => {
+      const sections: Record<string, { path: string } | undefined> = page.sections
+      const misplaced = Object.entries(page.fields)
+        .filter(([, field]) => !sections[field.section]?.path.startsWith("/"))
+        .map(([key]) => key)
+
+      expect(misplaced).toEqual([])
+    })
+
     it("uses only the variables each field declares in its code text", () => {
       const tokens = Object.entries(page.fallback).flatMap(([key, text]) =>
         [...text.matchAll(/\{\{([^{}]*)\}\}/g)]
@@ -50,6 +63,36 @@ describe("the system copy pages", () => {
     const ids = SYSTEM_COPY_PAGES.map((page) => page.documentId)
 
     expect(new Set(ids).size).toBe(ids.length)
-    ids.forEach((id) => expect(id).toMatch(/^systemCopy[A-Z]\w*$/))
+  })
+})
+
+describe("the Escala de Likert texts", () => {
+  const sections: SystemCopyPage["sections"] = likertSystemCopyPage.sections
+  const sectionOf = (key: keyof typeof likertSystemCopyPage.fields) =>
+    sections[likertSystemCopyPage.fields[key].section]
+
+  it("live in the Escala de Likert document, beside the statements", () => {
+    expect(likertSystemCopyPage.documentId).toBe("likertScale")
+    expect(likertSystemCopyPage.documentType).toBe("likertScale")
+  })
+
+  it("place the answer screen's texts with the statements", () => {
+    for (const key of [
+      "answerIntro",
+      "beforeApplying",
+      "unavailable",
+      "scaleChanged",
+    ] as const) {
+      expect(sectionOf(key)).toEqual({
+        title: "Afirmações",
+        path: "/conta/escala/responder",
+      })
+    }
+  })
+
+  it("place the history's texts in their own section", () => {
+    for (const key of ["sent", "historyIntro", "empty"] as const) {
+      expect(sectionOf(key)).toEqual({ title: "Histórico", path: "/conta/escala" })
+    }
   })
 })

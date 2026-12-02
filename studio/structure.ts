@@ -1,6 +1,5 @@
 import { BillIcon } from "@sanity/icons/Bill"
 import { BookIcon } from "@sanity/icons/Book"
-import { ClipboardIcon } from "@sanity/icons/Clipboard"
 import { CogIcon } from "@sanity/icons/Cog"
 import { DocumentsIcon } from "@sanity/icons/Documents"
 import { EnvelopeIcon } from "@sanity/icons/Envelope"
@@ -12,7 +11,6 @@ import { SYSTEM_COPY_PAGES } from "../app/business/cms/system-copy-pages"
 import { HOMEPAGE_PAGE_ID } from "./schemas/documents/page"
 import {
   EMAIL_TEMPLATES_ID,
-  LIKERT_SCALE_ID,
   PAYMENT_MESSAGES_ID,
   RULES_ID,
   SITE_SETTINGS_ID,
@@ -65,16 +63,6 @@ export const structure: StructureResolver = (S) =>
             .title("E-mails"),
         ),
       S.listItem()
-        .title("Escala de Likert")
-        .id(LIKERT_SCALE_ID)
-        .icon(ClipboardIcon)
-        .child(
-          S.document()
-            .schemaType("likertScale")
-            .documentId(LIKERT_SCALE_ID)
-            .title("Escala de Likert"),
-        ),
-      S.listItem()
         .title("Regras")
         .id(RULES_ID)
         .icon(BookIcon)
@@ -99,7 +87,7 @@ export const structure: StructureResolver = (S) =>
                   .icon(TextIcon)
                   .child(
                     S.document()
-                      .schemaType(page.documentId)
+                      .schemaType(page.documentType ?? page.documentId)
                       .documentId(page.documentId)
                       .title(page.title),
                   ),

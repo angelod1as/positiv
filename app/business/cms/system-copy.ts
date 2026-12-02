@@ -88,7 +88,7 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
 export function systemCopyContract(page: SystemCopyPage) {
   return zod.object(
     Object.fromEntries(
-      keysOf(page).map((key) => [key, fieldSchema(page.fields[key])]),
+      keysOf(page).map((key) => [key, fieldSchema(page.fields[key]).nullish()]),
     ),
   )
 }
@@ -108,6 +108,9 @@ export function resolveSystemCopy<Page extends SystemCopyPage>(
   const problems: string[] = []
   const copy = Object.fromEntries(
     keysOf(page).map((key) => {
+      if (fields[key] === null || fields[key] === undefined) {
+        return [key, fallback[key]]
+      }
       const result = fieldSchema(page.fields[key]).safeParse(fields[key])
       if (result.success) return [key, result.data]
       problems.push(

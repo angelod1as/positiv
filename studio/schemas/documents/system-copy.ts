@@ -38,6 +38,7 @@ function fieldFor(name: string, field: SystemCopyField) {
         name,
         title: field.title,
         description,
+        fieldset: field.section,
         type: "text",
         rows: 3,
         validation: (rule) => rule.required().custom<string>(validation),
@@ -46,6 +47,7 @@ function fieldFor(name: string, field: SystemCopyField) {
         name,
         title: field.title,
         description: `${description} Negrito, itálico e links.`,
+        fieldset: field.section,
         type: "richText",
         validation: (rule) =>
           rule
@@ -55,19 +57,34 @@ function fieldFor(name: string, field: SystemCopyField) {
       })
 }
 
+export function systemCopyFields(page: SystemCopyPage) {
+  return Object.entries(page.fields).map(([name, field]) =>
+    fieldFor(name, field),
+  )
+}
+
+export function systemCopyFieldsets(page: SystemCopyPage) {
+  return Object.entries(page.sections).map(([name, section]) => ({
+    name,
+    title: section.title,
+    description: `Aparece em ${section.path}.`,
+  }))
+}
+
 export function systemCopyType(page: SystemCopyPage) {
   return defineType({
     name: page.documentId,
     title: page.title,
     type: "document",
     icon: TextIcon,
-    fields: Object.entries(page.fields).map(([name, field]) =>
-      fieldFor(name, field),
-    ),
+    fieldsets: systemCopyFieldsets(page),
+    fields: systemCopyFields(page),
     preview: {
       prepare: () => ({ title: page.title, subtitle: "Textos do sistema" }),
     },
   })
 }
 
-export const systemCopyTypes = SYSTEM_COPY_PAGES.map(systemCopyType)
+export const systemCopyTypes = SYSTEM_COPY_PAGES.filter(
+  (page) => page.documentType === undefined,
+).map(systemCopyType)

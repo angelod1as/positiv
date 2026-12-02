@@ -1,6 +1,13 @@
 // Relative imports, not the ~ alias: the Studio package imports this module to
-// generate its "Sistema" documents, and its build cannot resolve ~.
+// generate its system copy fields, and its build cannot resolve ~.
 import { likertSystemCopy } from "../../copy/system/likert"
+import paths from "../../lib/paths"
+
+const {
+  dash: {
+    account: { LIKERT, LIKERT_ANSWER },
+  },
+} = paths
 
 export type SystemCopyFormat = "plain" | "rich"
 
@@ -9,54 +16,79 @@ export type SystemCopyField = {
   readonly description: string
   readonly format: SystemCopyFormat
   readonly variables: readonly string[]
+  readonly section: string
 }
 
+// A part of the document, titled after the screen whose texts it holds.
+export type SystemCopySection = { readonly title: string; readonly path: string }
+
 export type SystemCopyPage<Key extends string = string> = {
-  readonly documentId: `systemCopy${string}`
+  readonly documentId: string
+  // The Studio type of a document the texts join; without it the page gets a
+  // document type of its own, named after documentId.
+  readonly documentType?: string
   readonly title: string
+  readonly sections: Readonly<Record<string, SystemCopySection>>
   readonly fallback: Readonly<Record<Key, string>>
   readonly fields: Readonly<Record<Key, SystemCopyField>>
 }
 
-const plain = (title: string, description: string): SystemCopyField => ({
+const plain = (
+  section: string,
+  title: string,
+  description: string,
+): SystemCopyField => ({
   title,
   description,
   format: "plain",
   variables: [],
+  section,
 })
 
 export const likertSystemCopyPage = {
-  documentId: "systemCopyLikert",
+  documentId: "likertScale",
+  documentType: "likertScale",
   title: "Escala de Likert",
+  sections: {
+    answer: { title: "Afirmações", path: LIKERT_ANSWER },
+    history: { title: "Histórico", path: LIKERT },
+  },
   fallback: likertSystemCopy,
   fields: {
     answerIntro: plain(
+      "answer",
       "Texto antes das perguntas",
-      "Aparece no topo da tela de responder, antes da primeira afirmação.",
+      "No topo da tela, antes da primeira afirmação.",
     ),
     beforeApplying: plain(
+      "answer",
       "Aviso antes da inscrição",
-      "Aparece na tela de responder quando a pessoa chega pela inscrição de um evento.",
-    ),
-    sent: plain(
-      "Confirmação de envio",
-      "Aparece no histórico logo depois que a pessoa envia as respostas.",
-    ),
-    historyIntro: plain(
-      "Introdução do histórico",
-      "Aparece no topo do histórico de envios, em /conta/escala.",
-    ),
-    empty: plain(
-      "Histórico vazio",
-      "Aparece no histórico quando a pessoa ainda não respondeu a escala.",
+      "No topo da tela, só quando a pessoa chega pela inscrição num evento e responder a escala é obrigatório.",
     ),
     unavailable: plain(
+      "answer",
       "Escala indisponível",
-      "Aparece quando a escala não está publicada ou não pôde ser lida.",
+      "No lugar das afirmações, quando a escala não está publicada ou não pôde ser lida. Também aparece como erro ao enviar.",
     ),
     scaleChanged: plain(
+      "answer",
       "Escala mudou",
-      "Aparece ao enviar, quando as afirmações mudaram enquanto a pessoa respondia.",
+      "Como erro ao enviar, quando as afirmações mudaram enquanto a pessoa respondia.",
+    ),
+    sent: plain(
+      "history",
+      "Confirmação de envio",
+      "No topo do histórico, logo depois que a pessoa envia as respostas.",
+    ),
+    historyIntro: plain(
+      "history",
+      "Introdução do histórico",
+      "No topo do histórico, antes da lista de envios.",
+    ),
+    empty: plain(
+      "history",
+      "Histórico vazio",
+      "No lugar da lista de envios, quando a pessoa ainda não respondeu a escala.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof likertSystemCopy>
