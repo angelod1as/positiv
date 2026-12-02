@@ -4,7 +4,6 @@ import {
   type PresentationPluginOptions,
 } from "sanity/presentation"
 
-
 export const previewOrigin =
   process.env.SANITY_STUDIO_PREVIEW_ORIGIN || "http://localhost:5173"
 

@@ -64,6 +64,12 @@ describe("the system copy pages", () => {
 
     expect(new Set(ids).size).toBe(ids.length)
   })
+
+  it("name a document of their own systemCopy<Area>", () => {
+    SYSTEM_COPY_PAGES.filter((page) => page.documentType === undefined).forEach(
+      (page) => expect(page.documentId).toMatch(/^systemCopy[A-Z]\w*$/),
+    )
+  })
 })
 
 describe("the Escala de Likert texts", () => {
