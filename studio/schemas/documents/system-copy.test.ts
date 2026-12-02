@@ -69,6 +69,25 @@ describe("the Escala de Likert system copy document", () => {
     expect(type.fields.map((field) => field.type)).toEqual(["text", "richText"])
     expect(type.fields[1].description).toContain("{{nome}}")
   })
+
+  it("lists a field's variables only when it has some", () => {
+    const type = systemCopyType({
+      documentId: "systemCopyExample",
+      title: "Exemplo",
+      slug: "exemplo",
+      screens: [],
+      fallback: { intro: "Oi", greeting: "Oi, {{nome}}" },
+      fields: {
+        intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },
+        greeting: { title: "Saudação", description: "Topo.", format: "plain", variables: ["nome"] },
+      },
+    })
+
+    expect(type.fields.map((field) => field.description)).toEqual([
+      "Topo.",
+      "Topo. Variáveis: {{nome}}.",
+    ])
+  })
 })
 
 describe("a rich system copy field", () => {

@@ -11,8 +11,8 @@ import { placeholderText, unknownVariableProblem } from "../placeholder-validati
 
 const variablesHelp = (variables: readonly string[]) =>
   variables.length === 0
-    ? "Sem variáveis."
-    : `Variáveis: ${variables.map((name) => `{{${name}}}`).join(", ")}.`
+    ? ""
+    : ` Variáveis: ${variables.map((name) => `{{${name}}}`).join(", ")}.`
 
 export function richSplitProblem(value: PortableTextBlock[] | undefined) {
   const [split] = splitVariables(
@@ -31,7 +31,7 @@ function fieldFor(name: string, field: SystemCopyField) {
     return unknownVariableProblem(value, field.variables)
   }
 
-  const description = `${field.description} ${variablesHelp(field.variables)}`
+  const description = `${field.description}${variablesHelp(field.variables)}`
 
   return field.format === "plain"
     ? defineField({
