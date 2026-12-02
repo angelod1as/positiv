@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import type { SystemCopy as SystemCopyValue } from "~/business/cms/system-copy"
-import type { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
+import type { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { Button } from "~/components/atoms/button/button"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { buildLikertFlow } from "~/components/forms/custom/likert/build-likert-flow"
@@ -30,7 +30,7 @@ type LikertAnswerProps = {
   statements: Statement[] | null
   profileId: string
   eventId: string | null
-  text: SystemCopyValue<keyof typeof likertAnswerSystemCopyPage.fallback>
+  text: SystemCopyValue<keyof typeof likertSystemCopyPage.fallback>
   commit: (answers: Answers) => Promise<CommitResult>
   onSent: () => void
 }

@@ -1,6 +1,6 @@
 import { Link, redirect, useLocation } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
-import { likertHistorySystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { listLikertSubmissions } from "~/business/profile/likert-submissions.server"
@@ -33,7 +33,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const [submissions, systemCopy] = await Promise.all([
     listLikertSubmissions(currentProfile.id, currentProfile),
-    loadSystemCopy(likertHistorySystemCopyPage, request),
+    loadSystemCopy(likertSystemCopyPage, request),
   ])
 
   return {
@@ -48,7 +48,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 const LikertPage = ({ loaderData }: Route.ComponentProps) => {
   const { submissions } = loaderData
   const { copy: text, live } = useSystemCopy(
-    likertHistorySystemCopyPage,
+    likertSystemCopyPage,
     loaderData.systemCopy,
   )
   const answered = submissions.length > 0

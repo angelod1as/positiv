@@ -49,7 +49,7 @@ describe("singletonActions", () => {
 
   it("keeps the system copy of a page from being deleted, duplicated or unpublished", () => {
     expect(
-      names(singletonActions(allActions, { schemaType: "systemCopyLikertAnswer" })),
+      names(singletonActions(allActions, { schemaType: "systemCopyLikert" })),
     ).toEqual(["publish", "discardChanges", "restore"])
   })
 
@@ -76,8 +76,7 @@ describe("withoutSingletons", () => {
       { templateId: "paymentMessages" },
       { templateId: "likertScale" },
       { templateId: "rules" },
-      { templateId: "systemCopyLikertAnswer" },
-      { templateId: "systemCopyLikertHistory" },
+      { templateId: "systemCopyLikert" },
       { templateId: "page" },
     ]
 

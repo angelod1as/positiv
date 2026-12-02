@@ -2,7 +2,7 @@ import { useCallback } from "react"
 import { redirect, useNavigate } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
-import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
@@ -46,7 +46,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       })
       return null
     }),
-    loadSystemCopy(likertAnswerSystemCopyPage, request),
+    loadSystemCopy(likertSystemCopyPage, request),
   ])
 
   return {
@@ -61,7 +61,7 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
   const { statements, profileId, eventId } = loaderData
   const navigate = useNavigate()
   const { copy: text, live } = useSystemCopy(
-    likertAnswerSystemCopyPage,
+    likertSystemCopyPage,
     loaderData.systemCopy,
   )
 

@@ -25,7 +25,7 @@ vi.mock("react-router", async (importOriginal) => {
 import { isDraftModeEnabled } from "~/business/cms/draft-mode.server"
 import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
-import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import LikertAnswerPreviewPage, { loader } from "./likert-answer-preview-page"
 
@@ -36,7 +36,7 @@ const statements = [{ key: "ciume", text: "Sinto ciúme e tudo bem." }]
 
 const systemCopy = {
   copy: {
-    ...fallbackSystemCopy(likertAnswerSystemCopyPage),
+    ...fallbackSystemCopy(likertSystemCopyPage),
     answerIntro: {
       format: "plain" as const,
       text: "As perguntas estão em ordem aleatória.",
@@ -47,7 +47,7 @@ const systemCopy = {
 
 const runLoader = () =>
   loader({
-    request: new Request("http://localhost/previa/textos/likert-responder/tela"),
+    request: new Request("http://localhost/previa/textos/likert/responder"),
     params: {},
   } as unknown as LoaderArgs)
 
@@ -101,7 +101,7 @@ describe("LikertAnswerPreviewPage", () => {
     )
 
     await vi.waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/previa/textos/likert-historico"),
+      expect(navigate).toHaveBeenCalledWith("/previa/textos/likert"),
     )
     expect(fetch).not.toHaveBeenCalled()
   })

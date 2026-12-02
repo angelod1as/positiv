@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest"
 
-import { likertAnswerSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { systemCopyType, systemCopyTypes } from "./system-copy"
 
-const page = likertAnswerSystemCopyPage
+const page = likertSystemCopyPage
 
 function validate(fields: Record<string, unknown>) {
   return validateDocumentOf(page.documentId, fields)
 }
 
-describe("the Responder system copy document", () => {
+describe("the Escala de Likert system copy document", () => {
   it("is one document type per system copy page", () => {
     expect(systemCopyTypes.map((type) => type.name)).toContain(
       page.documentId,
@@ -42,15 +42,15 @@ describe("the Responder system copy document", () => {
   })
 
   it("rejects a blank text", async () => {
-    expect(pathsOf(await validate({ ...page.fallback, unavailable: "   " }))).toContain(
-      "unavailable",
+    expect(pathsOf(await validate({ ...page.fallback, empty: "   " }))).toContain(
+      "empty",
     )
   })
 
   it("rejects a variable the field does not offer", async () => {
     expect(
-      pathsOf(await validate({ ...page.fallback, scaleChanged: "Mudou, {{nome}}!" })),
-    ).toContain("scaleChanged")
+      pathsOf(await validate({ ...page.fallback, sent: "Pronto, {{nome}}!" })),
+    ).toContain("sent")
   })
 
   it("draws plain texts as plain text and rich texts as formatted text", () => {

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { fallbackSystemCopy, systemCopyQuery } from "~/business/cms/system-copy"
-import { likertAnswerSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import type { LoadedSystemCopy } from "~/business/cms/system-copy.server"
 import { useSystemCopy } from "./use-system-copy"
 
@@ -11,7 +11,7 @@ vi.mock("~/business/cms/live-loader", () => ({
   useQuery: () => ({ data: liveData.current }),
 }))
 
-const page = likertAnswerSystemCopyPage
+const page = likertSystemCopyPage
 type Loaded = LoadedSystemCopy<keyof typeof page.fallback>
 
 const Probe = ({ loaded }: { loaded: Loaded }) => {
