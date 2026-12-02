@@ -17,6 +17,7 @@ const { dryRun, documents } = await run(
         if (!(await client.getDocument(id))) return
         await client.patch(id).setIfMissing(fields).commit()
       },
+      read: (id) => client.getDocument(id).then((document) => document ?? null),
     }
   },
 )

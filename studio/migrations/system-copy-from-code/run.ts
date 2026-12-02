@@ -15,6 +15,7 @@ export type Store = {
   createIfNotExists(document: SystemCopyDocument): Promise<unknown>
   // Sets only the fields the document lacks; does nothing when it is missing.
   fillMissing(id: string, fields: Record<string, unknown>): Promise<unknown>
+  read(id: string): Promise<Record<string, unknown> | null>
 }
 
 const usage = "Usage: --dataset <name> [--no-dry-run]"
@@ -67,7 +68,15 @@ export async function run(
       }
       const { _id, _type, ...texts } = document
       await store.fillMissing(_id, texts)
-      await store.fillMissing(`drafts.${_id}`, texts)
+      // The draft takes the published text, which may be an Editor's.
+      const published = await store.read(_id)
+      const draftTexts = Object.fromEntries(
+        Object.entries(texts).map(([key, text]) => [
+          key,
+          published?.[key] ?? text,
+        ]),
+      )
+      await store.fillMissing(`drafts.${_id}`, draftTexts)
     }
   }
 

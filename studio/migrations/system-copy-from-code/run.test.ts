@@ -8,10 +8,11 @@ import { likertSystemCopy } from "../../../app/copy/system/likert"
 import { validateDocumentOf } from "../../test/validate"
 import { run, systemCopyDocument } from "./run"
 
-function fakeStore() {
+function fakeStore(published: Record<string, unknown> | null = null) {
   return {
     createIfNotExists: vi.fn(async () => undefined),
-    fillMissing: vi.fn(async () => true),
+    fillMissing: vi.fn(async () => undefined),
+    read: vi.fn(async () => published),
   }
 }
 
@@ -69,6 +70,20 @@ describe("run", () => {
       likertSystemCopy,
     )
     expect(store.createIfNotExists).not.toHaveBeenCalled()
+  })
+
+  it("gives a draft the published text, so publishing it never brings back the code text over an Editor's", async () => {
+    const store = fakeStore({
+      ...likertSystemCopy,
+      historyIntro: "Escrito no Studio.",
+    })
+
+    await run(["--dataset", "production", "--no-dry-run"], () => store)
+
+    expect(store.fillMissing).toHaveBeenLastCalledWith("drafts.likertScale", {
+      ...likertSystemCopy,
+      historyIntro: "Escrito no Studio.",
+    })
   })
 
   it("creates a page's own document only where it does not exist yet", async () => {
