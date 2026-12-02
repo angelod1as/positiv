@@ -31,7 +31,7 @@ describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
       expect(undescribed).toEqual([])
     })
 
-    it("puts every text in a section that names the page where it appears", () => {
+    it("puts every text in a section with the address of its page", () => {
       const sections: Record<string, { path: string } | undefined> = page.sections
       const misplaced = Object.entries(page.fields)
         .filter(([, field]) => !sections[field.section]?.path.startsWith("/"))
