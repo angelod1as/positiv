@@ -13,6 +13,9 @@ export type SystemCopyDocument = {
 
 export type Store = {
   createIfNotExists(document: SystemCopyDocument): Promise<unknown>
+  // Sets only the fields the document lacks; does nothing when it is missing.
+  fillMissing(id: string, fields: Record<string, unknown>): Promise<unknown>
+  read(id: string): Promise<Record<string, unknown> | null>
 }
 
 const usage = "Usage: --dataset <name> [--no-dry-run]"
@@ -20,7 +23,7 @@ const usage = "Usage: --dataset <name> [--no-dry-run]"
 export function systemCopyDocument(page: SystemCopyPage): SystemCopyDocument {
   return {
     _id: page.documentId,
-    _type: page.documentId,
+    _type: page.documentType ?? page.documentId,
     ...Object.fromEntries(
       Object.entries(page.fields).map(([key, field]) => [
         key,
@@ -32,7 +35,9 @@ export function systemCopyDocument(page: SystemCopyPage): SystemCopyDocument {
   }
 }
 
-// Only creates: an existing document holds an Editor's text.
+// Never overwrites: an existing document holds an Editor's text. A page whose
+// texts join another document (the Escala de Likert's statements) only gets
+// the texts it lacks, in the published document and in its draft.
 export async function run(
   args: string[],
   connect: (dataset: string) => Store,
@@ -55,8 +60,23 @@ export async function run(
   const dryRun = !values["no-dry-run"]
 
   if (!dryRun) {
-    for (const document of documents) {
-      await store.createIfNotExists(document)
+    for (const [index, page] of pages.entries()) {
+      const document = documents[index]
+      if (page.documentType === undefined) {
+        await store.createIfNotExists(document)
+        continue
+      }
+      const { _id, _type, ...texts } = document
+      await store.fillMissing(_id, texts)
+      // The draft takes the published text, which may be an Editor's.
+      const published = await store.read(_id)
+      const draftTexts = Object.fromEntries(
+        Object.entries(texts).map(([key, text]) => [
+          key,
+          published?.[key] ?? text,
+        ]),
+      )
+      await store.fillMissing(`drafts.${_id}`, draftTexts)
     }
   }
 

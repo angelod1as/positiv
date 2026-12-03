@@ -13,8 +13,7 @@ import type { SystemCopyPage } from "./system-copy-pages"
 const page = {
   documentId: "systemCopyExample",
   title: "Exemplo",
-  slug: "exemplo",
-  screens: [],
+  sections: { main: { title: "Exemplo", path: "/exemplo" } },
   fallback: {
     intro: "Olá, {{nome}}.",
     notice: "Leia **com calma**.",
@@ -25,12 +24,14 @@ const page = {
       description: "No topo.",
       format: "plain",
       variables: ["nome"],
+      section: "main",
     },
     notice: {
       title: "Aviso",
       description: "Embaixo.",
       format: "rich",
       variables: [],
+      section: "main",
     },
   },
 } as const satisfies SystemCopyPage<"intro" | "notice">
@@ -46,6 +47,8 @@ const blocks = (text: string) => [
     ],
   },
 ]
+
+const joined = { ...page, documentType: "exampleDocument" }
 
 describe("systemCopyQuery", () => {
   it("reads the page's document, one projection per field", () => {
@@ -108,6 +111,18 @@ describe("resolveSystemCopy", () => {
 
     expect(copy.intro).toEqual(fallbackSystemCopy(page).intro)
     expect(problems[0]).toContain("intro")
+  })
+
+  // Texts can join a document that predates them, as the Escala de Likert's
+  // do: until the migration writes them, the code copy is expected.
+  it("falls back quietly for a text a joined document does not have yet", () => {
+    const { copy, problems } = resolveSystemCopy(joined, {
+      intro: null,
+      notice: blocks("Sem pressa."),
+    })
+
+    expect(copy.intro).toEqual(fallbackSystemCopy(joined).intro)
+    expect(problems).toEqual([])
   })
 
   it("rejects a variable split across formatted spans, which could not be filled", () => {
@@ -183,6 +198,19 @@ describe("systemCopyContract", () => {
         notice: blocks("Sem pressa."),
       }).success,
     ).toBe(true)
+  })
+
+  it("accepts a joined document whose texts are not written yet", () => {
+    expect(
+      systemCopyContract(joined).safeParse({ intro: null, notice: null })
+        .success,
+    ).toBe(true)
+  })
+
+  it("rejects a document of its own with a text missing", () => {
+    expect(
+      systemCopyContract(page).safeParse({ intro: null, notice: null }).success,
+    ).toBe(false)
   })
 
   it("rejects a document with an invalid field", () => {

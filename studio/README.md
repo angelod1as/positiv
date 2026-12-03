@@ -151,25 +151,27 @@ question asks about needs the question changed there too.
 ### Sistema (system copy)
 
 The **Sistema** section holds the sentences a participant reads on Platform
-pages, one singleton per page — so far **Escala de Likert**, at the fixed id
-`systemCopyLikert`. The fields are generated from
+pages, one singleton per area — so far **Escala de Likert**, the `likertScale`
+document, which holds the statements too. Inside, each section is titled after
+its screen and shows its address: **Afirmações** (`/conta/escala/responder`) and
+**Histórico** (`/conta/escala`). The fields are generated from
 `app/business/cms/system-copy-pages.ts`: each text in code becomes a field with
-its Portuguese title, plain text or rich text, and the `{{variables}}` it may
-use. Like the other singletons, only publish, discard changes and restore are
-kept.
+its Portuguese title, where on the screen it appears, plain text or rich text,
+and the `{{variables}}` it may use. An area without a document of its own gets a
+system copy document; the texts shared by several pages will get a **Textos
+compartilhados** document. Like the other singletons, only publish, discard
+changes and restore are kept.
 
 The site reads the published document with a 60-second cache and falls back to
-the code copy in `app/copy/system/`, field by field, when Sanity is down or a
-text is invalid. In the Presentation tool, opening a Sistema document shows its
-**Prévia de textos** (`/previa/textos/<page>`), every text under its title, and
-for the Likert page the real answer screen with a sample participant
-(`/previa/textos/likert/responder`), where nothing is saved. Both follow the
-draft live and exist only in draft mode.
+the code copy in `app/copy/system/`, field by field, when Sanity is down, a text
+is invalid or not written yet. These pages have no Presentation preview: they
+need a Positiv login the preview frame cannot carry (see
+[the ADR](../docs/architecture/decisions/20261202-system-copy-is-grouped-by-section-without-a-preview.md)).
 
-The documents were first created by the `system-copy-from-code` migration; see
-`migrations/README.md`. `refresh-dev` deletes from `development` whatever
-`production` lacks, so run the migration against `production` before relying on
-a refresh.
+The texts were first written by the `system-copy-from-code` migration, which
+only fills the fields a document lacks; see `migrations/README.md`.
+`refresh-dev` copies `production` over `development`, so run the migration
+against `production` before relying on a refresh.
 
 ### Development mirrors production
 

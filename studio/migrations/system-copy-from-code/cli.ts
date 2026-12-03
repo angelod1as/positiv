@@ -11,13 +11,20 @@ const { dryRun, documents } = await run(
       dataset,
       useCdn: false,
     })
-    return { createIfNotExists: (document) => client.createIfNotExists(document) }
+    return {
+      createIfNotExists: (document) => client.createIfNotExists(document),
+      fillMissing: async (id, fields) => {
+        if (!(await client.getDocument(id))) return
+        await client.patch(id).setIfMissing(fields).commit()
+      },
+      read: (id) => client.getDocument(id).then((document) => document ?? null),
+    }
   },
 )
 
 console.log(JSON.stringify(documents, null, 2))
 console.log(
   dryRun
-    ? "Dry run: nothing was written. Add --no-dry-run to create the documents that do not exist yet."
-    : `Created, where missing: ${documents.map((document) => document._id).join(", ")}.`,
+    ? "Dry run: nothing was written. Add --no-dry-run to write the texts the documents lack."
+    : `Filled in, where missing: ${documents.map((document) => document._id).join(", ")}.`,
 )

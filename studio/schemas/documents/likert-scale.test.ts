@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { LIKERT_KEY_PATTERN } from "../../../app/business/cms/likert-key"
+import { likertSystemCopy } from "../../../app/copy/system/likert"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { likertScale as likertScaleType, newLikertKey } from "./likert-scale"
@@ -13,6 +14,7 @@ const statement = (key: string, text: string) => ({
 })
 
 const valid = {
+  ...likertSystemCopy,
   statements: [
     statement("s1", "Sou uma pessoa de exemplo."),
     statement("s2", "Gosto de afirmações de teste."),
@@ -52,10 +54,46 @@ describe("likertScale", () => {
       { ...statement("s2", "Dois."), key: "s1" },
       statement("s3", "Três."),
     ]
-    expect(pathsOf(await validate({ statements }))).toEqual([
+    expect(pathsOf(await validate({ ...valid, statements }))).toEqual([
       "statements.s1",
       "statements.s2",
     ])
+  })
+
+  it("splits the document into the answer screen and the history, each with its address", () => {
+    expect(likertScaleType.fieldsets).toEqual([
+      expect.objectContaining({
+        name: "answer",
+        title: "Afirmações",
+        description: "Aparece em /conta/escala/responder.",
+      }),
+      expect.objectContaining({
+        name: "history",
+        title: "Histórico",
+        description: "Aparece em /conta/escala.",
+      }),
+    ])
+  })
+
+  it("lists the answer screen in reading order, statements after the text before them", () => {
+    expect(
+      likertScaleType.fields.map((field) => [field.name, field.fieldset]),
+    ).toEqual([
+      ["answerIntro", "answer"],
+      ["statements", "answer"],
+      ["beforeApplying", "answer"],
+      ["unavailable", "answer"],
+      ["scaleChanged", "answer"],
+      ["sent", "history"],
+      ["historyIntro", "history"],
+      ["empty", "history"],
+    ])
+  })
+
+  it("requires the page texts", async () => {
+    expect(
+      pathsOf(await validate({ ...valid, historyIntro: undefined })),
+    ).toContain("historyIntro")
   })
 
   it("describes the page to whoever edits it", () => {

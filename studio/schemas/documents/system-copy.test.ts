@@ -1,73 +1,156 @@
 import { describe, expect, it } from "vitest"
 
-import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import {
+  likertSystemCopyPage,
+  type SystemCopyPage,
+} from "../../../app/business/cms/system-copy-pages"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { systemCopyType, systemCopyTypes } from "./system-copy"
 
 const page = likertSystemCopyPage
 
+const statements = [
+  { _type: "likertStatement", _key: "s1", key: "s1", text: "Sou de exemplo." },
+]
+
 function validate(fields: Record<string, unknown>) {
-  return validateDocumentOf(page.documentId, fields)
+  return validateDocumentOf(page.documentId, { statements, ...fields })
 }
 
-describe("the Escala de Likert system copy document", () => {
-  it("is one document type per system copy page", () => {
-    expect(systemCopyTypes.map((type) => type.name)).toContain(
-      page.documentId,
+const example = (
+  fields: SystemCopyPage["fields"],
+  fallback: SystemCopyPage["fallback"],
+): SystemCopyPage => ({
+  documentId: "systemCopyExample",
+  title: "Exemplo",
+  sections: {
+    top: { title: "Topo", path: "/exemplo" },
+    bottom: { title: "Rodapé", path: "/exemplo/fim" },
+  },
+  fallback,
+  fields,
+})
+
+const introAndNotice = example(
+  {
+    intro: {
+      title: "Introdução",
+      description: "Topo.",
+      format: "plain",
+      variables: [],
+      section: "top",
+    },
+    notice: {
+      title: "Aviso",
+      description: "Fim.",
+      format: "rich",
+      variables: ["nome"],
+      section: "bottom",
+    },
+  },
+  { intro: "Oi", notice: "**Oi**" },
+)
+
+describe("a system copy page", () => {
+  it("gets a document type of its own unless its texts join another document", () => {
+    expect(systemCopyTypes.map((type) => type.name)).not.toContain(
+      "likertScale",
     )
+    expect(systemCopyType(introAndNotice).name).toBe("systemCopyExample")
   })
 
   it("has one field per text in code, titled in Portuguese", () => {
-    const type = systemCopyType(page)
-
     expect(
-      type.fields.map((field) => ({ name: field.name, title: field.title })),
-    ).toEqual(
-      Object.entries(page.fields).map(([name, field]) => ({
-        name,
+      systemCopyType(introAndNotice).fields.map((field) => ({
+        name: field.name,
         title: field.title,
       })),
-    )
+    ).toEqual([
+      { name: "intro", title: "Introdução" },
+      { name: "notice", title: "Aviso" },
+    ])
   })
 
+  it("shows each section with the address of its page", () => {
+    const type = systemCopyType(introAndNotice)
+
+    expect(type.fieldsets).toEqual([
+      expect.objectContaining({
+        name: "top",
+        title: "Topo",
+        description: "Aparece em /exemplo.",
+      }),
+      expect.objectContaining({
+        name: "bottom",
+        title: "Rodapé",
+        description: "Aparece em /exemplo/fim.",
+      }),
+    ])
+    expect(type.fields.map((field) => field.fieldset)).toEqual([
+      "top",
+      "bottom",
+    ])
+  })
+
+  it("draws plain texts as plain text and rich texts as formatted text", () => {
+    const type = systemCopyType(introAndNotice)
+
+    expect(type.fields.map((field) => field.type)).toEqual(["text", "richText"])
+    expect(type.fields[1].description).toContain("{{nome}}")
+  })
+
+  it("lists a field's variables only when it has some", () => {
+    const type = systemCopyType(
+      example(
+        {
+          intro: {
+            title: "Introdução",
+            description: "Topo.",
+            format: "plain",
+            variables: [],
+            section: "top",
+          },
+          greeting: {
+            title: "Saudação",
+            description: "Topo.",
+            format: "plain",
+            variables: ["nome"],
+            section: "top",
+          },
+        },
+        { intro: "Oi", greeting: "Oi, {{nome}}" },
+      ),
+    )
+
+    expect(type.fields.map((field) => field.description)).toEqual([
+      "Topo.",
+      "Topo. Variáveis: {{nome}}.",
+    ])
+  })
+})
+
+describe("the Escala de Likert texts", () => {
   it("accepts the texts that are in code today", async () => {
     expect(await validate({ ...page.fallback })).toEqual([])
   })
 
   it("requires every text", async () => {
-    expect(pathsOf(await validate({ ...page.fallback, answerIntro: undefined }))).toContain(
-      "answerIntro",
-    )
+    expect(
+      pathsOf(await validate({ ...page.fallback, answerIntro: undefined })),
+    ).toContain("answerIntro")
   })
 
   it("rejects a blank text", async () => {
-    expect(pathsOf(await validate({ ...page.fallback, empty: "   " }))).toContain(
-      "empty",
-    )
+    expect(
+      pathsOf(await validate({ ...page.fallback, empty: "   " })),
+    ).toContain("empty")
   })
 
   it("rejects a variable the field does not offer", async () => {
     expect(
       pathsOf(await validate({ ...page.fallback, sent: "Pronto, {{nome}}!" })),
     ).toContain("sent")
-  })
-
-  it("draws plain texts as plain text and rich texts as formatted text", () => {
-    const type = systemCopyType({
-      documentId: "systemCopyExample",
-      title: "Exemplo",
-      slug: "exemplo",
-      screens: [],
-      fallback: { intro: "Oi", notice: "**Oi**" },
-      fields: {
-        intro: { title: "Introdução", description: "Topo.", format: "plain", variables: [] },
-        notice: { title: "Aviso", description: "Fim.", format: "rich", variables: ["nome"] },
-      },
-    })
-
-    expect(type.fields.map((field) => field.type)).toEqual(["text", "richText"])
-    expect(type.fields[1].description).toContain("{{nome}}")
   })
 })
 

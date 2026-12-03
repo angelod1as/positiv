@@ -2,6 +2,7 @@ import { applicationMailContent } from "../../app/copy/emails/application-mail"
 import { paymentConfirmedMailContent } from "../../app/copy/emails/payment-confirmed"
 import { paymentLinkMailContent } from "../../app/copy/emails/payment-link"
 import { paymentRefundMailContent } from "../../app/copy/emails/payment-refund"
+import { likertSystemCopy } from "../../app/copy/system/likert"
 import { codeOfConductToPage } from "./code-of-conduct-page"
 import { HOMEPAGE_PAGE_ID } from "../schemas/documents/page"
 import {
@@ -140,6 +141,7 @@ function likertScale() {
   return {
     _id: LIKERT_SCALE_ID,
     _type: "likertScale",
+    ...likertSystemCopy,
     statements: Array.from({ length: LIKERT_STATEMENT_COUNT }, (_, index) => {
       const number = index + 1
       const key = `exemplo-${String(number).padStart(2, "0")}`
