@@ -10,12 +10,17 @@ vi.mock("~/business/profile/likert-answers.server", () => ({
   canSeeLikert: vi.fn(),
 }))
 
+vi.mock("~/business/profile/likert-canonical-order.server", () => ({
+  inCanonicalOrder: vi.fn(),
+}))
+
 vi.mock("~/business/profile/likert-submissions.server", () => ({
   getLikertSubmission: vi.fn(),
 }))
 
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
+import { inCanonicalOrder } from "~/business/profile/likert-canonical-order.server"
 import { getLikertSubmission } from "~/business/profile/likert-submissions.server"
 import LikertSubmissionPage, { loader } from "./likert-submission-page"
 
@@ -60,6 +65,7 @@ describe("LikertSubmissionPage loader", () => {
       currentProfile,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
     vi.mocked(canSeeLikert).mockResolvedValue(true)
+    vi.mocked(inCanonicalOrder).mockImplementation(async (read) => read)
   })
 
   it("hands the page the submission as it was saved", async () => {
@@ -76,6 +82,22 @@ describe("LikertSubmissionPage loader", () => {
       SUBMISSION_ID,
       currentProfile,
     )
+  })
+
+  it("hands the page the answers in the canonical order", async () => {
+    vi.mocked(getLikertSubmission).mockResolvedValue(stored)
+    vi.mocked(inCanonicalOrder).mockResolvedValue({
+      ...stored,
+      answers: [stored.answers[1], stored.answers[0]],
+    })
+
+    const data = (await runLoader()) as { answers: { statementText: string }[] }
+
+    expect(data.answers.map(({ statementText }) => statementText)).toEqual([
+      "Pergunto antes de tocar.",
+      "Sinto ciúme e tudo bem.",
+    ])
+    expect(inCanonicalOrder).toHaveBeenCalledWith(stored)
   })
 
   it("answers an id that is not a uuid with 404, before any query", async () => {

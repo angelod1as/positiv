@@ -1,6 +1,7 @@
 import { redirect } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
+import { inCanonicalOrder } from "~/business/profile/likert-canonical-order.server"
 import { getLikertSubmission } from "~/business/profile/likert-submissions.server"
 import { Button } from "~/components/atoms/button/button"
 import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
@@ -41,9 +42,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     return redirect(LIKERT)
   }
 
+  const { answers } = await inCanonicalOrder(submission)
+
   return {
     submittedAt: submission.submittedAt.toISOString(),
-    answers: submission.answers.map(({ statementText, answer, comment }) => ({
+    answers: answers.map(({ statementText, answer, comment }) => ({
       statementText,
       answer,
       comment,

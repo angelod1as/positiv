@@ -8,12 +8,17 @@ import {
   getParticipantLikert,
   getParticipantLikertSubmission,
 } from "./participant-likert.server"
+import { inCanonicalOrder } from "./likert-canonical-order.server"
 
 const { logger } = vi.hoisted(() => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
 vi.mock("~/lib/logger/logger.server", () => ({ logger }))
+
+vi.mock("./likert-canonical-order.server", () => ({
+  inCanonicalOrder: vi.fn(),
+}))
 
 vi.mock("./likert-submissions.server", () => ({
   listLikertSubmissions: vi.fn(),
@@ -54,6 +59,7 @@ beforeEach(() => {
   vi.mocked(getLikertSubmission).mockImplementation(async (id) =>
     submission(id),
   )
+  vi.mocked(inCanonicalOrder).mockImplementation(async (read) => read)
 })
 
 describe("getParticipantLikert", () => {
@@ -120,5 +126,21 @@ describe("getParticipantLikertSubmission", () => {
 
     expect(page).toBeNull()
     expect(getLikertSubmission).not.toHaveBeenCalled()
+  })
+})
+
+describe("the order of a participant's answers", () => {
+  it("is the canonical one", async () => {
+    const ordered = { ...submission(middleId), answers: [] }
+    vi.mocked(inCanonicalOrder).mockResolvedValue(ordered)
+
+    const page = await getParticipantLikertSubmission({
+      profileId,
+      submissionId: middleId,
+      viewer,
+    })
+
+    expect(inCanonicalOrder).toHaveBeenCalledWith(submission(middleId))
+    expect(page?.submission).toBe(ordered)
   })
 })
