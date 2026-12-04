@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { textHrefSchema } from "./content.schema"
 import {
   likertSystemCopyPage,
   SYSTEM_COPY_PAGES,
@@ -114,9 +115,7 @@ describe("the system copy texts in code", () => {
         .flatMap(([key, text]) =>
           [...text.matchAll(/\]\(([^)]*)\)/g)]
             .map((match) => match[1])
-            .filter(
-              (href) => !/^(\/(?![/\\])|https:\/\/|mailto:\S+@\S+$)/.test(href),
-            )
+            .filter((href) => !textHrefSchema.safeParse(href).success)
             .map((href) => `${page.title} ${key}: ${href}`),
         ),
     )

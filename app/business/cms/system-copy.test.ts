@@ -104,13 +104,15 @@ describe("resolveSystemCopy", () => {
     expect(problems[0]).toContain("intro")
   })
 
-  it("falls back for a field missing from the document", () => {
+  // A text added to a page reaches its document only when the migration runs
+  // again: until then the code copy is expected, not an invalid text.
+  it("falls back quietly for a text the document does not have yet", () => {
     const { copy, problems } = resolveSystemCopy(page, {
       notice: blocks("Sem pressa."),
     })
 
     expect(copy.intro).toEqual(fallbackSystemCopy(page).intro)
-    expect(problems[0]).toContain("intro")
+    expect(problems).toEqual([])
   })
 
   // Texts can join a document that predates them, as the Escala de Likert's
@@ -271,10 +273,10 @@ describe("systemCopyContract", () => {
     ).toBe(true)
   })
 
-  it("rejects a document of its own with a text missing", () => {
+  it("accepts a document of its own whose newer texts are not written yet", () => {
     expect(
-      systemCopyContract(page).safeParse({ intro: null, notice: null }).success,
-    ).toBe(false)
+      systemCopyContract(page).safeParse({ intro: "Oi", notice: null }).success,
+    ).toBe(true)
   })
 
   it("rejects a document with an invalid field", () => {
