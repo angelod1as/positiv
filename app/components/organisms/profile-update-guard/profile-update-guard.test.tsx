@@ -19,6 +19,22 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 )
 
 describe("ProfileUpdateGuard", () => {
+  it("asks for the profile with the code copy when no text was read", () => {
+    render(
+      <ProfileUpdateGuard
+        currentProfile={mockProfile}
+        currentPath="/dashboard"
+        needsProfileUpdate={true}
+        needsEmailConfirmation={false}
+      />,
+      { wrapper },
+    )
+
+    expect(
+      screen.getByText("Precisamos que você atualize seus dados básicos."),
+    ).toBeInTheDocument()
+  })
+
   it("asks for the profile with the texts published in the Studio", () => {
     render(
       <ProfileUpdateGuard

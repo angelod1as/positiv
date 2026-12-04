@@ -9,12 +9,6 @@ vi.mock("~/business/cms/system-copy.server", () => ({
   loadPublishedSystemCopy: vi.fn(),
 }))
 
-beforeEach(() => {
-  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
-    studioCopy(sharedSystemCopyPage),
-  )
-})
-
 vi.mock("varlock/env", () => ({
   ENV: { APP_ENV: "production" },
 }))
@@ -58,6 +52,12 @@ const answers = {
   canContact: true,
   captchaToken: "token",
 }
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(sharedSystemCopyPage),
+  )
+})
 
 describe("submitFeedbackForm", () => {
   beforeEach(() => {

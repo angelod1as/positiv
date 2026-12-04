@@ -1,4 +1,3 @@
-
 /**
  * Profile Update Guard Configuration
  *
