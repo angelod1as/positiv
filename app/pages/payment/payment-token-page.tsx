@@ -3,6 +3,8 @@ import { redirectWithError } from "remix-toast"
 import { pickOption } from "~/business/payment/payment-checkout.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { metaCopy } from "~/copy/meta"
 import { paymentsCopy } from "~/copy/payments"
 import { createMetaArray } from "~/lib/helpers/meta"
@@ -14,6 +16,7 @@ import {
   findPaymentByToken,
   loadPaymentPageByToken,
 } from "~/business/payment/payment-page.server"
+import { paymentText } from "~/business/payment/payment-copy.server"
 
 const { errors } = paymentsCopy
 
@@ -39,14 +42,17 @@ export function headers({}: Route.HeadersArgs) {
  * The link the participant was sent. No session is read: the token decides,
  * so a signed-out payer, or somebody else signed in, can still pay the bill.
  */
-export async function loader({ params }: Route.LoaderArgs) {
-  const data = await loadPaymentPageByToken({
-    token: params.token,
-    onlinePaymentsEnabled: await isOnlinePaymentsEnabled(),
-    cardPaymentsEnabled: await isCardPaymentsEnabled(),
-  })
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const [data, systemCopy] = await Promise.all([
+    loadPaymentPageByToken({
+      token: params.token,
+      onlinePaymentsEnabled: await isOnlinePaymentsEnabled(),
+      cardPaymentsEnabled: await isCardPaymentsEnabled(),
+    }),
+    loadSystemCopy(paymentSystemCopyPage, request),
+  ])
 
-  return { ...data, viaToken: true }
+  return { ...data, viaToken: true, systemCopy }
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
@@ -56,7 +62,7 @@ export async function action({ params, request }: Route.ActionArgs) {
   const back = paths.payment.PAYMENT_TOKEN(params.token)
 
   if (eventStarted) {
-    return redirectWithError(back, errors.chargeClosed)
+    return redirectWithError(back, await paymentText("chargeClosed"))
   }
 
   const formData = await readFormData(request)

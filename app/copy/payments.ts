@@ -49,34 +49,9 @@ export const paymentsCopy = {
     "O link vale até {{data}}.",
   ].join("\n"),
   page: {
-    title: "Pagamento",
-    heading: (eventTitle: string) => `Pagamento — ${eventTitle}`,
-    notYours: "Este link de pagamento não é seu.",
-    chooseOption: "Como você quer pagar?",
-    priceIntro: (baseAmount: number) =>
-      `O valor do evento é ${formatCurrency(baseAmount)}.`,
     pay: "Pagar",
-    // The footnote to the asterisk on a per-installment figure.
-    installmentsNote:
-      "*O valor das parcelas pode variar em um centavo, para mais ou para menos, no site de pagamento.",
-    dueAt: (date: string) => `Este link vale até ${date}.`,
-    paidTitle: "Pagamento confirmado",
-    paidBody: (amount: string, date: string) =>
-      `Recebemos ${amount} em ${date}. Nada mais a fazer.`,
-    closedTitle: "Este link não está mais disponível",
-    closedBody:
-      "A cobrança foi cancelada ou expirou. Fale com a organização para receber um novo link.",
-    cpfTitle: "Precisamos do seu CPF",
-    cpfBody: (provider: string) =>
-      `O pagamento é processado pelo ${provider}, que exige o CPF de quem paga.`,
     cpfLabel: "CPF",
     cpfSubmit: "Salvar e continuar",
-    cpfSaved: "CPF salvo.",
-    thanksTitle: "Recebemos sua escolha",
-    thanksBody:
-      "Assim que o pagamento for confirmado você recebe um email. Isso é imediato no Pix e pode levar alguns minutos no cartão.",
-    thanksPaidTitle: "Pagamento confirmado",
-    thanksPaidBody: "Está tudo certo. Até lá!",
     backToDashboard: "Voltar para o painel",
   },
   betaNotice: {
@@ -260,10 +235,6 @@ export const paymentsCopy = {
     invalidCpf: "Esse CPF não confere. Confira os números.",
     cpfTaken:
       "Esse CPF já está cadastrado em outra conta. Se ele é seu, fale com a organização.",
-    customerTaken:
-      "Não conseguimos gerar a cobrança: o CPF desta conta já está ligado a outra pessoa no sistema de pagamentos. Fale com a organização.",
-    chargeClosed: "Esta cobrança não está mais aberta.",
-    unknownOption: "Escolha uma das formas de pagamento oferecidas.",
     noInvoiceUrl: (provider: string) =>
       `O ${provider} não devolveu a página de pagamento. Tente de novo.`,
     generic: "Não foi possível concluir a operação.",

@@ -82,6 +82,7 @@ vi.mock("~/business/settings/app-settings.server", async (importOriginal) => ({
 
 import { AsaasError } from "./provider/asaas/asaas-client.server"
 import { pickOption } from "./payment-checkout.server"
+import { paymentSystemCopy } from "~/copy/system/payment"
 
 describe("pickOption", () => {
   const { tracker, kysely } = setupIntegrationTest()
@@ -240,7 +241,7 @@ describe("pickOption", () => {
 
     expect(result.success).toBe(false)
     expect(result.success === false && result.errors[0]?.message).toBe(
-      paymentsCopy.errors.customerTaken,
+      paymentSystemCopy.customerTaken,
     )
     expect(createAsaasPayment).not.toHaveBeenCalled()
   })

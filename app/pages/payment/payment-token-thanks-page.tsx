@@ -1,4 +1,6 @@
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { metaCopy } from "~/copy/meta"
 import { createMetaArray } from "~/lib/helpers/meta"
 import type { Route } from "./+types/payment-token-thanks-page"
@@ -24,14 +26,14 @@ export function headers({}: Route.HeadersArgs) {
  * and no session is read. Like the id route, it reads the row and writes
  * nothing.
  */
-export async function loader({ params }: Route.LoaderArgs) {
-  const data = await loadPaymentThanksByToken({ token: params.token })
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const [data, betaNotice, systemCopy] = await Promise.all([
+    loadPaymentThanksByToken({ token: params.token }),
+    isOnlinePaymentsEnabled(),
+    loadSystemCopy(paymentSystemCopyPage, request),
+  ])
 
-  return {
-    ...data,
-    betaNotice: await isOnlinePaymentsEnabled(),
-    viaToken: true,
-  }
+  return { ...data, betaNotice, viaToken: true, systemCopy }
 }
 
 export default PaymentThanksPage

@@ -3,7 +3,12 @@ import { redirectWithError } from "remix-toast"
 import { getUserContext } from "~/business/auth/auth.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { type SystemCopy as Texts } from "~/business/cms/system-copy"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { paymentText } from "~/business/payment/payment-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { PaymentBetaNotice } from "~/components/molecules/payment-beta-notice/payment-beta-notice"
 import {
   Card,
@@ -41,15 +46,22 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { currentProfile } = await getUserContext(request, params)
 
   if (!currentProfile) {
-    throw await redirectWithError(paths.dash.DASHBOARD, page.notYours)
+    throw await redirectWithError(
+      paths.dash.DASHBOARD,
+      await paymentText("notYours"),
+    )
   }
 
-  const data = await loadPaymentThanks({
-    paymentId: params.paymentId,
-    profileId: currentProfile.id,
-  })
+  const [data, betaNotice, systemCopy] = await Promise.all([
+    loadPaymentThanks({
+      paymentId: params.paymentId,
+      profileId: currentProfile.id,
+    }),
+    isOnlinePaymentsEnabled(),
+    loadSystemCopy(paymentSystemCopyPage, request),
+  ])
 
-  return { ...data, betaNotice: await isOnlinePaymentsEnabled() }
+  return { ...data, betaNotice, systemCopy }
 }
 
 /**
@@ -57,22 +69,30 @@ export async function loader({ params, request }: Route.LoaderArgs) {
  * redirect and this page loading is closed, and telling that person a
  * confirmation email is on its way promises something nothing will send.
  */
-function thanksMessage(data: PaymentThanksData) {
+function thanksMessage(
+  data: PaymentThanksData,
+  text: Texts<keyof typeof paymentSystemCopyPage.fields>,
+) {
   if (data.state === "paid") {
-    return { title: page.thanksPaidTitle, body: page.thanksPaidBody }
+    return { title: text.thanksPaidTitle, body: text.thanksPaidBody }
   }
   if (data.state === "closed") {
-    return { title: page.closedTitle, body: page.closedBody }
+    return { title: text.closedTitle, body: text.closedBody }
   }
-  return { title: page.thanksTitle, body: page.thanksBody }
+  return { title: text.thanksTitle, body: text.thanksBody }
 }
 
 const PaymentThanksPage = ({ loaderData }: Route.ComponentProps) => {
   const data = loaderData as PaymentThanksData & {
     betaNotice: boolean
     viaToken?: boolean
+    systemCopy: Route.ComponentProps["loaderData"]["systemCopy"]
   }
-  const { title, body } = thanksMessage(data)
+  const { copy: text, live } = useSystemCopy(
+    paymentSystemCopyPage,
+    data.systemCopy,
+  )
+  const { title, body } = thanksMessage(data, text)
 
   const reached = data.state !== "closed"
   useEffect(() => {
@@ -81,14 +101,17 @@ const PaymentThanksPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <Card className="my-12">
+      {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          <h1>{title}</h1>
+          <h1>
+            <SystemCopy inline value={title} />
+          </h1>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {data.betaNotice && <PaymentBetaNotice eventTitle={data.eventTitle} />}
-        <Copy>{body}</Copy>
+        <SystemCopy value={body} />
       </CardContent>
       {/* A signed-out payer arrives through the token link, and the dashboard
           would only put the login wall back in front of them. */}

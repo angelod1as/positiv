@@ -2,21 +2,47 @@ import { screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter } from "~/test/test-utils"
 import { paymentsCopy } from "~/copy/payments"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { paymentSystemCopy } from "~/copy/system/payment"
+import { studioCopy } from "~/test/studio-copy"
 import PaymentThanksPage from "./payment-thanks-page"
 import type { PaymentThanksData } from "~/business/payment/payment-page.server"
 
 // The page reads one prop of the many a route component is handed, and a test
 // that built the rest would be describing React Router, not this page.
 const Page = PaymentThanksPage as unknown as (props: {
-  loaderData: PaymentThanksData & { betaNotice: boolean; viaToken?: boolean }
+  loaderData: PaymentThanksData & {
+    betaNotice: boolean
+    viaToken?: boolean
+    systemCopy: unknown
+  }
 }) => React.ReactNode
+
+const fallback = { copy: fallbackSystemCopy(paymentSystemCopyPage), live: null }
 
 const renderPage = (
   loaderData: PaymentThanksData & { viaToken?: boolean },
   betaNotice = false,
-) => renderWithRouter(<Page loaderData={{ ...loaderData, betaNotice }} />)
+  systemCopy: unknown = fallback,
+) =>
+  renderWithRouter(
+    <Page loaderData={{ ...loaderData, betaNotice, systemCopy }} />,
+  )
 
 describe("PaymentThanksPage", () => {
+  it("shows the texts published in the Studio", () => {
+    renderPage({ state: "waiting", eventTitle: "Encontro de Maio" }, false, {
+      copy: studioCopy(paymentSystemCopyPage),
+      live: null,
+    })
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Studio: thanksTitle" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Studio: thanksBody")).toBeInTheDocument()
+  })
+
   it("says so when the payment has already landed", () => {
     renderPage({
       state: "paid",
@@ -26,10 +52,10 @@ describe("PaymentThanksPage", () => {
     })
 
     expect(
-      screen.getByText(paymentsCopy.page.thanksPaidTitle),
+      screen.getByText(paymentSystemCopy.thanksPaidTitle),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(paymentsCopy.page.thanksPaidBody),
+      screen.getByText(paymentSystemCopy.thanksPaidBody),
     ).toBeInTheDocument()
   })
 
@@ -54,8 +80,8 @@ describe("PaymentThanksPage", () => {
   it("says the confirmation is on its way while the payment is still in flight", () => {
     renderPage({ state: "waiting", eventTitle: "Encontro de Maio" })
 
-    expect(screen.getByText(paymentsCopy.page.thanksTitle)).toBeInTheDocument()
-    expect(screen.getByText(paymentsCopy.page.thanksBody)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.thanksTitle)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.thanksBody)).toBeInTheDocument()
   })
 
   // An admin cancelling the charge, or the expiry cron reaching it, between the
@@ -64,13 +90,13 @@ describe("PaymentThanksPage", () => {
   it("does not promise a confirmation for a link that has closed", () => {
     renderPage({ state: "closed", eventTitle: "Encontro de Maio" })
 
-    expect(screen.getByText(paymentsCopy.page.closedTitle)).toBeInTheDocument()
-    expect(screen.getByText(paymentsCopy.page.closedBody)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.closedTitle)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.closedBody)).toBeInTheDocument()
     expect(
-      screen.queryByText(paymentsCopy.page.thanksBody),
+      screen.queryByText(paymentSystemCopy.thanksBody),
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByText(paymentsCopy.page.thanksPaidTitle),
+      screen.queryByText(paymentSystemCopy.thanksPaidTitle),
     ).not.toBeInTheDocument()
   })
 
@@ -84,7 +110,7 @@ describe("PaymentThanksPage", () => {
       screen.queryByRole("button", { name: paymentsCopy.page.pay }),
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByText(paymentsCopy.page.thanksPaidTitle),
+      screen.queryByText(paymentSystemCopy.thanksPaidTitle),
     ).not.toBeInTheDocument()
   })
   it("warns that online payments are new while they are on", () => {

@@ -1,9 +1,20 @@
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import {
+  loadPublishedSystemCopy,
+  loadSystemCopy,
+} from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import * as authServer from "~/business/auth/auth.server"
 import type { Route } from "./+types/payment-thanks-page"
 import { loader } from "./payment-thanks-page"
 import { loadPaymentThanks } from "~/business/payment/payment-page.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+  loadPublishedSystemCopy: vi.fn(),
+}))
 
 vi.mock("~/business/auth/auth.server", () => ({
   getUserContext: vi.fn(),
@@ -16,6 +27,13 @@ vi.mock("~/business/payment/online-payments.server", () => ({
 vi.mock("~/business/payment/payment-page.server", () => ({
   loadPaymentThanks: vi.fn(async () => ({ state: "waiting", eventTitle: "" })),
 }))
+
+const systemCopy = { copy: studioCopy(paymentSystemCopyPage), live: null }
+
+beforeEach(() => {
+  vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(systemCopy.copy)
+})
 
 describe("payment thanks page loader", () => {
   const signIn = () =>
@@ -53,7 +71,7 @@ describe("payment thanks page loader", () => {
       signIn()
       vi.mocked(isOnlinePaymentsEnabled).mockResolvedValue(enabled)
 
-      expect(await load()).toMatchObject({ betaNotice: enabled })
+      expect(await load()).toMatchObject({ betaNotice: enabled, systemCopy })
     },
   )
 })
