@@ -2,7 +2,6 @@ import type { ComponentProps } from "react"
 import { cn } from "~/lib/utils"
 
 type LikertAnsweredGridProps = ComponentProps<"ol"> & {
-  /** Lets the three columns of a wide screen grow past a narrow page column. */
   breakOut?: boolean
 }
 

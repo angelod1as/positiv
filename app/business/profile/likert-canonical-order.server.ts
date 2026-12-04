@@ -2,9 +2,6 @@ import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { logger } from "~/lib/logger/logger.server"
 import type { LikertSubmission } from "./likert-submissions.server"
 
-// A sent submission reads in the order the scale stands in the Studio today.
-// Statements no longer in it go last, keeping the order they were saved in,
-// and without a scale to follow the whole submission keeps that order.
 export async function inCanonicalOrder(
   submission: LikertSubmission,
 ): Promise<LikertSubmission> {
