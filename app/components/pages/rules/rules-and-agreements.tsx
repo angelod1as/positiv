@@ -1,12 +1,20 @@
 import type { Rule, Rules } from "~/business/cms/rules.schema"
 import { RulesPart } from "~/components/organisms/rules/rules-part"
 import { PageTitle } from "~/components/pages/page/header/page-title"
+import {
+  fallbackSystemCopy,
+  type SystemCopy as Texts,
+  systemCopyText,
+} from "~/business/cms/system-copy"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { Alert, AlertDescription } from "~/components/ui/alert"
-import { rulesPageCopy } from "~/copy/dashboard"
-import { rulesCopy } from "~/copy/events"
 import type { FCC } from "~types/utils/utils.types"
 
-type RulesAndAgreementsProps = { rules: Rules | null }
+type RulesAndAgreementsProps = {
+  rules: Rules | null
+  text?: Texts<keyof typeof rulesSystemCopyPage.fields>
+}
 
 const Column: FCC = ({ children }) => (
   <section className="w-full px-4 py-8 md:px-6">
@@ -21,25 +29,35 @@ const Section = ({ heading, rules }: { heading: string; rules: Rule[] }) =>
     </Column>
   ) : null
 
-export const RulesAndAgreements = ({ rules }: RulesAndAgreementsProps) => (
+export const RulesAndAgreements = ({
+  rules,
+  text = fallbackSystemCopy(rulesSystemCopyPage),
+}: RulesAndAgreementsProps) => (
   <div>
-    <PageTitle content={{ _type: "pageTitle", title: rulesPageCopy.title }} />
+    <PageTitle
+      content={{
+        _type: "pageTitle",
+        title: systemCopyText(text.rulesPageTitle),
+      }}
+    />
 
     {rules ? (
       <>
         <Section
-          heading={rulesPageCopy.rulesHeading}
+          heading={systemCopyText(text.rulesHeading)}
           rules={[...rules.generalRules, ...rules.privateRules]}
         />
         <Section
-          heading={rulesPageCopy.agreementsHeading}
+          heading={systemCopyText(text.agreementsHeading)}
           rules={rules.agreements}
         />
       </>
     ) : (
       <Column>
         <Alert>
-          <AlertDescription>{rulesCopy.unavailable}</AlertDescription>
+          <AlertDescription>
+            <SystemCopy inline value={text.rulesUnavailable} />
+          </AlertDescription>
         </Alert>
       </Column>
     )}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { dashboardCopy } from '../../../app/copy/dashboard'
+import { dashboardSystemCopy } from '../../../app/copy/system/dashboard'
 import { EventApplicationPage } from '../../pages/EventApplicationPage'
 import { applyAsParticipant, ensureTestUserProfileExists } from '../../utils/application-helpers'
 import { cleanupEventParticipations } from '../../utils/db-cleanup'
@@ -21,11 +21,11 @@ test.describe('Account signup versus event registration', () => {
     // is in the document twice. The hidden copy is outside the accessibility
     // tree, which the alert role is not.
     const welcome = page.getByRole('alert')
-    await expect(welcome.getByText(dashboardCopy.welcome.title, { exact: true })).toBeVisible()
-    await expect(welcome.getByText(dashboardCopy.welcome.body)).toBeVisible()
+    await expect(welcome.getByText(dashboardSystemCopy.welcomeTitle, { exact: true })).toBeVisible()
+    await expect(welcome.getByText(dashboardSystemCopy.welcomeBody)).toBeVisible()
 
     // A copy that stayed behind after the swap would be a bug, not timing.
-    await expect(page.getByText(dashboardCopy.welcome.title, { exact: true })).toHaveCount(1)
+    await expect(page.getByText(dashboardSystemCopy.welcomeTitle, { exact: true })).toHaveCount(1)
 
     await expect(
       page.getByRole('heading', { name: 'Eventos em que você se candidatou' }),

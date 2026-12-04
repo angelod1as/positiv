@@ -29,7 +29,10 @@ function validate(fields: Record<string, unknown>) {
 
 describe("rules", () => {
   it("keeps the rules first, then the texts of each screen in its section", () => {
-    const fields = rulesType.fields.map((field) => [field.name, field.fieldset])
+    const fields = rulesType.fields.map((field) => [
+      field.name,
+      "fieldset" in field ? field.fieldset : undefined,
+    ])
 
     expect(fields.slice(0, 3)).toEqual([
       ["generalRules", undefined],

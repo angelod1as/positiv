@@ -1,18 +1,35 @@
 import { ruleParts } from "~/business/cms/rule-parts"
 import type { Rules } from "~/business/cms/rules.schema"
-import { Copy } from "~/components/atoms/copy/copy"
+import {
+  fallbackSystemCopy,
+  type SystemCopy as Texts,
+  systemCopyText,
+} from "~/business/cms/system-copy"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { RulesPart } from "~/components/organisms/rules/rules-part"
 import { Alert, AlertDescription } from "~/components/ui/alert"
-import { rulesCopy } from "~/copy/events"
-import { rulesPartCopy } from "~/copy/rules"
 
-type RulesTextProps = { rules: Rules | null }
+export type RulesTexts = Texts<keyof typeof rulesSystemCopyPage.fields>
 
-export const RulesText = ({ rules }: RulesTextProps) => {
+type RulesTextProps = { rules: Rules | null; text?: RulesTexts }
+
+const partTitle = {
+  generalRules: "generalRulesTitle",
+  agreements: "agreementsTitle",
+  privateRules: "privateRulesTitle",
+} as const
+
+export const RulesText = ({
+  rules,
+  text = fallbackSystemCopy(rulesSystemCopyPage),
+}: RulesTextProps) => {
   return (
     <>
-      <h1>{rulesCopy.title}</h1>
-      <Copy>{rulesCopy.intro}</Copy>
+      <h1>
+        <SystemCopy inline value={text.rulesTitle} />
+      </h1>
+      <SystemCopy value={text.rulesIntro} />
 
       {rules ? (
         ruleParts.map(
@@ -20,14 +37,16 @@ export const RulesText = ({ rules }: RulesTextProps) => {
             rules[part].length > 0 && (
               <RulesPart
                 key={part}
-                title={rulesPartCopy[part]}
+                title={systemCopyText(text[partTitle[part]])}
                 rules={rules[part]}
               />
             ),
         )
       ) : (
         <Alert>
-          <AlertDescription>{rulesCopy.unavailable}</AlertDescription>
+          <AlertDescription>
+            <SystemCopy inline value={text.rulesUnavailable} />
+          </AlertDescription>
         </Alert>
       )}
     </>

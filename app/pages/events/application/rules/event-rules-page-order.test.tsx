@@ -9,6 +9,8 @@ import {
   writeRuntimeState,
 } from "~/components/forms/runtime/persistence"
 import { getRulesFormQuestions } from "~/components/forms/custom/rules/rules-questions"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
 import EventRulesPage from "./event-rules-page"
 
 vi.mock("~/business/auth/auth.server", () => ({ getUserContext: vi.fn() }))
@@ -24,7 +26,11 @@ const RUN = `${EVENT}:${PROFILE}`
 
 const quizPageProps = {
   params: { id: EVENT },
-  loaderData: { isVeteran: false, profileId: PROFILE },
+  loaderData: {
+    isVeteran: false,
+    profileId: PROFILE,
+    systemCopy: { copy: fallbackSystemCopy(rulesSystemCopyPage), live: null },
+  },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any
 

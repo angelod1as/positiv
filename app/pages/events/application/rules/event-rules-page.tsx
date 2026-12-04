@@ -8,6 +8,11 @@ import {
 import { ENV } from "varlock/env"
 import { getUserContext } from "~/business/auth/auth.server"
 import { loadRules } from "~/business/cms/load-rules.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import type { Rules } from "~/business/cms/rules.schema"
 import { findVisibleEvent } from "~/business/event/find-visible-event.server"
 import { isVeteran } from "~/business/profile/is-veteran.server"
@@ -31,8 +36,10 @@ import { trackEvent } from "~/lib/analytics/umami"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { OneAtATime } from "~/components/forms/runtime/presentations/one-at-a-time"
 import type { Answers } from "~/components/forms/runtime/question.types"
-import { RulesText } from "~/components/pages/events/rules/rules-text"
-import { Copy } from "~/components/atoms/copy/copy"
+import {
+  RulesText,
+  type RulesTexts,
+} from "~/components/pages/events/rules/rules-text"
 import { Button } from "~/components/atoms/button/button"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import {
@@ -46,7 +53,7 @@ import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
 import type { FCC } from "~types/utils/utils.types"
 import type { Route } from "./+types/event-rules-page"
-import { rulesQuizCopy, rulesStatusNoticeCopy } from "~/copy/events"
+import { rulesQuizCopy } from "~/copy/events"
 
 const {
   dash: {
@@ -76,9 +83,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   // Asked here rather than taken from the browser: the quiz is a gate, and the
   // shorter run behind it has to be earned against the database.
-  const [veteran, rules] = await Promise.all([
+  const [veteran, rules, systemCopy] = await Promise.all([
     currentProfile ? isVeteran(currentProfile.id) : false,
     loadRules(),
+    loadSystemCopy(rulesSystemCopyPage, request),
   ])
 
   return {
@@ -86,22 +94,29 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     isVeteran: veteran,
     profileId: currentProfile?.id ?? "",
     rules,
+    systemCopy,
   }
 }
 
-type WrapperProps = { notice?: string; rules: Rules | null }
+type WrapperProps = {
+  notice?: string
+  rules: Rules | null
+  text: RulesTexts
+}
 
-const Wrapper: FCC<WrapperProps> = ({ children, notice, rules }) => (
+const Wrapper: FCC<WrapperProps> = ({ children, notice, rules, text }) => (
   <>
-    <RulesText rules={rules} />
+    <RulesText rules={rules} text={text} />
 
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2 className="mt-4">{rulesQuizCopy.title}</h2>
+          <h2 className="mt-4">
+            <SystemCopy inline value={text.quizTitle} />
+          </h2>
         </CardTitle>
         <CardDescription>
-          <p>{rulesQuizCopy.shuffleNotice}</p>
+          <SystemCopy value={text.shuffleNotice} />
           {notice ? <p className="mt-2">{notice}</p> : null}
         </CardDescription>
       </CardHeader>
@@ -113,6 +128,10 @@ const Wrapper: FCC<WrapperProps> = ({ children, notice, rules }) => (
 const STEP_PARAM = "q"
 
 const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    rulesSystemCopyPage,
+    loaderData.systemCopy,
+  )
   const navigate = useNavigate()
   const navigationType = useNavigationType()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -243,31 +262,35 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
   const notice = !loaderData.isVeteran
     ? undefined
     : screensAhead !== null && screensAhead > SHORT_RUN_LENGTH
-      ? rulesQuizCopy.veteranLostWager
-      : rulesQuizCopy.veteranWager
+      ? systemCopyText(text.veteranLostWager)
+      : systemCopyText(text.veteranWager)
 
   const statusNotice =
     loaderData.eventStatus === "Cancelled"
-      ? rulesStatusNoticeCopy.Cancelled
+      ? text.eventCancelled
       : loaderData.eventStatus === "Completed"
-        ? rulesStatusNoticeCopy.Completed
+        ? text.eventCompleted
         : null
 
   if (statusNotice) {
     return (
       <Alert>
+        {live}
         <AlertTitle>
-          <h2 className="mt-4">{rulesStatusNoticeCopy.title}</h2>
+          <h2 className="mt-4">
+            <SystemCopy inline value={text.closedTitle} />
+          </h2>
         </AlertTitle>
         <AlertDescription>
-          <Copy>{statusNotice}</Copy>
+          <SystemCopy value={statusNotice} />
         </AlertDescription>
       </Alert>
     )
   }
 
   return (
-    <Wrapper notice={notice} rules={loaderData.rules}>
+    <Wrapper notice={notice} rules={loaderData.rules} text={text}>
+      {live}
       <FormRunner
         // The runtime seeds its answers and its first-attempt records once, at
         // mount. A loader that comes back with someone else while the route

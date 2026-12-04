@@ -244,7 +244,7 @@ describe("the event application form", () => {
         {
           ok: false,
           errors: [],
-          message: eventApplicationCopy.likertRequired,
+          message: dashboardSystemCopy.likertRequired,
         },
         409,
       ),
@@ -254,7 +254,7 @@ describe("the event application form", () => {
     await fillAndSend()
 
     expect(
-      await screen.findByText(eventApplicationCopy.likertRequired),
+      await screen.findByText(dashboardSystemCopy.likertRequired),
     ).toBeInTheDocument()
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith(

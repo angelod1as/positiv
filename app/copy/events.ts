@@ -1,16 +1,6 @@
 import type { z } from "zod"
 import type { applyToEventSchema } from "~/business/application/application-schemas"
 
-export const rulesCopy = {
-  title: "Regras e filosofias",
-  intro: `Antes de se candidatar ao nosso evento, precisamos ter certeza que você **leu** e **entendeu** as nossas principais regras e filosofias.
-
-Portanto, criamos esse breve teste! Você só conseguirá se candidatar ao nosso evento se todas as respostas estiverem corretas. _(Quem falou que suruba é bagunça, né?)_
-
-Vamos ao que interessa:`,
-  unavailable: "Não conseguimos carregar as regras agora. Recarregue a página em alguns minutos.",
-} as const
-
 export const rulesDialogCopy = {
   title: "Confirmar candidatura",
   notesPrompt:
@@ -25,29 +15,13 @@ export const rulesDialogCopy = {
 } as const
 
 export const rulesQuizCopy = {
-  title: "✅ Hora do teste! ✅",
   skipQuizDev: "Pular quiz (dev)",
-  shuffleNotice: "(As questões e respostas são automaticamente embaralhadas)",
-  veteranWager:
-    "Você é veterane? Adivinha! Se acertar estas três perguntas de primeira, não precisa responder as outras. Boa sorte!",
-  veteranLostWager: "Acho que você precisa relembrar as regras...",
   answerErrors: {
     wrongAnswer: "Você escolheu a resposta errada",
     noneCorrect: "Nenhuma das respostas selecionadas está correta",
     missingCorrect: "Você não selecionou todas as respostas corretas",
     hasIncorrect: "Você selecionou uma ou mais respostas incorretas",
   },
-} as const
-
-export const rulesStatusNoticeCopy = {
-  title: "Inscrições indisponíveis",
-  Cancelled: "Este evento foi cancelado.",
-  Completed: "Este evento já aconteceu.",
-} as const
-
-export const eventListCopy = {
-  appliedHeading: "Eventos em que você se candidatou",
-  availableHeading: "Eventos da Positiv",
 } as const
 
 export const eventCardCopy = {
@@ -59,15 +33,12 @@ export const eventCardCopy = {
   comingSoon: "Candidate-se em breve",
   cancel: {
     trigger: "Cancelar candidatura",
-    title: "Cancelar candidatura",
-    description: "Você tem certeza que deseja cancelar sua candidatura?",
     reasonLabel: "Quer contar por que está cancelando? (opcional)",
     reasonPlaceholder: "Seu motivo nos ajuda a melhorar os próximos eventos",
     confirmLabel: "😢 Cancelar",
     cancelLabel: "🎉 Voltar",
   },
   paidCancel: {
-    hint: "Seu pagamento já foi confirmado, então o cancelamento é feito com a nossa equipe.",
     trigger: "Cancelar pelo WhatsApp",
     whatsappMessage: (eventTitle?: string | null) =>
       eventTitle
@@ -82,12 +53,6 @@ export const eventCardCopy = {
 } as const
 
 export const eventApplicationCopy = {
-  title: "Quase lá!",
-  intro: `Parabéns, você acertou tudo! Essa é a última etapa: precisamos de algumas informações específicas à candidatura nesse evento.
-
-Ao clicar no botão "Enviar candidatura", sua candidatura será enviada (óbvio) e você irá receber um email com os dados do evento, salve na sua agenda!
-
-(O email pode demorar uns minutos para chegar)`,
   labels: {
     notes:
       "Você tem alguma nota ou comentário que gostaria que as pessoas administradoras soubessem?",
@@ -111,22 +76,6 @@ Ao clicar no botão "Enviar candidatura", sua candidatura será enviada (óbvio)
     Record<keyof z.infer<typeof applyToEventSchema>, string>
   >,
   submitLabel: "🎉 Enviar candidatura!",
-  quizExpired:
-    "Faz um tempo que você respondeu o quiz de regras. Responda de novo e sua candidatura segue daqui.",
-  likertRequired:
-    "Antes de se inscrever, responda a Escala de Likert. Levando você até ela…",
-  toasts: {
-    success: {
-      message: "Candidatura enviada com sucesso",
-      description:
-        "Você receberá as informações do evento em seu email (pode demorar uns minutos)",
-    },
-    emailFailed: {
-      message: "Não conseguimos enviar o e-mail",
-      description:
-        "Houve um problema no envio do email, mas não se preocupe - sua candidatura foi registrada.",
-    },
-  },
 } as const
 
 type RulesQuestion = {
@@ -370,25 +319,9 @@ export const eventStatusBadgeCopy = {
 } as const
 
 export const applicationConfirmationCopy = {
-  title: "Candidatura enviada! 🎉",
-  received: "Recebemos sua candidatura para esse evento.",
-  warning: `Mas atenção: **uma candidatura não garante uma vaga.** Agora a organização seleciona quem vai e entra em contato via Whatsapp. Somos uma equipe minúscula que conversa com cada pessoa candidata, então o processo leva tempo.`,
-  emailOnTheWay: `Enquanto isso, um e-mail com os detalhes do evento está a caminho — ele pode demorar alguns minutos para chegar, e vale olhar a caixa de spam.`,
   backToDashboard: "Voltar para o painel",
 } as const
 
 export const inviteCopy = {
-  invalid: {
-    title: "Convite inválido",
-    body: `Esse convite não existe mais ou foi cancelado.
-
-Se você acha que é engano, fale com a organização.`,
-  },
-  wrongPerson: {
-    title: "Esse convite não é seu",
-    body: `Esse convite foi feito para outra pessoa e só funciona na conta dela.
-
-Se ele era para você, entre com a conta que recebeu o convite.`,
-  },
   backToDashboard: "Voltar para o painel",
 } as const
