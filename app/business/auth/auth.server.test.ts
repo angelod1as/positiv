@@ -36,12 +36,6 @@ vi.mock("~/business/cms/system-copy.server", () => ({
   loadPublishedSystemCopy: vi.fn(),
 }))
 
-beforeEach(() => {
-  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
-    studioCopy(authSystemCopyPage),
-  )
-})
-
 vi.mock("~/lib/supabase/db.server", () => ({
   db: {
     selectFrom: vi.fn(),
@@ -63,6 +57,12 @@ vi.mock("~/lib/logger/logger.server", () => ({
     debug: vi.fn(),
   },
 }))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(authSystemCopyPage),
+  )
+})
 
 describe("getContext", () => {
   let mockSignOut: ReturnType<typeof vi.fn>

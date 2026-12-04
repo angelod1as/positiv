@@ -42,7 +42,6 @@ const contextWith = (supabase: DBClient, host = "localhost:5173") => ({
   currentProfile: null,
 })
 
-
 beforeEach(() => {
   vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
     studioCopy(authSystemCopyPage),

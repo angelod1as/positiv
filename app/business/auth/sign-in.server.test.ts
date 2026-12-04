@@ -79,7 +79,6 @@ const contextWith = (supabase: DBClient) => ({
 
 const answers = { email: "pessoa@exemplo.com", password: "segredo123" }
 
-
 beforeEach(() => {
   vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
     studioCopy(authSystemCopyPage),
