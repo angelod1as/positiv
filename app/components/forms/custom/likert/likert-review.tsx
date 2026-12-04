@@ -7,6 +7,7 @@ import {
   type LikertAnswer,
 } from "~/components/forms/runtime/likert"
 import type { PresentationProps } from "~/components/forms/runtime/presentations/presentation.types"
+import { LikertAnsweredGrid } from "~/components/molecules/likert-answered-grid/likert-answered-grid"
 import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { likertCopy } from "~/copy/forms"
 
@@ -90,8 +91,8 @@ export function LikertReview({
 
       {confirm}
 
-      <ol ref={listRef} className="flex flex-col gap-3 pl-0">
-        {questions.map((question) => {
+      <LikertAnsweredGrid ref={listRef} breakOut>
+        {questions.map((question, index) => {
           const answer = answers[question.id] as
             | Partial<LikertAnswer>
             | undefined
@@ -101,6 +102,7 @@ export function LikertReview({
           return (
             <LikertAnsweredStatement
               key={question.id}
+              number={index + 1}
               statementText={question.prompt}
               answer={point}
               comment={answer?.comment ?? null}
@@ -123,7 +125,7 @@ export function LikertReview({
             />
           )
         })}
-      </ol>
+      </LikertAnsweredGrid>
 
       {formError ? <Error role="alert">{formError}</Error> : null}
 

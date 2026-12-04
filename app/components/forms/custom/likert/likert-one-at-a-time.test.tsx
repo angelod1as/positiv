@@ -239,6 +239,14 @@ describe("LikertOneAtATime review", () => {
     expect(commit).not.toHaveBeenCalled()
   })
 
+  it("numbers the cards in the order the statements were asked", async () => {
+    const { user } = setup()
+    await answerAll(user)
+
+    expect(card("Sinto ciúme e tudo bem.")).toHaveTextContent(/^1/)
+    expect(card("Pergunto antes de tocar.")).toHaveTextContent(/^2/)
+  })
+
   it.each([
     ["top", 0],
     ["bottom", 1],

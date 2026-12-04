@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -170,6 +170,9 @@ describe("LikertSubmissionPage", () => {
     expect(screen.getByText("às vezes")).toBeVisible()
     expect(screen.getByText("Pergunto antes de tocar.")).toBeVisible()
     expect(screen.getByText("Concordo totalmente")).toBeVisible()
+    const [first, second] = screen.getAllByRole("listitem")
+    expect(within(first).getByText("1")).toBeVisible()
+    expect(within(second).getByText("2")).toBeVisible()
     expect(
       screen.getByRole("link", { name: "Voltar para o histórico" }),
     ).toHaveAttribute("href", "/conta/escala")

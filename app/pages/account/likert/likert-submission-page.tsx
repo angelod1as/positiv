@@ -4,6 +4,7 @@ import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { inCanonicalOrder } from "~/business/profile/likert-canonical-order.server"
 import { getLikertSubmission } from "~/business/profile/likert-submissions.server"
 import { Button } from "~/components/atoms/button/button"
+import { LikertAnsweredGrid } from "~/components/molecules/likert-answered-grid/likert-answered-grid"
 import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { likertPageCopy as copy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
@@ -64,17 +65,18 @@ const LikertSubmissionPage = ({ loaderData }: Route.ComponentProps) => {
       </h1>
 
       <div className="flex flex-col gap-8">
-        <ol className="flex flex-col gap-6">
+        <LikertAnsweredGrid breakOut>
           {answers.map(({ statementText, answer, comment }, index) => (
             <LikertAnsweredStatement
               key={index}
+              number={index + 1}
               statementText={statementText}
               answer={answer}
               comment={comment}
               commentLabel={copy.commentLabel}
             />
           ))}
-        </ol>
+        </LikertAnsweredGrid>
 
         <Button variant="outline" to={LIKERT}>
           {copy.backToHistory}

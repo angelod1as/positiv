@@ -19,7 +19,7 @@ export function LikertAnswerScale({ answer }: { answer: number }) {
   if (!choice || !tone) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col items-start gap-2">
       <span
         data-side={tone.side}
         className={cn(
