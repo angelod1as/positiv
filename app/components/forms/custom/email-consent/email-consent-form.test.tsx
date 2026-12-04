@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import { EmailConsentForm } from "./email-consent-form"
 
 const everythingOn = {
@@ -29,6 +31,19 @@ const renderForm = (
 }
 
 describe("EmailConsentForm", () => {
+  it("says what is always sent, and warns, with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    renderForm({ text: studioCopy(sharedSystemCopyPage) })
+
+    expect(screen.getByText("Studio: emailsAlwaysSent")).toBeInTheDocument()
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Quero ser avisade quando abrirem as inscrições das festas.",
+      }),
+    )
+    expect(screen.getByText("Studio: alertsOffWarning")).toBeInTheDocument()
+  })
+
   it("says which emails cannot be turned off", () => {
     renderForm()
 

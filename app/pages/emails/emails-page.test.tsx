@@ -11,6 +11,10 @@ vi.mock("~/business/newsletter/email-preferences.server", () => ({
   findEmailPreferences: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn() },
 }))
@@ -25,7 +29,13 @@ vi.mock("react-router", async (importOriginal) => ({
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findEmailPreferences } from "~/business/newsletter/email-preferences.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import EmailsPage, { headers, loader } from "./emails-page"
+
+const systemCopy = { copy: fallbackSystemCopy(sharedSystemCopyPage), live: null }
 
 const mockGetUserContext = vi.mocked(getUserContext)
 const mockFind = vi.mocked(findEmailPreferences)
@@ -52,6 +62,7 @@ const found = (profileId: string) =>
 describe("emails page loader", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("opens for the profile behind the token, without a login", async () => {
@@ -61,7 +72,12 @@ describe("emails page loader", () => {
 
     expect(mockFind).toHaveBeenCalledWith({ token: TOKEN })
     expect(mockGetUserContext).not.toHaveBeenCalled()
-    expect(data).toEqual({ token: TOKEN, email: "a@example.com", preferences })
+    expect(data).toEqual({
+      token: TOKEN,
+      email: "a@example.com",
+      preferences,
+      systemCopy,
+    })
   })
 
   it("opens for the person logged in when there is no token", async () => {
@@ -73,7 +89,12 @@ describe("emails page loader", () => {
     const data = await load("http://localhost/emails")
 
     expect(mockFind).toHaveBeenCalledWith({ profileId: "p-session" })
-    expect(data).toEqual({ token: null, email: "a@example.com", preferences })
+    expect(data).toEqual({
+      token: null,
+      email: "a@example.com",
+      preferences,
+      systemCopy,
+    })
   })
 
   it("asks for a login when the token opens nothing", async () => {
@@ -99,12 +120,17 @@ describe("EmailsPage", () => {
     vi.restoreAllMocks()
   })
 
-  const renderPage = (token: string | null = TOKEN) =>
+  const renderPage = (token: string | null = TOKEN, copy = systemCopy) =>
     render(
       <MemoryRouter>
         <EmailsPage
           {...({
-            loaderData: { token, email: "a@example.com", preferences },
+            loaderData: {
+              token,
+              email: "a@example.com",
+              preferences,
+              systemCopy: copy,
+            },
           } as unknown as Parameters<typeof EmailsPage>[0])}
         />
       </MemoryRouter>,
@@ -117,6 +143,23 @@ describe("EmailsPage", () => {
       screen.getByRole("heading", { name: "Seus e-mails" }),
     ).toBeInTheDocument()
     expect(screen.getByText("a@example.com")).toBeInTheDocument()
+  })
+
+  it("shows the texts published in the Studio, with the address filled in", () => {
+    const studio = studioCopy(sharedSystemCopyPage)
+    renderPage(TOKEN, {
+      copy: {
+        ...studio,
+        emailsIntro: { format: "plain", text: "Para {{email}}." },
+      },
+      live: null,
+    })
+
+    expect(
+      screen.getByRole("heading", { name: "Studio: emailsTitle" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Para a@example.com.")).toBeInTheDocument()
+    expect(screen.getByText("Studio: emailsAlwaysSent")).toBeInTheDocument()
   })
 
   it("has no button to leave everything", () => {

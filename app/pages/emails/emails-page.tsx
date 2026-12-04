@@ -3,17 +3,20 @@ import { redirect, useNavigate, useRevalidator } from "react-router"
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findEmailPreferences } from "~/business/newsletter/email-preferences.server"
-import { Copy } from "~/components/atoms/copy/copy"
 import { Error } from "~/components/forms/base/error"
 import { EmailConsentForm } from "~/components/forms/custom/email-consent/email-consent-form"
 import { commitJson } from "~/components/forms/runtime/commit-json"
 import type { Answers } from "~/components/forms/runtime/question.types"
-import { emailsPageCopy } from "~/copy/emails"
 import { metaCopy } from "~/copy/meta"
 import { createMetaArray } from "~/lib/helpers/meta"
 import paths from "~/lib/paths"
 import type { CommitResult } from "~types/forms/commit.types"
 import type { Route } from "./+types/emails-page"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 
 const {
   root: { HOME, EMAILS_COMMIT },
@@ -46,7 +49,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     const byToken = await findEmailPreferences({ token })
     if (byToken.success && byToken.data) {
       const { email, preferences } = byToken.data
-      return { token, email, preferences }
+      return {
+        token,
+        email,
+        preferences,
+        systemCopy: await loadSystemCopy(sharedSystemCopyPage, request),
+      }
     }
   }
 
@@ -59,11 +67,20 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   const { email, preferences } = byProfile.data
-  return { token: null, email, preferences }
+  return {
+    token: null,
+    email,
+    preferences,
+    systemCopy: await loadSystemCopy(sharedSystemCopyPage, request),
+  }
 }
 
 const EmailsPage = ({ loaderData }: Route.ComponentProps) => {
   const { token, email, preferences } = loaderData
+  const { copy: text, live } = useSystemCopy(
+    sharedSystemCopyPage,
+    loaderData.systemCopy,
+  )
   const navigate = useNavigate()
   const revalidator = useRevalidator()
   const [bounced, setBounced] = useState(false)
@@ -84,23 +101,31 @@ const EmailsPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <div className="flex flex-col w-full max-w-2xl gap-8 mx-auto my-12 px-4">
+      {live}
       <div>
-        <h1>{emailsPageCopy.title}</h1>
+        <h1>
+          <SystemCopy inline value={text.emailsTitle} />
+        </h1>
         <div className="text-muted-foreground">
-          <Copy>{emailsPageCopy.description(email)}</Copy>
+          <SystemCopy value={text.emailsIntro} values={{ email }} />
         </div>
       </div>
 
-      {bounced ? <Error role="alert">{emailsPageCopy.bounced}</Error> : null}
+      {bounced ? (
+        <Error role="alert">
+          <SystemCopy inline value={text.emailsBounced} />
+        </Error>
+      ) : null}
 
       <EmailConsentForm
+        text={text}
         initialPreferences={preferences}
         commit={commit}
         onDone={() => {
           void revalidator.revalidate()
           setBounced(lastBounced.current)
           if (!lastBounced.current) {
-            toast.success(emailsPageCopy.successToast)
+            toast.success(systemCopyText(text.emailsSaved))
           }
         }}
       />
