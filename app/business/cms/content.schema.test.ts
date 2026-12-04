@@ -96,7 +96,13 @@ describe("portableTextSchema", () => {
     }),
   ]
 
-  it.each(["/", "/eventos", "/sobre/equipe", "https://instagram.com/positiv"])(
+  it.each([
+    "/",
+    "/eventos",
+    "/sobre/equipe",
+    "https://instagram.com/positiv",
+    "mailto:oi@positiv.party",
+  ])(
     "accepts a link to %s",
     (href) => {
       const value = linked({ _type: "link", href })
@@ -119,7 +125,9 @@ describe("portableTextSchema", () => {
     "/\n/evil.example",
     "/eventos futuros",
     "javascript:alert(1)",
-    "mailto:oi@positiv.party",
+    "mailto:",
+    "mailto:sem-arroba",
+    "mailto:oi@positiv.party?subject=x y",
     "eventos",
     "https://",
     "",

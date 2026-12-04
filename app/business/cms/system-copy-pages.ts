@@ -329,7 +329,7 @@ export const accountSystemCopyPage = {
       "Título de apagar conta",
       "No topo da janela que abre ao clicar em \"Apagar conta\".",
     ),
-    deleteAccount: plain(
+    deleteAccountBody: rich(
       "account",
       "Apagar conta",
       "Na janela que abre ao clicar em \"Apagar conta\".",

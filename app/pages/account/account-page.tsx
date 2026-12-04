@@ -112,7 +112,7 @@ const AccountPage = ({ loaderData }: Route.ComponentProps) => {
           <ConfirmDialog
             title={systemCopyText(text.deleteAccountTitle)}
             description={
-              <SystemCopy value={text.deleteAccount} />
+              <SystemCopy value={text.deleteAccountBody} />
             }
             cancelLabel={accountCopy.deleteAccount.cancelLabel}
           >

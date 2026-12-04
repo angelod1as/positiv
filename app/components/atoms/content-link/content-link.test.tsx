@@ -42,4 +42,14 @@ describe("ContentLink", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noreferrer"))
     expect(link).toHaveClass("underline")
   })
+
+  it("opens an e-mail link in the mail app, not in a new tab", () => {
+    renderWithRouter(
+      <ContentLink href="mailto:oi@positiv.party">oi@positiv.party</ContentLink>,
+    )
+
+    const link = screen.getByRole("link", { name: "oi@positiv.party" })
+    expect(link).toHaveAttribute("href", "mailto:oi@positiv.party")
+    expect(link).not.toHaveAttribute("target")
+  })
 })
