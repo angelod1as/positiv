@@ -130,4 +130,22 @@ describe("systemCopyDocument", () => {
     )
     expect(notice[0].children[1].marks).toEqual(["strong"])
   })
+
+  it("keeps the headings and lists of a long text", () => {
+    const longPage: SystemCopyPage<"terms"> = {
+      ...ownPage,
+      fallback: { terms: "## Reembolso\n\n- Metade" },
+      fields: {
+        terms: { ...ownPage.fields.notice, format: "long" },
+      },
+    }
+    const { terms } = systemCopyDocument(longPage) as unknown as {
+      terms: { style: string; listItem?: string }[]
+    }
+
+    expect(terms).toMatchObject([
+      { style: "h2" },
+      { style: "normal", listItem: "bullet" },
+    ])
+  })
 })

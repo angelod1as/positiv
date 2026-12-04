@@ -190,6 +190,70 @@ describe("resolveSystemCopy", () => {
   })
 })
 
+const longPage = {
+  documentId: "systemCopyLong",
+  title: "Longo",
+  sections: { main: { title: "Longo", path: "/longo" } },
+  fallback: { terms: "## Regras\n\n- Uma\n- Duas" },
+  fields: {
+    terms: {
+      title: "Termos",
+      description: "A página inteira.",
+      format: "long",
+      variables: [],
+      section: "main",
+    },
+  },
+} as const satisfies SystemCopyPage<"terms">
+
+const longBlocks = [
+  {
+    _type: "block" as const,
+    _key: "b0",
+    style: "h2" as const,
+    markDefs: [],
+    children: [{ _type: "span" as const, _key: "s0", text: "Regras" }],
+  },
+  {
+    _type: "block" as const,
+    _key: "b1",
+    style: "normal" as const,
+    listItem: "bullet" as const,
+    level: 2,
+    markDefs: [],
+    children: [{ _type: "span" as const, _key: "s1", text: "Uma" }],
+  },
+]
+
+describe("a long text, with headings and lists", () => {
+  it("falls back to its Markdown", () => {
+    expect(fallbackSystemCopy(longPage)).toEqual({
+      terms: { format: "markdown", text: "## Regras\n\n- Uma\n- Duas" },
+    })
+  })
+
+  it("keeps the headings and lists of the published text", () => {
+    const { copy, problems } = resolveSystemCopy(longPage, { terms: longBlocks })
+
+    expect(copy.terms).toEqual({ format: "longBlocks", blocks: longBlocks })
+    expect(problems).toEqual([])
+  })
+
+  it("rejects a blank text", () => {
+    const blank = [{ ...longBlocks[0], children: [{ ...longBlocks[0].children[0], text: " " }] }]
+    const { copy, problems } = resolveSystemCopy(longPage, { terms: blank })
+
+    expect(copy.terms.format).toBe("markdown")
+    expect(problems).toHaveLength(1)
+  })
+
+  it("is read as text with its blocks joined", () => {
+    expect(systemCopyText({ format: "longBlocks", blocks: longBlocks })).toBe(
+      "Regras\n\nUma",
+    )
+  })
+})
+
 describe("systemCopyContract", () => {
   it("accepts a fully valid document", () => {
     expect(

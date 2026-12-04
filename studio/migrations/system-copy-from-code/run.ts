@@ -27,9 +27,9 @@ export function systemCopyDocument(page: SystemCopyPage): SystemCopyDocument {
     ...Object.fromEntries(
       Object.entries(page.fields).map(([key, field]) => [
         key,
-        field.format === "rich"
-          ? markdownToLongPortableText(page.fallback[key])
-          : page.fallback[key],
+        field.format === "plain"
+          ? page.fallback[key]
+          : markdownToLongPortableText(page.fallback[key]),
       ]),
     ),
   }

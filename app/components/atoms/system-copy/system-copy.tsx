@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { type SystemText, withValues } from "~/business/cms/system-copy"
 import { Copy } from "~/components/atoms/copy/copy"
-import { RichText } from "~/components/atoms/rich-text/rich-text"
+import { LongRichText, RichText } from "~/components/atoms/rich-text/rich-text"
 
 type SystemCopyProps = {
   value: SystemText
@@ -23,5 +23,7 @@ export const SystemCopy = ({
       return <Copy inline={inline}>{filled.text}</Copy>
     case "blocks":
       return <RichText value={filled.blocks} inline={inline} />
+    case "longBlocks":
+      return <LongRichText value={filled.blocks} />
   }
 }

@@ -9,7 +9,8 @@ const {
   },
 } = paths
 
-export type SystemCopyFormat = "plain" | "rich"
+// A long text also takes headings and lists.
+export type SystemCopyFormat = "plain" | "rich" | "long"
 
 export type SystemCopyField = {
   readonly title: string

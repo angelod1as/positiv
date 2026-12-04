@@ -24,6 +24,17 @@ describe("markdownToLongPortableText", () => {
     expect(blocks[1].children[0].text).toBe("Subtítulo")
   })
 
+  it("reads an indented - as a bullet nested at level 2", () => {
+    const blocks = markdownToLongPortableText("- antes\n  - metade\n  - resto")
+
+    expect(blocks).toMatchObject([
+      { listItem: "bullet", level: 1 },
+      { listItem: "bullet", level: 2 },
+      { listItem: "bullet", level: 2 },
+    ])
+    expect(blocks[1].children[0].text).toBe("metade")
+  })
+
   it("reads > as a blockquote", () => {
     const [block] = markdownToLongPortableText("> Uma citação")
 

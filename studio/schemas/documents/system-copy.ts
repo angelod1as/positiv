@@ -33,6 +33,21 @@ function fieldFor(name: string, field: SystemCopyField) {
 
   const description = `${field.description}${variablesHelp(field.variables)}`
 
+  if (field.format === "long") {
+    return defineField({
+      name,
+      title: field.title,
+      description: `${description} Títulos, listas, negrito, itálico e links.`,
+      fieldset: field.section,
+      type: "longRichText",
+      validation: (rule) =>
+        rule
+          .required()
+          .custom<PortableTextBlock[]>(validation)
+          .custom<PortableTextBlock[]>(richSplitProblem),
+    })
+  }
+
   return field.format === "plain"
     ? defineField({
         name,
