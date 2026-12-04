@@ -3,6 +3,9 @@ import { can, PERMISSIONS } from "~/business/auth/permissions"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import {
   findOrphanedProfile,
   getObjectiveAnswers,
@@ -15,6 +18,8 @@ import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { gridPresentation } from "~/components/forms/runtime/presentations/grid"
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { basicDataCopy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
 import { trackEvent } from "~/lib/analytics/umami"
@@ -66,6 +71,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     cpfExemptionLinks: profile
       ? cpfExemptionLinks({ profileId: profile.id })
       : null,
+    systemCopy: await loadSystemCopy(accountSystemCopyPage, request),
   }
 }
 
@@ -73,6 +79,10 @@ const BasicDataPage = ({ loaderData }: Route.ComponentProps) => {
   const { profile, orphanedProfile, cpfExemptionLinks: links = null } =
     loaderData || {}
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    accountSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   // A profile waiting under this e-mail is the person's own history, from
   // before they had an account. It is what the form should open holding.
@@ -100,9 +110,10 @@ const BasicDataPage = ({ loaderData }: Route.ComponentProps) => {
             requestLink && changeLink
               ? { request: requestLink, change: changeLink }
               : null,
+          text,
         }),
       ),
-    [cpfExempt, requestLink, changeLink],
+    [cpfExempt, requestLink, changeLink, text],
   )
   const initialAnswers = useMemo(
     () => toBasicDataAnswers(profileData ?? null),
@@ -138,14 +149,20 @@ const BasicDataPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <>
+      {live}
       <div>
         <h1>{basicDataCopy.title}</h1>
         <p className="text-muted-foreground">
-          {orphanedProfile
-            ? basicDataCopy.intro.orphan
-            : profile?.basic_data_filled
-              ? basicDataCopy.intro.update
-              : basicDataCopy.intro.initial}
+          <SystemCopy
+            inline
+            value={
+              orphanedProfile
+                ? text.basicDataOrphan
+                : profile?.basic_data_filled
+                  ? text.basicDataUpdate
+                  : text.basicDataInitial
+            }
+          />
         </p>
       </div>
 
@@ -160,7 +177,7 @@ const BasicDataPage = ({ loaderData }: Route.ComponentProps) => {
           trackEvent("basic_data_saved", {
             firstTime: !profileData?.basic_data_filled,
           })
-          toast.success(basicDataCopy.successToast)
+          toast.success(systemCopyText(text.basicDataSaved))
           void navigate(destination)
         }}
       />

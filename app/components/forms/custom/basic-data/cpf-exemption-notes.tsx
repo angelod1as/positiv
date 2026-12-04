@@ -1,3 +1,5 @@
+import type { SystemText } from "~/business/cms/system-copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import type { NoteContext } from "~/components/forms/runtime/presentations/grid"
 import { cpfExemptionCopy } from "~/copy/account"
 
@@ -5,12 +7,13 @@ export type CpfExemptionLinks = { request: string; change: string }
 
 export const ExemptionRequest = ({
   links,
+  pending,
   answers,
   onAnswer,
-}: NoteContext & { links: CpfExemptionLinks }) =>
+}: NoteContext & { links: CpfExemptionLinks; pending: SystemText }) =>
   answers.cpf_exempt_requested === true ? (
     <p className="text-sm text-muted-foreground">
-      {cpfExemptionCopy.pending}{" "}
+      <SystemCopy inline value={pending} />{" "}
       <button
         type="button"
         className="underline"

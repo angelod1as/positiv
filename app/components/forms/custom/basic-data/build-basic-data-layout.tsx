@@ -2,7 +2,9 @@ import type {
   GridSlot,
   NoteContext,
 } from "~/components/forms/runtime/presentations/grid"
-import { basicDataCopy, genderPronounsOrientationCopy } from "~/copy/account"
+import { fallbackSystemCopy, type SystemCopy as Texts } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import {
   type CpfExemptionLinks,
   ExemptionRequest,
@@ -14,10 +16,17 @@ import {
  * one. The notes are slots rather than text above the form: what the documents
  * are for belongs immediately before the documents are asked for.
  */
+type AccountTexts = Texts<keyof typeof accountSystemCopyPage.fields>
+
 export function buildBasicDataLayout({
   cpfExempt = false,
   links = null,
-}: { cpfExempt?: boolean; links?: CpfExemptionLinks | null } = {}): GridSlot[] {
+  text = fallbackSystemCopy(accountSystemCopyPage),
+}: {
+  cpfExempt?: boolean
+  links?: CpfExemptionLinks | null
+  text?: AccountTexts
+} = {}): GridSlot[] {
   const exemption: GridSlot[] = links
     ? [
         {
@@ -25,7 +34,13 @@ export function buildBasicDataLayout({
           id: "cpf_exemption",
           render: cpfExempt
             ? <ExemptNotice links={links} />
-            : (note: NoteContext) => <ExemptionRequest links={links} {...note} />,
+            : (note: NoteContext) => (
+                <ExemptionRequest
+                  links={links}
+                  pending={text.cpfExemptionPending}
+                  {...note}
+                />
+              ),
         },
       ]
     : []
@@ -44,7 +59,7 @@ export function buildBasicDataLayout({
       id: "documents",
       render: (
         <p className="mt-4 text-sm text-muted-foreground">
-          {basicDataCopy.documentsNotice}
+          <SystemCopy inline value={text.documentsNotice} />
         </p>
       ),
     },
@@ -63,7 +78,7 @@ export function buildBasicDataLayout({
       id: "race",
       render: (
         <p className="mt-4 text-sm text-muted-foreground">
-          {genderPronounsOrientationCopy.raceNotice}
+          <SystemCopy inline value={text.raceNotice} />
         </p>
       ),
     },

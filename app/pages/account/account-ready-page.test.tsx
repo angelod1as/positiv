@@ -1,15 +1,30 @@
 import { render, screen } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import AccountReadyPage, { meta } from "./account-ready-page"
 
-const renderPage = () => {
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import AccountReadyPage, { loader, meta } from "./account-ready-page"
+
+type PageProps = Parameters<typeof AccountReadyPage>[0]
+
+const systemCopy = { copy: fallbackSystemCopy(accountSystemCopyPage), live: null }
+
+const renderPage = (loaded = systemCopy) => {
   const router = createMemoryRouter(
     [
       {
         path: "/conta/tudo-pronto",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        element: <AccountReadyPage {...({} as any)} />,
+        element: (
+          <AccountReadyPage
+            {...({ loaderData: { systemCopy: loaded } } as PageProps)}
+          />
+        ),
       },
       { path: "/dashboard", element: <div>Dashboard</div> },
     ],
@@ -52,6 +67,28 @@ describe("Account ready page", () => {
         /a organização seleciona quem vai e entra em contato via Whatsapp/,
       ),
     ).toBeInTheDocument()
+  })
+
+  it("reads its texts for the page", async () => {
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    const request = new Request("http://localhost/conta/tudo-pronto")
+
+    await expect(
+      loader({ request } as Parameters<typeof loader>[0]),
+    ).resolves.toEqual({ systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(accountSystemCopyPage, request)
+  })
+
+  it("explains with the text published in the Studio", () => {
+    renderPage({
+      copy: {
+        ...systemCopy.copy,
+        accountReady: { format: "plain", text: "Agora escolha um evento." },
+      },
+      live: null,
+    })
+
+    expect(screen.getByText("Agora escolha um evento.")).toBeInTheDocument()
   })
 
   it("links to the dashboard", () => {

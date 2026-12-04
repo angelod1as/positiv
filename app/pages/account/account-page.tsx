@@ -6,13 +6,15 @@ import {
   getUserContext,
   logoutUser,
 } from "~/business/auth/auth.server"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { showsLikertEntryPoints } from "~/business/profile/likert-answers.server"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import ConfirmDialog from "~/components/molecules/confirm-dialog/confirm-dialog"
 import { accountCopy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
-import { POSITIV_EMAIL } from "~/lib/constants/constants"
 import paths from "~/lib/paths"
 import { createMetaArray } from "~/lib/helpers/meta"
 import type { Route } from "./+types/account-page"
@@ -31,9 +33,14 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { currentProfile } = await getUserContext(request, params)
+  const [likert, systemCopy] = await Promise.all([
+    showsLikertEntryPoints(),
+    loadSystemCopy(accountSystemCopyPage, request),
+  ])
   return {
     basic_data_filled: currentProfile?.basic_data_filled,
-    likert: await showsLikertEntryPoints(),
+    likert,
+    systemCopy,
   }
 }
 
@@ -50,9 +57,14 @@ It needs, in this order:
 
 const AccountPage = ({ loaderData }: Route.ComponentProps) => {
   const { basic_data_filled, likert } = loaderData
+  const { copy: text, live } = useSystemCopy(
+    accountSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   return (
     <>
+      {live}
       <h1>{accountCopy.title}</h1>
 
       <div className="flex flex-col gap-12 h-full">
@@ -97,7 +109,7 @@ const AccountPage = ({ loaderData }: Route.ComponentProps) => {
           <ConfirmDialog
             title={accountCopy.deleteAccount.title}
             description={
-              <Copy>{accountCopy.deleteAccount.description(POSITIV_EMAIL)}</Copy>
+              <SystemCopy value={text.deleteAccount} />
             }
             cancelLabel={accountCopy.deleteAccount.cancelLabel}
           >

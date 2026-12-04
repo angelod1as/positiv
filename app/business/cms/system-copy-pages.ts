@@ -1,5 +1,6 @@
 // Relative imports, not the ~ alias: the Studio package imports this module to
 // generate its system copy fields, and its build cannot resolve ~.
+import { accountSystemCopy } from "../../copy/system/account"
 import { authSystemCopy } from "../../copy/system/auth"
 import { likertSystemCopy } from "../../copy/system/likert"
 import paths from "../../lib/paths"
@@ -15,7 +16,15 @@ const {
     LOGON_CALLBACK,
   },
   dash: {
-    account: { LIKERT, LIKERT_ANSWER },
+    account: {
+      ACCOUNT,
+      CHANGE_PASSWORD,
+      BASIC_DATA,
+      ACCOUNT_READY,
+      LIKERT,
+      LIKERT_ANSWER,
+    },
+    participant: { AGREE_TO_TERMS },
   },
 } = paths
 
@@ -61,6 +70,12 @@ const rich = (
   title: string,
   description: string,
 ): SystemCopyField => ({ ...plain(section, title, description), format: "rich" })
+
+const long = (
+  section: string,
+  title: string,
+  description: string,
+): SystemCopyField => ({ ...plain(section, title, description), format: "long" })
 
 export const likertSystemCopyPage = {
   documentId: "likertScale",
@@ -252,7 +267,118 @@ export const authSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof authSystemCopy>
 
+export const accountSystemCopyPage = {
+  documentId: "systemCopyAccount",
+  title: "Conta",
+  sections: {
+    account: { title: "Gerenciar conta", path: ACCOUNT },
+    changePassword: { title: "Mudar senha", path: CHANGE_PASSWORD },
+    terms: { title: "Termos e condições", path: AGREE_TO_TERMS },
+    basicData: { title: "Dados básicos", path: BASIC_DATA },
+    ready: { title: "Conta pronta", path: ACCOUNT_READY },
+  },
+  fallback: accountSystemCopy,
+  fields: {
+    deleteAccount: rich(
+      "account",
+      "Apagar conta",
+      "Na janela que abre ao clicar em \"Apagar conta\".",
+    ),
+    changePasswordIntro: plain(
+      "changePassword",
+      "Introdução",
+      "Embaixo do título, antes dos campos de senha.",
+    ),
+    passwordChanged: plain(
+      "changePassword",
+      "Senha mudada",
+      "Aviso no canto da tela depois de mudar a senha, já em Gerenciar conta.",
+    ),
+    samePassword: plain(
+      "changePassword",
+      "Mesma senha",
+      "No formulário, quando a senha nova é igual à atual.",
+    ),
+    passwordChangeFailed: plain(
+      "changePassword",
+      "Mudança falhou",
+      "No formulário, quando não foi possível mudar a senha.",
+    ),
+    termsAlert: plain(
+      "terms",
+      "Alerta antes dos termos",
+      "No quadro vermelho do topo, embaixo de \"Tem que ler tudo!\".",
+    ),
+    terms: long(
+      "terms",
+      "Termos",
+      "O texto inteiro dos termos, com seus títulos, entre o alerta e a política de privacidade.",
+    ),
+    privacyPolicy: rich(
+      "terms",
+      "Política de privacidade",
+      "Depois dos termos, antes da caixa de concordar.",
+    ),
+    termsSaved: plain(
+      "terms",
+      "Escolhas salvas",
+      "Aviso no canto da tela depois de concordar, já em Dados básicos.",
+    ),
+    newsletterWarning: plain(
+      "terms",
+      "Listas de e-mail não atualizadas",
+      "Aviso no canto da tela depois de concordar, quando as escolhas de e-mail não chegaram às listas.",
+    ),
+    basicDataInitial: plain(
+      "basicData",
+      "Introdução, primeira vez",
+      "Embaixo do título, quando a pessoa preenche os dados pela primeira vez.",
+    ),
+    basicDataUpdate: plain(
+      "basicData",
+      "Introdução, atualização",
+      "Embaixo do título, quando a pessoa volta para mudar os dados.",
+    ),
+    basicDataOrphan: plain(
+      "basicData",
+      "Introdução, perfil anterior",
+      "Embaixo do título, quando encontramos um perfil antigo com o e-mail da pessoa.",
+    ),
+    documentsNotice: plain(
+      "basicData",
+      "Aviso dos documentos",
+      "Antes dos campos de CPF e RG.",
+    ),
+    raceNotice: plain(
+      "basicData",
+      "Aviso de cor ou raça",
+      "Depois do campo de cor ou raça.",
+    ),
+    cpfExemptionPending: plain(
+      "basicData",
+      "Pedido sem CPF aguardando",
+      "No lugar do link \"Não tenho CPF\", depois que a pessoa pede para se cadastrar sem CPF.",
+    ),
+    cpfNotYetExempt: plain(
+      "basicData",
+      "Cadastro sem CPF ainda não liberado",
+      "No campo de CPF, ao salvar sem CPF antes da administração liberar.",
+    ),
+    basicDataSaved: plain(
+      "basicData",
+      "Dados salvos",
+      "Aviso no canto da tela depois de salvar os dados.",
+    ),
+    accountReady: rich(
+      "ready",
+      "Explicação",
+      "Embaixo do título \"Sua conta está pronta!\", antes do botão de ver eventos.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof accountSystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
   authSystemCopyPage,
+  accountSystemCopyPage,
 ]

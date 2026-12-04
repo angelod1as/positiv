@@ -9,15 +9,38 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), warning: vi.fn() },
 }))
 
+vi.mock("~/business/auth/auth.server", () => ({
+  getUserContext: vi.fn(),
+}))
+
+vi.mock("~/business/newsletter/email-preferences.server", () => ({
+  findEmailPreferences: vi.fn(),
+}))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>()
   return { ...actual, useNavigate: () => navigate }
 })
 
 import { toast } from "sonner"
+import { getUserContext } from "~/business/auth/auth.server"
+import {
+  fallbackSystemCopy,
+  type SystemCopy,
+} from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import type { EmailPreferences } from "~/business/newsletter/email-preferences-schema"
 import type { Route } from "./+types/agree-to-terms-page"
-import AgreeToTermsPage from "./agree-to-terms-page"
+import AgreeToTermsPage, { loader } from "./agree-to-terms-page"
+
+type AccountCopy = SystemCopy<keyof typeof accountSystemCopyPage.fields>
+
+const fallback = fallbackSystemCopy(accountSystemCopyPage)
 
 const EXPECTED_HEADINGS = [
   "O que é a Positiv?",
@@ -34,19 +57,36 @@ const ALL_TICKED: EmailPreferences = {
 
 const createProps = (
   preferences: EmailPreferences = ALL_TICKED,
+  copy: AccountCopy = fallback,
 ): Route.ComponentProps =>
   ({
-    loaderData: { preferences },
+    loaderData: { preferences, systemCopy: { copy, live: null } },
     params: {},
     matches: [] as unknown as Route.ComponentProps["matches"],
   }) as Route.ComponentProps
 
-const renderPage = (preferences?: EmailPreferences) =>
+const renderPage = (preferences?: EmailPreferences, copy?: AccountCopy) =>
   render(
     <MemoryRouter initialEntries={["/conta/termos-e-condicoes"]}>
-      <AgreeToTermsPage {...createProps(preferences)} />
+      <AgreeToTermsPage {...createProps(preferences, copy)} />
     </MemoryRouter>,
   )
+
+describe("the terms page's loader", () => {
+  it("gives the page its texts beside the e-mail choices", async () => {
+    vi.mocked(getUserContext).mockResolvedValue({
+      currentProfile: null,
+    } as unknown as Awaited<ReturnType<typeof getUserContext>>)
+    const systemCopy = { copy: fallback, live: null }
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    const request = new Request("http://localhost/conta/termos-e-condicoes")
+
+    await expect(
+      loader({ request, params: {} } as Parameters<typeof loader>[0]),
+    ).resolves.toEqual({ preferences: ALL_TICKED, systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(accountSystemCopyPage, request)
+  })
+})
 
 const ALERTS = "Quero ser avisade quando abrirem as inscrições das festas."
 const NEWSLETTER = "Quero receber a newsletter da Positiv."
@@ -95,6 +135,40 @@ describe("AgreeToTermsPage", () => {
 
     expect(container.querySelectorAll("ul")).toHaveLength(3)
     expect(container.querySelectorAll("li")).toHaveLength(8)
+  })
+
+  it("shows the terms published in the Studio, with their headings and lists", () => {
+    const { container } = renderPage(ALL_TICKED, {
+      ...fallback,
+      termsAlert: { format: "plain", text: "Leia com atenção." },
+      terms: {
+        format: "longBlocks",
+        blocks: [
+          {
+            _type: "block",
+            _key: "h",
+            style: "h2",
+            markDefs: [],
+            children: [{ _type: "span", _key: "s", text: "Reembolso" }],
+          },
+          {
+            _type: "block",
+            _key: "l",
+            style: "normal",
+            listItem: "bullet",
+            level: 1,
+            markDefs: [],
+            children: [{ _type: "span", _key: "s", text: "Metade de volta" }],
+          },
+        ],
+      },
+    })
+
+    expect(screen.getByText("Leia com atenção.")).toBeVisible()
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual(["Reembolso"])
+    expect(container.querySelector("li")).toHaveTextContent("Metade de volta")
   })
 
   it("links to the privacy policy before the person agrees", () => {
@@ -200,6 +274,25 @@ describe("AgreeToTermsPage", () => {
     )
     expect(toast.success).toHaveBeenCalled()
     expect(toast.warning).not.toHaveBeenCalled()
+  })
+
+  it("confirms with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, newsletterFailed: true })
+    renderPage(ALL_TICKED, {
+      ...fallback,
+      newsletterWarning: { format: "plain", text: "Listas falharam." },
+    })
+
+    await user.click(box("Li tudo e estou de acordo!"))
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(
+        "Listas falharam.",
+        expect.anything(),
+      ),
+    )
   })
 
   it("warns that the email lists did not go through, and moves on anyway", async () => {

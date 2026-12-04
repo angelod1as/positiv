@@ -13,7 +13,14 @@ vi.mock("~/business/profile/likert-answers.server", () => ({
   showsLikertEntryPoints: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 import { getUserContext } from "~/business/auth/auth.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { showsLikertEntryPoints } from "~/business/profile/likert-answers.server"
 import AccountPage, { loader } from "./account-page"
 
@@ -26,7 +33,13 @@ const currentProfile = {
   basic_data_filled: true,
 }
 
-const renderPage = (loaderData: PageProps["loaderData"]) => {
+const systemCopy = { copy: fallbackSystemCopy(accountSystemCopyPage), live: null }
+
+const renderPage = (
+  data: Omit<PageProps["loaderData"], "systemCopy">,
+  loaded = systemCopy,
+) => {
+  const loaderData = { ...data, systemCopy: loaded }
   const router = createMemoryRouter(
     [
       {
@@ -46,6 +59,7 @@ describe("AccountPage loader", () => {
     vi.mocked(getUserContext).mockResolvedValue({
       currentProfile,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it.each([true, false])(
@@ -53,17 +67,38 @@ describe("AccountPage loader", () => {
     async (shown) => {
       vi.mocked(showsLikertEntryPoints).mockResolvedValue(shown)
 
+      const request = new Request("http://localhost/conta")
       const result = await loader({
-        request: new Request("http://localhost/conta"),
+        request,
         params: {},
       } as unknown as LoaderArgs)
 
-      expect(result).toEqual({ basic_data_filled: true, likert: shown })
+      expect(result).toEqual({
+        basic_data_filled: true,
+        likert: shown,
+        systemCopy,
+      })
+      expect(loadSystemCopy).toHaveBeenCalledWith(accountSystemCopyPage, request)
     },
   )
 })
 
 describe("AccountPage", () => {
+  it("explains how to delete the account with the text published in the Studio", async () => {
+    const user = userEvent.setup()
+    renderPage({ basic_data_filled: true, likert: false }, {
+      copy: {
+        ...systemCopy.copy,
+        deleteAccount: { format: "plain", text: "Escreva para a gente." },
+      },
+      live: null,
+    })
+
+    await user.click(screen.getByRole("button", { name: "Apagar conta" }))
+
+    expect(await screen.findByText("Escreva para a gente.")).toBeVisible()
+  })
+
   it("links to Seus e-mails", () => {
     renderPage({ basic_data_filled: true, likert: false })
 

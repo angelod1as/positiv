@@ -4,11 +4,6 @@ import type { changePasswordSchema } from "~/business/auth/auth-schemas"
 
 export const accountReadyCopy = {
   title: "Sua conta está pronta! 🎉",
-  body: `Mas atenção: **ter conta na Positiv não é o mesmo que estar em uma festa.**
-
-Cada evento tem candidatura própria. Para ir a um evento, você precisa se candidatar a ele — e a candidatura vale só para aquele evento.
-
-Depois que você se candidata, a organização seleciona quem vai e entra em contato via Whatsapp. Fique ligade: somos uma equipe minúscula que conversa com cada uma das pessoas candidatas. O processo leva tempo.`,
   cta: "Ver eventos da Positiv",
 } as const
 
@@ -18,7 +13,6 @@ export const changePasswordValidation = {
 
 export const changePasswordCopy = {
   title: "Mudar senha",
-  description: "Por favor digite sua nova senha abaixo",
   labels: {
     password: "Nova senha",
     confirm_password: "Confirmar senha",
@@ -33,7 +27,6 @@ export const changePasswordCopy = {
   >,
   pendingButtonLabel: "Mudando...",
   buttonLabel: "Mudar senha",
-  successToast: "Um link chegará em seu e-mail, veja lá!",
   validation: changePasswordValidation,
 } as const
 
@@ -50,8 +43,6 @@ export const accountCopy = {
   deleteAccount: {
     trigger: "Apagar conta",
     title: "Apagar conta",
-    description: (email: string) =>
-      `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email [${email}](mailto:${email})`,
     cancelLabel: "Entendi",
   },
 } as const
@@ -85,15 +76,6 @@ export const basicDataValidation = {
 
 export const basicDataCopy = {
   title: "Dados básicos",
-  intro: {
-    orphan:
-      "Encontramos seu perfil anterior! Revise e atualize seus dados se necessário.",
-    update: "Atualize seus dados",
-    initial:
-      "Precisamos destes dados básicos para nosso controle interno de pessoas participantes",
-  },
-  documentsNotice:
-    "Os dados abaixo serão utilizados para controle de entrada nos locais dos eventos:",
   labels: {
     full_name: "Nome completo",
     social_name: "Nome social ou apelido",
@@ -123,7 +105,6 @@ export const basicDataCopy = {
   } as const satisfies Partial<
     Record<keyof z.infer<typeof basicDataSchema>, string>
   >,
-  successToast: "Dados salvos com sucesso!",
   validation: basicDataValidation,
 } as const
 
@@ -150,8 +131,6 @@ export const genderPronounsOrientationCopy = {
     raceColor: "Cor ou Raça",
   },
   submit: "Continuar",
-  raceNotice:
-    "Não utilizamos a informação de cor ou raça como parâmetro de seleção, apenas para dados demográficos.",
 } as const
 
 export const profileUpdateCopy = {
@@ -171,12 +150,8 @@ export const emailConfirmationCopy = {
 
 export const cpfExemptionCopy = {
   requestLink: "Não tenho CPF ou sou pessoa estrangeira",
-  pending:
-    "Aguardando liberação da administração. Continue preenchendo o resto: ao salvar, conferimos se já foi liberado.",
   undo: "Tenho CPF",
   exemptLink: "I don't have a CPF. Click to speak with management",
-  notYetExempt:
-    "A administração ainda não liberou o cadastro sem CPF. Aguarde ou informe um CPF.",
   rgLabel: "RG ou passaporte",
   rgIssuerLabel: "Emissor ou país",
   requestMessage: (profileId: string) =>

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { z } from "zod"
-import { cpfExemptionCopy } from "~/copy/account"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import { participantCopy } from "~/copy/participant"
 import { logger } from "~/lib/logger/logger.server"
 import type { userContextSchema } from "../auth/auth-schemas"
@@ -62,6 +64,16 @@ vi.mock("~/lib/supabase/db.server", () => {
 vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn() },
 }))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(accountSystemCopyPage),
+  )
+})
 
 const answers = {
   full_name: "Test User",
@@ -225,7 +237,7 @@ describe("saveBasicData", () => {
 
       expect(result).toEqual({
         ok: false,
-        errors: [{ questionId: "cpf", message: cpfExemptionCopy.notYetExempt }],
+        errors: [{ questionId: "cpf", message: "Studio: cpfNotYetExempt" }],
       })
       expect(called("set")).toHaveLength(0)
     })

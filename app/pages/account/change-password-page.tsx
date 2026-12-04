@@ -2,6 +2,11 @@ import { useCallback, useMemo } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildChangePasswordQuestions } from "~/components/forms/custom/change-password/build-change-password-questions"
 import { commitJson } from "~/components/forms/runtime/commit-json"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
@@ -27,11 +32,15 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await getUserContext(request, params)
-  return {}
+  return { systemCopy: await loadSystemCopy(accountSystemCopyPage, request) }
 }
 
-const ChangePasswordPage = ({}: Route.ComponentProps) => {
+const ChangePasswordPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    accountSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   const questions = useMemo(() => buildChangePasswordQuestions(), [])
 
@@ -51,10 +60,11 @@ const ChangePasswordPage = ({}: Route.ComponentProps) => {
 
   return (
     <div className="flex flex-col w-full max-w-md gap-8">
+      {live}
       <div>
         <h1>{changePasswordCopy.title}</h1>
         <p className="text-muted-foreground">
-          {changePasswordCopy.description}
+          <SystemCopy inline value={text.changePasswordIntro} />
         </p>
       </div>
 
@@ -67,7 +77,9 @@ const ChangePasswordPage = ({}: Route.ComponentProps) => {
         // No persistence, deliberately: the answers are two passwords, and
         // persistence writes them to sessionStorage.
         onDone={() => {
-          toast.success(changePasswordCopy.successToast, { duration: 10_000 })
+          toast.success(systemCopyText(text.passwordChanged), {
+            duration: 10_000,
+          })
           void navigate(ACCOUNT)
         }}
       />

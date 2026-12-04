@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
 import type { GridSlot } from "~/components/forms/runtime/presentations/grid"
 import { buildBasicDataQuestions } from "./build-basic-data-questions"
 import { buildBasicDataLayout } from "./build-basic-data-layout"
@@ -59,6 +61,23 @@ describe("buildBasicDataLayout", () => {
     expect(
       screen.getByText(/não utilizamos a informação de cor ou raça/i),
     ).toBeInTheDocument()
+  })
+
+  it("draws its notes with the texts published in the Studio", () => {
+    const text = {
+      ...fallbackSystemCopy(accountSystemCopyPage),
+      documentsNotice: { format: "plain", text: "Para a portaria." },
+      raceNotice: { format: "plain", text: "Só para estatística." },
+    } as const
+    const notes = buildBasicDataLayout({ text }).flatMap((slot) =>
+      slot.kind === "note" && typeof slot.render !== "function"
+        ? [slot.render]
+        : [],
+    )
+
+    render(<>{notes}</>)
+    expect(screen.getByText("Para a portaria.")).toBeInTheDocument()
+    expect(screen.getByText("Só para estatística.")).toBeInTheDocument()
   })
 
   describe("the CPF exemption", () => {
@@ -123,6 +142,18 @@ describe("buildBasicDataLayout", () => {
 
       await userEvent.click(screen.getByRole("button", { name: "Tenho CPF" }))
       expect(onAnswer).toHaveBeenCalledWith("cpf_exempt_requested", false)
+    })
+
+    it("says the request waits with the text published in the Studio", () => {
+      const text = {
+        ...fallbackSystemCopy(accountSystemCopyPage),
+        cpfExemptionPending: { format: "plain", text: "Aguarde a gente." },
+      } as const
+      renderNote(buildBasicDataLayout({ links, text }), {
+        cpf_exempt_requested: true,
+      })
+
+      expect(screen.getByText("Aguarde a gente.")).toBeInTheDocument()
     })
 
     it("tells an exempt profile how to change it, and asks for no CPF", () => {

@@ -6,7 +6,10 @@ import { toCommitErrors } from "~/lib/helpers/to-commit-errors"
 import { logger } from "~/lib/logger/logger.server"
 import { db } from "~/lib/supabase/db.server"
 import { participantCopy } from "~/copy/participant"
-import { basicDataValidation, cpfExemptionCopy } from "~/copy/account"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { basicDataValidation } from "~/copy/account"
 import { isUniqueViolation } from "~/lib/helpers/is-unique-violation"
 import {
   basicDataSchema,
@@ -61,7 +64,13 @@ export async function saveBasicData({
         ...(waiting && cpfRefused
           ? [
               ...basicErrors.filter((error) => error.questionId !== "cpf"),
-              { questionId: "cpf", message: cpfExemptionCopy.notYetExempt },
+              {
+                questionId: "cpf",
+                message: systemCopyText(
+                  (await loadPublishedSystemCopy(accountSystemCopyPage))
+                    .cpfNotYetExempt,
+                ),
+              },
             ]
           : basicErrors),
         ...(extra.success ? [] : toCommitErrors(extra.error)),
