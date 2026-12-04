@@ -16,7 +16,8 @@ export const ContentLink = ({
   onClick,
   "aria-current": ariaCurrent,
 }: ContentLinkProps): ReactNode =>
-  href?.startsWith("/") ? (
+  // A page of the site, or an e-mail to write: neither opens a new tab.
+  href?.startsWith("/") || href?.startsWith("mailto:") ? (
     <Link
       to={href}
       className={className}

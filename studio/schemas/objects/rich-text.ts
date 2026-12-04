@@ -25,6 +25,22 @@ export function hrefRule(rule: UrlRule) {
     )
 }
 
+// A link inside text may also open an e-mail to an address.
+function textHrefRule(rule: UrlRule) {
+  return rule
+    .uri({ scheme: ["https", "mailto"], allowRelative: true })
+    .custom<string>((href) =>
+      href?.startsWith("mailto:")
+        ? /^mailto:[^\s\p{Cc}@]+@[^\s\p{Cc}@]+$/u.test(href) ||
+          "Depois de mailto:, escreva um e-mail, como mailto:contato@positivparty.com"
+        : href?.startsWith("//") ||
+            href?.startsWith("/\\") ||
+            /[\s\p{Cc}]/u.test(href ?? "")
+          ? "Comece com /, com https:// ou com mailto:"
+          : true,
+    )
+}
+
 export const link = defineField({
   name: "link",
   title: "Link",
@@ -34,9 +50,9 @@ export const link = defineField({
       name: "href",
       title: "Endereço",
       description:
-        "Uma página do site, começando com / (por exemplo /eventos), ou um endereço começando com https://",
+        "Uma página do site, começando com / (por exemplo /eventos), um endereço começando com https://, ou um e-mail começando com mailto: (por exemplo mailto:contato@positivparty.com)",
       type: "url",
-      validation: (rule) => hrefRule(rule.required()),
+      validation: (rule) => textHrefRule(rule.required()),
     }),
   ],
 })
