@@ -92,13 +92,27 @@ export const RichText = ({
   />
 )
 
-type LongRichTextProps = {
-  value: LongPortableText
+// Lists without markers of their own, for a layout that draws them, as it
+// does for Markdown copy.
+const LONG_BARE_LIST_COMPONENTS: PortableTextComponents = {
+  ...LONG_COMPONENTS,
+  list: {
+    bullet: ({ children }) => <ul>{children}</ul>,
+    number: ({ children }) => <ol>{children}</ol>,
+  },
 }
 
-export const LongRichText = ({ value }: LongRichTextProps): ReactNode => (
+type LongRichTextProps = {
+  value: LongPortableText
+  bareLists?: boolean
+}
+
+export const LongRichText = ({
+  value,
+  bareLists = false,
+}: LongRichTextProps): ReactNode => (
   <PortableTextRenderer
     value={withoutBlankBlocks(value)}
-    components={LONG_COMPONENTS}
+    components={bareLists ? LONG_BARE_LIST_COMPONENTS : LONG_COMPONENTS}
   />
 )

@@ -24,6 +24,6 @@ export const SystemCopy = ({
     case "blocks":
       return <RichText value={filled.blocks} inline={inline} />
     case "longBlocks":
-      return <LongRichText value={filled.blocks} />
+      return <LongRichText value={filled.blocks} bareLists />
   }
 }

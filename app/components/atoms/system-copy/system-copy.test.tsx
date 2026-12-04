@@ -77,6 +77,8 @@ describe("SystemCopy", () => {
 
     expect(container.querySelector("h2")).toHaveTextContent("Reembolso")
     expect(container.querySelector("li")).toHaveTextContent("Metade")
+    // Bare, like the Markdown fallback's: the page's layout draws the markers.
+    expect(container.querySelector("ul")).not.toHaveAttribute("class")
   })
 
   it("renders published rich text and fills its variables", () => {
