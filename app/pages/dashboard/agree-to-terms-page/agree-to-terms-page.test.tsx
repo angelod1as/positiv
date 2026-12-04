@@ -171,6 +171,17 @@ describe("AgreeToTermsPage", () => {
     expect(container.querySelector("li")).toHaveTextContent("Metade de volta")
   })
 
+  it("titles the page and the alert with the texts published in the Studio", () => {
+    renderPage(ALL_TICKED, {
+      ...fallback,
+      termsTitle: { format: "plain", text: "Boas-vindas!" },
+      termsAlertTitle: { format: "plain", text: "Leia tudo mesmo" },
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Boas-vindas!" })).toBeVisible()
+    expect(screen.getByText("Leia tudo mesmo")).toBeVisible()
+  })
+
   it("links to the privacy policy before the person agrees", () => {
     renderPage()
 

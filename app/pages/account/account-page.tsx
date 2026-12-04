@@ -6,6 +6,7 @@ import {
   getUserContext,
   logoutUser,
 } from "~/business/auth/auth.server"
+import { systemCopyText } from "~/business/cms/system-copy"
 import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { showsLikertEntryPoints } from "~/business/profile/likert-answers.server"
@@ -65,7 +66,9 @@ const AccountPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <>
       {live}
-      <h1>{accountCopy.title}</h1>
+      <h1>
+        <SystemCopy inline value={text.accountTitle} />
+      </h1>
 
       <div className="flex flex-col gap-12 h-full">
         <div className="flex flex-col gap-4">
@@ -107,7 +110,7 @@ const AccountPage = ({ loaderData }: Route.ComponentProps) => {
           </Form>
 
           <ConfirmDialog
-            title={accountCopy.deleteAccount.title}
+            title={systemCopyText(text.deleteAccountTitle)}
             description={
               <SystemCopy value={text.deleteAccount} />
             }

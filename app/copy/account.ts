@@ -3,7 +3,6 @@ import type { basicDataSchema } from "~/business/profile/profile-schemas"
 import type { changePasswordSchema } from "~/business/auth/auth-schemas"
 
 export const accountReadyCopy = {
-  title: "Sua conta está pronta! 🎉",
   cta: "Ver eventos da Positiv",
 } as const
 
@@ -12,7 +11,6 @@ export const changePasswordValidation = {
 } as const
 
 export const changePasswordCopy = {
-  title: "Mudar senha",
   labels: {
     password: "Nova senha",
     confirm_password: "Confirmar senha",
@@ -31,7 +29,6 @@ export const changePasswordCopy = {
 } as const
 
 export const accountCopy = {
-  title: "Gerenciar conta",
   changePassword: "Mudar senha",
   editBasicData: "Editar dados básicos",
   fillBasicData: "Preencher dados básicos",
@@ -42,13 +39,11 @@ export const accountCopy = {
   logout: "Deslogar conta",
   deleteAccount: {
     trigger: "Apagar conta",
-    title: "Apagar conta",
     cancelLabel: "Entendi",
   },
 } as const
 
 export const likertPageCopy = {
-  title: "Escala de Likert",
   sending: "Enviando...",
   answer: "Responder",
   answerAgain: "Responder de novo",
@@ -75,7 +70,6 @@ export const basicDataValidation = {
 } as const
 
 export const basicDataCopy = {
-  title: "Dados básicos",
   labels: {
     full_name: "Nome completo",
     social_name: "Nome social ou apelido",

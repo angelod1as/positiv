@@ -62,4 +62,13 @@ describe("ConfirmEmailMessagePage", () => {
     expect(screen.getByText("Veja o spam.")).toBeVisible()
     expect(screen.getByText("tente de novo")).toBeVisible()
   })
+
+  it("titles the card with the text published in the Studio", () => {
+    renderPage({
+      copy: { ...systemCopy.copy, confirmTitle: { format: "plain", text: "Falta confirmar" } },
+      live: null,
+    })
+
+    expect(screen.getByText("Falta confirmar")).toBeVisible()
+  })
 })

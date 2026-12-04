@@ -20,7 +20,6 @@ import type { Answers } from "~/components/forms/runtime/question.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
-import { basicDataCopy } from "~/copy/account"
 import { metaCopy } from "~/copy/meta"
 import { trackEvent } from "~/lib/analytics/umami"
 import { cpfExemptionLinks } from "~/lib/helpers/cpf-exemption-link"
@@ -151,7 +150,9 @@ const BasicDataPage = ({ loaderData }: Route.ComponentProps) => {
     <>
       {live}
       <div>
-        <h1>{basicDataCopy.title}</h1>
+        <h1>
+          <SystemCopy inline value={text.basicDataTitle} />
+        </h1>
         <p className="text-muted-foreground">
           <SystemCopy
             inline

@@ -118,6 +118,19 @@ describe("RegisterPage", () => {
     expect(screen.getByText("Confirme o e-mail depois.")).toBeVisible()
   })
 
+  it("titles the card with the text published in the Studio", () => {
+    loaded.systemCopy = {
+      copy: {
+        ...systemCopy.copy,
+        registerTitle: { format: "plain", text: "Sua conta nova" },
+      },
+      live: null,
+    }
+    renderPage()
+
+    expect(screen.getByText("Sua conta nova")).toBeVisible()
+  })
+
   it("masks both password fields", () => {
     renderPage()
 

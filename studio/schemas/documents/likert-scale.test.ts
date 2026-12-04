@@ -79,6 +79,7 @@ describe("likertScale", () => {
     expect(
       likertScaleType.fields.map((field) => [field.name, field.fieldset]),
     ).toEqual([
+      ["title", "answer"],
       ["answerIntro", "answer"],
       ["statements", "answer"],
       ["beforeApplying", "answer"],

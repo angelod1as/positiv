@@ -150,6 +150,18 @@ describe("ChangePasswordPage", () => {
     expect(toast.success).toHaveBeenCalled()
   })
 
+  it("titles the page with the text published in the Studio", () => {
+    renderPage({
+      copy: {
+        ...systemCopy.copy,
+        changePasswordTitle: { format: "plain", text: "Senha nova" },
+      },
+      live: null,
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Senha nova" })).toBeVisible()
+  })
+
   it("introduces and confirms with the texts published in the Studio", async () => {
     const user = userEvent.setup()
     answers({ ok: true })

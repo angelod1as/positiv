@@ -84,6 +84,7 @@ describe("the Escala de Likert texts", () => {
 
   it("place the answer screen's texts with the statements", () => {
     for (const key of [
+      "title",
       "answerIntro",
       "beforeApplying",
       "unavailable",

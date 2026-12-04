@@ -127,10 +127,14 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <>
       {live}
-      <h1>{agreeToTermsCopy.title}</h1>
+      <h1>
+        <SystemCopy inline value={text.termsTitle} />
+      </h1>
       <Alert variant="destructive">
         <SirenIcon className="h-4 w-4" />
-        <AlertTitle>{agreeToTermsCopy.alert.title}</AlertTitle>
+        <AlertTitle>
+          <SystemCopy inline value={text.termsAlertTitle} />
+        </AlertTitle>
         <AlertDescription>
           <SystemCopy inline value={text.termsAlert} />
         </AlertDescription>

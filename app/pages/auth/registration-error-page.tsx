@@ -43,7 +43,7 @@ const RegistrationErrorPage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          {registrationErrorCopy.title}
+          <SystemCopy inline value={text.registrationErrorTitle} />
         </CardTitle>
       </CardHeader>
 

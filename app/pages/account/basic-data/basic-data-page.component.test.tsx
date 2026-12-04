@@ -109,6 +109,22 @@ describe("BasicDataPage", () => {
     await waitFor(() => expect(success).toHaveBeenCalledWith("Tudo salvo."))
   })
 
+  it("titles the page with the text published in the Studio", () => {
+    draw({
+      profile: filledProfile,
+      orphanedProfile: null,
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          basicDataTitle: { format: "plain", text: "Seus dados" },
+        },
+        live: null,
+      },
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Seus dados" })).toBeInTheDocument()
+  })
+
   describe("what the form opens holding", () => {
     it("fills the fields from the profile", () => {
       draw({ profile: filledProfile, orphanedProfile: null })

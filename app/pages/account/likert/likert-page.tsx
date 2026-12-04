@@ -59,7 +59,9 @@ const LikertPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <>
       {live}
-      <h1>{copy.title}</h1>
+      <h1>
+        <SystemCopy inline value={text.title} />
+      </h1>
 
       <div className="flex flex-col gap-8">
         {justSent ? (

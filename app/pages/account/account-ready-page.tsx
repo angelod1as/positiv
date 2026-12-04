@@ -45,7 +45,9 @@ const AccountReadyPage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          <h1>{accountReadyCopy.title}</h1>
+          <h1>
+            <SystemCopy inline value={text.readyTitle} />
+          </h1>
         </CardTitle>
       </CardHeader>
 

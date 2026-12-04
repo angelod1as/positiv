@@ -62,7 +62,9 @@ const ChangePasswordPage = ({ loaderData }: Route.ComponentProps) => {
     <div className="flex flex-col w-full max-w-md gap-8">
       {live}
       <div>
-        <h1>{changePasswordCopy.title}</h1>
+        <h1>
+          <SystemCopy inline value={text.changePasswordTitle} />
+        </h1>
         <p className="text-muted-foreground">
           <SystemCopy inline value={text.changePasswordIntro} />
         </p>

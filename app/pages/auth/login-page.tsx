@@ -114,7 +114,7 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       <Card className="my-12">
         <CardHeader>
-          <CardTitle className="text-2xl">{loginCopy.title}</CardTitle>
+          <CardTitle className="text-2xl"><SystemCopy inline value={text.loginTitle} /></CardTitle>
           <CardDescription>
             <SystemCopy value={text.loginIntro} />
             <p

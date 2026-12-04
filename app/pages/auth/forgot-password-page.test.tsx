@@ -120,6 +120,15 @@ describe("ForgotPasswordPage", () => {
     )
   })
 
+  it("titles the card with the text published in the Studio", () => {
+    renderPage({
+      copy: { ...systemCopy.copy, forgotTitle: { format: "plain", text: "Senha nova" } },
+      live: null,
+    })
+
+    expect(screen.getByText("Senha nova")).toBeVisible()
+  })
+
   it("introduces and confirms with the texts published in the Studio", async () => {
     const user = userEvent.setup()
     answers({ ok: true })

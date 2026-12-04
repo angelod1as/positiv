@@ -3,12 +3,17 @@
 import { POSITIV_EMAIL } from "../../lib/constants/constants"
 
 export const accountSystemCopy = {
+  accountTitle: "Gerenciar conta",
+  deleteAccountTitle: "Apagar conta",
   deleteAccount: `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email ${POSITIV_EMAIL}`,
+  changePasswordTitle: "Mudar senha",
   changePasswordIntro: "Por favor digite sua nova senha abaixo",
   passwordChanged: "Um link chegará em seu e-mail, veja lá!",
   samePassword: "Será que essa não era a sua senha? Tente outra.",
   passwordChangeFailed:
     "Não conseguimos resetar sua senha. Entre em contato com o administrador",
+  termsTitle: "Bem vinde à Positiv!",
+  termsAlertTitle: "Tem que ler tudo!",
   termsAlert:
     "Se não puder gastar uns minutos lendo isso, já não é uma pessoa que passaria em nossa entrevista",
   terms: `## O que é a Positiv?
@@ -53,6 +58,7 @@ Lembrando que calculamos a data a partir do pedido de reembolso — não esqueç
   termsSaved: "Escolhas salvas com sucesso",
   newsletterWarning:
     "Suas escolhas foram salvas, mas não conseguimos atualizar suas listas de e-mail. Por favor, entre em contato: partypositiv@gmail.com",
+  basicDataTitle: "Dados básicos",
   basicDataInitial:
     "Precisamos destes dados básicos para nosso controle interno de pessoas participantes",
   basicDataUpdate: "Atualize seus dados",
@@ -67,6 +73,7 @@ Lembrando que calculamos a data a partir do pedido de reembolso — não esqueç
   cpfNotYetExempt:
     "A administração ainda não liberou o cadastro sem CPF. Aguarde ou informe um CPF.",
   basicDataSaved: "Dados salvos com sucesso!",
+  readyTitle: "Sua conta está pronta! 🎉",
   accountReady: `Mas atenção: **ter conta na Positiv não é o mesmo que estar em uma festa.**
 
 Cada evento tem candidatura própria. Para ir a um evento, você precisa se candidatar a ele — e a candidatura vale só para aquele evento.

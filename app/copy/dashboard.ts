@@ -26,10 +26,6 @@ export const agreeToTermsValidation = {
 } as const
 
 export const agreeToTermsCopy = {
-  title: "Bem vinde à Positiv!",
-  alert: {
-    title: "Tem que ler tudo!",
-  },
   labels: {
     agree: "Li tudo e estou de acordo!",
   } as const satisfies Partial<

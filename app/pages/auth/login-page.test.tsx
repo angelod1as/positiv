@@ -292,6 +292,15 @@ describe("Login Page Component", () => {
     expect(screen.getByText("Entre com o e-mail de sempre.")).toBeVisible()
   })
 
+  it("titles the card with the text published in the Studio", () => {
+    renderPage("/entrar", {
+      copy: { ...systemCopy.copy, loginTitle: { format: "plain", text: "Bora entrar" } },
+      live: null,
+    })
+
+    expect(screen.getByText("Bora entrar")).toBeVisible()
+  })
+
   it("welcomes with the text published in the Studio", async () => {
     const user = userEvent.setup()
     answers({ ok: true, redirectTo: "/dashboard" })

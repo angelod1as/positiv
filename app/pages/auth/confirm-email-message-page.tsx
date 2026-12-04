@@ -11,7 +11,6 @@ import {
 } from "~/components/ui/card"
 
 import { Button } from "~/components/atoms/button/button"
-import { confirmEmailMessageCopy } from "~/copy/auth"
 import { metaCopy } from "~/copy/meta"
 import { sharedCopy } from "~/copy/shared"
 import paths from "~/lib/paths"
@@ -41,7 +40,7 @@ const ConfirmEmailMessagePage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          {confirmEmailMessageCopy.title}
+          <SystemCopy inline value={text.confirmTitle} />
         </CardTitle>
       </CardHeader>
 

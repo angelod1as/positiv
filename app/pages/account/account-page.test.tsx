@@ -99,6 +99,22 @@ describe("AccountPage", () => {
     expect(await screen.findByText("Escreva para a gente.")).toBeVisible()
   })
 
+  it("titles the page and the delete dialog with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    renderPage({ basic_data_filled: true, likert: false }, {
+      copy: {
+        ...systemCopy.copy,
+        accountTitle: { format: "plain", text: "Sua conta" },
+        deleteAccountTitle: { format: "plain", text: "Quer mesmo sair?" },
+      },
+      live: null,
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Sua conta" })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Apagar conta" }))
+    expect(await screen.findByRole("heading", { name: "Quer mesmo sair?" })).toBeVisible()
+  })
+
   it("links to Seus e-mails", () => {
     renderPage({ basic_data_filled: true, likert: false })
 

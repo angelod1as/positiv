@@ -1,6 +1,7 @@
 // No ~ imports: the Studio package imports this file for its schema and
 // migration.
 export const likertSystemCopy = {
+  title: "Escala de Likert",
   answerIntro:
     "Uma afirmação por vez: escolha o quanto você concorda com cada uma. O comentário é opcional. Se sair no meio, o que você já respondeu fica guardado neste navegador até você enviar.",
   beforeApplying:

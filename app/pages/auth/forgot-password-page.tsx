@@ -68,7 +68,7 @@ const ForgotPasswordPage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       <Card className="my-12">
         <CardHeader>
-          <CardTitle className="text-2xl">{forgotPasswordCopy.title}</CardTitle>{" "}
+          <CardTitle className="text-2xl"><SystemCopy inline value={text.forgotTitle} /></CardTitle>{" "}
           <CardDescription>
             <SystemCopy value={text.forgotIntro} />
           </CardDescription>

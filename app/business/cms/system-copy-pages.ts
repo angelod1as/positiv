@@ -87,6 +87,11 @@ export const likertSystemCopyPage = {
   },
   fallback: likertSystemCopy,
   fields: {
+    title: plain(
+      "answer",
+      "Título",
+      "No topo desta tela e do histórico.",
+    ),
     answerIntro: plain(
       "answer",
       "Texto antes das perguntas",
@@ -139,6 +144,11 @@ export const authSystemCopyPage = {
   },
   fallback: authSystemCopy,
   fields: {
+    loginTitle: plain(
+      "login",
+      "Título",
+      "No topo do cartão de entrar.",
+    ),
     loginIntro: plain(
       "login",
       "Introdução",
@@ -174,6 +184,11 @@ export const authSystemCopyPage = {
       "Precisa entrar",
       "Aviso no canto da tela quando a pessoa abre uma página que pede login sem estar logada.",
     ),
+    forgotTitle: plain(
+      "forgot",
+      "Título",
+      "No topo do cartão de pedir uma senha nova.",
+    ),
     forgotIntro: plain(
       "forgot",
       "Introdução",
@@ -193,6 +208,11 @@ export const authSystemCopyPage = {
       "forgot",
       "Pedido falhou",
       "No formulário, quando o pedido do link dá errado.",
+    ),
+    registerTitle: plain(
+      "register",
+      "Título",
+      "No topo do cartão de cadastro.",
     ),
     registerIntro: plain(
       "register",
@@ -214,6 +234,11 @@ export const authSystemCopyPage = {
       "Provedor de e-mail recusado",
       "No campo de e-mail, quando o provedor do e-mail não é aceito.",
     ),
+    confirmTitle: plain(
+      "confirmEmail",
+      "Título",
+      "No topo do cartão, depois do cadastro.",
+    ),
     confirmInstruction: plain(
       "confirmEmail",
       "Instrução",
@@ -228,6 +253,11 @@ export const authSystemCopyPage = {
       "confirmEmail",
       "Se o e-mail não chegar",
       "No pé da página, embaixo do botão de voltar.",
+    ),
+    registrationErrorTitle: plain(
+      "registrationError",
+      "Título",
+      "No topo do cartão de erro.",
     ),
     registrationError: rich(
       "registrationError",
@@ -279,10 +309,25 @@ export const accountSystemCopyPage = {
   },
   fallback: accountSystemCopy,
   fields: {
+    accountTitle: plain(
+      "account",
+      "Título",
+      "No topo da página.",
+    ),
+    deleteAccountTitle: plain(
+      "account",
+      "Título de apagar conta",
+      "No topo da janela que abre ao clicar em \"Apagar conta\".",
+    ),
     deleteAccount: plain(
       "account",
       "Apagar conta",
       "Na janela que abre ao clicar em \"Apagar conta\".",
+    ),
+    changePasswordTitle: plain(
+      "changePassword",
+      "Título",
+      "No topo da página.",
     ),
     changePasswordIntro: plain(
       "changePassword",
@@ -304,10 +349,20 @@ export const accountSystemCopyPage = {
       "Mudança falhou",
       "No formulário, quando não foi possível mudar a senha.",
     ),
+    termsTitle: plain(
+      "terms",
+      "Título",
+      "No topo da página.",
+    ),
+    termsAlertTitle: plain(
+      "terms",
+      "Título do alerta",
+      "Em vermelho, no topo do quadro antes dos termos.",
+    ),
     termsAlert: plain(
       "terms",
       "Alerta antes dos termos",
-      "No quadro vermelho do topo, embaixo de \"Tem que ler tudo!\".",
+      "No quadro vermelho do topo, embaixo do título do alerta.",
     ),
     terms: long(
       "terms",
@@ -328,6 +383,11 @@ export const accountSystemCopyPage = {
       "terms",
       "Listas de e-mail não atualizadas",
       "Aviso no canto da tela depois de concordar, quando as escolhas de e-mail não chegaram às listas.",
+    ),
+    basicDataTitle: plain(
+      "basicData",
+      "Título",
+      "No topo da página.",
     ),
     basicDataInitial: plain(
       "basicData",
@@ -369,10 +429,15 @@ export const accountSystemCopyPage = {
       "Dados salvos",
       "Aviso no canto da tela depois de salvar os dados.",
     ),
+    readyTitle: plain(
+      "ready",
+      "Título",
+      "No topo do cartão.",
+    ),
     accountReady: rich(
       "ready",
       "Explicação",
-      "Embaixo do título \"Sua conta está pronta!\", antes do botão de ver eventos.",
+      "Embaixo do título, antes do botão de ver eventos.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof accountSystemCopy>

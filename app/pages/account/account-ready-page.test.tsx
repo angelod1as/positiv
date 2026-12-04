@@ -91,6 +91,15 @@ describe("Account ready page", () => {
     expect(screen.getByText("Agora escolha um evento.")).toBeInTheDocument()
   })
 
+  it("titles the page with the text published in the Studio", () => {
+    renderPage({
+      copy: { ...systemCopy.copy, readyTitle: { format: "plain", text: "Prontinho!" } },
+      live: null,
+    })
+
+    expect(screen.getByRole("heading", { name: "Prontinho!" })).toBeInTheDocument()
+  })
+
   it("links to the dashboard", () => {
     renderPage()
     expect(

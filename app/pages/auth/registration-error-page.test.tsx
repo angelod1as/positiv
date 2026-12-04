@@ -54,4 +54,13 @@ describe("RegistrationErrorPage", () => {
 
     expect(screen.getByText("Fale com a gente.")).toBeVisible()
   })
+
+  it("titles the card with the text published in the Studio", () => {
+    renderPage({
+      copy: { ...systemCopy.copy, registrationErrorTitle: { format: "plain", text: "Deu ruim" } },
+      live: null,
+    })
+
+    expect(screen.getByText("Deu ruim")).toBeVisible()
+  })
 })

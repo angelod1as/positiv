@@ -7,7 +7,6 @@ export const authLayoutCopy = {
 } as const
 
 export const loginCopy = {
-  title: "Entrar",
   signupPrompt: (registerPath: string) =>
     `**Não tem uma conta? [Criar conta](${registerPath})**`,
   forgotPassword: "Esqueci minha senha",
@@ -23,7 +22,6 @@ export const loginCopy = {
 } as const
 
 export const registerCopy = {
-  title: "Criar conta",
   loginPrompt: (loginPath: string) =>
     `Já tem uma conta? [Entre aqui](${loginPath})`,
   labels: {
@@ -43,7 +41,6 @@ export const registerCopy = {
 } as const
 
 export const forgotPasswordCopy = {
-  title: "Resetar senha",
   loginPrompt: (loginPath: string) =>
     `Já tem uma conta? [Entre aqui](${loginPath})`,
   labels: { email: "E-mail" } as const satisfies Partial<
@@ -56,12 +53,7 @@ export const forgotPasswordCopy = {
   buttonLabel: "Entrar",
 } as const
 
-export const confirmEmailMessageCopy = {
-  title: "Confirme sua conta",
-} as const
-
 export const registrationErrorCopy = {
-  title: "Erro ao criar conta",
   whatsappMessage: "Olá! Tive o erro ERR-001 ao criar minha conta",
   whatsappCta: "Falar pelo WhatsApp",
 } as const
