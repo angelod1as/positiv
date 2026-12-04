@@ -26,8 +26,11 @@ These are edited in the Studio, under **Sistema**, one document per area, split
 into sections named after each screen: so far the Escala de Likert, **Entrar e
 criar conta** (login, sign-up, forgotten password and the messages around them),
 **Conta** (the pages under `/conta`), **Painel e candidatura** (the dashboard,
-the application, its confirmation and the invite page) and the rules screens,
-whose texts live in the **Regras** document beside the rules.
+the application, its confirmation and the invite page), the rules screens and
+the payment screens, whose texts live in the **Regras** and **Mensagens de
+pagamento** documents beside what those already held, and **Textos
+compartilhados** (the notices that cover signed-in pages, the e-mails page and
+the feedback page).
 `app/copy/system/` holds their code fallback: what the page shows when Sanity
 is down, slow or publishes an invalid text. **Once a page's texts are in
 Sanity, change them in the Studio, not here** — editing the fallback changes
