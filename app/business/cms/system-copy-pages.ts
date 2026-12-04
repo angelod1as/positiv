@@ -4,6 +4,7 @@ import { accountSystemCopy } from "../../copy/system/account"
 import { authSystemCopy } from "../../copy/system/auth"
 import { dashboardSystemCopy } from "../../copy/system/dashboard"
 import { likertSystemCopy } from "../../copy/system/likert"
+import { paymentSystemCopy } from "../../copy/system/payment"
 import { rulesSystemCopy } from "../../copy/system/rules"
 import paths from "../../lib/paths"
 
@@ -30,6 +31,7 @@ const {
     participant: { AGREE_TO_TERMS, RULES },
     events: { EVENT_RULES, EVENT_DATA, EVENT_APPLICATION_SENT },
   },
+  payment: { PAYMENT, PAYMENT_THANKS },
 } = paths
 
 // A screen whose address carries an id is shown with a placeholder for it.
@@ -452,6 +454,11 @@ export const accountSystemCopyPage = {
 const title = (section: string, where: string) =>
   plain(section, "Título", where)
 
+const withVariables = (
+  field: SystemCopyField,
+  ...variables: string[]
+): SystemCopyField => ({ ...field, variables })
+
 export const dashboardSystemCopyPage = {
   documentId: "systemCopyDashboard",
   title: "Painel e candidatura",
@@ -701,10 +708,132 @@ export const rulesSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof rulesSystemCopy>
 
+const ANY_CHARGE = "[cobrança]"
+
+export const paymentSystemCopyPage = {
+  documentId: "paymentMessages",
+  documentType: "paymentMessages",
+  title: "Mensagens de pagamento",
+  sections: {
+    payment: { title: "Pagamento", path: PAYMENT(ANY_CHARGE) },
+    thanks: { title: "Depois de pagar", path: PAYMENT_THANKS(ANY_CHARGE) },
+  },
+  fallback: paymentSystemCopy,
+  fields: {
+    paymentTitle: withVariables(
+      title("payment", "No topo do cartão de pagamento."),
+      "evento",
+    ),
+    chooseOption: plain(
+      "payment",
+      "Escolha da forma",
+      "Acima das formas de pagamento.",
+    ),
+    priceIntro: withVariables(
+      plain(
+        "payment",
+        "Valor do evento",
+        "Embaixo de \"Escolha da forma\", antes das opções. {{valor}} é o preço do evento.",
+      ),
+      "valor",
+    ),
+    installmentsNote: plain(
+      "payment",
+      "Nota das parcelas",
+      "Embaixo das opções, quando alguma é parcelada.",
+    ),
+    dueAt: withVariables(
+      plain(
+        "payment",
+        "Validade do link",
+        "Antes do botão de pagar. {{data}} é quando o link vence.",
+      ),
+      "data",
+    ),
+    cpfTitle: plain(
+      "payment",
+      "Título do CPF",
+      "No lugar das opções, quando a pessoa ainda não tem CPF cadastrado.",
+    ),
+    cpfBody: withVariables(
+      plain(
+        "payment",
+        "Por que o CPF",
+        "Embaixo do título do CPF. {{provedor}} é o sistema de pagamento.",
+      ),
+      "provedor",
+    ),
+    paidTitle: plain(
+      "payment",
+      "Título de já pago",
+      "No lugar das opções, quando o pagamento já foi confirmado.",
+    ),
+    paidBody: withVariables(
+      plain(
+        "payment",
+        "Recibo",
+        "Embaixo do título de já pago. {{valor}} é o valor pago e {{data}} o dia.",
+      ),
+      "valor",
+      "data",
+    ),
+    closedTitle: plain(
+      "payment",
+      "Título de link indisponível",
+      "Aqui e depois de pagar, quando a cobrança foi cancelada ou expirou.",
+    ),
+    closedBody: plain(
+      "payment",
+      "Link indisponível",
+      "Embaixo do título de link indisponível.",
+    ),
+    notYours: plain(
+      "payment",
+      "Link de outra pessoa",
+      "Aviso no canto do painel quando a pessoa abre um link de pagamento que não é dela.",
+    ),
+    chargeClosed: plain(
+      "payment",
+      "Cobrança fechada",
+      "Aviso no canto da tela ao pagar uma cobrança que não está mais aberta.",
+    ),
+    unknownOption: plain(
+      "payment",
+      "Forma não oferecida",
+      "Aviso no canto da tela quando a forma escolhida não está entre as oferecidas.",
+    ),
+    customerTaken: plain(
+      "payment",
+      "CPF de outra pessoa",
+      "Aviso no canto da tela quando o CPF da conta já pertence a outra pessoa no sistema de pagamento.",
+    ),
+    thanksTitle: title(
+      "thanks",
+      "No topo, logo depois de escolher e pagar, enquanto o pagamento não confirma.",
+    ),
+    thanksBody: plain(
+      "thanks",
+      "Texto",
+      "Embaixo do título, enquanto o pagamento não confirma.",
+    ),
+    thanksPaidTitle: plain(
+      "thanks",
+      "Título de confirmado",
+      "No topo, quando o pagamento já confirmou.",
+    ),
+    thanksPaidBody: plain(
+      "thanks",
+      "Texto de confirmado",
+      "Embaixo do título de confirmado.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof paymentSystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
   authSystemCopyPage,
   accountSystemCopyPage,
   dashboardSystemCopyPage,
   rulesSystemCopyPage,
+  paymentSystemCopyPage,
 ]
