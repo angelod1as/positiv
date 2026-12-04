@@ -14,12 +14,6 @@ describe("PROFILE_REQUIREMENTS", () => {
     expect(PROFILE_REQUIREMENTS.targetPath).toBe("/conta/dados-basicos")
   })
 
-  it("should have message as the markdown copy string", () => {
-    expect(PROFILE_REQUIREMENTS.message).toContain(
-      "Precisamos que você atualize seus dados básicos.",
-    )
-  })
-
   it("should have all required exempt paths", () => {
     const requiredExemptPaths = [
       "/",

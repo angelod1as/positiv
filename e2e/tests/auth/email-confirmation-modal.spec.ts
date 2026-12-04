@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { emailConfirmationCopy } from '../../../app/copy/account'
-import { emailConsentCopy, emailsPageCopy } from '../../../app/copy/emails'
+import { emailConsentCopy } from '../../../app/copy/emails'
+import { sharedSystemCopy } from '../../../app/copy/system/shared'
 import { headerCopy } from '../../../app/copy/layout'
 import { performUILogin } from '../../fixtures/auth'
 import {
@@ -37,7 +38,7 @@ test.describe('Email choices confirmation modal', () => {
   })
 
   const modal = (page: Page) =>
-    page.getByRole('alertdialog', { name: emailConfirmationCopy.title })
+    page.getByRole('alertdialog', { name: sharedSystemCopy.emailsCheckTitle })
 
   test('An account that never confirmed is sent to confirm, and the modal goes away once saved', async ({
     page,
@@ -48,7 +49,7 @@ test.describe('Email choices confirmation modal', () => {
     await performUILogin(page, user.email, user.password)
 
     await expect(modal(page)).toBeVisible()
-    await expect(modal(page)).toContainText(emailConfirmationCopy.message)
+    await expect(modal(page)).toContainText(sharedSystemCopy.emailsCheck)
 
     await page
       .getByRole('button', { name: emailConfirmationCopy.cta })
@@ -63,7 +64,7 @@ test.describe('Email choices confirmation modal', () => {
     }
 
     await page.getByRole('button', { name: emailConsentCopy.save }).click()
-    await expect(page.getByText(emailsPageCopy.successToast)).toBeVisible()
+    await expect(page.getByText(sharedSystemCopy.emailsSaved)).toBeVisible()
 
     // Leaving without a reload must not bring the modal back
     await page

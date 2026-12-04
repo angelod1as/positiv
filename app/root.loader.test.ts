@@ -10,6 +10,10 @@ vi.mock("~/lib/logger/logger.server", async (importOriginal) => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 
+vi.mock("./business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
 vi.mock("./business/cms/site-snapshot-cache.server", () => ({
   siteSnapshotCache: { get: vi.fn() },
 }))
@@ -365,7 +369,11 @@ describe("root loader", () => {
 
       const request = new Request("http://localhost:5173/")
       const result = (await loader({ request, params: {} } as never)) as {
-        data: { needsProfileUpdate: boolean; cpfExemptionLink: string | null }
+        data: {
+          needsProfileUpdate: boolean
+          cpfExemptionLink: string | null
+          noticeCopy: unknown
+        }
       }
 
       return result.data
@@ -463,6 +471,25 @@ describe("root loader", () => {
 
     it("asks nothing of a visitor with no profile", async () => {
       expect(await loadWithProfile(null)).toBe(false)
+    })
+
+    it("reads the notice's published text only when it is due", async () => {
+      const { loadPublishedSystemCopy } = await import(
+        "./business/cms/system-copy.server"
+      )
+      const { sharedSystemCopyPage } = await import(
+        "./business/cms/system-copy-pages"
+      )
+      const published = { profileUpdate: { format: "plain", text: "Studio" } }
+      vi.mocked(loadPublishedSystemCopy).mockResolvedValue(published as never)
+
+      expect((await loadDataWithProfile(complete)).noticeCopy).toBeNull()
+      expect(loadPublishedSystemCopy).not.toHaveBeenCalled()
+
+      expect(
+        (await loadDataWithProfile({ ...complete, phone: null })).noticeCopy,
+      ).toBe(published)
+      expect(loadPublishedSystemCopy).toHaveBeenCalledWith(sharedSystemCopyPage)
     })
   })
 

@@ -8,16 +8,22 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { fallbackSystemCopy, type SystemText } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { cpfExemptionCopy, profileUpdateCopy } from "~/copy/account"
 import { PROFILE_REQUIREMENTS } from "./profile-update-config"
 
 type ProfileUpdateModalProps = {
   cpfExemptionLink?: string | null
+  title?: SystemText
+  message?: SystemText
 }
 
 export const ProfileUpdateModal = ({
   cpfExemptionLink = null,
+  title = fallbackSystemCopy(sharedSystemCopyPage).profileUpdateTitle,
+  message = fallbackSystemCopy(sharedSystemCopyPage).profileUpdate,
 }: ProfileUpdateModalProps) => {
   const navigate = useNavigate()
 
@@ -33,11 +39,13 @@ export const ProfileUpdateModal = ({
     <AlertDialog open={true}>
       <AlertDialogContent onEscapeKeyDown={preventDismiss}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{profileUpdateCopy.title}</AlertDialogTitle>
+          <AlertDialogTitle>
+            <SystemCopy inline value={title} />
+          </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div data-testid="profile-update-description">
               <div className="space-y-2">
-                <Copy>{PROFILE_REQUIREMENTS.message}</Copy>
+                <SystemCopy value={message} />
                 {cpfExemptionLink && (
                   <a
                     href={cpfExemptionLink}
