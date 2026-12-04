@@ -4,6 +4,7 @@ import { act, render, screen } from "~/test/test-utils"
 import { eventCardCopy } from "~/copy/events"
 import { POSITIV_WHATSAPP } from "~/lib/constants/constants"
 import { EventCardFooter } from "./event-card-footer"
+import { dashboardSystemCopy } from "~/copy/system/dashboard"
 
 const { mockSubmit, mockTrack, confirmDialog } = vi.hoisted(() => ({
   mockSubmit: vi.fn(),
@@ -434,7 +435,7 @@ describe("EventCardFooter", () => {
           )}`,
         )
         expect(whatsapp).toHaveAttribute("target", "_blank")
-        expect(screen.getByText(paidCancel.hint)).toBeInTheDocument()
+        expect(screen.getByText(dashboardSystemCopy.paidCancelHint)).toBeInTheDocument()
         expect(
           screen.queryByRole("button", { name: cancel.trigger }),
         ).not.toBeInTheDocument()

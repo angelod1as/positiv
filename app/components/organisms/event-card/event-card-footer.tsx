@@ -7,6 +7,13 @@ import ConfirmDialog from "~/components/molecules/confirm-dialog/confirm-dialog"
 import { Label } from "~/components/ui/label"
 import { TextArea } from "~/components/ui/textarea"
 import { MAX_CANCELLATION_REASON_LENGTH } from "~/business/application/cancellation-reason-schema"
+import {
+  fallbackSystemCopy,
+  type SystemCopy as Texts,
+  systemCopyText,
+} from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { eventCardCopy } from "~/copy/events"
 import { POSITIV_WHATSAPP } from "~/lib/constants/constants"
 
@@ -52,6 +59,8 @@ type EventCardFooterProps = {
    * closes registrations.
    */
   appliesAsStaff?: boolean
+  /** The dashboard's texts; the code copy where no page hands them down. */
+  text?: Texts<keyof typeof dashboardSystemCopyPage.fields>
 }
 
 const ApplyButton = ({
@@ -93,6 +102,7 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   isAdmin,
   directApply,
   appliesAsStaff,
+  text = fallbackSystemCopy(dashboardSystemCopyPage),
 }) => {
   const fetcher = useFetcher()
   const { track } = useAnalytics()
@@ -203,7 +213,7 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
         {has_paid ? (
           <div className="flex flex-col gap-2 w-full">
             <p className="text-sm text-muted-foreground">
-              {eventCardCopy.paidCancel.hint}
+              <SystemCopy inline value={text.paidCancelHint} />
             </p>
             <Button
               variant="outline"
@@ -222,10 +232,10 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
         ) : (
           <fetcher.Form method="post">
             <ConfirmDialog
-              title={eventCardCopy.cancel.title}
+              title={systemCopyText(text.cancelTitle)}
               description={
                 <div className="flex flex-col gap-4">
-                  <p>{eventCardCopy.cancel.description}</p>
+                  <SystemCopy value={text.cancelDescription} />
                   <div className="flex flex-col gap-2">
                     <Label htmlFor={reasonId}>
                       {eventCardCopy.cancel.reasonLabel}

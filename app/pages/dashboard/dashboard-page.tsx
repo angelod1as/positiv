@@ -8,12 +8,23 @@ import { applyToEvent } from "~/business/application/apply-to-event.server"
 import { cancelApplicationToEvent } from "~/business/application/cancel-application-to-event.server"
 import { hasEverApplied } from "~/business/application/has-ever-applied.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
+import {
+  fallbackSystemCopy,
+  type SystemCopy as Texts,
+  systemCopyText,
+} from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import {
+  loadPublishedSystemCopy,
+  loadSystemCopy,
+} from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { Button } from "~/components/atoms/button/button"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { EventCard } from "~/components/organisms/event-card/event-card"
 import { EventListSkeleton } from "~/components/organisms/event-list/event-list-skeleton"
 import { dashboardCopy } from "~/copy/dashboard"
-import { eventListCopy } from "~/copy/events"
 import { metaCopy } from "~/copy/meta"
 import { trackEvent } from "~/lib/analytics/umami"
 import { logger } from "~/lib/logger/logger.server"
@@ -39,6 +50,8 @@ const {
 // it will not take empty.
 const ADMIN_APPLICATION_REFERRED = "Administração"
 
+type DashboardTexts = Texts<keyof typeof dashboardSystemCopyPage.fields>
+
 async function loadEvents(profileId: string) {
   const result = await getNextEvents(profileId)
 
@@ -46,7 +59,9 @@ async function loadEvents(profileId: string) {
     // Throwing an error allows the <Await> component's errorElement to catch it
     throw new Error(
       result.errors.map((e) => e.message).join(", ") ||
-        dashboardCopy.loadFailed,
+        systemCopyText(
+          (await loadPublishedSystemCopy(dashboardSystemCopyPage)).loadFailed,
+        ),
     )
   }
 
@@ -57,16 +72,21 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { currentProfile } = await getContext(request, params)
 
   if (!currentProfile?.basic_data_filled) {
-    throw await redirectWithInfo(AGREE_TO_TERMS, dashboardCopy.termsRequired)
+    const text = await loadPublishedSystemCopy(dashboardSystemCopyPage)
+    throw await redirectWithInfo(
+      AGREE_TO_TERMS,
+      systemCopyText(text.termsRequired),
+    )
   }
 
   // Start the event query before awaiting the flag, so the two run concurrently
   // rather than one after the other
   const events = loadEvents(currentProfile.id)
 
-  const [everApplied, cardPaymentsEnabled] = await Promise.all([
+  const [everApplied, cardPaymentsEnabled, systemCopy] = await Promise.all([
     hasEverApplied(currentProfile.id),
     isCardPaymentsEnabled(),
+    loadSystemCopy(dashboardSystemCopyPage, request),
   ])
 
   // Return object with unawaited promise for streaming
@@ -77,6 +97,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     canApplyDirectly: can(currentProfile, PERMISSIONS.EVENTS_APPLY_DIRECT),
     appliesAsStaff: can(currentProfile, PERMISSIONS.EVENTS_APPLY_AS_STAFF),
     cardPaymentsEnabled,
+    systemCopy,
   }
 }
 
@@ -100,7 +121,8 @@ export async function action({ request, params }: Route.ClientActionArgs) {
         profileId: currentProfile?.id,
         errors: result.errors.map((e) => e.message),
       })
-      return { error: dashboardCopy.cancelFailed }
+      const text = await loadPublishedSystemCopy(dashboardSystemCopyPage)
+      return { error: systemCopyText(text.cancelFailed) }
     }
 
     return { ok: true }
@@ -170,12 +192,14 @@ export const EventsContent: FC<{
   canApplyDirectly?: boolean
   appliesAsStaff?: boolean
   cardPaymentsEnabled?: boolean
+  text?: DashboardTexts
 }> = ({
   events,
   hasEverApplied,
   canApplyDirectly,
   appliesAsStaff,
   cardPaymentsEnabled,
+  text = fallbackSystemCopy(dashboardSystemCopyPage),
 }) => {
   const { applied, available } = splitEvents(events)
 
@@ -183,14 +207,20 @@ export const EventsContent: FC<{
     <>
       {!hasEverApplied && (
         <Alert>
-          <AlertTitle>{dashboardCopy.welcome.title}</AlertTitle>
-          <AlertDescription>{dashboardCopy.welcome.body}</AlertDescription>
+          <AlertTitle>
+            <SystemCopy inline value={text.welcomeTitle} />
+          </AlertTitle>
+          <AlertDescription>
+            <SystemCopy inline value={text.welcomeBody} />
+          </AlertDescription>
         </Alert>
       )}
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-4 border-b pb-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="border-b-0 pb-0">{eventListCopy.appliedHeading}</h2>
+          <h2 className="border-b-0 pb-0">
+            <SystemCopy inline value={text.appliedHeading} />
+          </h2>
           <Button to={RULES} variant="outline">
             {dashboardCopy.rulesLink}
           </Button>
@@ -203,16 +233,19 @@ export const EventsContent: FC<{
                 key={event.id}
                 event={event}
                 cardPaymentsEnabled={cardPaymentsEnabled}
+                text={text}
               />
             ))}
           </div>
         ) : (
-          <p>{dashboardCopy.emptyApplied}</p>
+          <SystemCopy value={text.emptyApplied} />
         )}
       </div>
 
       <div className="flex flex-col gap-4">
-        <h2>{eventListCopy.availableHeading}</h2>
+        <h2>
+          <SystemCopy inline value={text.availableHeading} />
+        </h2>
         {available.length ? (
           <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
             {available.map((event) => (
@@ -223,11 +256,12 @@ export const EventsContent: FC<{
                 directApply={canApplyDirectly}
                 appliesAsStaff={appliesAsStaff}
                 cardPaymentsEnabled={cardPaymentsEnabled}
+                text={text}
               />
             ))}
           </div>
         ) : (
-          <p>{dashboardCopy.emptyAvailable}</p>
+          <SystemCopy value={text.emptyAvailable} />
         )}
       </div>
     </>
@@ -235,8 +269,14 @@ export const EventsContent: FC<{
 }
 
 const DashboardPage = ({ loaderData }: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    dashboardSystemCopyPage,
+    loaderData.systemCopy,
+  )
+
   return (
-    <Suspense fallback={<EventListSkeleton />}>
+    <Suspense fallback={<EventListSkeleton text={text} />}>
+      {live}
       <Await resolve={loaderData.events}>
         {(events) => (
           <EventsContent
@@ -245,6 +285,7 @@ const DashboardPage = ({ loaderData }: Route.ComponentProps) => {
             canApplyDirectly={loaderData.canApplyDirectly}
             appliesAsStaff={loaderData.appliesAsStaff}
             cardPaymentsEnabled={loaderData.cardPaymentsEnabled}
+            text={text}
           />
         )}
       </Await>

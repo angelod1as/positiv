@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findCalendarEvent } from "~/business/event/event.server"
 import { formatCalendarEvent } from "~/business/event/format-calendar-event.server"
-import { dashboardCopy } from "~/copy/dashboard"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import paths from "~/lib/paths"
 import { loader } from "./download-calendar.route"
 
@@ -12,6 +14,16 @@ const { logger } = vi.hoisted(() => ({
 }))
 
 vi.mock("~/lib/logger/logger.server", () => ({ logger }))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(dashboardSystemCopyPage),
+  )
+})
 
 vi.mock("remix-toast", () => ({
   redirectWithError: vi.fn(
@@ -91,7 +103,7 @@ describe("download calendar loader", () => {
     )
     expect(redirectWithError).toHaveBeenCalledWith(
       paths.dash.DASHBOARD,
-      dashboardCopy.calendarFailed,
+      "Studio: calendarFailed",
     )
   })
 })
