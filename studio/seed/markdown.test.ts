@@ -35,6 +35,16 @@ describe("markdownToLongPortableText", () => {
     expect(blocks[1].children[0].text).toBe("metade")
   })
 
+  it("reads _text_ as italic, as the Markdown copy does, but not an underscore inside a word", () => {
+    const [block] = markdownToLongPortableText("Né? _(Quem falou?)_ e snake_case_name")
+
+    expect(block.children.map((span) => [span.text, span.marks])).toEqual([
+      ["Né? ", []],
+      ["(Quem falou?)", ["em"]],
+      [" e snake_case_name", []],
+    ])
+  })
+
   it("reads > as a blockquote", () => {
     const [block] = markdownToLongPortableText("> Uma citação")
 

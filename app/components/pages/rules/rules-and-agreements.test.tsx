@@ -2,12 +2,29 @@ import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { rulesFixture } from "~/test/rules-documents"
 import { renderWithRouter } from "~/test/test-utils"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import { RulesAndAgreements } from "./rules-and-agreements"
 
 const headings = (level: number) =>
   screen.getAllByRole("heading", { level }).map((h) => h.textContent)
 
 describe("RulesAndAgreements", () => {
+  it("is titled with the texts published in the Studio", () => {
+    renderWithRouter(
+      <RulesAndAgreements
+        rules={rulesFixture}
+        text={studioCopy(rulesSystemCopyPage)}
+      />,
+    )
+
+    expect(headings(1)).toEqual(["Studio: rulesPageTitle"])
+    expect(headings(2)).toEqual([
+      "Studio: rulesHeading",
+      "Studio: agreementsHeading",
+    ])
+  })
+
   it("is titled Regras e Acordos", () => {
     renderWithRouter(<RulesAndAgreements rules={rulesFixture} />)
 

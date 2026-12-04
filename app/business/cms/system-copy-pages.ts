@@ -2,11 +2,13 @@
 // generate its system copy fields, and its build cannot resolve ~.
 import { accountSystemCopy } from "../../copy/system/account"
 import { authSystemCopy } from "../../copy/system/auth"
+import { dashboardSystemCopy } from "../../copy/system/dashboard"
 import { likertSystemCopy } from "../../copy/system/likert"
+import { rulesSystemCopy } from "../../copy/system/rules"
 import paths from "../../lib/paths"
 
 const {
-  root: { HOME },
+  root: { HOME, INVITE },
   auth: {
     LOGIN,
     FORGOT_PASSWORD,
@@ -24,9 +26,14 @@ const {
       LIKERT,
       LIKERT_ANSWER,
     },
-    participant: { AGREE_TO_TERMS },
+    DASHBOARD,
+    participant: { AGREE_TO_TERMS, RULES },
+    events: { EVENT_RULES, EVENT_DATA, EVENT_APPLICATION_SENT },
   },
 } = paths
+
+// A screen whose address carries an id is shown with a placeholder for it.
+const ANY_EVENT = "[evento]"
 
 // A long text also takes headings and lists.
 export type SystemCopyFormat = "plain" | "rich" | "long"
@@ -442,8 +449,262 @@ export const accountSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof accountSystemCopy>
 
+const title = (section: string, where: string) =>
+  plain(section, "Título", where)
+
+export const dashboardSystemCopyPage = {
+  documentId: "systemCopyDashboard",
+  title: "Painel e candidatura",
+  sections: {
+    dashboard: { title: "Painel", path: DASHBOARD },
+    application: { title: "Candidatura", path: EVENT_DATA(ANY_EVENT) },
+    confirmation: {
+      title: "Candidatura enviada",
+      path: EVENT_APPLICATION_SENT(ANY_EVENT),
+    },
+    invite: { title: "Convite", path: INVITE("[código]") },
+  },
+  fallback: dashboardSystemCopy,
+  fields: {
+    welcomeTitle: plain(
+      "dashboard",
+      "Boas-vindas",
+      "Título do quadro do topo, que só aparece para quem nunca se candidatou.",
+    ),
+    welcomeBody: plain(
+      "dashboard",
+      "Texto das boas-vindas",
+      "No quadro do topo, embaixo do título das boas-vindas.",
+    ),
+    appliedHeading: plain(
+      "dashboard",
+      "Título das candidaturas",
+      "Acima da lista de eventos em que a pessoa se candidatou.",
+    ),
+    emptyApplied: plain(
+      "dashboard",
+      "Sem candidaturas",
+      "No lugar da lista de candidaturas, quando a pessoa não tem nenhuma.",
+    ),
+    availableHeading: plain(
+      "dashboard",
+      "Título dos eventos",
+      "Acima da lista de eventos abertos.",
+    ),
+    emptyAvailable: plain(
+      "dashboard",
+      "Sem eventos",
+      "No lugar da lista de eventos, quando não há nenhum.",
+    ),
+    loadFailed: plain(
+      "dashboard",
+      "Eventos não carregaram",
+      "No lugar das listas, quando os eventos não puderam ser lidos.",
+    ),
+    termsRequired: plain(
+      "dashboard",
+      "Precisa aceitar os termos",
+      "Aviso no canto da tela quando a pessoa abre o painel sem ter aceitado os termos, já na página dos termos.",
+    ),
+    cancelTitle: plain(
+      "dashboard",
+      "Título de cancelar",
+      "No topo da janela que abre ao clicar em \"Cancelar candidatura\".",
+    ),
+    cancelDescription: plain(
+      "dashboard",
+      "Pergunta de cancelar",
+      "Na janela de cancelar, antes do campo do motivo.",
+    ),
+    paidCancelHint: plain(
+      "dashboard",
+      "Cancelar depois de pagar",
+      "No cartão do evento, quando a pessoa já pagou e o cancelamento é pelo WhatsApp.",
+    ),
+    cancelFailed: plain(
+      "dashboard",
+      "Cancelamento falhou",
+      "No cartão do evento, quando o cancelamento dá errado.",
+    ),
+    calendarFailed: plain(
+      "dashboard",
+      "Agenda falhou",
+      "Aviso no canto da tela quando o arquivo de agenda do evento não pôde ser gerado.",
+    ),
+    applicationTitle: title("application", "No topo da página."),
+    applicationIntro: rich(
+      "application",
+      "Introdução",
+      "Embaixo do título, antes das perguntas.",
+    ),
+    quizExpired: plain(
+      "application",
+      "Teste vencido",
+      "Embaixo do botão de enviar, quando faz tempo que a pessoa respondeu o teste das regras.",
+    ),
+    likertRequired: plain(
+      "application",
+      "Precisa da Escala de Likert",
+      "Embaixo do botão de enviar, quando falta responder a Escala de Likert.",
+    ),
+    emailFailedTitle: plain(
+      "application",
+      "E-mail não enviado",
+      "Título do aviso no canto da tela, depois de enviar, quando o e-mail da candidatura falhou.",
+    ),
+    emailFailedBody: plain(
+      "application",
+      "Texto do e-mail não enviado",
+      "Embaixo do título do aviso de e-mail não enviado.",
+    ),
+    applicationFailed: plain(
+      "application",
+      "Candidatura falhou",
+      "Embaixo do botão de enviar, quando a candidatura dá errado.",
+    ),
+    eventNotFound: plain(
+      "application",
+      "Evento não encontrado",
+      "Embaixo do botão de enviar, quando o evento não existe mais.",
+    ),
+    notAccepting: plain(
+      "application",
+      "Evento sem candidaturas",
+      "Embaixo do botão de enviar, quando o evento não está recebendo candidaturas.",
+    ),
+    registrationClosed: plain(
+      "application",
+      "Candidaturas encerradas",
+      "Embaixo do botão de enviar, quando o evento lotou.",
+    ),
+    confirmationTitle: title("confirmation", "No topo do cartão."),
+    confirmationReceived: plain(
+      "confirmation",
+      "Recebemos",
+      "Logo embaixo do título.",
+    ),
+    confirmationWarning: rich(
+      "confirmation",
+      "Atenção",
+      "Embaixo de \"Recebemos\": candidatura não garante vaga.",
+    ),
+    confirmationEmail: plain(
+      "confirmation",
+      "E-mail a caminho",
+      "Antes do botão de voltar para o painel.",
+    ),
+    inviteInvalidTitle: plain(
+      "invite",
+      "Título de convite inválido",
+      "No topo da página, quando o convite não existe mais.",
+    ),
+    inviteInvalid: rich(
+      "invite",
+      "Convite inválido",
+      "Embaixo do título de convite inválido.",
+    ),
+    inviteWrongPersonTitle: plain(
+      "invite",
+      "Título de convite de outra pessoa",
+      "No topo da página, quando o convite foi feito para outra conta.",
+    ),
+    inviteWrongPerson: rich(
+      "invite",
+      "Convite de outra pessoa",
+      "Embaixo do título de convite de outra pessoa.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof dashboardSystemCopy>
+
+export const rulesSystemCopyPage = {
+  documentId: "rules",
+  documentType: "rules",
+  title: "Regras",
+  sections: {
+    eventRules: { title: "Candidatura: regras e teste", path: EVENT_RULES(ANY_EVENT) },
+    rulesPage: { title: "Regras e Acordos", path: RULES },
+  },
+  fallback: rulesSystemCopy,
+  fields: {
+    rulesTitle: title("eventRules", "No topo da página, antes das regras."),
+    rulesIntro: rich(
+      "eventRules",
+      "Introdução",
+      "Embaixo do título, antes das regras.",
+    ),
+    generalRulesTitle: plain(
+      "eventRules",
+      "Título das Regras Gerais",
+      "Acima das Regras Gerais nesta página.",
+    ),
+    agreementsTitle: plain(
+      "eventRules",
+      "Título dos Acordos",
+      "Acima dos Acordos nesta página.",
+    ),
+    privateRulesTitle: plain(
+      "eventRules",
+      "Título das Regras Privadas",
+      "Acima das Regras Privadas nesta página.",
+    ),
+    rulesUnavailable: plain(
+      "eventRules",
+      "Regras indisponíveis",
+      "No lugar das regras, aqui e em Regras e Acordos, quando elas não puderam ser lidas.",
+    ),
+    quizTitle: plain(
+      "eventRules",
+      "Título do teste",
+      "No topo do quadro do teste, depois das regras.",
+    ),
+    shuffleNotice: plain(
+      "eventRules",
+      "Aviso do embaralhamento",
+      "Embaixo do título do teste.",
+    ),
+    veteranWager: plain(
+      "eventRules",
+      "Desafio de quem já foi",
+      "Embaixo do aviso do embaralhamento, só para quem já foi a uma festa.",
+    ),
+    veteranLostWager: plain(
+      "eventRules",
+      "Desafio perdido",
+      "No lugar do desafio, quando a pessoa errou uma das três primeiras perguntas.",
+    ),
+    closedTitle: plain(
+      "eventRules",
+      "Título de inscrições indisponíveis",
+      "No lugar das regras e do teste, quando o evento foi cancelado ou já aconteceu.",
+    ),
+    eventCancelled: plain(
+      "eventRules",
+      "Evento cancelado",
+      "Embaixo do título de inscrições indisponíveis, quando o evento foi cancelado.",
+    ),
+    eventCompleted: plain(
+      "eventRules",
+      "Evento já aconteceu",
+      "Embaixo do título de inscrições indisponíveis, quando o evento já aconteceu.",
+    ),
+    rulesPageTitle: title("rulesPage", "No topo da página."),
+    rulesHeading: plain(
+      "rulesPage",
+      "Título das regras",
+      "Acima das Regras Gerais e Privadas.",
+    ),
+    agreementsHeading: plain(
+      "rulesPage",
+      "Título dos acordos",
+      "Acima dos Acordos.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof rulesSystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
   authSystemCopyPage,
   accountSystemCopyPage,
+  dashboardSystemCopyPage,
+  rulesSystemCopyPage,
 ]

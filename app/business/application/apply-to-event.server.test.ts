@@ -3,6 +3,10 @@ import { applyToEvent } from "./apply-to-event.server"
 import type { z } from "zod"
 import type { userContextSchema } from "../auth/auth-schemas"
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
 vi.mock("./send-application-mail.server", () => ({
   sendApplicationMail: vi.fn(),
 }))
@@ -30,6 +34,15 @@ import { db } from "~/lib/supabase/db.server"
 import { findValidInvite } from "../event/event-invite.server"
 import { logger } from "~/lib/logger/logger.server"
 import { participantCopy } from "~/copy/participant"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(dashboardSystemCopyPage),
+  )
+})
 
 describe("applyToEvent", () => {
   let mockValues: Mock
@@ -337,7 +350,7 @@ describe("applyToEvent", () => {
             expect(result.success).toBe(false)
             if (!result.success) {
               expect(result.errors[0].message).toBe(
-                "Este evento não está recebendo candidaturas.",
+                "Studio: notAccepting",
               )
             }
             expect(findValidInvite).not.toHaveBeenCalled()
@@ -377,7 +390,7 @@ describe("applyToEvent", () => {
       if (!result.success) {
         expect(result.errors).toHaveLength(1)
         expect(result.errors[0].message).toBe(
-          "Candidaturas encerradas! Este evento atingiu o limite de participantes.",
+          "Studio: registrationClosed",
         )
       }
 
@@ -458,7 +471,7 @@ describe("applyToEvent", () => {
       expect(result.success).toBe(false)
       if (!result.success) {
         expect(result.errors).toHaveLength(1)
-        expect(result.errors[0].message).toBe("Evento não encontrado.")
+        expect(result.errors[0].message).toBe("Studio: eventNotFound")
       }
 
       expect(db.selectFrom).toHaveBeenCalledWith("events")

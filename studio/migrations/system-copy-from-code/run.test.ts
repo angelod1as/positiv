@@ -165,3 +165,25 @@ describe("systemCopyDocument", () => {
     ])
   })
 })
+
+describe("the texts in code, as the migration writes them", () => {
+  it("leave no Markdown marker behind in a formatted text", () => {
+    const leftovers = SYSTEM_COPY_PAGES.flatMap((page) =>
+      Object.entries(page.fields)
+        .filter(([, field]) => field.format !== "plain")
+        .flatMap(([key]) => {
+          const blocks = systemCopyDocument(page)[key] as {
+            children: { text: string }[]
+          }[]
+          const text = blocks
+            .flatMap((block) => block.children.map((span) => span.text))
+            .join("\n")
+          return /\*\*|\]\(|(^|\s)_\S|\S_(\s|$)|(^|\n)#|(^|\n)- /.test(text)
+            ? [`${page.title} ${key}`]
+            : []
+        }),
+    )
+
+    expect(leftovers).toEqual([])
+  })
+})

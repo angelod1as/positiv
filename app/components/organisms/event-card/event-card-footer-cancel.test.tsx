@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import userEvent from "@testing-library/user-event"
 import { renderWithRouter, screen } from "~/test/test-utils"
-import { dashboardCopy } from "~/copy/dashboard"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { dashboardSystemCopy } from "~/copy/system/dashboard"
+import { studioCopy } from "~/test/studio-copy"
 import { eventCardCopy } from "~/copy/events"
 import { EventCardFooter } from "./event-card-footer"
 
@@ -71,6 +73,26 @@ describe("EventCardFooter cancel dialog", () => {
     vi.restoreAllMocks()
   })
 
+  it("asks with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    renderWithRouter(
+      <EventCardFooter
+        eventId="event-123"
+        event_status="Registration Open"
+        googleLink=""
+        is_applied={true}
+        dataTestId="footer"
+        text={studioCopy(dashboardSystemCopyPage)}
+      />,
+    )
+    await user.click(
+      screen.getByRole("button", { name: eventCardCopy.cancel.trigger }),
+    )
+
+    expect(await screen.findByText("Studio: cancelTitle")).toBeVisible()
+    expect(screen.getByText("Studio: cancelDescription")).toBeVisible()
+  })
+
   it("asks for an optional reason", async () => {
     await openCancelDialog()
 
@@ -131,7 +153,7 @@ describe("EventCardFooter cancel dialog", () => {
 
   it("shows the message when the cancellation fails", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
-    fetcher.data = { error: dashboardCopy.cancelFailed }
+    fetcher.data = { error: dashboardSystemCopy.cancelFailed }
 
     renderWithRouter(
       <EventCardFooter
@@ -143,6 +165,6 @@ describe("EventCardFooter cancel dialog", () => {
       />,
     )
 
-    expect(mockToastError).toHaveBeenCalledWith(dashboardCopy.cancelFailed)
+    expect(mockToastError).toHaveBeenCalledWith(dashboardSystemCopy.cancelFailed)
   })
 })

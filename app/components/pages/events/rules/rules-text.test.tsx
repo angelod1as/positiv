@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { rulesCopy } from "~/copy/events"
+import { rulesSystemCopy } from "~/copy/system/rules"
 import { rulesFixture } from "~/test/rules-documents"
 import { renderWithRouter } from "~/test/test-utils"
 import { RulesText } from "./rules-text"
@@ -47,9 +47,9 @@ describe("RulesText", () => {
     renderWithRouter(<RulesText rules={null} />)
 
     expect(
-      screen.getByRole("heading", { level: 1, name: rulesCopy.title }),
+      screen.getByRole("heading", { level: 1, name: rulesSystemCopy.rulesTitle }),
     ).toBeInTheDocument()
-    expect(screen.getByText(rulesCopy.unavailable)).toBeInTheDocument()
+    expect(screen.getByText(rulesSystemCopy.rulesUnavailable)).toBeInTheDocument()
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument()
   })
 })

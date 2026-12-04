@@ -29,6 +29,17 @@ vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn() },
 }))
 
+vi.mock("remix-toast", () => ({
+  redirectWithInfo: vi.fn(
+    async (to: string) => new Response(null, { status: 302, headers: { Location: to } }),
+  ),
+}))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
 import { getContext, getUserContext } from "~/business/auth/auth.server"
 import { applyToEvent } from "~/business/application/apply-to-event.server"
 import { cancelApplicationToEvent } from "~/business/application/cancel-application-to-event.server"
@@ -38,7 +49,21 @@ import { getNextEvents } from "~/business/event/get-next-events.server"
 import { logger } from "~/lib/logger/logger.server"
 import { action, clientAction, loader } from "./dashboard-page"
 import { PERMISSIONS } from "~/business/auth/permissions"
+import { redirectWithInfo } from "remix-toast"
 import { dashboardCopy } from "~/copy/dashboard"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import {
+  loadPublishedSystemCopy,
+  loadSystemCopy,
+} from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+
+const systemCopy = { copy: studioCopy(dashboardSystemCopyPage), live: null }
+
+beforeEach(() => {
+  vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(systemCopy.copy)
+})
 
 const mockGetContext = vi.mocked(getContext)
 const mockGetUserContext = vi.mocked(getUserContext)
@@ -142,7 +167,7 @@ describe("dashboard action — cancellation", () => {
       eventId: "event-123",
     })
 
-    expect(result).toEqual({ error: dashboardCopy.cancelFailed })
+    expect(result).toEqual({ error: "Studio: cancelFailed" })
   })
 
   it("logs why the cancellation failed", async () => {
@@ -319,6 +344,32 @@ describe("dashboard loader", () => {
     })
   })
 
+  it("gives the page its texts", async () => {
+    await expect(load(USER)).resolves.toMatchObject({ systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(
+      dashboardSystemCopyPage,
+      expect.any(Request),
+    )
+  })
+
+  it("sends someone who has not accepted the terms there, with the text published in the Studio", async () => {
+    mockGetContext.mockResolvedValue({
+      currentProfile: { id: "profile-123", basic_data_filled: false },
+    } as unknown as Awaited<ReturnType<typeof getContext>>)
+
+    await expect(
+      loader({
+        request: new Request("http://localhost/painel"),
+        params: {},
+        context: {},
+      } as unknown as Parameters<typeof loader>[0]),
+    ).rejects.toBeInstanceOf(Response)
+    expect(redirectWithInfo).toHaveBeenCalledWith(
+      "/conta/termos-e-condicoes",
+      "Studio: termsRequired",
+    )
+  })
+
   it("passes the card-payments flag through to the page", async () => {
     mockIsCardPaymentsEnabled.mockResolvedValue(true)
     await expect(load(USER)).resolves.toMatchObject({
@@ -362,7 +413,7 @@ describe("dashboard client action — analytics", () => {
   })
 
   it("reports nothing for a cancellation the server refused", async () => {
-    const refusal = { error: dashboardCopy.cancelFailed }
+    const refusal = { error: "Studio: cancelFailed" }
 
     const result = await runInBrowser(
       { fetchId: "handleConfirmCancel", eventId: "event-123" },

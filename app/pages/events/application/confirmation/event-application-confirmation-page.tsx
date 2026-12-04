@@ -1,6 +1,10 @@
 import { redirect } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findUserApplication } from "~/business/application/find-user-application.server"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { Button } from "~/components/atoms/button/button"
 import {
   Card,
@@ -13,7 +17,6 @@ import { createMetaArray } from "~/lib/helpers/meta"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
 import type { Route } from "./+types/event-application-confirmation-page"
-import { Copy } from "~/components/atoms/copy/copy"
 import { applicationConfirmationCopy } from "~/copy/events"
 import { metaCopy } from "~/copy/meta"
 
@@ -32,26 +35,36 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   if (!application) return redirect(DASHBOARD)
 
-  return null
+  return { systemCopy: await loadSystemCopy(dashboardSystemCopyPage, request) }
 }
 
 export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.applicationConfirmation)
 }
 
-const EventApplicationConfirmationPage = ({}: Route.ComponentProps) => {
+const EventApplicationConfirmationPage = ({
+  loaderData,
+}: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    dashboardSystemCopyPage,
+    loaderData.systemCopy,
+  )
+
   return (
     <Card className="my-12">
+      {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          <h1>{applicationConfirmationCopy.title}</h1>
+          <h1>
+            <SystemCopy inline value={text.confirmationTitle} />
+          </h1>
         </CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
-        <Copy>{applicationConfirmationCopy.received}</Copy>
-        <Copy>{applicationConfirmationCopy.warning}</Copy>
-        <Copy>{applicationConfirmationCopy.emailOnTheWay}</Copy>
+        <SystemCopy value={text.confirmationReceived} />
+        <SystemCopy value={text.confirmationWarning} />
+        <SystemCopy value={text.confirmationEmail} />
       </CardContent>
 
       <CardFooter>

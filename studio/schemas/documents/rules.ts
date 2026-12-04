@@ -1,6 +1,9 @@
 import { BookIcon } from "@sanity/icons/Book"
 import { defineArrayMember, defineField, defineType } from "sanity"
 
+import { rulesSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyFields, systemCopyFieldsets } from "./system-copy"
+
 function rulesList(
   name: string,
   title: string,
@@ -22,6 +25,7 @@ export const rules = defineType({
   title: "Regras",
   type: "document",
   icon: BookIcon,
+  fieldsets: systemCopyFieldsets(rulesSystemCopyPage),
   fields: [
     rulesList(
       "generalRules",
@@ -39,6 +43,7 @@ export const rules = defineType({
       "Só aparecem para quem entrou na conta: na candidatura aos eventos e onde houver um bloco Regras Privadas. Podem ficar vazias enquanto são escritas.",
       { optional: true },
     ),
+    ...systemCopyFields(rulesSystemCopyPage),
   ],
   preview: {
     prepare: () => ({ title: "Regras" }),

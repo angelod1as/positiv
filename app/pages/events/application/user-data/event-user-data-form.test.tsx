@@ -3,6 +3,10 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { eventApplicationCopy } from "~/copy/events"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { dashboardSystemCopy } from "~/copy/system/dashboard"
+import { studioCopy } from "~/test/studio-copy"
 import { formRuntimeCopy } from "~/copy/forms"
 import EventUserInfo from "./event-user-data"
 
@@ -39,11 +43,15 @@ const answered = (body: unknown, status = 200) =>
     json: () => Promise.resolve(body),
   })
 
-const renderForm = () =>
+const fallback = { copy: fallbackSystemCopy(dashboardSystemCopyPage), live: null }
+
+const renderForm = (systemCopy: unknown = fallback) =>
   render(
     <MemoryRouter initialEntries={[`/dashboard/${EVENT}/dados`]}>
-      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-      <EventUserInfo {...({ params: { id: EVENT } } as any)} />
+      <EventUserInfo
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        {...({ params: { id: EVENT }, loaderData: { systemCopy } } as any)}
+      />
     </MemoryRouter>,
   )
 
@@ -149,6 +157,24 @@ describe("the event application form", () => {
     )
   })
 
+  it("shows the texts published in the Studio", async () => {
+    vi.stubGlobal("fetch", answered({ ok: true, emailSent: false }))
+
+    renderForm({ copy: studioCopy(dashboardSystemCopyPage), live: null })
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Studio: applicationTitle" }),
+    ).toBeVisible()
+    expect(screen.getByText("Studio: applicationIntro")).toBeVisible()
+    await fillAndSend()
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(
+        "Studio: emailFailedTitle",
+        expect.objectContaining({ description: "Studio: emailFailedBody" }),
+      ),
+    )
+  })
+
   it("takes a finished application to the confirmation page", async () => {
     renderForm()
     await fillAndSend()
@@ -170,9 +196,9 @@ describe("the event application form", () => {
 
     await waitFor(() => {
       expect(toast.warning).toHaveBeenCalledWith(
-        eventApplicationCopy.toasts.emailFailed.message,
+        dashboardSystemCopy.emailFailedTitle,
         expect.objectContaining({
-          description: eventApplicationCopy.toasts.emailFailed.description,
+          description: dashboardSystemCopy.emailFailedBody,
         }),
       )
     })
@@ -200,7 +226,7 @@ describe("the event application form", () => {
     await fillAndSend()
 
     expect(
-      await screen.findByText(eventApplicationCopy.quizExpired),
+      await screen.findByText(dashboardSystemCopy.quizExpired),
     ).toBeInTheDocument()
 
     // The route takes a moment to swap, and until it does the runtime's own
@@ -218,7 +244,7 @@ describe("the event application form", () => {
         {
           ok: false,
           errors: [],
-          message: eventApplicationCopy.likertRequired,
+          message: dashboardSystemCopy.likertRequired,
         },
         409,
       ),
@@ -228,7 +254,7 @@ describe("the event application form", () => {
     await fillAndSend()
 
     expect(
-      await screen.findByText(eventApplicationCopy.likertRequired),
+      await screen.findByText(dashboardSystemCopy.likertRequired),
     ).toBeInTheDocument()
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith(

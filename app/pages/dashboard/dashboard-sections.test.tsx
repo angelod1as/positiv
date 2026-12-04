@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { describe, expect, it } from "vitest"
 import type { Event } from "~types/database/entities.types"
+import type { SystemCopy } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import { EventsContent } from "./dashboard-page"
 
 const makeEvent = (overrides: Partial<Event>): Event =>
@@ -24,6 +27,7 @@ const renderContent = (props: {
   canApplyDirectly?: boolean
   appliesAsStaff?: boolean
   cardPaymentsEnabled?: boolean
+  text?: SystemCopy<keyof typeof dashboardSystemCopyPage.fields>
 }) => {
   const router = createMemoryRouter(
     [
@@ -36,6 +40,7 @@ const renderContent = (props: {
             canApplyDirectly={props.canApplyDirectly}
             appliesAsStaff={props.appliesAsStaff}
             cardPaymentsEnabled={props.cardPaymentsEnabled}
+            text={props.text}
           />
         ),
       },
@@ -195,5 +200,26 @@ describe("EventsContent — staff", () => {
     expect(
       screen.getByRole("button", { name: /Candidaturas encerradas/i }),
     ).toBeDisabled()
+  })
+})
+
+describe("EventsContent — texts", () => {
+  it("shows the texts published in the Studio", () => {
+    renderContent({
+      events: [],
+      hasEverApplied: false,
+      text: studioCopy(dashboardSystemCopyPage),
+    })
+
+    for (const key of [
+      "welcomeTitle",
+      "welcomeBody",
+      "appliedHeading",
+      "emptyApplied",
+      "availableHeading",
+      "emptyAvailable",
+    ]) {
+      expect(screen.getByText(`Studio: ${key}`)).toBeInTheDocument()
+    }
   })
 })

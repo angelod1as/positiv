@@ -24,6 +24,10 @@ vi.mock("~/business/cms/rules-cache.server", () => ({
   rulesCache: { get: vi.fn() },
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 const { ENV } = vi.hoisted(() => ({
   ENV: { NODE_ENV: "development" } as Record<string, unknown>,
 }))
@@ -45,6 +49,13 @@ import { rulesCache } from "~/business/cms/rules-cache.server"
 import type { Rules } from "~/business/cms/rules.schema"
 import { rulesFixture } from "~/test/rules-documents"
 import type { EventStatus } from "~types/database/entities.types"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+
+const systemCopy = { copy: fallbackSystemCopy(rulesSystemCopyPage), live: null }
+const studio = { copy: studioCopy(rulesSystemCopyPage), live: null }
 
 const mockGetUserContext = vi.mocked(getUserContext)
 const mockFindVisibleEvent = vi.mocked(findVisibleEvent)
@@ -74,6 +85,7 @@ describe("event-rules-page loader", () => {
     mockIsVeteran.mockResolvedValue(false)
     vi.mocked(rulesCache.get).mockResolvedValue(rulesFixture)
     mockMustAnswerLikert.mockResolvedValue(false)
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("sends someone who still has to answer the Likert scale to it, to come back here", async () => {
@@ -147,6 +159,7 @@ describe("event-rules-page loader", () => {
       isVeteran: true,
       profileId: "profile-1",
       rules: rulesFixture,
+      systemCopy,
     })
   })
 
@@ -177,6 +190,7 @@ describe("event-rules-page loader", () => {
       isVeteran: false,
       profileId: "",
       rules: rulesFixture,
+      systemCopy,
     })
   })
 })
@@ -189,7 +203,8 @@ import { buildRulesQuestions } from "~/components/forms/custom/rules/build-rules
 import { getRulesFormQuestions } from "~/components/forms/custom/rules/rules-questions"
 import EventRulesPage from "./event-rules-page"
 import { render, screen, waitFor } from "~/test/test-utils"
-import { rulesCopy, rulesQuizCopy, rulesStatusNoticeCopy } from "~/copy/events"
+import { rulesQuizCopy } from "~/copy/events"
+import { rulesSystemCopy } from "~/copy/system/rules"
 
 const quiz = getRulesFormQuestions()
 
@@ -198,18 +213,20 @@ const renderPage = ({
   profileId = "profile-1",
   eventStatus = "Registration Open",
   rules = rulesFixture,
+  text = systemCopy,
 }: {
   isVeteran?: boolean
   profileId?: string
   eventStatus?: EventStatus
   rules?: Rules | null
+  text?: typeof systemCopy
 } = {}) =>
   render(
     <MemoryRouter initialEntries={["/dashboard/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c/regras"]}>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus, isVeteran, profileId, rules }}
+        loaderData={{ eventStatus, isVeteran, profileId, rules, systemCopy: text }}
       />
     </MemoryRouter>,
   )
@@ -257,6 +274,38 @@ const firstSingleAnswerQuestion = async () => {
   return shown
 }
 
+describe("event-rules-page texts", () => {
+  it("shows the rules and quiz texts published in the Studio", () => {
+    renderPage({ isVeteran: true, text: studio })
+
+    for (const key of [
+      "rulesTitle",
+      "rulesIntro",
+      "generalRulesTitle",
+      "agreementsTitle",
+      "privateRulesTitle",
+      "quizTitle",
+      "shuffleNotice",
+      "veteranWager",
+    ]) {
+      expect(screen.getByText(`Studio: ${key}`)).toBeInTheDocument()
+    }
+  })
+
+  it("says the event is closed with the texts published in the Studio", () => {
+    renderPage({ eventStatus: "Cancelled", text: studio })
+
+    expect(screen.getByText("Studio: closedTitle")).toBeInTheDocument()
+    expect(screen.getByText("Studio: eventCancelled")).toBeInTheDocument()
+  })
+
+  it("says the rules could not be loaded with the text published in the Studio", () => {
+    renderPage({ rules: null, text: studio })
+
+    expect(screen.getByText("Studio: rulesUnavailable")).toBeInTheDocument()
+  })
+})
+
 describe("event-rules-page for an event that no longer takes applications", () => {
   beforeEach(() => {
     sessionStorage.clear()
@@ -266,7 +315,7 @@ describe("event-rules-page for an event that no longer takes applications", () =
     renderPage({ eventStatus: "Cancelled" })
 
     expect(
-      screen.getByText(rulesStatusNoticeCopy.Cancelled),
+      screen.getByText(rulesSystemCopy.eventCancelled),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: "Continuar" }),
@@ -277,7 +326,7 @@ describe("event-rules-page for an event that no longer takes applications", () =
     renderPage({ eventStatus: "Completed" })
 
     expect(
-      screen.getByText(rulesStatusNoticeCopy.Completed),
+      screen.getByText(rulesSystemCopy.eventCompleted),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: "Continuar" }),
@@ -290,7 +339,7 @@ describe("event-rules-page for an event that no longer takes applications", () =
     await shownQuestion()
 
     expect(
-      screen.queryByText(rulesStatusNoticeCopy.Cancelled),
+      screen.queryByText(rulesSystemCopy.eventCancelled),
     ).not.toBeInTheDocument()
   })
 })
@@ -339,7 +388,7 @@ describe("event-rules-page quiz", () => {
 
     await shownQuestion()
 
-    expect(screen.getByText(rulesCopy.unavailable)).toBeInTheDocument()
+    expect(screen.getByText(rulesSystemCopy.rulesUnavailable)).toBeInTheDocument()
     expect(
       screen.queryByRole("heading", { level: 2, name: "Regras Gerais" }),
     ).not.toBeInTheDocument()
@@ -444,7 +493,7 @@ const renderPageAt = (entry: string) =>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture }}
+        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
       />
       <Location />
     </MemoryRouter>,
@@ -563,7 +612,7 @@ const renderPageWithPathname = () =>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture }}
+        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
       />
       <Pathname />
     </MemoryRouter>,
@@ -718,7 +767,7 @@ describe("event-rules-page for two people in one browser session", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy }}
         />
       </MemoryRouter>,
     )
@@ -788,7 +837,7 @@ describe("what the quiz tells a veteran it is about to ask", () => {
 
     await shownQuestion()
 
-    expect(screen.getByText(rulesQuizCopy.veteranWager)).toBeInTheDocument()
+    expect(screen.getByText(rulesSystemCopy.veteranWager)).toBeInTheDocument()
   })
 
   it("says nothing of the sort to someone who has never been", async () => {
@@ -796,9 +845,9 @@ describe("what the quiz tells a veteran it is about to ask", () => {
 
     await shownQuestion()
 
-    expect(screen.queryByText(rulesQuizCopy.veteranWager)).not.toBeInTheDocument()
+    expect(screen.queryByText(rulesSystemCopy.veteranWager)).not.toBeInTheDocument()
     expect(
-      screen.queryByText(rulesQuizCopy.veteranLostWager),
+      screen.queryByText(rulesSystemCopy.veteranLostWager),
     ).not.toBeInTheDocument()
   })
 
@@ -814,7 +863,7 @@ describe("what the quiz tells a veteran it is about to ask", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(rulesQuizCopy.veteranLostWager),
+        screen.getByText(rulesSystemCopy.veteranLostWager),
       ).toBeInTheDocument()
     })
 
@@ -823,16 +872,16 @@ describe("what the quiz tells a veteran it is about to ask", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy }}
         />
       </MemoryRouter>,
     )
 
     // A run of their own, three screens long: the line the previous person
     // earned belongs to a quiz that is over.
-    expect(screen.getByText(rulesQuizCopy.veteranWager)).toBeInTheDocument()
+    expect(screen.getByText(rulesSystemCopy.veteranWager)).toBeInTheDocument()
     expect(
-      screen.queryByText(rulesQuizCopy.veteranLostWager),
+      screen.queryByText(rulesSystemCopy.veteranLostWager),
     ).not.toBeInTheDocument()
   })
 
@@ -847,10 +896,10 @@ describe("what the quiz tells a veteran it is about to ask", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(rulesQuizCopy.veteranLostWager),
+        screen.getByText(rulesSystemCopy.veteranLostWager),
       ).toBeInTheDocument()
     })
-    expect(screen.queryByText(rulesQuizCopy.veteranWager)).not.toBeInTheDocument()
+    expect(screen.queryByText(rulesSystemCopy.veteranWager)).not.toBeInTheDocument()
   })
 })
 
@@ -957,7 +1006,7 @@ describe("event-rules-page analytics", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: OTHER_EVENT_ID }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
         />
       </MemoryRouter>,
     )

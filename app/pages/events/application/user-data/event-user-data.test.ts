@@ -16,7 +16,16 @@ vi.mock("~/business/application/rules-session.server", async (importOriginal) =>
   },
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 import { rulesSessionStorage } from "~/business/application/rules-session.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+
+const systemCopy = { copy: fallbackSystemCopy(dashboardSystemCopyPage), live: null }
 
 const mockGetSession = vi.mocked(rulesSessionStorage.getSession)
 const mockCommitSession = vi.mocked(rulesSessionStorage.commitSession)
@@ -45,6 +54,15 @@ const cookieOf = (result: unknown) => {
 describe("event user data loader", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+  })
+
+  it("gives the form its texts", async () => {
+    const result = (await loadFor(["3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c"])) as {
+      data?: unknown
+    }
+
+    expect(result.data).toEqual({ systemCopy })
   })
 
   it("turns away a browser that passed no quiz at all", async () => {

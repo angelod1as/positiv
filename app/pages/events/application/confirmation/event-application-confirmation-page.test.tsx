@@ -1,17 +1,26 @@
 import { render, screen } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { describe, expect, it } from "vitest"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import EventApplicationConfirmationPage, {
   meta,
 } from "./event-application-confirmation-page"
 
-const renderPage = () => {
+const fallback = { copy: fallbackSystemCopy(dashboardSystemCopyPage), live: null }
+
+const renderPage = (systemCopy: unknown = fallback) => {
   const router = createMemoryRouter(
     [
       {
         path: "/dashboard/:id/candidatura-enviada",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        element: <EventApplicationConfirmationPage {...({} as any)} />,
+        element: (
+          <EventApplicationConfirmationPage
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            {...({ loaderData: { systemCopy } } as any)}
+          />
+        ),
       },
       { path: "/dashboard", element: <div>Dashboard</div> },
     ],
@@ -48,6 +57,19 @@ describe("Event application confirmation page", () => {
     expect(
       screen.getByText(/um e-mail com os detalhes do evento/),
     ).toBeInTheDocument()
+  })
+
+  it("shows the texts published in the Studio", () => {
+    renderPage({ copy: studioCopy(dashboardSystemCopyPage), live: null })
+
+    for (const key of [
+      "confirmationTitle",
+      "confirmationReceived",
+      "confirmationWarning",
+      "confirmationEmail",
+    ]) {
+      expect(screen.getByText(`Studio: ${key}`)).toBeInTheDocument()
+    }
   })
 
   it("links back to the dashboard", () => {

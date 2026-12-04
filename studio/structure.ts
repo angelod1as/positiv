@@ -80,7 +80,11 @@ export const structure: StructureResolver = (S) =>
           S.list()
             .title("Sistema")
             .items(
-              SYSTEM_COPY_PAGES.map((page) =>
+              // A page whose texts join a document with its own entry above
+              // (the Regras) is edited there, not listed twice.
+              SYSTEM_COPY_PAGES.filter(
+                (page) => page.documentId !== RULES_ID,
+              ).map((page) =>
                 S.listItem()
                   .title(page.title)
                   .id(page.documentId)

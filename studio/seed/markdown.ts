@@ -42,7 +42,11 @@ function inline(text: string, blockKey: string) {
   while (rest.length > 0) {
     const link = rest.match(/^\[([^\]]+)\]\(([^)]+)\)/)
     const strong = rest.match(/^\*\*([^*]+)\*\*/)
-    const em = rest.match(/^\*([^*]+)\*/)
+    // An underscore inside a word (snake_case) is not emphasis.
+    const atWordStart = !/[\p{L}\p{N}]$/u.test(plain)
+    const em =
+      rest.match(/^\*([^*]+)\*/) ??
+      (atWordStart ? rest.match(/^_([^_]+)_(?![\p{L}\p{N}])/u) : null)
 
     if (link) {
       flushPlain()

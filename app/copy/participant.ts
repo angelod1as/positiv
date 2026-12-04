@@ -15,11 +15,6 @@ export const participantCopy = {
       "Não foi possível concluir sua assinatura da newsletter. Entre em contato com os administradores em partypositiv@gmail.com",
   },
   application: {
-    failed: "Oops, algo deu errado na sua candidatura. Tente mais tarde.",
-    eventNotFound: "Evento não encontrado.",
-    registrationClosed:
-      "Candidaturas encerradas! Este evento atingiu o limite de participantes.",
-    notAccepting: "Este evento não está recebendo candidaturas.",
     upsertFailed: "Sua candidatura teve um erro, tente novamente. Erro: upsert",
   },
   calendar: {

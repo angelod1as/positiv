@@ -2,7 +2,9 @@ import { redirectWithError } from "remix-toast"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findCalendarEvent } from "~/business/event/event.server"
 import { formatCalendarEvent } from "~/business/event/format-calendar-event.server"
-import { dashboardCopy } from "~/copy/dashboard"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
@@ -11,6 +13,11 @@ import type { Route } from "./+types/download-calendar.route"
 const {
   dash: { DASHBOARD },
 } = paths
+
+async function calendarFailed(): Promise<never> {
+  const text = await loadPublishedSystemCopy(dashboardSystemCopyPage)
+  throw await redirectWithError(DASHBOARD, systemCopyText(text.calendarFailed))
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   assertUuidParams(params.eventId)
@@ -28,7 +35,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   })
 
   if (!data) {
-    throw await redirectWithError(DASHBOARD, dashboardCopy.calendarFailed)
+    return calendarFailed()
   }
 
   const calendar = await formatCalendarEvent({
@@ -40,7 +47,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     logger.warn("Event is missing the fields a calendar needs", {
       eventId: params.eventId,
     })
-    throw await redirectWithError(DASHBOARD, dashboardCopy.calendarFailed)
+    return calendarFailed()
   }
 
   return new Response(calendar.toString(), {

@@ -1,4 +1,4 @@
-import type { FC } from "react"
+import type { ComponentProps, FC } from "react"
 import { DataPair } from "~/components/atoms/data-pair/data-pair"
 import {
   Card,
@@ -24,6 +24,7 @@ type EventCardProps = {
   directApply?: boolean
   appliesAsStaff?: boolean
   cardPaymentsEnabled?: boolean
+  text?: ComponentProps<typeof EventCardFooter>["text"]
 }
 export const EventCard: FC<EventCardProps> = ({
   event,
@@ -32,6 +33,7 @@ export const EventCard: FC<EventCardProps> = ({
   directApply,
   appliesAsStaff,
   cardPaymentsEnabled,
+  text,
 }) => {
   const googleLink = generateGoogleCalendarLink(event)
 
@@ -102,6 +104,7 @@ export const EventCard: FC<EventCardProps> = ({
           isAdmin={isAdmin}
           directApply={directApply}
           appliesAsStaff={appliesAsStaff}
+          text={text}
         />
       </CardFooter>
     </Card>

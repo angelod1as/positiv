@@ -1,7 +1,10 @@
 import { redirect } from "react-router"
 import { getContext } from "~/business/auth/auth.server"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { findValidInviteByToken } from "~/business/event/event-invite.server"
-import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { Link } from "~/components/atoms/link/link"
 import { inviteCopy } from "~/copy/events"
 import { metaCopy } from "~/copy/meta"
@@ -41,25 +44,39 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const invite = await findValidInviteByToken(token)
 
-  if (!invite) return { outcome: "invalid" as const }
+  const refused = async (outcome: "invalid" | "wrong-person") => ({
+    outcome,
+    systemCopy: await loadSystemCopy(dashboardSystemCopyPage, request),
+  })
 
-  if (invite.profile_id !== currentProfile.id) {
-    return { outcome: "wrong-person" as const }
-  }
+  if (!invite) return refused("invalid")
+
+  if (invite.profile_id !== currentProfile.id) return refused("wrong-person")
 
   return redirect(EVENT_RULES(invite.event_id))
 }
 
 const InvitePage = ({ loaderData }: Route.ComponentProps) => {
-  const message =
-    loaderData.outcome === "wrong-person"
-      ? inviteCopy.wrongPerson
-      : inviteCopy.invalid
+  const { copy: text, live } = useSystemCopy(
+    dashboardSystemCopyPage,
+    loaderData.systemCopy,
+  )
+  const wrongPerson = loaderData.outcome === "wrong-person"
 
   return (
     <div className="flex flex-col gap-4 my-12">
-      <h1>{message.title}</h1>
-      <Copy>{message.body}</Copy>
+      {live}
+      <h1>
+        <SystemCopy
+          inline
+          value={
+            wrongPerson ? text.inviteWrongPersonTitle : text.inviteInvalidTitle
+          }
+        />
+      </h1>
+      <SystemCopy
+        value={wrongPerson ? text.inviteWrongPerson : text.inviteInvalid}
+      />
       <Link to={DASHBOARD}>{inviteCopy.backToDashboard}</Link>
     </div>
   )

@@ -6,6 +6,8 @@ import {
   splitIntoRules,
   type SourceBlock,
 } from "./transform"
+import { rulesSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyDocument } from "../system-copy-from-code/run"
 
 const block = (
   spans: [string, string[]?][],
@@ -150,6 +152,10 @@ describe("rulesDocument", () => {
 
     expect(document._id).toBe("drafts.rules")
     expect(document._type).toBe("rules")
-    expect(await validateDocumentOf("rules", document)).toEqual([])
+    // The page texts came later, from the system copy migration.
+    const { _id, _type, ...texts } = systemCopyDocument(rulesSystemCopyPage)
+    expect(
+      await validateDocumentOf("rules", { ...texts, ...document }),
+    ).toEqual([])
   })
 })
