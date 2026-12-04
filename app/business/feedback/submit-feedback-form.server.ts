@@ -8,6 +8,9 @@ import { feedbackRateLimiter } from "./feedback-rate-limiter"
 import { feedbackFormSchema } from "./feedback-schema"
 import { submitFeedback } from "./feedback.server"
 import { notifyNewFeedback } from "./notify-new-feedback.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 
 const feedbackCopy = publicCopy.feedback
 
@@ -36,7 +39,13 @@ export async function submitFeedbackForm({
   const isDev = ENV.APP_ENV === "development"
 
   if (!isDev && feedbackRateLimiter.isRateLimited(ip)) {
-    return { ok: false, errors: [], message: feedbackCopy.rateLimited }
+    return {
+      ok: false,
+      errors: [],
+      message: systemCopyText(
+        (await loadPublishedSystemCopy(sharedSystemCopyPage)).feedbackRateLimited,
+      ),
+    }
   }
 
   const turnstileResult = await verifyTurnstileToken(
