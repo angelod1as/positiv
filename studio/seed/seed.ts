@@ -3,6 +3,8 @@ import { paymentConfirmedMailContent } from "../../app/copy/emails/payment-confi
 import { paymentLinkMailContent } from "../../app/copy/emails/payment-link"
 import { paymentRefundMailContent } from "../../app/copy/emails/payment-refund"
 import { likertSystemCopy } from "../../app/copy/system/likert"
+import { rulesSystemCopyPage } from "../../app/business/cms/system-copy-pages"
+import { systemCopyDocument } from "../migrations/system-copy-from-code/run"
 import { codeOfConductToPage } from "./code-of-conduct-page"
 import { HOMEPAGE_PAGE_ID } from "../schemas/documents/page"
 import {
@@ -168,6 +170,7 @@ function rules() {
   })
 
   return {
+    ...systemCopyDocument(rulesSystemCopyPage),
     _id: RULES_ID,
     _type: "rules",
     generalRules: [
