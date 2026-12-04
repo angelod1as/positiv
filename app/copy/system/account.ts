@@ -3,7 +3,7 @@
 import { POSITIV_EMAIL } from "../../lib/constants/constants"
 
 export const accountSystemCopy = {
-  deleteAccount: `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email [${POSITIV_EMAIL}](mailto:${POSITIV_EMAIL})`,
+  deleteAccount: `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email ${POSITIV_EMAIL}`,
   changePasswordIntro: "Por favor digite sua nova senha abaixo",
   passwordChanged: "Um link chegará em seu e-mail, veja lá!",
   samePassword: "Será que essa não era a sua senha? Tente outra.",

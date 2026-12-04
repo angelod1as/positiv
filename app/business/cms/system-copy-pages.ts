@@ -279,7 +279,7 @@ export const accountSystemCopyPage = {
   },
   fallback: accountSystemCopy,
   fields: {
-    deleteAccount: rich(
+    deleteAccount: plain(
       "account",
       "Apagar conta",
       "Na janela que abre ao clicar em \"Apagar conta\".",

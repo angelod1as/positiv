@@ -102,3 +102,22 @@ describe("the Escala de Likert texts", () => {
     }
   })
 })
+
+describe("the system copy texts in code", () => {
+  // A formatted text's links take only a page of the site or https: a mailto
+  // link in the code copy would be refused once the migration wrote it.
+  it("link only to what the Studio accepts", () => {
+    const refused = SYSTEM_COPY_PAGES.flatMap((page) =>
+      Object.entries(page.fallback)
+        .filter(([key]) => page.fields[key].format !== "plain")
+        .flatMap(([key, text]) =>
+          [...text.matchAll(/\]\(([^)]*)\)/g)]
+            .map((match) => match[1])
+            .filter((href) => !/^(\/(?![/\\])|https:\/\/)/.test(href))
+            .map((href) => `${page.title} ${key}: ${href}`),
+        ),
+    )
+
+    expect(refused).toEqual([])
+  })
+})
