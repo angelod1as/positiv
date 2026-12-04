@@ -6,10 +6,11 @@ import { dashboardSystemCopy } from "../../copy/system/dashboard"
 import { likertSystemCopy } from "../../copy/system/likert"
 import { paymentSystemCopy } from "../../copy/system/payment"
 import { rulesSystemCopy } from "../../copy/system/rules"
+import { sharedSystemCopy } from "../../copy/system/shared"
 import paths from "../../lib/paths"
 
 const {
-  root: { HOME, INVITE },
+  root: { HOME, INVITE, EMAILS, FEEDBACK },
   auth: {
     LOGIN,
     FORGOT_PASSWORD,
@@ -829,6 +830,94 @@ export const paymentSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof paymentSystemCopy>
 
+export const sharedSystemCopyPage = {
+  documentId: "systemCopyShared",
+  title: "Textos compartilhados",
+  sections: {
+    notices: { title: "Avisos das páginas com login", path: DASHBOARD },
+    emails: { title: "Seus e-mails", path: EMAILS },
+    feedback: { title: "Feedback", path: FEEDBACK },
+  },
+  fallback: sharedSystemCopy,
+  fields: {
+    profileUpdateTitle: plain(
+      "notices",
+      "Título de atualizar o perfil",
+      "Na janela que cobre qualquer página com login quando faltam dados no perfil (cor ou raça, CPF ou celular).",
+    ),
+    profileUpdate: rich(
+      "notices",
+      "Atualizar o perfil",
+      "Embaixo do título de atualizar o perfil. Diga quais dados faltam e por quê.",
+    ),
+    emailsCheckTitle: plain(
+      "notices",
+      "Título de conferir os e-mails",
+      "Na janela que cobre qualquer página com login até a pessoa confirmar suas escolhas de e-mail.",
+    ),
+    emailsCheck: plain(
+      "notices",
+      "Conferir os e-mails",
+      "Embaixo do título de conferir os e-mails.",
+    ),
+    emailsTitle: title("emails", "No topo da página."),
+    emailsIntro: withVariables(
+      rich(
+        "emails",
+        "Introdução",
+        "Embaixo do título. {{email}} é o endereço da pessoa.",
+      ),
+      "email",
+    ),
+    emailsAlwaysSent: plain(
+      "emails",
+      "E-mails que sempre enviamos",
+      "Antes das escolhas, aqui e nos Termos e condições.",
+    ),
+    alertsOffWarning: plain(
+      "emails",
+      "Aviso de desligar as inscrições",
+      "Embaixo da escolha de avisos de inscrição, quando a pessoa a desmarca, aqui e nos Termos e condições.",
+    ),
+    emailsSaved: plain(
+      "emails",
+      "Escolhas salvas",
+      "Aviso no canto da tela depois de salvar as escolhas.",
+    ),
+    emailsBounced: plain(
+      "emails",
+      "E-mail não entregue",
+      "No topo, quando os e-mails para o endereço da pessoa estão voltando.",
+    ),
+    feedbackTitle: title("feedback", "No topo da página."),
+    feedbackIntro: plain(
+      "feedback",
+      "Introdução",
+      "Embaixo do título.",
+    ),
+    feedbackScope: plain(
+      "feedback",
+      "Escopo",
+      "Embaixo da introdução: o que a Positiv apura.",
+    ),
+    feedbackParties: plain(
+      "feedback",
+      "Feedback de festas",
+      "Embaixo do escopo, antes do formulário.",
+    ),
+    feedbackRateLimited: plain(
+      "feedback",
+      "Feedback repetido",
+      "Embaixo do botão de enviar, quando a pessoa já mandou um feedback há pouco.",
+    ),
+    feedbackSent: plain(
+      "feedback",
+      "Feedback enviado",
+      "Aviso no canto da tela depois de enviar.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof sharedSystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
   authSystemCopyPage,
@@ -836,4 +925,5 @@ export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   dashboardSystemCopyPage,
   rulesSystemCopyPage,
   paymentSystemCopyPage,
+  sharedSystemCopyPage,
 ]

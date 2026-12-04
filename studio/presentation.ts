@@ -4,7 +4,10 @@ import {
   type PresentationPluginOptions,
 } from "sanity/presentation"
 
-import { authSystemCopyPage } from "../app/business/cms/system-copy-pages"
+import {
+  authSystemCopyPage,
+  sharedSystemCopyPage,
+} from "../app/business/cms/system-copy-pages"
 
 export const previewOrigin =
   process.env.SANITY_STUDIO_PREVIEW_ORIGIN || "http://localhost:5173"
@@ -34,11 +37,19 @@ const authScreens = [
   authSections.registrationError,
 ]
 
+// The one public screen of the Textos compartilhados; the rest need a login
+// or a link of the person's own.
+const sharedScreens = [sharedSystemCopyPage.sections.feedback]
+
 export const resolve: PresentationPluginOptions["resolve"] = {
   mainDocuments: defineDocuments([
     {
       route: authScreens.map((screen) => screen.path),
       filter: `_id == "${authSystemCopyPage.documentId}"`,
+    },
+    {
+      route: sharedScreens.map((screen) => screen.path),
+      filter: `_id == "${sharedSystemCopyPage.documentId}"`,
     },
     {
       route: pageRoutes,
@@ -59,6 +70,9 @@ export const resolve: PresentationPluginOptions["resolve"] = {
     }),
     [authSystemCopyPage.documentId]: defineLocations({
       locations: authScreens.map(({ title, path }) => ({ title, href: path })),
+    }),
+    [sharedSystemCopyPage.documentId]: defineLocations({
+      locations: sharedScreens.map(({ title, path }) => ({ title, href: path })),
     }),
     siteSettings: defineLocations({
       message: "Aparece em todas as páginas do site",
