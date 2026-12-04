@@ -1,15 +1,35 @@
 // Relative imports, not the ~ alias: the Studio package imports this module to
 // generate its system copy fields, and its build cannot resolve ~.
+import { accountSystemCopy } from "../../copy/system/account"
+import { authSystemCopy } from "../../copy/system/auth"
 import { likertSystemCopy } from "../../copy/system/likert"
 import paths from "../../lib/paths"
 
 const {
+  root: { HOME },
+  auth: {
+    LOGIN,
+    FORGOT_PASSWORD,
+    LOGON,
+    LOGON_EMAIL_MESSAGE,
+    REGISTRATION_ERROR,
+    LOGON_CALLBACK,
+  },
   dash: {
-    account: { LIKERT, LIKERT_ANSWER },
+    account: {
+      ACCOUNT,
+      CHANGE_PASSWORD,
+      BASIC_DATA,
+      ACCOUNT_READY,
+      LIKERT,
+      LIKERT_ANSWER,
+    },
+    participant: { AGREE_TO_TERMS },
   },
 } = paths
 
-export type SystemCopyFormat = "plain" | "rich"
+// A long text also takes headings and lists.
+export type SystemCopyFormat = "plain" | "rich" | "long"
 
 export type SystemCopyField = {
   readonly title: string
@@ -45,6 +65,18 @@ const plain = (
   section,
 })
 
+const rich = (
+  section: string,
+  title: string,
+  description: string,
+): SystemCopyField => ({ ...plain(section, title, description), format: "rich" })
+
+const long = (
+  section: string,
+  title: string,
+  description: string,
+): SystemCopyField => ({ ...plain(section, title, description), format: "long" })
+
 export const likertSystemCopyPage = {
   documentId: "likertScale",
   documentType: "likertScale",
@@ -55,6 +87,11 @@ export const likertSystemCopyPage = {
   },
   fallback: likertSystemCopy,
   fields: {
+    title: plain(
+      "answer",
+      "Título",
+      "No topo desta tela e do histórico.",
+    ),
     answerIntro: plain(
       "answer",
       "Texto antes das perguntas",
@@ -93,6 +130,320 @@ export const likertSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof likertSystemCopy>
 
+export const authSystemCopyPage = {
+  documentId: "systemCopyAuth",
+  title: "Entrar e criar conta",
+  sections: {
+    login: { title: "Entrar", path: LOGIN },
+    forgot: { title: "Esqueci minha senha", path: FORGOT_PASSWORD },
+    register: { title: "Criar conta", path: LOGON },
+    confirmEmail: { title: "Confirme sua conta", path: LOGON_EMAIL_MESSAGE },
+    registrationError: { title: "Erro ao criar conta", path: REGISTRATION_ERROR },
+    link: { title: "Link do e-mail", path: LOGON_CALLBACK },
+    logout: { title: "Ao sair", path: HOME },
+  },
+  fallback: authSystemCopy,
+  fields: {
+    loginTitle: plain(
+      "login",
+      "Título",
+      "No topo do cartão de entrar.",
+    ),
+    loginIntro: plain(
+      "login",
+      "Introdução",
+      "Embaixo do título, antes do formulário de entrar.",
+    ),
+    welcomeTitle: plain(
+      "login",
+      "Boas-vindas",
+      "Título do aviso que aparece no canto da tela logo depois de entrar.",
+    ),
+    welcomeBody: plain(
+      "login",
+      "Texto das boas-vindas",
+      "Embaixo do título do aviso de boas-vindas, logo depois de entrar.",
+    ),
+    invalidCredentials: plain(
+      "login",
+      "E-mail ou senha errados",
+      "No formulário, quando o e-mail ou a senha não conferem.",
+    ),
+    emailNotConfirmed: plain(
+      "login",
+      "E-mail não confirmado",
+      "No formulário, quando a pessoa tenta entrar antes de confirmar o e-mail.",
+    ),
+    loginRateLimited: plain(
+      "login",
+      "Muitas tentativas",
+      "No formulário, depois de muitas tentativas de entrar seguidas.",
+    ),
+    loginRequired: plain(
+      "login",
+      "Precisa entrar",
+      "Aviso no canto da tela quando a pessoa abre uma página que pede login sem estar logada.",
+    ),
+    forgotTitle: plain(
+      "forgot",
+      "Título",
+      "No topo do cartão de pedir uma senha nova.",
+    ),
+    forgotIntro: plain(
+      "forgot",
+      "Introdução",
+      "Embaixo do título, antes do campo de e-mail.",
+    ),
+    forgotSent: plain(
+      "forgot",
+      "Link enviado",
+      "Aviso no canto da tela depois de pedir o link, já na página de entrar.",
+    ),
+    resetRateLimited: plain(
+      "forgot",
+      "Muitos pedidos",
+      "No formulário, depois de muitos pedidos de link seguidos.",
+    ),
+    resetRequestFailed: plain(
+      "forgot",
+      "Pedido falhou",
+      "No formulário, quando o pedido do link dá errado.",
+    ),
+    registerTitle: plain(
+      "register",
+      "Título",
+      "No topo do cartão de cadastro.",
+    ),
+    registerIntro: plain(
+      "register",
+      "Introdução",
+      "Embaixo do título, antes do formulário de cadastro.",
+    ),
+    signupBlocked: plain(
+      "register",
+      "Cadastro recusado",
+      "No campo de e-mail, quando o cadastro não pode ser feito com esse e-mail.",
+    ),
+    signupRateLimited: plain(
+      "register",
+      "Muitos cadastros",
+      "No formulário, depois de muitas tentativas de cadastro da mesma conexão.",
+    ),
+    signupDomainBlocked: plain(
+      "register",
+      "Provedor de e-mail recusado",
+      "No campo de e-mail, quando o provedor do e-mail não é aceito.",
+    ),
+    confirmTitle: plain(
+      "confirmEmail",
+      "Título",
+      "No topo do cartão, depois do cadastro.",
+    ),
+    confirmInstruction: plain(
+      "confirmEmail",
+      "Instrução",
+      "Logo embaixo do título, depois do cadastro.",
+    ),
+    confirmSpam: plain(
+      "confirmEmail",
+      "Lembrete do spam",
+      "Embaixo da instrução, em letra menor.",
+    ),
+    confirmRetry: rich(
+      "confirmEmail",
+      "Se o e-mail não chegar",
+      "No pé da página, embaixo do botão de voltar.",
+    ),
+    registrationErrorTitle: plain(
+      "registrationError",
+      "Título",
+      "No topo do cartão de erro.",
+    ),
+    registrationError: rich(
+      "registrationError",
+      "Explicação do erro",
+      "Embaixo do título, antes do botão do WhatsApp.",
+    ),
+    emailConfirmed: plain(
+      "link",
+      "E-mail confirmado",
+      "Aviso no canto da tela depois que a pessoa clica no link de confirmação.",
+    ),
+    passwordReset: plain(
+      "link",
+      "Senha redefinida",
+      "Aviso no canto da tela depois que a pessoa clica no link de nova senha.",
+    ),
+    linkExpired: plain(
+      "link",
+      "Link expirado",
+      "Aviso no canto da tela de entrar, quando o link já foi usado ou expirou.",
+    ),
+    invalidLink: plain(
+      "link",
+      "Link inválido",
+      "Aviso no canto da tela de entrar, quando o link está incompleto.",
+    ),
+    missingResetCode: plain(
+      "link",
+      "Link de senha incompleto",
+      "Aviso no canto da página inicial, quando o link de nova senha veio sem o código.",
+    ),
+    loggedOut: plain(
+      "logout",
+      "Saiu da conta",
+      "Aviso no canto da página inicial logo depois de sair da conta.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof authSystemCopy>
+
+export const accountSystemCopyPage = {
+  documentId: "systemCopyAccount",
+  title: "Conta",
+  sections: {
+    account: { title: "Gerenciar conta", path: ACCOUNT },
+    changePassword: { title: "Mudar senha", path: CHANGE_PASSWORD },
+    terms: { title: "Termos e condições", path: AGREE_TO_TERMS },
+    basicData: { title: "Dados básicos", path: BASIC_DATA },
+    ready: { title: "Conta pronta", path: ACCOUNT_READY },
+  },
+  fallback: accountSystemCopy,
+  fields: {
+    accountTitle: plain(
+      "account",
+      "Título",
+      "No topo da página.",
+    ),
+    deleteAccountTitle: plain(
+      "account",
+      "Título de apagar conta",
+      "No topo da janela que abre ao clicar em \"Apagar conta\".",
+    ),
+    deleteAccount: plain(
+      "account",
+      "Apagar conta",
+      "Na janela que abre ao clicar em \"Apagar conta\".",
+    ),
+    changePasswordTitle: plain(
+      "changePassword",
+      "Título",
+      "No topo da página.",
+    ),
+    changePasswordIntro: plain(
+      "changePassword",
+      "Introdução",
+      "Embaixo do título, antes dos campos de senha.",
+    ),
+    passwordChanged: plain(
+      "changePassword",
+      "Senha mudada",
+      "Aviso no canto da tela depois de mudar a senha, já em Gerenciar conta.",
+    ),
+    samePassword: plain(
+      "changePassword",
+      "Mesma senha",
+      "No formulário, quando a senha nova é igual à atual.",
+    ),
+    passwordChangeFailed: plain(
+      "changePassword",
+      "Mudança falhou",
+      "No formulário, quando não foi possível mudar a senha.",
+    ),
+    termsTitle: plain(
+      "terms",
+      "Título",
+      "No topo da página.",
+    ),
+    termsAlertTitle: plain(
+      "terms",
+      "Título do alerta",
+      "Em vermelho, no topo do quadro antes dos termos.",
+    ),
+    termsAlert: plain(
+      "terms",
+      "Alerta antes dos termos",
+      "No quadro vermelho do topo, embaixo do título do alerta.",
+    ),
+    terms: long(
+      "terms",
+      "Termos",
+      "O texto inteiro dos termos, com seus títulos, entre o alerta e a política de privacidade.",
+    ),
+    privacyPolicy: rich(
+      "terms",
+      "Política de privacidade",
+      "Depois dos termos, antes da caixa de concordar.",
+    ),
+    termsSaved: plain(
+      "terms",
+      "Escolhas salvas",
+      "Aviso no canto da tela depois de concordar, já em Dados básicos.",
+    ),
+    newsletterWarning: plain(
+      "terms",
+      "Listas de e-mail não atualizadas",
+      "Aviso no canto da tela depois de concordar, quando as escolhas de e-mail não chegaram às listas.",
+    ),
+    basicDataTitle: plain(
+      "basicData",
+      "Título",
+      "No topo da página.",
+    ),
+    basicDataInitial: plain(
+      "basicData",
+      "Introdução, primeira vez",
+      "Embaixo do título, quando a pessoa preenche os dados pela primeira vez.",
+    ),
+    basicDataUpdate: plain(
+      "basicData",
+      "Introdução, atualização",
+      "Embaixo do título, quando a pessoa volta para mudar os dados.",
+    ),
+    basicDataOrphan: plain(
+      "basicData",
+      "Introdução, perfil anterior",
+      "Embaixo do título, quando encontramos um perfil antigo com o e-mail da pessoa.",
+    ),
+    documentsNotice: plain(
+      "basicData",
+      "Aviso dos documentos",
+      "Antes dos campos de CPF e RG.",
+    ),
+    raceNotice: plain(
+      "basicData",
+      "Aviso de cor ou raça",
+      "Depois do campo de cor ou raça.",
+    ),
+    cpfExemptionPending: plain(
+      "basicData",
+      "Pedido sem CPF aguardando",
+      "No lugar do link \"Não tenho CPF\", depois que a pessoa pede para se cadastrar sem CPF.",
+    ),
+    cpfNotYetExempt: plain(
+      "basicData",
+      "Cadastro sem CPF ainda não liberado",
+      "No campo de CPF, ao salvar sem CPF antes da administração liberar.",
+    ),
+    basicDataSaved: plain(
+      "basicData",
+      "Dados salvos",
+      "Aviso no canto da tela depois de salvar os dados.",
+    ),
+    readyTitle: plain(
+      "ready",
+      "Título",
+      "No topo do cartão.",
+    ),
+    accountReady: rich(
+      "ready",
+      "Explicação",
+      "Embaixo do título, antes do botão de ver eventos.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof accountSystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
+  authSystemCopyPage,
+  accountSystemCopyPage,
 ]

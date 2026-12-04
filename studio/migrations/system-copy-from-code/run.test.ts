@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   likertSystemCopyPage,
+  SYSTEM_COPY_PAGES,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
 import { likertSystemCopy } from "../../../app/copy/system/likert"
@@ -50,9 +51,9 @@ describe("run", () => {
     const result = await run(["--dataset", "development"], () => store)
 
     expect(result.dryRun).toBe(true)
-    expect(result.documents.map((document) => document._id)).toEqual([
-      "likertScale",
-    ])
+    expect(result.documents.map((document) => document._id)).toEqual(
+      SYSTEM_COPY_PAGES.map((page) => page.documentId),
+    )
     expect(store.createIfNotExists).not.toHaveBeenCalled()
     expect(store.fillMissing).not.toHaveBeenCalled()
   })
@@ -61,7 +62,9 @@ describe("run", () => {
     const store = fakeStore()
     const connect = vi.fn(() => store)
 
-    await run(["--dataset", "production", "--no-dry-run"], connect)
+    await run(["--dataset", "production", "--no-dry-run"], connect, [
+      likertSystemCopyPage,
+    ])
 
     expect(connect).toHaveBeenCalledWith("production")
     expect(store.fillMissing).toHaveBeenCalledWith("likertScale", likertSystemCopy)
@@ -78,7 +81,9 @@ describe("run", () => {
       historyIntro: "Escrito no Studio.",
     })
 
-    await run(["--dataset", "production", "--no-dry-run"], () => store)
+    await run(["--dataset", "production", "--no-dry-run"], () => store, [
+      likertSystemCopyPage,
+    ])
 
     expect(store.fillMissing).toHaveBeenLastCalledWith("drafts.likertScale", {
       ...likertSystemCopy,
@@ -96,7 +101,18 @@ describe("run", () => {
     expect(store.createIfNotExists).toHaveBeenCalledWith(
       systemCopyDocument(ownPage),
     )
-    expect(store.fillMissing).not.toHaveBeenCalled()
+  })
+
+  it("fills in the texts a page's own document gained since it was created, never touching the rest", async () => {
+    const store = fakeStore()
+
+    await run(["--dataset", "development", "--no-dry-run"], () => store, [
+      ownPage,
+    ])
+
+    const { _id, _type, ...texts } = systemCopyDocument(ownPage)
+    expect(store.fillMissing).toHaveBeenCalledWith(_id, texts)
+    expect(store.fillMissing).toHaveBeenCalledWith(`drafts.${_id}`, texts)
   })
 })
 
@@ -129,5 +145,23 @@ describe("systemCopyDocument", () => {
       "Leia com calma e as regras.",
     )
     expect(notice[0].children[1].marks).toEqual(["strong"])
+  })
+
+  it("keeps the headings and lists of a long text", () => {
+    const longPage: SystemCopyPage<"terms"> = {
+      ...ownPage,
+      fallback: { terms: "## Reembolso\n\n- Metade" },
+      fields: {
+        terms: { ...ownPage.fields.notice, format: "long" },
+      },
+    }
+    const { terms } = systemCopyDocument(longPage) as unknown as {
+      terms: { style: string; listItem?: string }[]
+    }
+
+    expect(terms).toMatchObject([
+      { style: "h2" },
+      { style: "normal", listItem: "bullet" },
+    ])
   })
 })

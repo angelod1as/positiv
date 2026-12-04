@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs } from "react-router"
+import { authText } from "~/business/auth/auth-copy.server"
 import { getUserContext } from "~/business/auth/auth.server"
 import { savePaymentCpf } from "~/business/payment/payment-cpf.server"
-import { errorsCopy } from "~/copy/errors"
 import { paymentsCopy } from "~/copy/payments"
 import { readFormData } from "~/lib/request/read-form-data.server"
 
@@ -15,7 +15,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (!currentProfile) {
     return Response.json(
-      { ok: false, error: errorsCopy.auth.loginRequired },
+      { ok: false, error: await authText("loginRequired") },
       { status: 403 },
     )
   }

@@ -48,6 +48,39 @@ describe("SystemCopy", () => {
     expect(container.querySelector("strong")).toHaveTextContent("já")
   })
 
+  it("renders a published long text with its headings and lists", () => {
+    const { container } = renderCopy(
+      <SystemCopy
+        value={{
+          format: "longBlocks",
+          blocks: [
+            {
+              _type: "block",
+              _key: "h",
+              style: "h2",
+              markDefs: [],
+              children: [{ _type: "span", _key: "s", text: "Reembolso" }],
+            },
+            {
+              _type: "block",
+              _key: "l",
+              style: "normal",
+              listItem: "bullet",
+              level: 1,
+              markDefs: [],
+              children: [{ _type: "span", _key: "s", text: "Metade" }],
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(container.querySelector("h2")).toHaveTextContent("Reembolso")
+    expect(container.querySelector("li")).toHaveTextContent("Metade")
+    // Bare, like the Markdown fallback's: the page's layout draws the markers.
+    expect(container.querySelector("ul")).not.toHaveAttribute("class")
+  })
+
   it("renders published rich text and fills its variables", () => {
     const { container } = renderCopy(
       <SystemCopy

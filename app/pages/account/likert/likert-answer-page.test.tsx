@@ -633,6 +633,22 @@ describe("LikertAnswerPage", () => {
     ).toBeVisible()
   })
 
+  it("titles the screen with the text published in the Studio", async () => {
+    renderPage({
+      statements,
+      profileId: "profile-1",
+      eventId: null,
+      systemCopy: {
+        copy: { ...systemCopy.copy, title: { format: "plain", text: "Sua escala" } },
+        live: null,
+      },
+    })
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Sua escala" }),
+    ).toBeVisible()
+  })
+
   it("says the scale is unavailable when nothing is published", () => {
     renderPage({
       statements: null,

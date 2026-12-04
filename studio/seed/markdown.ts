@@ -94,6 +94,7 @@ export function markdownToLongPortableText(
     text: string,
     style: LongRichTextBlock["style"],
     listItem?: LongRichTextBlock["listItem"],
+    level = 1,
   ) => {
     const key = `b${blocks.length}`
     const { children, markDefs } = inline(text, key)
@@ -104,7 +105,7 @@ export function markdownToLongPortableText(
       style,
       markDefs,
       children,
-      ...(listItem ? { listItem, level: 1 } : {}),
+      ...(listItem ? { listItem, level } : {}),
     })
   }
 
@@ -138,6 +139,12 @@ export function markdownToLongPortableText(
     if (line.startsWith("> ")) {
       flushParagraph()
       emit(line.slice(2), "blockquote")
+      continue
+    }
+
+    if (line.startsWith("  - ")) {
+      flushParagraph()
+      emit(line.slice(4), "normal", "bullet", 2)
       continue
     }
 

@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ENV } from "varlock/env"
 import { logger } from "~/lib/logger/logger.server"
 import type { DBClient } from "~/types/utils/utils.types"
-import { getContext, getUserContext, registerUser } from "./auth.server"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+import {
+  getContext,
+  getUserCodeContext,
+  getUserContext,
+  logoutUser,
+  registerUser,
+} from "./auth.server"
 import {
   isSignupDomainBlocked,
   recordSignupAttempt,
@@ -20,6 +29,11 @@ vi.mock("remix-toast", () => ({
   redirectWithError: vi.fn(() => {
     throw new Response("", { status: 302, headers: { Location: "/dashboard" } })
   }),
+  redirectWithSuccess: vi.fn(() => new Response("", { status: 302 })),
+}))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
 }))
 
 vi.mock("~/lib/supabase/db.server", () => ({
@@ -43,6 +57,12 @@ vi.mock("~/lib/logger/logger.server", () => ({
     debug: vi.fn(),
   },
 }))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(authSystemCopyPage),
+  )
+})
 
 describe("getContext", () => {
   let mockSignOut: ReturnType<typeof vi.fn>
@@ -724,7 +744,11 @@ describe("registerUser", () => {
 
       const result = await registerUser(values, context(), CLIENT_IP)
 
-      expect(result).toMatchObject({ ok: false, refused: "blocked_domain" })
+      expect(result).toMatchObject({
+        ok: false,
+        errors: [{ questionId: "email", message: "Studio: signupDomainBlocked" }],
+        refused: "blocked_domain",
+      })
     })
 
     it("too many attempts from one address", async () => {
@@ -732,7 +756,11 @@ describe("registerUser", () => {
 
       const result = await registerUser(values, context(), CLIENT_IP)
 
-      expect(result).toMatchObject({ ok: false, refused: "rate_limited" })
+      expect(result).toMatchObject({
+        ok: false,
+        message: "Studio: signupRateLimited",
+        refused: "rate_limited",
+      })
     })
   })
 
@@ -786,9 +814,7 @@ describe("registerUser", () => {
       errors: [
         {
           questionId: "email",
-          message: expect.stringContaining(
-            "Houve um erro no cadastro da sua conta",
-          ) as unknown as string,
+          message: "Studio: signupBlocked",
         },
       ],
       refused: "claimed_profile",
@@ -982,7 +1008,7 @@ describe("getUserContext", () => {
 
     expect(redirectWithError).toHaveBeenCalledWith(
       "/entrar?redirect_to=%2Fconvite%2Fabc",
-      expect.any(String),
+      "Studio: loginRequired",
     )
   })
 
@@ -1101,9 +1127,7 @@ describe("registerUser signup guard", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: expect.stringContaining(
-        "Muitas tentativas",
-      ) as unknown as string,
+      message: "Studio: signupRateLimited",
       refused: "rate_limited",
     })
     expect(signUp).not.toHaveBeenCalled()
@@ -1136,7 +1160,7 @@ describe("registerUser signup guard", () => {
       errors: [
         {
           questionId: "email",
-          message: expect.stringContaining("outro e-mail") as unknown as string,
+          message: "Studio: signupDomainBlocked",
         },
       ],
       refused: "blocked_domain",
@@ -1224,5 +1248,37 @@ describe("registerUser signup guard", () => {
 
     expect(result.ok).toBe(false)
     expect(signUp).not.toHaveBeenCalled()
+  })
+})
+
+describe("logoutUser", () => {
+  it("says goodbye with the text published in the Studio", async () => {
+    const { redirectWithSuccess } = await import("remix-toast")
+    const supabase = {
+      auth: { signOut: vi.fn().mockResolvedValue({ error: null }) },
+    } as unknown as DBClient
+
+    await logoutUser({
+      supabase,
+      host: "localhost:5173",
+      supabaseHeaders: new Headers(),
+      currentUser: null,
+      currentProfile: null,
+      isProdInDev: false,
+    })
+
+    expect(redirectWithSuccess).toHaveBeenCalledWith("/", "Studio: loggedOut")
+  })
+})
+
+describe("getUserCodeContext", () => {
+  it("says the reset link lacked its code with the text published in the Studio", async () => {
+    const { redirectWithError } = await import("remix-toast")
+
+    await expect(
+      getUserCodeContext(new Request("http://localhost:5173/x"), {}),
+    ).rejects.toBeInstanceOf(Response)
+
+    expect(redirectWithError).toHaveBeenCalledWith("/", "Studio: missingResetCode")
   })
 })

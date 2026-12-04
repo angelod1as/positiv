@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { LoaderFunctionArgs } from "react-router"
+import { getToast } from "remix-toast"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { EMAIL_CONFIRMED_PARAM } from "~/lib/hooks/use-track-email-confirmed"
 import paths from "~/lib/paths"
 import { loader } from "./confirm"
@@ -28,6 +32,10 @@ vi.mock("@supabase/ssr", () => ({
   serializeCookieHeader: (name: string, value: string) => `${name}=${value}`,
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
 vi.mock("varlock/env", () => ({
   ENV: {
     VITE_SUPABASE_URL: "http://localhost:54321",
@@ -44,10 +52,42 @@ async function landingFor(query: string) {
   return new URL(response.headers.get("Location") ?? "", "http://localhost")
 }
 
+const published = {
+  ...fallbackSystemCopy(authSystemCopyPage),
+  emailConfirmed: { format: "plain", text: "Pronto, confirmado." },
+  passwordReset: { format: "plain", text: "Senha nova salva." },
+  linkExpired: { format: "plain", text: "Esse link venceu." },
+  invalidLink: { format: "plain", text: "Esse link está quebrado." },
+} as const
+
+const toastOf = async (response: Response) =>
+  (
+    await getToast(
+      new Request("http://localhost", {
+        headers: { Cookie: response.headers.get("Set-Cookie") ?? "" },
+      }),
+    )
+  ).toast?.message
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(published)
+})
+
 describe("auth confirm loader", () => {
   beforeEach(() => {
     verifyOtp.mockReset()
     verifyOtp.mockResolvedValue({ error: null })
+  })
+
+  it.each([
+    ["email", "Pronto, confirmado."],
+    ["recovery", "Senha nova salva."],
+  ])("says a %s link worked with the text published in the Studio", async (type, text) => {
+    const response = (await loader({
+      request: new Request(`http://localhost/auth/confirm?token_hash=abc&type=${type}`),
+    } as LoaderFunctionArgs)) as Response
+
+    expect(await toastOf(response)).toBe(text)
   })
 
   it("flags the landing page of a confirmed signup", async () => {
@@ -133,13 +173,15 @@ describe("auth confirm loader when the link does not sign anyone in", () => {
     return {
       landing: new URL(thrown.headers.get("Location") ?? "", "http://localhost"),
       cookies: thrown.headers.get("Set-Cookie") ?? "",
+      toast: await toastOf(thrown),
     }
   }
 
   it("sends a link with no token back to the login page", async () => {
-    const { landing, cookies } = await refusal("type=email")
+    const { landing, cookies, toast } = await refusal("type=email")
 
     expect(landing.pathname).toBe(paths.auth.LOGIN)
+    expect(toast).toBe("Esse link está quebrado.")
     expect(cookies).not.toContain("sb-")
     expect(verifyOtp).not.toHaveBeenCalled()
   })
@@ -149,9 +191,10 @@ describe("auth confirm loader when the link does not sign anyone in", () => {
       error: { message: "Token has expired or is invalid", code: "otp_expired" },
     })
 
-    const { landing, cookies } = await refusal("token_hash=abc&type=email")
+    const { landing, cookies, toast } = await refusal("token_hash=abc&type=email")
 
     expect(landing.pathname).toBe(paths.auth.LOGIN)
+    expect(toast).toBe("Esse link venceu.")
     expect(cookies).not.toContain("sb-")
   })
 

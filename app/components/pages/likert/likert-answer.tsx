@@ -103,7 +103,9 @@ export const LikertAnswer = ({
 
   return (
     <>
-      <h1>{copy.title}</h1>
+      <h1>
+        <SystemCopy inline value={text.title} />
+      </h1>
 
       {eventId ? <SystemCopy value={text.beforeApplying} /> : null}
 

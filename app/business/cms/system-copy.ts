@@ -1,7 +1,12 @@
 import { stegaClean } from "@sanity/client/stega"
 import type { z } from "zod"
 import { zod } from "~/lib/helpers/zod"
-import { type PortableText, portableTextSchema } from "./content.schema"
+import {
+  type LongPortableText,
+  longPortableTextSchema,
+  type PortableText,
+  portableTextSchema,
+} from "./content.schema"
 import { splitVariables, unknownVariables } from "./placeholders"
 import type { SystemCopyField, SystemCopyPage } from "./system-copy-pages"
 
@@ -9,6 +14,7 @@ export type SystemText =
   | { format: "plain"; text: string }
   | { format: "markdown"; text: string }
   | { format: "blocks"; blocks: PortableText }
+  | { format: "longBlocks"; blocks: LongPortableText }
 
 export type SystemCopy<Key extends string> = Record<Key, SystemText>
 
@@ -37,7 +43,7 @@ export function fallbackSystemCopy<Page extends SystemCopyPage>(
     keysOf(page).map((key) => [
       key,
       {
-        format: page.fields[key].format === "rich" ? "markdown" : "plain",
+        format: page.fields[key].format === "plain" ? "plain" : "markdown",
         text: page.fallback[key],
       },
     ]),
@@ -46,7 +52,7 @@ export function fallbackSystemCopy<Page extends SystemCopyPage>(
 
 // Paragraphs are joined by a blank line, so a {{token}} is never fabricated by
 // gluing two of them end to end.
-const blockText = (blocks: PortableText) =>
+const blockText = (blocks: PortableText | LongPortableText) =>
   blocks
     .map((block) => block.children.map((span) => span.text).join(""))
     .join("\n\n")
@@ -70,6 +76,20 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
         error: unknownVariableError,
       })
       .transform((text) => ({ format: "plain" as const, text }))
+  }
+
+  if (field.format === "long") {
+    return longPortableTextSchema
+      .refine((blocks) => stegaClean(blockText(blocks)).trim().length > 0, {
+        error: "cannot be blank",
+      })
+      .refine((blocks) => knownVariables(stegaClean(blockText(blocks)), field), {
+        error: unknownVariableError,
+      })
+      .refine((blocks) => splitVariables(stegaClean(blocks)).length === 0, {
+        error: "has a {{variable}} split across formatted spans",
+      })
+      .transform((blocks) => ({ format: "longBlocks" as const, blocks }))
   }
 
   return portableTextSchema
@@ -143,21 +163,24 @@ export function withValues(
   value: SystemText,
   values: Record<string, string>,
 ): SystemText {
-  if (value.format !== "blocks") {
+  if (value.format === "plain" || value.format === "markdown") {
     return { ...value, text: fill(value.text, values) }
   }
-  return {
-    format: "blocks",
-    blocks: value.blocks.map((block) => ({
+  const filled = <Block extends LongPortableText[number]>(blocks: Block[]) =>
+    blocks.map((block) => ({
       ...block,
       children: block.children.map((span) => ({
         ...span,
         text: fill(span.text, values),
       })),
-    })),
-  }
+    }))
+  return value.format === "blocks"
+    ? { format: "blocks", blocks: filled(value.blocks) }
+    : { format: "longBlocks", blocks: filled(value.blocks) }
 }
 
 export function systemCopyText(value: SystemText): string {
-  return value.format === "blocks" ? blockText(value.blocks) : value.text
+  return value.format === "plain" || value.format === "markdown"
+    ? value.text
+    : blockText(value.blocks)
 }

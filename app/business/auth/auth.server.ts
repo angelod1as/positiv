@@ -3,7 +3,7 @@ import { redirect, type Params } from "react-router"
 import { redirectWithError, redirectWithSuccess } from "remix-toast"
 import type { z } from "zod"
 import { ENV } from "varlock/env"
-import { logoutCopy } from "~/copy/auth"
+import { authText } from "./auth-copy.server"
 import { errorsCopy } from "~/copy/errors"
 import { appOrigin } from "~/lib/helpers/app-origin"
 import { db } from "~/lib/supabase/db.server"
@@ -171,7 +171,7 @@ export const getUserContext = async (
     const destination = `${url.pathname}${url.search}`
     const login = `${LOGIN}?redirect_to=${encodeURIComponent(destination)}${utm.length ? `&${new URLSearchParams(utm)}` : ""}`
 
-    throw await redirectWithError(login, errorsCopy.auth.loginRequired)
+    throw await redirectWithError(login, await authText("loginRequired"))
   }
   return { ...context, currentUser }
 }
@@ -180,7 +180,7 @@ export const getUserCodeContext = async (request: Request, params: Params) => {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get("code")
   if (!code) {
-    throw await redirectWithError(HOME, errorsCopy.auth.missingResetCode)
+    throw await redirectWithError(HOME, await authText("missingResetCode"))
   }
 
   const { supabase, supabaseHeaders } = await getSupabase(request, params)
@@ -189,7 +189,7 @@ export const getUserCodeContext = async (request: Request, params: Params) => {
 
   if (error) {
     if (error.code === "invalid_credentials") {
-      throw new Error(errorsCopy.auth.invalidCredentials)
+      throw new Error(await authText("invalidCredentials"))
     }
     throw new Error(errorsCopy.auth.authFailed(error.code, error.message))
   }
@@ -207,7 +207,7 @@ export const logoutUser = async (context: z.infer<typeof contextSchema>) => {
     throw new Error(errorsCopy.auth.logoutFailed(error.code, error.message))
   }
 
-  return redirectWithSuccess(HOME, logoutCopy.successToast)
+  return redirectWithSuccess(HOME, await authText("loggedOut"))
 }
 
 /**
@@ -235,7 +235,7 @@ export const registerUser = async (
     return {
       ok: false,
       errors: [
-        { questionId: "email", message: errorsCopy.auth.signupDomainBlocked },
+        { questionId: "email", message: await authText("signupDomainBlocked") },
       ],
       refused: "blocked_domain",
     }
@@ -253,7 +253,7 @@ export const registerUser = async (
     return {
       ok: false,
       errors: [],
-      message: errorsCopy.auth.signupRateLimited,
+      message: await authText("signupRateLimited"),
       refused: "rate_limited",
     }
   }
@@ -285,7 +285,9 @@ export const registerUser = async (
     // users with a claimed profile cannot use password reset without contacting support.
     return {
       ok: false,
-      errors: [{ questionId: "email", message: errorsCopy.auth.signupBlocked }],
+      errors: [
+        { questionId: "email", message: await authText("signupBlocked") },
+      ],
       refused: "claimed_profile",
     }
   }

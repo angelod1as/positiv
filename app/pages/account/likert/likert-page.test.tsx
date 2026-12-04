@@ -117,6 +117,18 @@ describe("LikertPage", () => {
     expect(screen.getByText("Nada por aqui ainda.")).toBeVisible()
   })
 
+  it("titles the page with the text published in the Studio", () => {
+    renderPage({
+      submissions: [],
+      systemCopy: {
+        copy: { ...systemCopy.copy, title: { format: "plain", text: "Sua escala" } },
+        live: null,
+      },
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Sua escala" })).toBeVisible()
+  })
+
   it("confirms the answers just sent", () => {
     renderPage(
       { submissions: [{ id: "a", submittedAt: "2026-12-01T17:15:00.000Z" }] },

@@ -7,6 +7,8 @@ import {
   type SystemCopyField,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
+import { contentProblem } from "../objects/long-rich-text"
+import { richTextProblem } from "../objects/rich-text"
 import { placeholderText, unknownVariableProblem } from "../placeholder-validation"
 
 const variablesHelp = (variables: readonly string[]) =>
@@ -33,6 +35,23 @@ function fieldFor(name: string, field: SystemCopyField) {
 
   const description = `${field.description}${variablesHelp(field.variables)}`
 
+  if (field.format === "long") {
+    return defineField({
+      name,
+      title: field.title,
+      description: `${description} Títulos, listas, negrito, itálico e links.`,
+      fieldset: field.section,
+      type: "longRichText",
+      // A field's own rules replace its type's, so the content rule comes too.
+      validation: (rule) =>
+        rule
+          .required()
+          .custom<PortableTextBlock[]>(contentProblem)
+          .custom<PortableTextBlock[]>(validation)
+          .custom<PortableTextBlock[]>(richSplitProblem),
+    })
+  }
+
   return field.format === "plain"
     ? defineField({
         name,
@@ -52,6 +71,7 @@ function fieldFor(name: string, field: SystemCopyField) {
         validation: (rule) =>
           rule
             .required()
+            .custom<PortableTextBlock[]>(richTextProblem)
             .custom<PortableTextBlock[]>(validation)
             .custom<PortableTextBlock[]>(richSplitProblem),
       })

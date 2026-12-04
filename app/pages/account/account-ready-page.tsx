@@ -1,6 +1,9 @@
 import { useEffect } from "react"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import {
   Card,
   CardContent,
@@ -23,21 +26,33 @@ export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.accountReady.title)
 }
 
-const AccountReadyPage = ({}: Route.ComponentProps) => {
+export async function loader({ request }: Route.LoaderArgs) {
+  return { systemCopy: await loadSystemCopy(accountSystemCopyPage, request) }
+}
+
+const AccountReadyPage = ({ loaderData }: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    accountSystemCopyPage,
+    loaderData.systemCopy,
+  )
+
   useEffect(() => {
     trackEvent("onboarding_finished")
   }, [])
 
   return (
     <Card className="my-12">
+      {live}
       <CardHeader>
         <CardTitle className="text-2xl">
-          <h1>{accountReadyCopy.title}</h1>
+          <h1>
+            <SystemCopy inline value={text.readyTitle} />
+          </h1>
         </CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
-        <Copy>{accountReadyCopy.body}</Copy>
+        <SystemCopy value={text.accountReady} />
       </CardContent>
 
       <CardFooter>

@@ -1,11 +1,16 @@
 import { SirenIcon } from "lucide-react"
-import { Fragment, useCallback, useMemo, useRef } from "react"
+import { useCallback, useMemo, useRef } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { findEmailPreferences } from "~/business/newsletter/email-preferences.server"
 import type { EmailPreferences } from "~/business/newsletter/email-preferences-schema"
 import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { renderEmailConsentQuestion } from "~/components/forms/custom/email-consent/render-email-consent-question"
 import { buildTermsQuestions } from "~/components/forms/custom/terms/build-terms-questions"
 import { commitJson } from "~/components/forms/runtime/commit-json"
@@ -62,18 +67,25 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { currentProfile } = await getUserContext(request, params)
 
   // Someone signing up has nothing on record and sees every category ticked.
-  const found = currentProfile
-    ? await findEmailPreferences({ profileId: currentProfile.id })
-    : null
+  const [found, systemCopy] = await Promise.all([
+    currentProfile
+      ? findEmailPreferences({ profileId: currentProfile.id })
+      : null,
+    loadSystemCopy(accountSystemCopyPage, request),
+  ])
   const preferences: EmailPreferences =
     found?.success && found.data ? found.data.preferences : ALL_TICKED
 
-  return { preferences }
+  return { preferences, systemCopy }
 }
 
 const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
   const { preferences } = loaderData
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    accountSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   const questions = useMemo(() => buildTermsQuestions(), [])
 
@@ -114,19 +126,21 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <>
-      <h1>{agreeToTermsCopy.title}</h1>
+      {live}
+      <h1>
+        <SystemCopy inline value={text.termsTitle} />
+      </h1>
       <Alert variant="destructive">
         <SirenIcon className="h-4 w-4" />
-        <AlertTitle>{agreeToTermsCopy.alert.title}</AlertTitle>
-        <AlertDescription>{agreeToTermsCopy.alert.body}</AlertDescription>
+        <AlertTitle>
+          <SystemCopy inline value={text.termsAlertTitle} />
+        </AlertTitle>
+        <AlertDescription>
+          <SystemCopy inline value={text.termsAlert} />
+        </AlertDescription>
       </Alert>
-      {agreeToTermsCopy.sections.map((section) => (
-        <Fragment key={section.heading}>
-          <h2>{section.heading}</h2>
-          <Copy>{section.body}</Copy>
-        </Fragment>
-      ))}
-      <Copy>{agreeToTermsCopy.privacyPolicy}</Copy>
+      <SystemCopy value={text.terms} />
+      <SystemCopy value={text.privacyPolicy} />
 
       <FormRunner
         questions={questions}
@@ -140,12 +154,12 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
           trackEvent("terms_accepted")
 
           if (newsletterFailed.current) {
-            toast.warning(agreeToTermsCopy.newsletterWarning, {
+            toast.warning(systemCopyText(text.newsletterWarning), {
               duration: Infinity,
               closeButton: true,
             })
           } else {
-            toast.success(agreeToTermsCopy.successToast)
+            toast.success(systemCopyText(text.termsSaved))
           }
 
           void navigate(BASIC_DATA)

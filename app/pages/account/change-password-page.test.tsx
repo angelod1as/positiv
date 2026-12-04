@@ -10,6 +10,10 @@ vi.mock("~/business/auth/auth.server", () => ({
   getUserContext: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn() },
 }))
@@ -20,16 +24,39 @@ vi.mock("react-router", async (importOriginal) => {
 })
 
 import { toast } from "sonner"
-import ChangePasswordPage from "./change-password-page"
+import { getUserContext } from "~/business/auth/auth.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import ChangePasswordPage, { loader } from "./change-password-page"
 
 type PageProps = Parameters<typeof ChangePasswordPage>[0]
 
-const renderPage = () =>
+const systemCopy = { copy: fallbackSystemCopy(accountSystemCopyPage), live: null }
+
+const renderPage = (loaded = systemCopy) =>
   render(
     <MemoryRouter initialEntries={["/conta/mudar-senha"]}>
-      <ChangePasswordPage {...({} as PageProps)} />
+      <ChangePasswordPage
+        {...({ loaderData: { systemCopy: loaded } } as PageProps)}
+      />
     </MemoryRouter>,
   )
+
+describe("the change password page's loader", () => {
+  it("gives the page its texts", async () => {
+    vi.mocked(getUserContext).mockResolvedValue(
+      {} as Awaited<ReturnType<typeof getUserContext>>,
+    )
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    const request = new Request("http://localhost/conta/mudar-senha")
+
+    await expect(
+      loader({ request, params: {} } as Parameters<typeof loader>[0]),
+    ).resolves.toEqual({ systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(accountSystemCopyPage, request)
+  })
+})
 
 const fill = async (
   user: ReturnType<typeof userEvent.setup>,
@@ -121,6 +148,42 @@ describe("ChangePasswordPage", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/conta"))
     expect(toast.success).toHaveBeenCalled()
+  })
+
+  it("titles the page with the text published in the Studio", () => {
+    renderPage({
+      copy: {
+        ...systemCopy.copy,
+        changePasswordTitle: { format: "plain", text: "Senha nova" },
+      },
+      live: null,
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Senha nova" })).toBeVisible()
+  })
+
+  it("introduces and confirms with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true })
+    renderPage({
+      copy: {
+        ...systemCopy.copy,
+        changePasswordIntro: { format: "plain", text: "Escolha uma senha." },
+        passwordChanged: { format: "plain", text: "Senha trocada." },
+      },
+      live: null,
+    })
+
+    expect(screen.getByText("Escolha uma senha.")).toBeVisible()
+    await fill(user)
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        "Senha trocada.",
+        expect.anything(),
+      ),
+    )
   })
 
   it("sends someone whose session expired back to the sign-in", async () => {

@@ -1,11 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { errorsCopy } from "~/copy/errors"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import type { DBClient } from "~types/utils/utils.types"
 import { updatePassword } from "./update-password.server"
 
 vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn(), info: vi.fn() },
 }))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(accountSystemCopyPage),
+  )
+})
 
 const supabaseThat = (error: unknown = null) => {
   const updateUser = vi.fn().mockResolvedValue({ error })
@@ -71,7 +83,7 @@ describe("updatePassword", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: errorsCopy.auth.samePassword,
+      message: "Studio: samePassword",
     })
   })
 
@@ -87,7 +99,7 @@ describe("updatePassword", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: errorsCopy.auth.passwordChangeFailed,
+      message: "Studio: passwordChangeFailed",
     })
     expect(logger.error).toHaveBeenCalled()
   })

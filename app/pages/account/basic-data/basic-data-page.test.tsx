@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { loader } from "./basic-data-page"
 import * as authServer from "~/business/auth/auth.server"
 import type { Route } from "./+types/basic-data-page"
@@ -23,6 +26,16 @@ const { logger } = vi.hoisted(() => ({
 }))
 
 vi.mock("~/lib/logger/logger.server", () => ({ logger }))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
+const systemCopy = { copy: fallbackSystemCopy(accountSystemCopyPage), live: null }
+
+beforeEach(() => {
+  vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+})
 
 describe("basic-data-page loader", () => {
   const mockRequest = new Request("http://localhost:3000/account/basic-data")
@@ -64,6 +77,7 @@ describe("basic-data-page loader", () => {
         profile: null,
         orphanedProfile,
         cpfExemptionLinks: null,
+        systemCopy,
       })
       
       expect(findOrphanedProfile).toHaveBeenCalledWith("test@example.com")
@@ -119,6 +133,7 @@ describe("basic-data-page loader", () => {
           request: expect.stringMatching(/^https:\/\/wa\.me\//),
           change: expect.stringMatching(/^https:\/\/wa\.me\//),
         },
+        systemCopy,
       })
       expect(
         decodeURIComponent(
@@ -198,6 +213,7 @@ describe("basic-data-page loader", () => {
         profile: null,
         orphanedProfile: null,
         cpfExemptionLinks: null,
+        systemCopy,
       })
       
       // Should log the error

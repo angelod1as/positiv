@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { getToast } from "remix-toast"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import paths from "~/lib/paths"
+import { studioCopy } from "~/test/studio-copy"
 import { requireUser, requirePermission } from "./guards.server"
 import { PERMISSIONS } from "./permissions"
 
@@ -8,7 +12,30 @@ const {
   dash: { DASHBOARD },
 } = paths
 
-const expectRedirect = async (guard: () => unknown, location: string) => {
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(authSystemCopyPage),
+  )
+})
+
+const toastOf = async (response: Response) =>
+  (
+    await getToast(
+      new Request("http://localhost", {
+        headers: { Cookie: response.headers.get("Set-Cookie") ?? "" },
+      }),
+    )
+  ).toast?.message
+
+const expectRedirect = async (
+  guard: () => unknown,
+  location: string,
+  message?: string,
+) => {
   let error: unknown
   try {
     await guard()
@@ -21,6 +48,7 @@ const expectRedirect = async (guard: () => unknown, location: string) => {
   expect(response.status).toBe(302)
   expect(response.headers.get("Location")).toBe(location)
   expect(response.headers.get("Set-Cookie")).toBeTruthy()
+  if (message) expect(await toastOf(response)).toBe(message)
 }
 
 describe("requireUser", () => {
@@ -33,7 +61,11 @@ describe("requireUser", () => {
   })
 
   it("should throw a redirect to login when currentUser is null", async () => {
-    await expectRedirect(() => requireUser(null), LOGIN)
+    await expectRedirect(
+      () => requireUser(null),
+      LOGIN,
+      "Studio: loginRequired",
+    )
   })
 })
 
@@ -60,6 +92,7 @@ describe("requirePermission", () => {
     await expectRedirect(
       () => requirePermission(null, PERMISSIONS.ADMIN_PANEL),
       LOGIN,
+      "Studio: loginRequired",
     )
   })
 

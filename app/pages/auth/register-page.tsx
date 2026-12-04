@@ -3,6 +3,10 @@ import { useCallback, useMemo } from "react"
 import { useLoaderData, useNavigate } from "react-router"
 import { buildRegisterQuestions } from "~/components/forms/custom/register/build-register-questions"
 import type { RegisterResult } from "~/business/auth/auth.server"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import type { CommitResult } from "~types/forms/commit.types"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
@@ -36,13 +40,17 @@ export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.register.title)
 }
 
-export const loader = async () => {
+export const loader = async ({ request }: Route.LoaderArgs) => {
   const { siteKey } = getTurnstileConfig()
-  return { turnstileSiteKey: siteKey }
+  return {
+    turnstileSiteKey: siteKey,
+    systemCopy: await loadSystemCopy(authSystemCopyPage, request),
+  }
 }
 
 const RegisterPage = ({}: Route.ComponentProps) => {
-  const { turnstileSiteKey } = useLoaderData<typeof loader>()
+  const { turnstileSiteKey, systemCopy } = useLoaderData<typeof loader>()
+  const { copy: text, live } = useSystemCopy(authSystemCopyPage, systemCopy)
   const navigate = useNavigate()
 
   const questions = useMemo(() => buildRegisterQuestions(), [])
@@ -108,11 +116,12 @@ const RegisterPage = ({}: Route.ComponentProps) => {
 
   return (
     <div className={cn("flex flex-col gap-6")}>
+      {live}
       <Card className="my-12">
         <CardHeader>
-          <CardTitle className="text-2xl">{registerCopy.title}</CardTitle>
+          <CardTitle className="text-2xl"><SystemCopy inline value={text.registerTitle} /></CardTitle>
           <CardDescription>
-            <Copy>{registerCopy.description}</Copy>
+            <SystemCopy value={text.registerIntro} />
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -1,6 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
 import BasicDataPage from "./basic-data-page"
 
 const navigate = vi.hoisted(() => vi.fn())
@@ -38,7 +40,10 @@ type LoaderData = {
   profile: unknown
   orphanedProfile: unknown
   cpfExemptionLinks?: { request: string; change: string } | null
+  systemCopy?: unknown
 }
+
+const systemCopy = { copy: fallbackSystemCopy(accountSystemCopyPage), live: null }
 
 // The page reads one prop of the many a route component is handed, and a test
 // that built the rest would be describing React Router, not this page.
@@ -46,7 +51,8 @@ const Page = BasicDataPage as unknown as (props: {
   loaderData: LoaderData
 }) => React.ReactNode
 
-const draw = (loaderData: LoaderData) => render(<Page loaderData={loaderData} />)
+const draw = (loaderData: LoaderData) =>
+  render(<Page loaderData={{ systemCopy, ...loaderData }} />)
 
 describe("BasicDataPage", () => {
   beforeEach(() => {
@@ -82,6 +88,41 @@ describe("BasicDataPage", () => {
         screen.getByText(/Precisamos destes dados básicos/),
       ).toBeInTheDocument()
     })
+  })
+
+  it("introduces and confirms with the texts published in the Studio", async () => {
+    draw({
+      profile: filledProfile,
+      orphanedProfile: null,
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          basicDataUpdate: { format: "plain", text: "Confira seus dados." },
+          basicDataSaved: { format: "plain", text: "Tudo salvo." },
+        },
+        live: null,
+      },
+    })
+
+    expect(screen.getByText("Confira seus dados.")).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole("button", { name: "Continuar" }))
+    await waitFor(() => expect(success).toHaveBeenCalledWith("Tudo salvo."))
+  })
+
+  it("titles the page with the text published in the Studio", () => {
+    draw({
+      profile: filledProfile,
+      orphanedProfile: null,
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          basicDataTitle: { format: "plain", text: "Seus dados" },
+        },
+        live: null,
+      },
+    })
+
+    expect(screen.getByRole("heading", { level: 1, name: "Seus dados" })).toBeInTheDocument()
   })
 
   describe("what the form opens holding", () => {

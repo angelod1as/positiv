@@ -100,6 +100,26 @@ describe("a system copy page", () => {
     expect(type.fields[1].description).toContain("{{nome}}")
   })
 
+  it("draws a long text as long formatted text, with headings and lists", () => {
+    const type = systemCopyType(
+      example(
+        {
+          terms: {
+            title: "Termos",
+            description: "A página inteira.",
+            format: "long",
+            variables: [],
+            section: "top",
+          },
+        },
+        { terms: "## Termos" },
+      ),
+    )
+
+    expect(type.fields.map((field) => field.type)).toEqual(["longRichText"])
+    expect(type.fields[0].description).toContain("Títulos, listas")
+  })
+
   it("lists a field's variables only when it has some", () => {
     const type = systemCopyType(
       example(

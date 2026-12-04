@@ -23,7 +23,9 @@ package can import them for its seed and migrations (see
 A third case is growing: **system copy**, the sentences a participant reads on a
 Platform page — intros, notices, empty states, error and success messages.
 These are edited in the Studio, under **Sistema**, one document per area, split
-into sections named after each screen; the Escala de Likert is the first.
+into sections named after each screen: so far the Escala de Likert, **Entrar e
+criar conta** (login, sign-up, forgotten password and the messages around them)
+and **Conta** (the pages under `/conta`).
 `app/copy/system/` holds their code fallback: what the page shows when Sanity
 is down, slow or publishes an invalid text. **Once a page's texts are in
 Sanity, change them in the Studio, not here** — editing the fallback changes
@@ -35,7 +37,10 @@ To move a page's sentences there: put them in a `app/copy/system/<page>.ts`
 module (no `~` imports — the Studio reads it), describe each one in
 `app/business/cms/system-copy-pages.ts` with its Portuguese title, and read them
 in the loader with `loadSystemCopy` and in the component with `useSystemCopy`
-and `SystemCopy`. A test fails if a text has no title.
+and `SystemCopy`. A message the server sends (a refusal, a toast after a
+redirect) reads the published text with `loadPublishedSystemCopy`. A text is
+plain, rich (bold, italic, links to a page or `https://`) or long (headings and
+lists too). A test fails if a text has no title.
 
 ## Editing an existing string
 

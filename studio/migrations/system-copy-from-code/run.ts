@@ -27,17 +27,18 @@ export function systemCopyDocument(page: SystemCopyPage): SystemCopyDocument {
     ...Object.fromEntries(
       Object.entries(page.fields).map(([key, field]) => [
         key,
-        field.format === "rich"
-          ? markdownToLongPortableText(page.fallback[key])
-          : page.fallback[key],
+        field.format === "plain"
+          ? page.fallback[key]
+          : markdownToLongPortableText(page.fallback[key]),
       ]),
     ),
   }
 }
 
-// Never overwrites: an existing document holds an Editor's text. A page whose
-// texts join another document (the Escala de Likert's statements) only gets
-// the texts it lacks, in the published document and in its draft.
+// Never overwrites: an existing document holds an Editor's text. A page's own
+// document is created where it is missing; every document then only gets the
+// texts it lacks - a page's new texts, or a joined document's (the Escala de
+// Likert's statements) - in the published document and in its draft.
 export async function run(
   args: string[],
   connect: (dataset: string) => Store,
@@ -64,7 +65,6 @@ export async function run(
       const document = documents[index]
       if (page.documentType === undefined) {
         await store.createIfNotExists(document)
-        continue
       }
       const { _id, _type, ...texts } = document
       await store.fillMissing(_id, texts)
