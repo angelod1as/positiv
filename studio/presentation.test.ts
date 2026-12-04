@@ -7,7 +7,9 @@ type Location = { title: string; href: string }
 const mainDocuments = (
   resolve as unknown as {
     mainDocuments: {
-      resolve: (ctx: { path: string }) => {
+      route: string | string[]
+      filter?: string
+      resolve?: (ctx: { path: string }) => {
         filter: string
         params: Record<string, string>
       }
@@ -24,22 +26,44 @@ const locations = (
         }
       }
       siteSettings: { message?: string; locations: Location[] }
+      systemCopyAuth: { locations: Location[] }
     }
   }
 ).locations
 
 describe("Presentation main documents", () => {
   it("maps a previewed path back to the Page at that address", () => {
-    const result = mainDocuments.at(-1)!.resolve({ path: "/sobre/equipe" })
+    const result = mainDocuments.at(-1)!.resolve!({ path: "/sobre/equipe" })
 
     expect(result.filter).toContain('_type == "page"')
     expect(result.params).toEqual({ address: "/sobre/equipe" })
   })
 
   it("maps the homepage path to the Page at /", () => {
-    expect(mainDocuments.at(-1)!.resolve({ path: "/" }).params).toEqual({
+    expect(mainDocuments.at(-1)!.resolve!({ path: "/" }).params).toEqual({
       address: "/",
     })
+  })
+})
+
+describe("the Entrar e criar conta texts", () => {
+  const screens = [
+    { title: "Entrar", href: "/entrar" },
+    { title: "Esqueci minha senha", href: "/entrar/esqueci" },
+    { title: "Criar conta", href: "/registrar" },
+    { title: "Confirme sua conta", href: "/registrar/confirmar-email" },
+    { title: "Erro ao criar conta", href: "/registrar/erro" },
+  ]
+
+  it("open on each public screen they appear on", () => {
+    expect(locations.systemCopyAuth.locations).toEqual(screens)
+  })
+
+  it("are the main document of those screens, ahead of any Page", () => {
+    const auth = mainDocuments[0]
+
+    expect(auth.route).toEqual(screens.map((screen) => screen.href))
+    expect(auth.filter).toBe('_id == "systemCopyAuth"')
   })
 })
 

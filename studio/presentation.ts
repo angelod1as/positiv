@@ -4,6 +4,8 @@ import {
   type PresentationPluginOptions,
 } from "sanity/presentation"
 
+import { authSystemCopyPage } from "../app/business/cms/system-copy-pages"
+
 export const previewOrigin =
   process.env.SANITY_STUDIO_PREVIEW_ORIGIN || "http://localhost:5173"
 
@@ -21,8 +23,23 @@ const pageRoutes = [
   ).map((pattern) => `/${pattern}`),
 ]
 
+// The public screens the "Entrar e criar conta" texts appear on. The rest of
+// their sections are messages after a redirect, with no screen to preview.
+const { sections: authSections } = authSystemCopyPage
+const authScreens = [
+  authSections.login,
+  authSections.forgot,
+  authSections.register,
+  authSections.confirmEmail,
+  authSections.registrationError,
+]
+
 export const resolve: PresentationPluginOptions["resolve"] = {
   mainDocuments: defineDocuments([
+    {
+      route: authScreens.map((screen) => screen.path),
+      filter: `_id == "${authSystemCopyPage.documentId}"`,
+    },
     {
       route: pageRoutes,
       resolve: ({ path }) => ({
@@ -39,6 +56,9 @@ export const resolve: PresentationPluginOptions["resolve"] = {
           { title: doc?.title || "Página", href: doc?.address || "/" },
         ],
       }),
+    }),
+    [authSystemCopyPage.documentId]: defineLocations({
+      locations: authScreens.map(({ title, path }) => ({ title, href: path })),
     }),
     siteSettings: defineLocations({
       message: "Aparece em todas as páginas do site",
