@@ -3,15 +3,17 @@ import { useCallback, useMemo, useRef } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { getUserContext } from "~/business/auth/auth.server"
-import { systemCopyText } from "~/business/cms/system-copy"
-import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { systemCopyText, type SystemText } from "~/business/cms/system-copy"
+import {
+  accountSystemCopyPage,
+  sharedSystemCopyPage,
+} from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { findEmailPreferences } from "~/business/newsletter/email-preferences.server"
 import type { EmailPreferences } from "~/business/newsletter/email-preferences-schema"
-import { Copy } from "~/components/atoms/copy/copy"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
-import { renderEmailConsentQuestion } from "~/components/forms/custom/email-consent/render-email-consent-question"
+import { emailConsentQuestionRenderer } from "~/components/forms/custom/email-consent/render-email-consent-question"
 import { buildTermsQuestions } from "~/components/forms/custom/terms/build-terms-questions"
 import { commitJson } from "~/components/forms/runtime/commit-json"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
@@ -21,7 +23,6 @@ import type { CommitResult } from "~types/forms/commit.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import { agreeToTermsCopy } from "~/copy/dashboard"
-import { emailConsentCopy } from "~/copy/emails"
 import { metaCopy } from "~/copy/meta"
 import { trackEvent } from "~/lib/analytics/umami"
 import { createMetaArray } from "~/lib/helpers/meta"
@@ -34,16 +35,17 @@ const {
   },
 } = paths
 
-// Built once: a presentation that changes identity remounts the run, and with
-// it every box already ticked.
-const TermsScreen = gridPresentation([
+// Built once per text: a presentation that changes identity remounts the run,
+// and with it every box already ticked.
+const termsScreen = (alwaysSent: SystemText) =>
+  gridPresentation([
   { kind: "question", id: "agree", span: 12 },
   {
     kind: "note",
     id: "alwaysSent",
     render: (
       <div className="text-muted-foreground">
-        <Copy>{emailConsentCopy.alwaysSent}</Copy>
+        <SystemCopy value={alwaysSent} />
       </div>
     ),
     span: 12,
@@ -51,7 +53,7 @@ const TermsScreen = gridPresentation([
   { kind: "question", id: "registrationAlerts", span: 12 },
   { kind: "question", id: "newsletter", span: 12 },
   { kind: "question", id: "marketing", span: 12 },
-])
+  ])
 
 const ALL_TICKED: EmailPreferences = {
   registrationAlerts: true,
@@ -67,16 +69,17 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { currentProfile } = await getUserContext(request, params)
 
   // Someone signing up has nothing on record and sees every category ticked.
-  const [found, systemCopy] = await Promise.all([
+  const [found, systemCopy, sharedCopy] = await Promise.all([
     currentProfile
       ? findEmailPreferences({ profileId: currentProfile.id })
       : null,
     loadSystemCopy(accountSystemCopyPage, request),
+    loadSystemCopy(sharedSystemCopyPage, request),
   ])
   const preferences: EmailPreferences =
     found?.success && found.data ? found.data.preferences : ALL_TICKED
 
-  return { preferences, systemCopy }
+  return { preferences, systemCopy, sharedCopy }
 }
 
 const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
@@ -85,6 +88,18 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
   const { copy: text, live } = useSystemCopy(
     accountSystemCopyPage,
     loaderData.systemCopy,
+  )
+  const { copy: shared, live: sharedLive } = useSystemCopy(
+    sharedSystemCopyPage,
+    loaderData.sharedCopy,
+  )
+  const TermsScreen = useMemo(
+    () => termsScreen(shared.emailsAlwaysSent),
+    [shared.emailsAlwaysSent],
+  )
+  const renderQuestion = useMemo(
+    () => emailConsentQuestionRenderer(shared.alertsOffWarning),
+    [shared.alertsOffWarning],
   )
 
   const questions = useMemo(() => buildTermsQuestions(), [])
@@ -127,6 +142,7 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <>
       {live}
+      {sharedLive}
       <h1>
         <SystemCopy inline value={text.termsTitle} />
       </h1>
@@ -146,7 +162,7 @@ const AgreeToTermsPage = ({ loaderData }: Route.ComponentProps) => {
         questions={questions}
         flow={flow}
         presentation={TermsScreen}
-        renderQuestion={renderEmailConsentQuestion}
+        renderQuestion={renderQuestion}
         initialAnswers={initialAnswers}
         continueLabel={agreeToTermsCopy.buttonLabel}
         pendingLabel={agreeToTermsCopy.pendingButtonLabel}

@@ -49,8 +49,8 @@ describe("asaasErrorMessage", () => {
   })
 
   it("leaves the app's own sentences alone", () => {
-    const error = new Error(paymentsCopy.errors.chargeClosed)
+    const error = new Error(paymentsCopy.errors.generic)
 
-    expect(asaasErrorMessage(error, "checkout")).toBe(paymentsCopy.errors.chargeClosed)
+    expect(asaasErrorMessage(error, "checkout")).toBe(paymentsCopy.errors.generic)
   })
 })

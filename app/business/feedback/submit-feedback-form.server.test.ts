@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { publicCopy } from "~/copy/public"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import { submitFeedbackForm } from "./submit-feedback-form.server"
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
 
 vi.mock("varlock/env", () => ({
   ENV: { APP_ENV: "production" },
@@ -45,6 +52,12 @@ const answers = {
   canContact: true,
   captchaToken: "token",
 }
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(sharedSystemCopyPage),
+  )
+})
 
 describe("submitFeedbackForm", () => {
   beforeEach(() => {
@@ -91,7 +104,7 @@ describe("submitFeedbackForm", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: feedbackCopy.rateLimited,
+      message: "Studio: feedbackRateLimited",
     })
     expect(submitFeedback).not.toHaveBeenCalled()
   })

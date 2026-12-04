@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { fallbackSystemCopy, type SystemText } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import {
   AlertDialog,
   AlertDialogContent,
@@ -12,7 +14,12 @@ import {
 import { emailConfirmationCopy } from "~/copy/account"
 import paths from "~/lib/paths"
 
-export const EmailConfirmationModal = () => {
+type EmailConfirmationModalProps = { title?: SystemText; message?: SystemText }
+
+export const EmailConfirmationModal = ({
+  title = fallbackSystemCopy(sharedSystemCopyPage).emailsCheckTitle,
+  message = fallbackSystemCopy(sharedSystemCopyPage).emailsCheck,
+}: EmailConfirmationModalProps) => {
   const navigate = useNavigate()
 
   const preventDismiss = (e: Event) => {
@@ -23,10 +30,12 @@ export const EmailConfirmationModal = () => {
     <AlertDialog open={true}>
       <AlertDialogContent onEscapeKeyDown={preventDismiss}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{emailConfirmationCopy.title}</AlertDialogTitle>
+          <AlertDialogTitle>
+            <SystemCopy inline value={title} />
+          </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div>
-              <Copy>{emailConfirmationCopy.message}</Copy>
+              <SystemCopy value={message} />
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>

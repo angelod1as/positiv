@@ -20,6 +20,12 @@ vi.mock("@marsidev/react-turnstile", () => ({
   ),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
+const loaded = vi.hoisted(() => ({ systemCopy: undefined as unknown }))
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn() },
 }))
@@ -28,13 +34,22 @@ vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>()
   return {
     ...actual,
-    useLoaderData: () => ({ turnstileSiteKey: "test-site-key" }),
+    useLoaderData: () => ({
+      turnstileSiteKey: "test-site-key",
+      systemCopy: loaded.systemCopy,
+    }),
     useNavigate: () => navigate,
   }
 })
 
 import { toast } from "sonner"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import FeedbackPage, { loader } from "./feedback-page"
+
+const fallback = { copy: fallbackSystemCopy(sharedSystemCopyPage), live: null }
 
 const renderPage = () =>
   render(
@@ -65,6 +80,8 @@ const answers = (result: unknown, init?: ResponseInit) =>
 
 describe("FeedbackPage", () => {
   beforeEach(() => {
+    loaded.systemCopy = fallback
+    vi.mocked(loadSystemCopy).mockResolvedValue(fallback)
     navigate.mockClear()
     vi.mocked(toast.success).mockClear()
   })
@@ -75,9 +92,10 @@ describe("FeedbackPage", () => {
 
   describe("loader", () => {
     it("should return turnstile site key", async () => {
-      const result = await loader()
+      const request = new Request("http://localhost/feedback")
+      const result = await loader({ request } as Parameters<typeof loader>[0])
 
-      expect(result).toEqual({ turnstileSiteKey: "test-site-key" })
+      expect(result).toMatchObject({ turnstileSiteKey: "test-site-key" })
     })
   })
 
@@ -101,6 +119,38 @@ describe("FeedbackPage", () => {
       renderPage()
 
       expect(screen.getByText(/formulário oficial/)).toBeVisible()
+    })
+
+    it("gives the page its texts", async () => {
+      const request = new Request("http://localhost/feedback")
+
+      await expect(
+        loader({ request } as Parameters<typeof loader>[0]),
+      ).resolves.toMatchObject({ systemCopy: fallback })
+      expect(loadSystemCopy).toHaveBeenCalledWith(sharedSystemCopyPage, request)
+    })
+
+    it("shows the texts published in the Studio", async () => {
+      loaded.systemCopy = { copy: studioCopy(sharedSystemCopyPage), live: null }
+      const user = userEvent.setup()
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        Response.json({ ok: true }) as Response,
+      )
+      renderPage()
+
+      for (const key of [
+        "feedbackTitle",
+        "feedbackIntro",
+        "feedbackScope",
+        "feedbackParties",
+      ]) {
+        expect(screen.getByText(`Studio: ${key}`)).toBeInTheDocument()
+      }
+      await fill(user)
+      await submit(user)
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith("Studio: feedbackSent"),
+      )
     })
 
     it("draws the security check", () => {

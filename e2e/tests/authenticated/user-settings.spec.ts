@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
-import { emailConsentCopy, emailsPageCopy } from '../../../app/copy/emails'
+import { accountCopy } from '../../../app/copy/account'
+import { emailConsentCopy } from '../../../app/copy/emails'
+import { sharedSystemCopy } from '../../../app/copy/system/shared'
 import { likertSystemCopy } from '../../../app/copy/system/likert'
 import { agreeToTermsCopy } from '../../../app/copy/dashboard'
 import { headerCopy } from '../../../app/copy/layout'
@@ -79,24 +81,24 @@ test.describe('POS-192: User Settings and Profile Management', () => {
     }
     const save = async () => {
       await page.getByRole('button', { name: emailConsentCopy.save }).click()
-      await expect(page.getByText(emailsPageCopy.successToast)).toBeVisible()
+      await expect(page.getByText(sharedSystemCopy.emailsSaved)).toBeVisible()
     }
 
     await page.goto('/conta')
-    await page.getByRole('link', { name: emailsPageCopy.title }).click()
+    await page.getByRole('link', { name: accountCopy.emails }).click()
 
     await expect(page).toHaveURL('/emails')
     await expect(
-      page.getByRole('heading', { level: 1, name: emailsPageCopy.title }),
+      page.getByRole('heading', { level: 1, name: sharedSystemCopy.emailsTitle }),
     ).toBeVisible()
-    await expect(page.getByText(emailConsentCopy.alwaysSent)).toBeVisible()
+    await expect(page.getByText(sharedSystemCopy.emailsAlwaysSent)).toBeVisible()
 
     // Start from alerts on, whatever an earlier run left behind
     await setAlerts(true)
-    await expect(page.getByText(emailConsentCopy.alertsOffWarning)).toBeHidden()
+    await expect(page.getByText(sharedSystemCopy.alertsOffWarning)).toBeHidden()
 
     await setAlerts(false)
-    await expect(page.getByText(emailConsentCopy.alertsOffWarning)).toBeVisible()
+    await expect(page.getByText(sharedSystemCopy.alertsOffWarning)).toBeVisible()
     await save()
 
     await page.reload()
@@ -159,7 +161,7 @@ test.describe('POS-192: User Settings and Profile Management', () => {
     }
 
     await page.goto('/conta/termos-e-condicoes')
-    await expect(page.getByText(emailConsentCopy.alwaysSent)).toBeVisible()
+    await expect(page.getByText(sharedSystemCopy.emailsAlwaysSent)).toBeVisible()
 
     const initialState = await newsletter().isChecked()
 

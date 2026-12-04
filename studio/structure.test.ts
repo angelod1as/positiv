@@ -68,4 +68,13 @@ describe("the Studio sidebar", () => {
     expect(titlesIn(root).filter((title) => title === "Regras")).toHaveLength(1)
     expect(titlesIn(open(root, "Sistema"))).not.toContain("Regras")
   })
+
+  it("lists the Mensagens de pagamento once, at the top", () => {
+    expect(
+      titlesIn(root).filter((title) => title === "Mensagens de pagamento"),
+    ).toHaveLength(1)
+    expect(titlesIn(open(root, "Sistema"))).not.toContain(
+      "Mensagens de pagamento",
+    )
+  })
 })

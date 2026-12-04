@@ -7,13 +7,6 @@ export const feedbackValidation = {
 
 export const publicCopy = {
   feedback: {
-    title: "Envie seu Feedback",
-    subtitle:
-      "Compartilhe aqui anonimamente (ou não) sugestões, críticas ou elogios.",
-    scope:
-      "A Positiv leva em consideração exclusivamente os feedbacks relacionados com a nossa organização e nosso evento. Nos reservamos a não apurar denúncias de casos ocorridos fora dos nossos espaços.",
-    parties:
-      "Feedbacks de festas só serão aceitos via o formulário oficial enviado no grupo do WhatsApp do evento.",
     labels: {
       name: "Nome (opcional)",
       email: "E-mail (opcional)",
@@ -47,10 +40,6 @@ export const publicCopy = {
     validation: feedbackValidation,
     submit: "Enviar Feedback",
     submitting: "Enviando...",
-    rateLimited:
-      "Você já enviou um feedback recentemente. Por favor, aguarde antes de enviar outro.",
     captchaFailed: "Verificação de segurança falhou",
-    success:
-      "Obrigado pelo seu feedback! Sua opinião é muito importante para nós.",
   },
 } as const

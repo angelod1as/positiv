@@ -19,6 +19,7 @@ import {
   logPaymentProviderFailure,
   paymentAlertContext,
 } from "./payment-alert.server"
+import { paymentText } from "./payment-copy.server"
 
 type PaymentAlert = () => { paymentId: string } & Record<string, unknown>
 
@@ -78,12 +79,12 @@ async function ensureProviderCustomer(
     .where("provider_customer_id", "is", null)
     .returning("provider_customer_id")
     .executeTakeFirst()
-    .catch((error: unknown) => {
+    .catch(async (error: unknown) => {
       // The customer the provider holds for this CPF is already another profile's --
       // one that carried the CPF before. Which of them it belongs to is a
       // question for a person, and charging either on a guess is worse.
       if (isUniqueViolation(error, "profiles_provider_customer_id")) {
-        throw new Error(paymentsCopy.errors.customerTaken)
+        throw new Error(await paymentText("customerTaken"))
       }
       throw error
     })
@@ -110,7 +111,7 @@ async function ensureProviderCustomer(
  */
 async function pick(values: z.infer<typeof pickOptionSchema>) {
   if (!(await isOnlinePaymentsEnabled())) {
-    throw new Error(paymentsCopy.errors.chargeClosed)
+    throw new Error(await paymentText("chargeClosed"))
   }
 
   const payment = await db
@@ -144,11 +145,11 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
     .executeTakeFirst()
 
   if (!payment || payment.profile_id !== values.profileId) {
-    throw new Error(paymentsCopy.page.notYours)
+    throw new Error(await paymentText("notYours"))
   }
 
   if (!(ACTIVE_PAYMENT_STATUSES as readonly string[]).includes(payment.status)) {
-    throw new Error(paymentsCopy.errors.chargeClosed)
+    throw new Error(await paymentText("chargeClosed"))
   }
 
   // The page gates on this before it offers an option, but the action is
@@ -166,7 +167,7 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
     values.optionId,
   )
   if (!option) {
-    throw new Error(paymentsCopy.errors.unknownOption)
+    throw new Error(await paymentText("unknownOption"))
   }
 
   // The same option, with a charge already created for it: hand back the
@@ -305,7 +306,7 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
       return { invoiceUrl: winner.provider_checkout_url }
     }
 
-    throw new Error(paymentsCopy.errors.chargeClosed)
+    throw new Error(await paymentText("chargeClosed"))
   }
 
   // Only now the replaced one, if the participant changed their mind. Deleting

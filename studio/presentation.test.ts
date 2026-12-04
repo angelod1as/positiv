@@ -27,6 +27,7 @@ const locations = (
       }
       siteSettings: { message?: string; locations: Location[] }
       systemCopyAuth: { locations: Location[] }
+      systemCopyShared: { locations: Location[] }
     }
   }
 ).locations
@@ -64,6 +65,21 @@ describe("the Entrar e criar conta texts", () => {
 
     expect(auth.route).toEqual(screens.map((screen) => screen.href))
     expect(auth.filter).toBe('_id == "systemCopyAuth"')
+  })
+})
+
+describe("the Textos compartilhados", () => {
+  it("open on the public feedback page", () => {
+    expect(locations.systemCopyShared.locations).toEqual([
+      { title: "Feedback", href: "/feedback" },
+    ])
+  })
+
+  it("are the main document of the feedback page, ahead of any Page", () => {
+    const shared = mainDocuments[1]
+
+    expect(shared.route).toEqual(["/feedback"])
+    expect(shared.filter).toBe('_id == "systemCopyShared"')
   })
 })
 

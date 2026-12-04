@@ -32,7 +32,11 @@ import {
   fallbackSystemCopy,
   type SystemCopy,
 } from "~/business/cms/system-copy"
-import { accountSystemCopyPage } from "~/business/cms/system-copy-pages"
+import {
+  accountSystemCopyPage,
+  sharedSystemCopyPage,
+} from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import type { EmailPreferences } from "~/business/newsletter/email-preferences-schema"
 import type { Route } from "./+types/agree-to-terms-page"
@@ -41,6 +45,10 @@ import AgreeToTermsPage, { loader } from "./agree-to-terms-page"
 type AccountCopy = SystemCopy<keyof typeof accountSystemCopyPage.fields>
 
 const fallback = fallbackSystemCopy(accountSystemCopyPage)
+const sharedFallback = {
+  copy: fallbackSystemCopy(sharedSystemCopyPage),
+  live: null,
+}
 
 const EXPECTED_HEADINGS = [
   "O que é a Positiv?",
@@ -58,17 +66,26 @@ const ALL_TICKED: EmailPreferences = {
 const createProps = (
   preferences: EmailPreferences = ALL_TICKED,
   copy: AccountCopy = fallback,
+  sharedCopy: unknown = sharedFallback,
 ): Route.ComponentProps =>
   ({
-    loaderData: { preferences, systemCopy: { copy, live: null } },
+    loaderData: {
+      preferences,
+      systemCopy: { copy, live: null },
+      sharedCopy,
+    },
     params: {},
     matches: [] as unknown as Route.ComponentProps["matches"],
   }) as Route.ComponentProps
 
-const renderPage = (preferences?: EmailPreferences, copy?: AccountCopy) =>
+const renderPage = (
+  preferences?: EmailPreferences,
+  copy?: AccountCopy,
+  sharedCopy?: unknown,
+) =>
   render(
     <MemoryRouter initialEntries={["/conta/termos-e-condicoes"]}>
-      <AgreeToTermsPage {...createProps(preferences, copy)} />
+      <AgreeToTermsPage {...createProps(preferences, copy, sharedCopy)} />
     </MemoryRouter>,
   )
 
@@ -78,12 +95,18 @@ describe("the terms page's loader", () => {
       currentProfile: null,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
     const systemCopy = { copy: fallback, live: null }
-    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    vi.mocked(loadSystemCopy).mockImplementation(async (page) =>
+      page === sharedSystemCopyPage ? sharedFallback : systemCopy,
+    )
     const request = new Request("http://localhost/conta/termos-e-condicoes")
 
     await expect(
       loader({ request, params: {} } as Parameters<typeof loader>[0]),
-    ).resolves.toEqual({ preferences: ALL_TICKED, systemCopy })
+    ).resolves.toEqual({
+      preferences: ALL_TICKED,
+      systemCopy,
+      sharedCopy: sharedFallback,
+    })
     expect(loadSystemCopy).toHaveBeenCalledWith(accountSystemCopyPage, request)
   })
 })
@@ -180,6 +203,15 @@ describe("AgreeToTermsPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Boas-vindas!" })).toBeVisible()
     expect(screen.getByText("Leia tudo mesmo")).toBeVisible()
+  })
+
+  it("says which e-mails are always sent with the text published in the Studio", () => {
+    renderPage(ALL_TICKED, fallback, {
+      copy: studioCopy(sharedSystemCopyPage),
+      live: null,
+    })
+
+    expect(screen.getByText("Studio: emailsAlwaysSent")).toBeVisible()
   })
 
   it("links to the privacy policy before the person agrees", () => {

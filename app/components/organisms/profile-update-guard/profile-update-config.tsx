@@ -1,5 +1,3 @@
-import { profileUpdateCopy } from "~/copy/account"
-
 /**
  * Profile Update Guard Configuration
  *
@@ -22,7 +20,8 @@ import { profileUpdateCopy } from "~/copy/account"
  *
  * 3. **Update This Config File**:
  *    - Add field name to `requiredFields` array below
- *    - Update `profileUpdateCopy.message` in `app/copy/account.ts` to
+ *    - Update the "Atualizar o perfil" text in the Studio (Sistema → Textos
+ *      compartilhados) and its fallback in `app/copy/system/shared.ts` to
  *      explain why the field is needed
  *    - Update `targetPath` if field is on a different form page
  *    - Add any new form pages to `exemptPaths` if needed
@@ -56,7 +55,6 @@ import { profileUpdateCopy } from "~/copy/account"
 export const PROFILE_REQUIREMENTS = {
   requiredFields: ["race_color", "cpf"] as string[],
   targetPath: "/conta/dados-basicos",
-  message: profileUpdateCopy.message,
   exemptPaths: [
     "/",
     "/entrar",

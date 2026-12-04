@@ -1,5 +1,12 @@
 import { inputFromFormData } from "composable-functions"
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react"
+import {
+  type ComponentProps,
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   data,
   isRouteErrorResponse,
@@ -74,6 +81,8 @@ import "@fontsource/nunito/latin-700-italic.css"
 import "@fontsource/nunito/latin-ext-700-italic.css"
 import "@fontsource/nunito/latin-700.css"
 import "@fontsource/nunito/latin-ext-700.css"
+import { sharedSystemCopyPage } from "./business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "./business/cms/system-copy.server"
 
 // Lazy so the live-mode runtime and its deps never reach a visitor's bundle.
 const VisualEditing = lazy(() =>
@@ -209,6 +218,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       })
     }
 
+    // Only the signed-in pages a notice covers pay for its texts.
+    const needsEmailCheck = emailCheck?.success === true && emailCheck.data
+    const noticeCopy =
+      needsProfileUpdate || needsEmailCheck
+        ? await loadPublishedSystemCopy(sharedSystemCopyPage)
+        : null
+
     return data(
       {
         currentUser,
@@ -217,8 +233,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         isProdInDev,
         isThereAnyNews: shouldShowNews,
         needsProfileUpdate,
-        needsEmailConfirmation: emailCheck?.success === true && emailCheck.data,
+        needsEmailConfirmation: needsEmailCheck,
         cpfExemptionLink,
+        noticeCopy,
         draftMode,
         liveSnapshot,
         ...(await siteSettings),
@@ -239,6 +256,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       needsProfileUpdate: false,
       needsEmailConfirmation: false,
       cpfExemptionLink: null,
+      noticeCopy: null,
       draftMode,
       liveSnapshot: liveSnapshotFrom(draft),
       ...(await siteSettingsFor(draft)),
@@ -329,6 +347,7 @@ type AppShellProps = {
   needsProfileUpdate: boolean
   needsEmailConfirmation: boolean
   cpfExemptionLink: string | null
+  noticeCopy: ComponentProps<typeof ProfileUpdateGuard>["text"]
   currentPath: string
   siteSettings: SiteSettings | null
   editorialSystemUnavailable: boolean
@@ -344,6 +363,7 @@ function AppShell({
   needsProfileUpdate,
   needsEmailConfirmation,
   cpfExemptionLink,
+  noticeCopy,
   currentPath,
   siteSettings,
   editorialSystemUnavailable,
@@ -365,6 +385,7 @@ function AppShell({
         needsProfileUpdate={needsProfileUpdate}
         needsEmailConfirmation={needsEmailConfirmation}
         cpfExemptionLink={cpfExemptionLink}
+        text={noticeCopy}
       />
       <div className="flex flex-col grow mt-[var(--site-header-height,4rem)]">
         <Outlet />
@@ -388,6 +409,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     needsProfileUpdate = false,
     needsEmailConfirmation = false,
     cpfExemptionLink = null,
+    noticeCopy = null,
     siteSettings,
     editorialSystemUnavailable = false,
     draftMode = false,
@@ -432,6 +454,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         needsProfileUpdate={needsProfileUpdate}
         needsEmailConfirmation={needsEmailConfirmation}
         cpfExemptionLink={cpfExemptionLink}
+        noticeCopy={noticeCopy}
         currentPath={location.pathname}
         siteSettings={activeSiteSettings}
         editorialSystemUnavailable={editorialSystemUnavailable}

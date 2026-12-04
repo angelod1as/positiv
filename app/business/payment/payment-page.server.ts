@@ -7,10 +7,10 @@ import {
   buildPaymentOptions,
   type PaymentOption,
 } from "~/business/payment/pricing"
-import { paymentsCopy } from "~/copy/payments"
 import { db } from "~/lib/supabase/db.server"
 import { zod } from "~/lib/helpers/zod"
 import paths from "~/lib/paths"
+import { paymentText } from "./payment-copy.server"
 
 export type PaymentPageData =
   | {
@@ -46,7 +46,7 @@ async function findOwnPayment(paymentId: string, profileId: string) {
   if (!zod.string().uuid().safeParse(paymentId).success) {
     throw await redirectWithError(
       paths.dash.DASHBOARD,
-      paymentsCopy.page.notYours,
+      await paymentText("notYours"),
     )
   }
 
@@ -79,7 +79,7 @@ async function findOwnPayment(paymentId: string, profileId: string) {
   if (!payment || payment.profile_id !== profileId) {
     throw await redirectWithError(
       paths.dash.DASHBOARD,
-      paymentsCopy.page.notYours,
+      await paymentText("notYours"),
     )
   }
 
@@ -227,7 +227,7 @@ export async function findPaymentByToken(token: string) {
   if (!payment) {
     throw await redirectWithError(
       paths.dash.DASHBOARD,
-      paymentsCopy.page.notYours,
+      await paymentText("notYours"),
     )
   }
 

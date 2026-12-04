@@ -10,6 +10,11 @@ import type { Answers } from "~/components/forms/runtime/question.types"
 import { renderQuestion as defaultRenderQuestion } from "~/components/forms/runtime/render-question"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
 import { Card, CardContent } from "~/components/ui/card"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { metaCopy } from "~/copy/meta"
 import { publicCopy } from "~/copy/public"
 import { getTurnstileConfig } from "~/lib/request/get-turnstile-config.server"
@@ -32,13 +37,17 @@ export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.feedback.title)
 }
 
-export const loader = async () => {
+export const loader = async ({ request }: Route.LoaderArgs) => {
   const { siteKey } = getTurnstileConfig()
-  return { turnstileSiteKey: siteKey }
+  return {
+    turnstileSiteKey: siteKey,
+    systemCopy: await loadSystemCopy(sharedSystemCopyPage, request),
+  }
 }
 
 const FeedbackPage = () => {
-  const { turnstileSiteKey } = useLoaderData<typeof loader>()
+  const { turnstileSiteKey, systemCopy } = useLoaderData<typeof loader>()
+  const { copy: text, live } = useSystemCopy(sharedSystemCopyPage, systemCopy)
   const navigate = useNavigate()
 
   const questions = useMemo(() => buildFeedbackQuestions(), [])
@@ -94,14 +103,21 @@ const FeedbackPage = () => {
 
   return (
     <div className="flex flex-col gap-6 my-8">
+      {live}
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{feedbackCopy.title}</h1>
-        <p className="text-sm text-muted-foreground">{feedbackCopy.subtitle}</p>
+        <h1 className="text-2xl font-bold">
+          <SystemCopy inline value={text.feedbackTitle} />
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          <SystemCopy inline value={text.feedbackIntro} />
+        </p>
         <Card className="bg-muted/50 mt-2">
           <CardContent className="pt-4">
-            <p className="text-sm text-muted-foreground">{feedbackCopy.scope}</p>
+            <p className="text-sm text-muted-foreground">
+              <SystemCopy inline value={text.feedbackScope} />
+            </p>
             <p className="text-sm text-muted-foreground mt-2">
-              {feedbackCopy.parties}
+              <SystemCopy inline value={text.feedbackParties} />
             </p>
           </CardContent>
         </Card>
@@ -119,7 +135,7 @@ const FeedbackPage = () => {
         continueLabel={feedbackCopy.submit}
         pendingLabel={feedbackCopy.submitting}
         onDone={() => {
-          toast.success(feedbackCopy.success)
+          toast.success(systemCopyText(text.feedbackSent))
           void navigate(HOME)
         }}
       />

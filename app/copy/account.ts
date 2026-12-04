@@ -128,17 +128,10 @@ export const genderPronounsOrientationCopy = {
 } as const
 
 export const profileUpdateCopy = {
-  title: "Atualize seu perfil",
-  message: `Precisamos que você atualize seus dados básicos.
-
-Estamos pedindo informação de raça ou cor para acompanhar nossos dados demográficos, um CPF válido para emitir suas cobranças e um celular válido para falarmos com você pelo WhatsApp.`,
   cta: "Atualizar meu perfil",
 } as const
 
 export const emailConfirmationCopy = {
-  title: "Seus e-mails",
-  message:
-    "Agora você escolhe quais e-mails recebe. Confira suas escolhas: sem confirmar, você continua recebendo como hoje.",
   cta: "Conferir meus e-mails",
 } as const
 

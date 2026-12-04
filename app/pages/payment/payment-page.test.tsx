@@ -5,6 +5,9 @@ import { renderWithRouter } from "~/test/test-utils"
 import { buildPaymentOptions } from "~/business/payment/pricing"
 import { asaasConnector } from "~/business/payment/provider/asaas/asaas-connector.server"
 import { paymentsCopy } from "~/copy/payments"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { paymentSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { paymentSystemCopy } from "~/copy/system/payment"
 import PaymentPage from "./payment-page"
 import type { PaymentPageData } from "~/business/payment/payment-page.server"
 
@@ -38,11 +41,28 @@ const options = buildPaymentOptions(25000, {
 // The page reads one prop of the many a route component is handed, and a test
 // that built the rest would be describing React Router, not this page.
 const Page = PaymentPage as unknown as (props: {
-  loaderData: PaymentPageData & { viaToken?: boolean }
+  loaderData: PaymentPageData & { viaToken?: boolean; systemCopy: unknown }
 }) => React.ReactNode
 
-const renderPage = (loaderData: PaymentPageData & { viaToken?: boolean }) =>
-  renderWithRouter(<Page loaderData={loaderData} />)
+const fallback = { copy: fallbackSystemCopy(paymentSystemCopyPage), live: null }
+
+const renderPage = (
+  loaderData: PaymentPageData & { viaToken?: boolean },
+  systemCopy: unknown = fallback,
+) => renderWithRouter(<Page loaderData={{ ...loaderData, systemCopy }} />)
+
+const published = (texts: Record<string, string>) => ({
+  copy: {
+    ...fallback.copy,
+    ...Object.fromEntries(
+      Object.entries(texts).map(([key, text]) => [
+        key,
+        { format: "plain", text },
+      ]),
+    ),
+  },
+  live: null,
+})
 
 const ready: PaymentPageData = {
   state: "ready",
@@ -64,6 +84,23 @@ describe("PaymentPage", () => {
       screen.getByText(/O valor do evento é R\$\s?250,00\./),
     ).toBeInTheDocument()
     expect(screen.queryByText(/taxa/i)).not.toBeInTheDocument()
+  })
+
+  it("shows the texts published in the Studio, with their values filled in", () => {
+    renderPage(
+      ready,
+      published({
+        paymentTitle: "Pague o {{evento}}",
+        priceIntro: "Custa {{valor}}.",
+        dueAt: "Vale até {{data}}.",
+      }),
+    )
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Pague o Encontro de Maio" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/^Custa R\$\s?250,00\.$/)).toBeInTheDocument()
+    expect(screen.getByText(/^Vale até /)).toBeInTheDocument()
   })
 
   it("names each option by its total and says what sets it apart", () => {
@@ -165,7 +202,7 @@ describe("PaymentPage", () => {
       paidAt: "2026-08-20T12:00:00Z",
     })
 
-    expect(screen.getByText(paymentsCopy.page.paidTitle)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.paidTitle)).toBeInTheDocument()
     expect(screen.getByText(/R\$\s?221,99/)).toBeInTheDocument()
     expect(screen.queryByRole("radio")).not.toBeInTheDocument()
     expect(
@@ -194,7 +231,7 @@ describe("PaymentPage", () => {
   it("explains a closed link without offering to pay", () => {
     renderPage({ state: "closed", eventTitle: "Encontro de Maio" })
 
-    expect(screen.getByText(paymentsCopy.page.closedTitle)).toBeInTheDocument()
+    expect(screen.getByText(paymentSystemCopy.closedTitle)).toBeInTheDocument()
     expect(screen.queryByRole("radio")).not.toBeInTheDocument()
   })
 

@@ -33,6 +33,20 @@ const {
   alertBreaks: { value: false },
 }))
 
+// The refusals are pinned to the code copy: the published text is an Editor's,
+// and a test of the checkout should not depend on it.
+vi.mock("~/business/cms/system-copy.server", async () => {
+  const { fallbackSystemCopy } = await import("~/business/cms/system-copy")
+  const { paymentSystemCopyPage } = await import(
+    "~/business/cms/system-copy-pages"
+  )
+  return {
+    loadPublishedSystemCopy: vi.fn(async () =>
+      fallbackSystemCopy(paymentSystemCopyPage),
+    ),
+  }
+})
+
 vi.mock("./payment-alert.server", async (importOriginal) => {
   const original = await importOriginal<typeof import("./payment-alert.server")>()
   return {
@@ -82,6 +96,7 @@ vi.mock("~/business/settings/app-settings.server", async (importOriginal) => ({
 
 import { AsaasError } from "./provider/asaas/asaas-client.server"
 import { pickOption } from "./payment-checkout.server"
+import { paymentSystemCopy } from "~/copy/system/payment"
 
 describe("pickOption", () => {
   const { tracker, kysely } = setupIntegrationTest()
@@ -240,7 +255,7 @@ describe("pickOption", () => {
 
     expect(result.success).toBe(false)
     expect(result.success === false && result.errors[0]?.message).toBe(
-      paymentsCopy.errors.customerTaken,
+      paymentSystemCopy.customerTaken,
     )
     expect(createAsaasPayment).not.toHaveBeenCalled()
   })

@@ -1,6 +1,8 @@
 import { BillIcon } from "@sanity/icons/Bill"
 import { defineField, defineType } from "sanity"
+import { paymentSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
 import { unknownVariableProblem as unknownVariableProblemIn } from "../placeholder-validation"
+import { systemCopyFields, systemCopyFieldsets } from "./system-copy"
 
 export const PAYMENT_MESSAGE_VARIABLES = [
   "link",
@@ -19,6 +21,7 @@ export const paymentMessages = defineType({
   title: "Mensagens de pagamento",
   type: "document",
   icon: BillIcon,
+  fieldsets: systemCopyFieldsets(paymentSystemCopyPage),
   fields: [
     defineField({
       name: "whatsappMessage",
@@ -29,6 +32,7 @@ export const paymentMessages = defineType({
       rows: 10,
       validation: (rule) => rule.required().custom(unknownVariableProblem),
     }),
+    ...systemCopyFields(paymentSystemCopyPage),
   ],
   preview: {
     prepare: () => ({ title: "Mensagens de pagamento" }),

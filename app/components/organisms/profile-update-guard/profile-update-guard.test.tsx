@@ -2,6 +2,8 @@ import { BrowserRouter } from "react-router"
 import { describe, expect, it } from "vitest"
 import { render, screen } from "~/test/test-utils"
 import type { ProfileWithRoles } from "~types/database/entities.types"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { studioCopy } from "~/test/studio-copy"
 import { ProfileUpdateGuard } from "./profile-update-guard"
 
 const mockProfile: ProfileWithRoles = {
@@ -17,6 +19,54 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 )
 
 describe("ProfileUpdateGuard", () => {
+  it("asks for the profile with the code copy when no text was read", () => {
+    render(
+      <ProfileUpdateGuard
+        currentProfile={mockProfile}
+        currentPath="/dashboard"
+        needsProfileUpdate={true}
+        needsEmailConfirmation={false}
+      />,
+      { wrapper },
+    )
+
+    expect(
+      screen.getByText("Precisamos que você atualize seus dados básicos."),
+    ).toBeInTheDocument()
+  })
+
+  it("asks for the profile with the texts published in the Studio", () => {
+    render(
+      <ProfileUpdateGuard
+        currentProfile={mockProfile}
+        currentPath="/dashboard"
+        needsProfileUpdate={true}
+        needsEmailConfirmation={false}
+        text={studioCopy(sharedSystemCopyPage)}
+      />,
+      { wrapper },
+    )
+
+    expect(screen.getByText("Studio: profileUpdateTitle")).toBeInTheDocument()
+    expect(screen.getByText("Studio: profileUpdate")).toBeInTheDocument()
+  })
+
+  it("asks to check the e-mails with the texts published in the Studio", () => {
+    render(
+      <ProfileUpdateGuard
+        currentProfile={mockProfile}
+        currentPath="/dashboard"
+        needsProfileUpdate={false}
+        needsEmailConfirmation={true}
+        text={studioCopy(sharedSystemCopyPage)}
+      />,
+      { wrapper },
+    )
+
+    expect(screen.getByText("Studio: emailsCheckTitle")).toBeInTheDocument()
+    expect(screen.getByText("Studio: emailsCheck")).toBeInTheDocument()
+  })
+
   it("should not render modal when user is not logged in", () => {
     render(
       <ProfileUpdateGuard

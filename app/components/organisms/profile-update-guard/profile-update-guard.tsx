@@ -1,3 +1,8 @@
+import {
+  fallbackSystemCopy,
+  type SystemCopy as Texts,
+} from "~/business/cms/system-copy"
+import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
 import type { ProfileWithRoles } from "~types/database/entities.types"
 import { EmailConfirmationModal } from "./email-confirmation-modal"
 import { isExemptPath } from "./profile-update-config"
@@ -9,6 +14,8 @@ type ProfileUpdateGuardProps = {
   needsProfileUpdate: boolean
   needsEmailConfirmation: boolean
   cpfExemptionLink?: string | null
+  /** The notices' published texts; the code copy where none were read. */
+  text?: Texts<keyof typeof sharedSystemCopyPage.fields> | null
 }
 
 export const ProfileUpdateGuard = ({
@@ -17,7 +24,10 @@ export const ProfileUpdateGuard = ({
   needsProfileUpdate,
   needsEmailConfirmation,
   cpfExemptionLink = null,
+  text,
 }: ProfileUpdateGuardProps) => {
+  const copy = text ?? fallbackSystemCopy(sharedSystemCopyPage)
+
   if (!currentProfile) {
     return null
   }
@@ -27,11 +37,22 @@ export const ProfileUpdateGuard = ({
   }
 
   if (needsProfileUpdate) {
-    return <ProfileUpdateModal cpfExemptionLink={cpfExemptionLink} />
+    return (
+      <ProfileUpdateModal
+        cpfExemptionLink={cpfExemptionLink}
+        title={copy.profileUpdateTitle}
+        message={copy.profileUpdate}
+      />
+    )
   }
 
   if (needsEmailConfirmation) {
-    return <EmailConfirmationModal />
+    return (
+      <EmailConfirmationModal
+        title={copy.emailsCheckTitle}
+        message={copy.emailsCheck}
+      />
+    )
   }
 
   return null
