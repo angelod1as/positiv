@@ -1,6 +1,9 @@
 import { ENV } from "varlock/env"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { errorsCopy } from "~/copy/errors"
+import { studioCopy } from "~/test/studio-copy"
 import { logger } from "~/lib/logger/logger.server"
 import paths from "~/lib/paths"
 import type { DBClient } from "~types/utils/utils.types"
@@ -10,6 +13,10 @@ import {
   reserveAuthAttempt,
 } from "./auth-attempt-guard.server"
 import { signIn } from "./sign-in.server"
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
 
 vi.mock("varlock/env", () => ({
   ENV: {},
@@ -71,6 +78,13 @@ const contextWith = (supabase: DBClient) => ({
 })
 
 const answers = { email: "pessoa@exemplo.com", password: "segredo123" }
+
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(authSystemCopyPage),
+  )
+})
 
 describe("signIn", () => {
   beforeEach(() => {
@@ -149,7 +163,7 @@ describe("signIn", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: errorsCopy.auth.invalidCredentials,
+      message: "Studio: invalidCredentials",
     })
   })
 
@@ -163,7 +177,7 @@ describe("signIn", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: errorsCopy.auth.emailNotConfirmed,
+      message: "Studio: emailNotConfirmed",
     })
   })
 
@@ -211,7 +225,7 @@ describe("signIn", () => {
     const limited = {
       ok: false,
       errors: [],
-      message: errorsCopy.auth.loginRateLimited,
+      message: "Studio: loginRateLimited",
       rateLimited: true,
     }
 

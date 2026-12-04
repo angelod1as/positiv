@@ -2,6 +2,9 @@ import { type EmailOtpType } from "@supabase/supabase-js"
 import { type LoaderFunctionArgs } from "react-router"
 import { redirectWithError, redirectWithSuccess } from "remix-toast"
 import { verifyEmailOtp } from "~/business/auth/confirm-otp.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { authConfirmCopy } from "~/copy/auth"
 import { EMAIL_CONFIRMED_PARAM } from "~/lib/hooks/use-track-email-confirmed"
 import paths from "~/lib/paths"
@@ -16,6 +19,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const type = requestUrl.searchParams.get("type") as EmailOtpType | null
   const next = requestUrl.searchParams.get("next") || "/"
   const headers = new Headers()
+  const text = await loadPublishedSystemCopy(authSystemCopyPage)
 
   if (token_hash && type) {
     const { error } = await verifyEmailOtp({
@@ -28,8 +32,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     if (!error) {
       const successMessage =
         type === "recovery"
-          ? authConfirmCopy.passwordReset
-          : authConfirmCopy.emailConfirmed
+          ? systemCopyText(text.passwordReset)
+          : systemCopyText(text.emailConfirmed)
 
       let landing = next
       if (type === "email" || type === "signup") {
@@ -46,7 +50,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       error.message.includes("invalid") ||
       error.code === "otp_expired"
     ) {
-      throw await redirectWithError(LOGIN, authConfirmCopy.linkExpired)
+      throw await redirectWithError(LOGIN, systemCopyText(text.linkExpired))
     }
 
     throw await redirectWithError(
@@ -57,5 +61,5 @@ export async function loader({ request }: LoaderFunctionArgs) {
     )
   }
 
-  throw await redirectWithError(LOGIN, authConfirmCopy.invalidLink)
+  throw await redirectWithError(LOGIN, systemCopyText(text.invalidLink))
 }

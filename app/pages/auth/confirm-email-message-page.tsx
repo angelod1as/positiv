@@ -1,4 +1,7 @@
-import { Copy } from "~/components/atoms/copy/copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import {
   Card,
   CardContent,
@@ -17,16 +20,25 @@ import type { Route } from "./+types/confirm-email-message-page"
 
 const {
   root: { HOME },
-  auth: { FORGOT_PASSWORD },
 } = paths
 
 export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.confirmEmailMessage.title)
 }
 
-const ConfirmEmailMessagePage = ({}: Route.ComponentProps) => {
+export async function loader({ request }: Route.LoaderArgs) {
+  return { systemCopy: await loadSystemCopy(authSystemCopyPage, request) }
+}
+
+const ConfirmEmailMessagePage = ({ loaderData }: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    authSystemCopyPage,
+    loaderData.systemCopy,
+  )
+
   return (
     <Card className="my-12">
+      {live}
       <CardHeader>
         <CardTitle className="text-2xl">
           {confirmEmailMessageCopy.title}
@@ -34,13 +46,15 @@ const ConfirmEmailMessagePage = ({}: Route.ComponentProps) => {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
-        <p>{confirmEmailMessageCopy.instruction}</p>
-        <p className="text-sm">{confirmEmailMessageCopy.spamNotice}</p>
+        <SystemCopy value={text.confirmInstruction} />
+        <p className="text-sm">
+          <SystemCopy inline value={text.confirmSpam} />
+        </p>
       </CardContent>
       <CardFooter className="flex flex-col gap-6">
         <Button to={HOME}>{sharedCopy.actions.backHome}</Button>
         <p className="text-sm">
-          <Copy inline>{confirmEmailMessageCopy.retry(FORGOT_PASSWORD)}</Copy>
+          <SystemCopy inline value={text.confirmRetry} />
         </p>
       </CardFooter>
     </Card>

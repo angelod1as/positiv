@@ -7,7 +7,10 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 import { Button } from "~/components/atoms/button/button"
-import { Copy } from "~/components/atoms/copy/copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { registrationErrorCopy } from "~/copy/auth"
 import { metaCopy } from "~/copy/meta"
 import { sharedCopy } from "~/copy/shared"
@@ -24,11 +27,20 @@ export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.registrationError.title)
 }
 
-const RegistrationErrorPage = () => {
+export async function loader({ request }: Route.LoaderArgs) {
+  return { systemCopy: await loadSystemCopy(authSystemCopyPage, request) }
+}
+
+const RegistrationErrorPage = ({ loaderData }: Route.ComponentProps) => {
+  const { copy: text, live } = useSystemCopy(
+    authSystemCopyPage,
+    loaderData.systemCopy,
+  )
   const whatsappLink = `https://wa.me/${POSITIV_WHATSAPP}?text=${encodeURIComponent(registrationErrorCopy.whatsappMessage)}`
 
   return (
     <Card className="my-12">
+      {live}
       <CardHeader>
         <CardTitle className="text-2xl">
           {registrationErrorCopy.title}
@@ -36,7 +48,7 @@ const RegistrationErrorPage = () => {
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
-        <Copy>{registrationErrorCopy.body}</Copy>
+        <SystemCopy value={text.registrationError} />
       </CardContent>
       <CardFooter className="flex flex-col gap-6">
         <Link

@@ -1,7 +1,12 @@
 import { useCallback, useMemo } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { Copy } from "~/components/atoms/copy/copy"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildForgotPasswordQuestions } from "~/components/forms/custom/forgot-password/build-forgot-password-questions"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
@@ -30,8 +35,16 @@ export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.forgotPassword.title)
 }
 
-const ForgotPasswordPage = ({}: Route.ComponentProps) => {
+export async function loader({ request }: Route.LoaderArgs) {
+  return { systemCopy: await loadSystemCopy(authSystemCopyPage, request) }
+}
+
+const ForgotPasswordPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    authSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   const questions = useMemo(() => buildForgotPasswordQuestions(), [])
 
@@ -52,11 +65,12 @@ const ForgotPasswordPage = ({}: Route.ComponentProps) => {
 
   return (
     <>
+      {live}
       <Card className="my-12">
         <CardHeader>
           <CardTitle className="text-2xl">{forgotPasswordCopy.title}</CardTitle>{" "}
           <CardDescription>
-            <p>{forgotPasswordCopy.description}</p>
+            <SystemCopy value={text.forgotIntro} />
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -67,7 +81,7 @@ const ForgotPasswordPage = ({}: Route.ComponentProps) => {
             continueLabel={forgotPasswordCopy.buttonLabel}
             pendingLabel={forgotPasswordCopy.pendingButtonLabel}
             onDone={() => {
-              toast.success(forgotPasswordCopy.successToast, {
+              toast.success(systemCopyText(text.forgotSent), {
                 duration: 10_000,
               })
               void navigate(LOGIN)

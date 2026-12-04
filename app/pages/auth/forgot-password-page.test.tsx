@@ -9,6 +9,10 @@ vi.mock("~/business/auth/auth.server", () => ({
   getContext: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn() },
 }))
@@ -19,16 +23,35 @@ vi.mock("react-router", async (importOriginal) => {
 })
 
 import { toast } from "sonner"
-import ForgotPasswordPage from "./forgot-password-page"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import ForgotPasswordPage, { loader } from "./forgot-password-page"
 
 type PageProps = Parameters<typeof ForgotPasswordPage>[0]
 
-const renderPage = () =>
+const systemCopy = { copy: fallbackSystemCopy(authSystemCopyPage), live: null }
+
+const renderPage = (loaded = systemCopy) =>
   render(
     <MemoryRouter initialEntries={["/entrar/esqueci"]}>
-      <ForgotPasswordPage {...({} as PageProps)} />
+      <ForgotPasswordPage
+        {...({ loaderData: { systemCopy: loaded } } as PageProps)}
+      />
     </MemoryRouter>,
   )
+
+describe("the forgot password page's loader", () => {
+  it("gives the page its texts", async () => {
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    const request = new Request("http://localhost/entrar/esqueci")
+
+    await expect(
+      loader({ request } as Parameters<typeof loader>[0]),
+    ).resolves.toEqual({ systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(authSystemCopyPage, request)
+  })
+})
 
 const submit = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: "Entrar" }))
@@ -94,6 +117,30 @@ describe("ForgotPasswordPage", () => {
     expect(toast.success).toHaveBeenCalledWith(
       expect.stringContaining("link"),
       expect.anything(),
+    )
+  })
+
+  it("introduces and confirms with the texts published in the Studio", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true })
+    renderPage({
+      copy: {
+        ...systemCopy.copy,
+        forgotIntro: { format: "plain", text: "Esqueceu? Acontece." },
+        forgotSent: { format: "plain", text: "Olhe seu e-mail." },
+      },
+      live: null,
+    })
+
+    expect(screen.getByText("Esqueceu? Acontece.")).toBeVisible()
+    await user.type(screen.getByLabelText("E-mail"), "pessoa@exemplo.com")
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        "Olhe seu e-mail.",
+        expect.anything(),
+      ),
     )
   })
 

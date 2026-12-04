@@ -1,12 +1,18 @@
 import { ENV } from "varlock/env"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { errorsCopy } from "~/copy/errors"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
 import type { DBClient } from "~types/utils/utils.types"
 import { recordAuthAttempt } from "./auth-attempt-guard.server"
 import { requestPasswordReset } from "./request-password-reset.server"
 
 vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+}))
+
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
 }))
 
 vi.mock("varlock/env", () => ({
@@ -34,6 +40,13 @@ const contextWith = (supabase: DBClient, host = "localhost:5173") => ({
   host,
   currentUser: null,
   currentProfile: null,
+})
+
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(authSystemCopyPage),
+  )
 })
 
 describe("requestPasswordReset", () => {
@@ -94,7 +107,7 @@ describe("requestPasswordReset", () => {
     expect(result).toEqual({
       ok: false,
       errors: [],
-      message: errorsCopy.auth.resetRequestFailed,
+      message: "Studio: resetRequestFailed",
     })
   })
 
@@ -134,7 +147,7 @@ describe("requestPasswordReset", () => {
     const limited = {
       ok: false,
       errors: [],
-      message: errorsCopy.auth.resetRateLimited,
+      message: "Studio: resetRateLimited",
       rateLimited: true,
     }
 

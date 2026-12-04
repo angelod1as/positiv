@@ -11,6 +11,10 @@ vi.mock("~/business/auth/auth.server", () => ({
   getContext: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn() },
 }))
@@ -37,15 +41,20 @@ vi.mock("react-router", async () => {
 import { redirect } from "react-router"
 import { toast } from "sonner"
 import * as authServer from "~/business/auth/auth.server"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import type { Route } from "./+types/login-page"
 import LoginPage, { loader } from "./login-page"
 
 type PageProps = Parameters<typeof LoginPage>[0]
 
-const renderPage = (entry = "/entrar") =>
+const systemCopy = { copy: fallbackSystemCopy(authSystemCopyPage), live: null }
+
+const renderPage = (entry = "/entrar", loaded = systemCopy) =>
   render(
     <MemoryRouter initialEntries={[entry]}>
-      <LoginPage {...({} as PageProps)} />
+      <LoginPage {...({ loaderData: { systemCopy: loaded } } as PageProps)} />
     </MemoryRouter>,
   )
 
@@ -71,7 +80,8 @@ describe("Login Page Loader", () => {
     vi.clearAllMocks()
   })
 
-  it("should return null when user is not logged in", async () => {
+  it("gives a visitor who is not logged in the page's texts", async () => {
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
     vi.mocked(authServer.getContext).mockResolvedValue({
       currentUser: null,
       currentProfile: null,
@@ -89,7 +99,8 @@ describe("Login Page Loader", () => {
       context: {},
     })
 
-    expect(result).toBeNull()
+    expect(result).toEqual({ systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(authSystemCopyPage, mockRequest)
   })
 
   it("should redirect regular user to /dashboard when already logged in", async () => {
@@ -267,6 +278,41 @@ describe("Login Page Component", () => {
     expect(screen.getByLabelText("E-mail")).toBeVisible()
     expect(screen.getByLabelText("Senha")).toBeVisible()
     expect(screen.getByRole("button", { name: "Entrar" })).toBeVisible()
+  })
+
+  it("introduces the form with the text published in the Studio", () => {
+    renderPage("/entrar", {
+      copy: {
+        ...systemCopy.copy,
+        loginIntro: { format: "plain", text: "Entre com o e-mail de sempre." },
+      },
+      live: null,
+    })
+
+    expect(screen.getByText("Entre com o e-mail de sempre.")).toBeVisible()
+  })
+
+  it("welcomes with the text published in the Studio", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/dashboard" })
+    renderPage("/entrar", {
+      copy: {
+        ...systemCopy.copy,
+        welcomeTitle: { format: "plain", text: "Oi de novo!" },
+        welcomeBody: { format: "plain", text: "Que bom te ver." },
+      },
+      live: null,
+    })
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        "Oi de novo!",
+        expect.objectContaining({ description: "Que bom te ver." }),
+      ),
+    )
   })
 
   it("masks the password", () => {

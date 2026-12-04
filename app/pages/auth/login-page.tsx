@@ -4,8 +4,13 @@ import { redirect, useNavigate, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { getContext } from "~/business/auth/auth.server"
 import type { SignInResult } from "~/business/auth/sign-in.server"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { Copy } from "~/components/atoms/copy/copy"
 import { Link } from "~/components/atoms/link/link"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildLoginQuestions } from "~/components/forms/custom/login/build-login-questions"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
@@ -57,11 +62,15 @@ export const loader = async ({ request, params }: Route.LoaderArgs) => {
     })
   }
 
-  return null
+  return { systemCopy: await loadSystemCopy(authSystemCopyPage, request) }
 }
 
-const LoginPage = ({}: Route.ComponentProps) => {
+const LoginPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    authSystemCopyPage,
+    loaderData.systemCopy,
+  )
 
   const questions = useMemo(() => buildLoginQuestions(), [])
 
@@ -102,11 +111,12 @@ const LoginPage = ({}: Route.ComponentProps) => {
 
   return (
     <div className={cn("flex flex-col gap-6")}>
+      {live}
       <Card className="my-12">
         <CardHeader>
           <CardTitle className="text-2xl">{loginCopy.title}</CardTitle>
           <CardDescription>
-            <p>{loginCopy.description}</p>
+            <SystemCopy value={text.loginIntro} />
             <p
               className="text-sm"
               onClick={(event) => {
@@ -135,8 +145,8 @@ const LoginPage = ({}: Route.ComponentProps) => {
             // No persistence, deliberately: the answers include a password, and
             // persistence writes them to sessionStorage.
             onDone={() => {
-              toast.success(loginCopy.welcomeToast.message, {
-                description: loginCopy.welcomeToast.description,
+              toast.success(systemCopyText(text.welcomeTitle), {
+                description: systemCopyText(text.welcomeBody),
                 duration: 10_000,
                 closeButton: true,
               })

@@ -17,6 +17,12 @@ vi.mock("~/lib/request/get-turnstile-config.server", () => ({
   getTurnstileConfig: () => ({ siteKey: "site-key" }),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
+const loaded = vi.hoisted(() => ({ systemCopy: undefined as unknown }))
+
 // The page reads its site key from the loader and leaves on success. Neither
 // belongs to a test of the form itself, and this project's jsdom cannot run a
 // data router's loader at all.
@@ -24,14 +30,22 @@ vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>()
   return {
     ...actual,
-    useLoaderData: () => ({ turnstileSiteKey: "site-key" }),
+    useLoaderData: () => ({
+      turnstileSiteKey: "site-key",
+      systemCopy: loaded.systemCopy,
+    }),
     useNavigate: () => navigate,
   }
 })
 
-import RegisterPage from "./register-page"
+import { fallbackSystemCopy } from "~/business/cms/system-copy"
+import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import RegisterPage, { loader } from "./register-page"
 
 type PageProps = Parameters<typeof RegisterPage>[0]
+
+const systemCopy = { copy: fallbackSystemCopy(authSystemCopyPage), live: null }
 
 const renderPage = () =>
   render(
@@ -56,8 +70,21 @@ const fill = async (
 const submit = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: "Continuar" }))
 
+describe("the register page's loader", () => {
+  it("gives the page its texts and the captcha's site key", async () => {
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    const request = new Request("http://localhost/registrar")
+
+    await expect(
+      loader({ request } as Parameters<typeof loader>[0]),
+    ).resolves.toEqual({ turnstileSiteKey: "site-key", systemCopy })
+    expect(loadSystemCopy).toHaveBeenCalledWith(authSystemCopyPage, request)
+  })
+})
+
 describe("RegisterPage", () => {
   beforeEach(() => {
+    loaded.systemCopy = systemCopy
     navigate.mockClear()
     vi.spyOn(globalThis, "fetch")
   })
@@ -76,6 +103,19 @@ describe("RegisterPage", () => {
       screen.getByRole("checkbox", { name: "Sou maior de 18 anos" }),
     ).toBeVisible()
     expect(screen.getByRole("button", { name: "Continuar" })).toBeVisible()
+  })
+
+  it("introduces the form with the text published in the Studio", () => {
+    loaded.systemCopy = {
+      copy: {
+        ...systemCopy.copy,
+        registerIntro: { format: "plain", text: "Confirme o e-mail depois." },
+      },
+      live: null,
+    }
+    renderPage()
+
+    expect(screen.getByText("Confirme o e-mail depois.")).toBeVisible()
   })
 
   it("masks both password fields", () => {

@@ -13,6 +13,7 @@ import {
   releaseAuthAttempt,
   reserveAuthAttempt,
 } from "./auth-attempt-guard.server"
+import { authText } from "./auth-copy.server"
 
 const {
   dash: { DASHBOARD },
@@ -39,12 +40,12 @@ type SignInProps = {
   ip?: string | null
 }
 
-const rateLimited: SignInResult = {
+const rateLimited = async (): Promise<SignInResult> => ({
   ok: false,
   errors: [],
-  message: errorsCopy.auth.loginRateLimited,
+  message: await authText("loginRateLimited"),
   rateLimited: true,
-}
+})
 
 export async function signIn({
   answers,
@@ -69,7 +70,7 @@ export async function signIn({
     }
   } else if (!(await recordAuthAttempt("login_ip", ip))) {
     logger.warn("[ADMIN] Refused sign-in: too many attempts from one address")
-    return rateLimited
+    return rateLimited()
   }
 
   // Only a wrong password counts against the e-mail, but the turn is taken
@@ -79,7 +80,7 @@ export async function signIn({
 
   if (reservation === null) {
     logger.warn("[ADMIN] Refused sign-in: too many failures for one e-mail")
-    return rateLimited
+    return rateLimited()
   }
 
   // A turn that cannot be handed back only expires with its window, which is
@@ -106,14 +107,14 @@ export async function signIn({
       return {
         ok: false,
         errors: [],
-        message: errorsCopy.auth.invalidCredentials,
+        message: await authText("invalidCredentials"),
       }
     }
     if (error.code === "email_not_confirmed") {
       return {
         ok: false,
         errors: [],
-        message: errorsCopy.auth.emailNotConfirmed,
+        message: await authText("emailNotConfirmed"),
       }
     }
 
