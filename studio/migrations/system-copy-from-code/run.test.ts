@@ -81,7 +81,9 @@ describe("run", () => {
       historyIntro: "Escrito no Studio.",
     })
 
-    await run(["--dataset", "production", "--no-dry-run"], () => store)
+    await run(["--dataset", "production", "--no-dry-run"], () => store, [
+      likertSystemCopyPage,
+    ])
 
     expect(store.fillMissing).toHaveBeenLastCalledWith("drafts.likertScale", {
       ...likertSystemCopy,
@@ -99,7 +101,18 @@ describe("run", () => {
     expect(store.createIfNotExists).toHaveBeenCalledWith(
       systemCopyDocument(ownPage),
     )
-    expect(store.fillMissing).not.toHaveBeenCalled()
+  })
+
+  it("fills in the texts a page's own document gained since it was created, never touching the rest", async () => {
+    const store = fakeStore()
+
+    await run(["--dataset", "development", "--no-dry-run"], () => store, [
+      ownPage,
+    ])
+
+    const { _id, _type, ...texts } = systemCopyDocument(ownPage)
+    expect(store.fillMissing).toHaveBeenCalledWith(_id, texts)
+    expect(store.fillMissing).toHaveBeenCalledWith(`drafts.${_id}`, texts)
   })
 })
 
