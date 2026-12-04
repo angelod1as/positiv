@@ -153,7 +153,9 @@ question asks about needs the question changed there too.
 The **Sistema** section holds the sentences a participant reads on Platform
 pages, one singleton per area — so far **Escala de Likert**, the `likertScale`
 document, which holds the statements too; **Entrar e criar conta**
-(`systemCopyAuth`); and **Conta** (`systemCopyAccount`). Inside, each section is
+(`systemCopyAuth`); **Conta** (`systemCopyAccount`); **Painel e candidatura**
+(`systemCopyDashboard`); and **Regras**, whose rules are followed by the rules
+screens' texts. Inside, each section is
 titled after its screen and shows its address — the Escala de Likert's are
 **Afirmações** (`/conta/escala/responder`) and **Histórico** (`/conta/escala`). The fields are generated from
 `app/business/cms/system-copy-pages.ts`: each text in code becomes a field with

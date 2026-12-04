@@ -24,8 +24,10 @@ A third case is growing: **system copy**, the sentences a participant reads on a
 Platform page — intros, notices, empty states, error and success messages.
 These are edited in the Studio, under **Sistema**, one document per area, split
 into sections named after each screen: so far the Escala de Likert, **Entrar e
-criar conta** (login, sign-up, forgotten password and the messages around them)
-and **Conta** (the pages under `/conta`).
+criar conta** (login, sign-up, forgotten password and the messages around them),
+**Conta** (the pages under `/conta`), **Painel e candidatura** (the dashboard,
+the application, its confirmation and the invite page) and the rules screens,
+whose texts live in the **Regras** document beside the rules.
 `app/copy/system/` holds their code fallback: what the page shows when Sanity
 is down, slow or publishes an invalid text. **Once a page's texts are in
 Sanity, change them in the Studio, not here** — editing the fallback changes
