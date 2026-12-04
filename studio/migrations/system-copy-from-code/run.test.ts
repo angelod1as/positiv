@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import {
   likertSystemCopyPage,
+  SYSTEM_COPY_PAGES,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
 import { likertSystemCopy } from "../../../app/copy/system/likert"
@@ -50,9 +51,9 @@ describe("run", () => {
     const result = await run(["--dataset", "development"], () => store)
 
     expect(result.dryRun).toBe(true)
-    expect(result.documents.map((document) => document._id)).toEqual([
-      "likertScale",
-    ])
+    expect(result.documents.map((document) => document._id)).toEqual(
+      SYSTEM_COPY_PAGES.map((page) => page.documentId),
+    )
     expect(store.createIfNotExists).not.toHaveBeenCalled()
     expect(store.fillMissing).not.toHaveBeenCalled()
   })
@@ -61,7 +62,9 @@ describe("run", () => {
     const store = fakeStore()
     const connect = vi.fn(() => store)
 
-    await run(["--dataset", "production", "--no-dry-run"], connect)
+    await run(["--dataset", "production", "--no-dry-run"], connect, [
+      likertSystemCopyPage,
+    ])
 
     expect(connect).toHaveBeenCalledWith("production")
     expect(store.fillMissing).toHaveBeenCalledWith("likertScale", likertSystemCopy)
