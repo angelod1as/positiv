@@ -18,13 +18,25 @@ vi.mock("~/business/application/apply-to-event.server", () => ({
   applyToEvent: vi.fn(),
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadPublishedSystemCopy: vi.fn(),
+}))
+
 vi.mock("~/business/profile/likert-answers.server", () => ({
   mustAnswerLikertBeforeApplying: vi.fn(),
 }))
 
 import { applyToEvent } from "~/business/application/apply-to-event.server"
 import { mustAnswerLikertBeforeApplying } from "~/business/profile/likert-answers.server"
-import { eventApplicationCopy } from "~/copy/events"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+
+beforeEach(() => {
+  vi.mocked(loadPublishedSystemCopy).mockResolvedValue(
+    studioCopy(dashboardSystemCopyPage),
+  )
+})
 import { rulesSessionStorage } from "~/business/application/rules-session.server"
 
 const mockApplyToEvent = vi.mocked(applyToEvent)
@@ -94,7 +106,7 @@ describe("the event application submit", () => {
     expect(body).toEqual({
       ok: false,
       errors: [],
-      message: eventApplicationCopy.likertRequired,
+      message: "Studio: likertRequired",
     })
     expect(mockMustAnswerLikert).toHaveBeenCalledWith({ id: "me" })
     expect(mockApplyToEvent).not.toHaveBeenCalled()

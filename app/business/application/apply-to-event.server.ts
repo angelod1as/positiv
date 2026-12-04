@@ -1,5 +1,8 @@
 import { applySchema } from "composable-functions"
 import { can, PERMISSIONS } from "~/business/auth/permissions"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 import { participantCopy } from "~/copy/participant"
 import { dateToString } from "~/lib/helpers/date-to-string"
 import { applyToEventInputSchema } from "./application-schemas"
@@ -9,11 +12,11 @@ import { sendApplicationMail } from "./send-application-mail.server"
 import { db } from "~/lib/supabase/db.server"
 import { logger } from "~/lib/logger/logger.server"
 
-class RegistrationClosedError extends Error {
-  constructor() {
-    super(participantCopy.application.registrationClosed)
-  }
-}
+class RegistrationClosedError extends Error {}
+
+const applicationText = async (
+  key: keyof typeof dashboardSystemCopyPage.fields,
+) => systemCopyText((await loadPublishedSystemCopy(dashboardSystemCopyPage))[key])
 
 export const applyToEvent = applySchema(
   applyToEventInputSchema,
@@ -23,7 +26,7 @@ export const applyToEvent = applySchema(
   const { eventId, applicationDate, skipEmail, ...values } = allValues
 
   if (!currentProfile || !eventId) {
-    throw new Error(participantCopy.application.failed)
+    throw new Error(await applicationText("applicationFailed"))
   }
 
   const profileId = currentProfile.id
@@ -36,14 +39,14 @@ export const applyToEvent = applySchema(
     .executeTakeFirst()
 
   if (!event) {
-    throw new Error(participantCopy.application.eventNotFound)
+    throw new Error(await applicationText("eventNotFound"))
   }
 
   if (
     event.event_status !== "Registration Open" &&
     event.event_status !== "Registration Closed"
   ) {
-    throw new Error(participantCopy.application.notAccepting)
+    throw new Error(await applicationText("notAccepting"))
   }
 
   const appliesAsStaff = can(currentProfile, PERMISSIONS.EVENTS_APPLY_AS_STAFF)
@@ -75,7 +78,9 @@ export const applyToEvent = applySchema(
       : undefined
 
     if (needsInvite && !invite) {
-      throw new RegistrationClosedError()
+      throw new RegistrationClosedError(
+        await applicationText("registrationClosed"),
+      )
     }
 
     // profile_id is the signed-in profile's, never anything the request sent.

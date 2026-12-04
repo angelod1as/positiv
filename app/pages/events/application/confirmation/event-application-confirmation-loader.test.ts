@@ -13,6 +13,10 @@ vi.mock("~/lib/supabase/db.server", () => ({
   },
 }))
 
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn().mockResolvedValue({ copy: {}, live: null }),
+}))
+
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>()
   return {
@@ -89,7 +93,9 @@ describe("event application confirmation loader", () => {
     withProfile("profile-id")
     const { where } = mockApplication({ id: "application-id" })
 
-    await runLoader()
+    await expect(runLoader()).resolves.toEqual({
+      systemCopy: { copy: {}, live: null },
+    })
 
     expect(mockRedirect).not.toHaveBeenCalled()
     expect(where).toHaveBeenCalledWith(

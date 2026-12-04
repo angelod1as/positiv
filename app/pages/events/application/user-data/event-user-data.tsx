@@ -5,7 +5,11 @@ import {
   hasPassedRulesQuiz,
   rulesSessionStorage,
 } from "~/business/application/rules-session.server"
-import { Copy } from "~/components/atoms/copy/copy"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
+import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildApplicationQuestions } from "~/components/forms/custom/application/build-application-questions"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
@@ -41,15 +45,22 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // The submit reads this same cookie, and it lives half an hour. Someone
   // writing their answers slowly would reach the button after it expired, so
   // the clock restarts every time they are here.
-  return data(null, {
-    headers: { "Set-Cookie": await commitSession(session) },
-  })
+  return data(
+    { systemCopy: await loadSystemCopy(dashboardSystemCopyPage, request) },
+    {
+      headers: { "Set-Cookie": await commitSession(session) },
+    },
+  )
 }
 
 type ApplicationAnswer = CommitResult & { emailSent?: boolean }
 
-const EventUserInfo = ({ params }: Route.ComponentProps) => {
+const EventUserInfo = ({ params, loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const { copy: text, live } = useSystemCopy(
+    dashboardSystemCopyPage,
+    loaderData.systemCopy,
+  )
   const { track } = useAnalytics()
   const eventId = params.id
 
@@ -79,7 +90,7 @@ const EventUserInfo = ({ params }: Route.ComponentProps) => {
         return {
           ok: false,
           errors: [],
-          message: eventApplicationCopy.quizExpired,
+          message: systemCopyText(text.quizExpired),
         }
       }
 
@@ -100,7 +111,7 @@ const EventUserInfo = ({ params }: Route.ComponentProps) => {
 
       return { ok: true }
     },
-    [eventId, navigate, track],
+    [eventId, navigate, track, text],
   )
 
   const flow = useMemo(
@@ -116,8 +127,11 @@ const EventUserInfo = ({ params }: Route.ComponentProps) => {
 
   return (
     <>
-      <h1>{eventApplicationCopy.title}</h1>
-      <Copy>{eventApplicationCopy.intro}</Copy>
+      {live}
+      <h1>
+        <SystemCopy inline value={text.applicationTitle} />
+      </h1>
+      <SystemCopy value={text.applicationIntro} />
 
       <FormRunner
         questions={questions}
@@ -127,10 +141,10 @@ const EventUserInfo = ({ params }: Route.ComponentProps) => {
         continueLabel={eventApplicationCopy.submitLabel}
         onDone={() => {
           if (!emailSentRef.current) {
-            const { message, description } =
-              eventApplicationCopy.toasts.emailFailed
-
-            toast.warning(message, { description, duration: 6000 })
+            toast.warning(systemCopyText(text.emailFailedTitle), {
+              description: systemCopyText(text.emailFailedBody),
+              duration: 6000,
+            })
           }
 
           void navigate(EVENT_APPLICATION_SENT(eventId))

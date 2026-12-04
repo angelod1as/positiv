@@ -1,3 +1,5 @@
+import { render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const getContext = vi.fn()
@@ -11,7 +13,16 @@ vi.mock("~/business/event/event-invite.server", () => ({
     findValidInviteByToken(...args),
 }))
 
-import { loader } from "./invite-page"
+vi.mock("~/business/cms/system-copy.server", () => ({
+  loadSystemCopy: vi.fn(),
+}))
+
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { studioCopy } from "~/test/studio-copy"
+import InvitePage, { loader } from "./invite-page"
+
+const systemCopy = { copy: studioCopy(dashboardSystemCopyPage), live: null }
 
 type LoaderArgs = Parameters<typeof loader>[0]
 
@@ -29,6 +40,7 @@ describe("the invite landing page", () => {
       event_id: "e1",
       profile_id: "p1",
     })
+    vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
   })
 
   it("sends the invited person to the event's rules", async () => {
@@ -63,7 +75,7 @@ describe("the invite landing page", () => {
 
     const result = await call("tok")
 
-    expect(result).toMatchObject({ outcome: "wrong-person" })
+    expect(result).toMatchObject({ outcome: "wrong-person", systemCopy })
   })
 
   it("reports an unknown token as invalid", async () => {
@@ -71,6 +83,37 @@ describe("the invite landing page", () => {
 
     const result = await call("tok")
 
-    expect(result).toMatchObject({ outcome: "invalid" })
+    expect(result).toMatchObject({ outcome: "invalid", systemCopy })
+  })
+})
+
+describe("the invite page", () => {
+  const draw = (outcome: "invalid" | "wrong-person") =>
+    render(
+      <MemoryRouter>
+        <InvitePage
+          {...({ loaderData: { outcome, systemCopy } } as Parameters<
+            typeof InvitePage
+          >[0])}
+        />
+      </MemoryRouter>,
+    )
+
+  it("explains an invalid invite with the texts published in the Studio", () => {
+    draw("invalid")
+
+    expect(
+      screen.getByRole("heading", { name: "Studio: inviteInvalidTitle" }),
+    ).toBeVisible()
+    expect(screen.getByText("Studio: inviteInvalid")).toBeVisible()
+  })
+
+  it("explains someone else's invite with the texts published in the Studio", () => {
+    draw("wrong-person")
+
+    expect(
+      screen.getByRole("heading", { name: "Studio: inviteWrongPersonTitle" }),
+    ).toBeVisible()
+    expect(screen.getByText("Studio: inviteWrongPerson")).toBeVisible()
   })
 })

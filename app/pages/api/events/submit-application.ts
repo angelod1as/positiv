@@ -7,10 +7,11 @@ import {
 } from "~/business/application/rules-session.server"
 import { mustAnswerLikertBeforeApplying } from "~/business/profile/likert-answers.server"
 import { buildApplicationQuestions } from "~/components/forms/custom/application/build-application-questions"
-import { eventApplicationCopy } from "~/copy/events"
-import { participantCopy } from "~/copy/participant"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
+import { systemCopyText } from "~/business/cms/system-copy"
+import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { loadPublishedSystemCopy } from "~/business/cms/system-copy.server"
 
 const {
   dash: { DASHBOARD },
@@ -47,7 +48,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
       {
         ok: false,
         errors: [],
-        message: eventApplicationCopy.likertRequired,
+        message: systemCopyText(
+          (await loadPublishedSystemCopy(dashboardSystemCopyPage)).likertRequired,
+        ),
       },
       { status: 409 },
     )
@@ -104,7 +107,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return Response.json({
       ok: false,
       errors: [],
-      message: result.errors[0]?.message ?? participantCopy.application.failed,
+      message:
+        result.errors[0]?.message ??
+        systemCopyText(
+          (await loadPublishedSystemCopy(dashboardSystemCopyPage))
+            .applicationFailed,
+        ),
     })
   }
 
