@@ -53,6 +53,7 @@ describe("richText", () => {
     ["a path with a space", "/eventos futuros"],
     ["an e-mail link without an address", "mailto:"],
     ["an e-mail link with a parenthesis", "mailto:oi@positiv.party)"],
+    ["an e-mail link in capitals, which the site refuses", "MAILTO:oi@positiv.party"],
   ])("rejects %s", async (_, href) => {
     expect(await validateValueOf("richText", linkTo(href))).toContainEqual(
       expect.objectContaining({ path: "richText.p1.markDefs.l1.href" }),

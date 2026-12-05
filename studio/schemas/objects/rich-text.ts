@@ -31,8 +31,8 @@ function textHrefRule(rule: UrlRule) {
   return rule
     .uri({ scheme: ["https", "mailto"], allowRelative: true })
     .custom<string>((href) =>
-      href?.startsWith("mailto:")
-        ? /^mailto:[^\s\p{Cc}@()<>"]+@[^\s\p{Cc}@()<>"]+$/u.test(href) ||
+      /^mailto:/i.test(href ?? "")
+        ? /^mailto:[^\s\p{Cc}@()<>"]+@[^\s\p{Cc}@()<>"]+$/u.test(href ?? "") ||
           "Depois de mailto:, escreva um e-mail, como mailto:contato@positivparty.com"
         : href?.startsWith("//") ||
             href?.startsWith("/\\") ||
