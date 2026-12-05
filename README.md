@@ -200,7 +200,7 @@ For detailed CI/CD documentation, see [docs/ci-workflow.md](docs/ci-workflow.md)
 3. Open PR (CI tests your migration in isolation)
 4. Merge PR (migrations auto-apply to production)
 
-See [CLAUDE.md](CLAUDE.md#database-migration-rules) for migration best practices.
+See [Database](docs/database.md#migration-rules) for migration best practices.
 
 ## Deployment
 

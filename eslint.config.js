@@ -157,7 +157,7 @@ export default defineConfig([
     ignores: [
       "**/*.test.tsx",
       // The news dialog's content is not copy: it has its own workflow,
-      // documented in CLAUDE.md and app/copy/README.md.
+      // documented in the news-dialog skill and app/copy/README.md.
       "app/components/organisms/news-dialog/news.tsx",
     ],
     plugins: { react: pluginReact },
