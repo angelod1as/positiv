@@ -4,7 +4,7 @@ import {
   likertSystemCopyPage,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
-import { systemCopyDocument } from "../../migrations/system-copy-from-code/run"
+import { systemCopyDocument } from "../../seed/system-copy-document"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { systemCopyType, systemCopyTypes } from "./system-copy"

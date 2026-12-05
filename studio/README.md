@@ -177,10 +177,10 @@ screens of **Entrar e criar conta** do: the document opens on them, and they
 open it (see
 [the ADR](../docs/architecture/decisions/20261202-system-copy-is-grouped-by-section-without-a-preview.md)).
 
-The texts were first written by the `system-copy-from-code` migration, which
-only fills the fields a document lacks; see `migrations/README.md`.
-`refresh-dev` copies `production` over `development`, so run the migration
-against `production` before relying on a refresh.
+The texts were first written by a one-shot migration, deleted once it had run
+against `production` (see git history and `migrations/README.md`). A text added
+in code later is written and published in the Studio: until `production` has
+it, the site shows the code copy and `pnpm test:contract` fails.
 
 ### Development mirrors production
 
