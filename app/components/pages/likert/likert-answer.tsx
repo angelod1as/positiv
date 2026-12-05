@@ -111,8 +111,10 @@ export const LikertAnswer = ({
 
       {statements ? (
         <>
-          <p>
-            <SystemCopy inline value={text.answerIntro} />{" "}
+          <div className="text-content">
+            <SystemCopy value={text.answerIntro} />
+          </div>
+          <p className="hidden pointer-fine:block">
             <LikertKeyboardHelp />
           </p>
           {order ? (

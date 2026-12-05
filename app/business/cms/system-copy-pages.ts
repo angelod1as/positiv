@@ -102,7 +102,7 @@ export const likertSystemCopyPage = {
       "Título",
       "No topo desta tela e do histórico.",
     ),
-    answerIntro: plain(
+    answerIntro: rich(
       "answer",
       "Texto antes das perguntas",
       "No topo da tela, antes da primeira afirmação.",

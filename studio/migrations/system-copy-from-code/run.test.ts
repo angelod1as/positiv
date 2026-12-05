@@ -6,8 +6,16 @@ import {
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
 import { likertSystemCopy } from "../../../app/copy/system/likert"
+import { markdownToLongPortableText } from "../../seed/markdown"
 import { validateDocumentOf } from "../../test/validate"
 import { run, systemCopyDocument } from "./run"
+
+// The Escala de Likert texts as the Studio stores them: the formatted
+// introduction as blocks.
+const likertTexts = {
+  ...likertSystemCopy,
+  answerIntro: markdownToLongPortableText(likertSystemCopy.answerIntro),
+}
 
 function fakeStore(published: Record<string, unknown> | null = null) {
   return {
@@ -67,17 +75,17 @@ describe("run", () => {
     ])
 
     expect(connect).toHaveBeenCalledWith("production")
-    expect(store.fillMissing).toHaveBeenCalledWith("likertScale", likertSystemCopy)
+    expect(store.fillMissing).toHaveBeenCalledWith("likertScale", likertTexts)
     expect(store.fillMissing).toHaveBeenCalledWith(
       "drafts.likertScale",
-      likertSystemCopy,
+      likertTexts,
     )
     expect(store.createIfNotExists).not.toHaveBeenCalled()
   })
 
   it("gives a draft the published text, so publishing it never brings back the code text over an Editor's", async () => {
     const store = fakeStore({
-      ...likertSystemCopy,
+      ...likertTexts,
       historyIntro: "Escrito no Studio.",
     })
 
@@ -86,7 +94,7 @@ describe("run", () => {
     ])
 
     expect(store.fillMissing).toHaveBeenLastCalledWith("drafts.likertScale", {
-      ...likertSystemCopy,
+      ...likertTexts,
       historyIntro: "Escrito no Studio.",
     })
   })
@@ -123,7 +131,7 @@ describe("systemCopyDocument", () => {
     expect(document).toEqual({
       _id: "likertScale",
       _type: "likertScale",
-      ...likertSystemCopyPage.fallback,
+      ...likertTexts,
     })
     const { _type, ...fields } = document
     const statements = [

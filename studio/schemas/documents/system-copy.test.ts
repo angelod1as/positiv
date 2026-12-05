@@ -4,11 +4,15 @@ import {
   likertSystemCopyPage,
   type SystemCopyPage,
 } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyDocument } from "../../migrations/system-copy-from-code/run"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { systemCopyType, systemCopyTypes } from "./system-copy"
 
 const page = likertSystemCopyPage
+
+// The texts in code as the Studio stores them: formatted ones as blocks.
+const { _id, _type, ...texts } = systemCopyDocument(page)
 
 const statements = [
   { _type: "likertStatement", _key: "s1", key: "s1", text: "Sou de exemplo." },
@@ -152,24 +156,24 @@ describe("a system copy page", () => {
 
 describe("the Escala de Likert texts", () => {
   it("accepts the texts that are in code today", async () => {
-    expect(await validate({ ...page.fallback })).toEqual([])
+    expect(await validate({ ...texts })).toEqual([])
   })
 
   it("requires every text", async () => {
     expect(
-      pathsOf(await validate({ ...page.fallback, answerIntro: undefined })),
+      pathsOf(await validate({ ...texts, answerIntro: undefined })),
     ).toContain("answerIntro")
   })
 
   it("rejects a blank text", async () => {
     expect(
-      pathsOf(await validate({ ...page.fallback, empty: "   " })),
+      pathsOf(await validate({ ...texts, empty: "   " })),
     ).toContain("empty")
   })
 
   it("rejects a variable the field does not offer", async () => {
     expect(
-      pathsOf(await validate({ ...page.fallback, sent: "Pronto, {{nome}}!" })),
+      pathsOf(await validate({ ...texts, sent: "Pronto, {{nome}}!" })),
     ).toContain("sent")
   })
 })

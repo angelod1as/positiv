@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { LIKERT_KEY_PATTERN } from "../../../app/business/cms/likert-key"
-import { likertSystemCopy } from "../../../app/copy/system/likert"
+import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyDocument } from "../../migrations/system-copy-from-code/run"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { likertScale as likertScaleType, newLikertKey } from "./likert-scale"
@@ -13,8 +14,10 @@ const statement = (key: string, text: string) => ({
   text,
 })
 
+const { _id, _type, ...texts } = systemCopyDocument(likertSystemCopyPage)
+
 const valid = {
-  ...likertSystemCopy,
+  ...texts,
   statements: [
     statement("s1", "Sou uma pessoa de exemplo."),
     statement("s2", "Gosto de afirmações de teste."),

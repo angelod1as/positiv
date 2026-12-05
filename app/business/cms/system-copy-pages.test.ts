@@ -98,6 +98,19 @@ describe("the Escala de Likert texts", () => {
     }
   })
 
+  it("let the introduction have paragraphs, bold, italics and links", () => {
+    expect(likertSystemCopyPage.fields.answerIntro.format).toBe("rich")
+    expect(
+      likertSystemCopyPage.fallback.answerIntro.split("\n\n").length,
+    ).toBeGreaterThan(1)
+  })
+
+  it("write the introduction in code without the published typo", () => {
+    expect(likertSystemCopyPage.fallback.answerIntro).toContain(
+      "discussões de assuntos relevantes para a Positiv",
+    )
+  })
+
   it("place the history's texts in their own section", () => {
     for (const key of ["sent", "historyIntro", "empty"] as const) {
       expect(sectionOf(key)).toEqual({ title: "Histórico", path: "/conta/escala" })

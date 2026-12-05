@@ -2,8 +2,15 @@
 // migration.
 export const likertSystemCopy = {
   title: "Escala de Likert",
-  answerIntro:
-    "Uma afirmação por vez: escolha o quanto você concorda com cada uma. O comentário é opcional. Se sair no meio, o que você já respondeu fica guardado neste navegador até você enviar.",
+  answerIntro: `A escala de Likert é uma ferramenta para medir o grau de concordância ou discordância de uma pessoa em relação a uma série de afirmações sobre determinado tema. No nosso caso, queremos entender melhor os posicionamentos de nosso público para levantarmos discussões de assuntos relevantes para a Positiv.
+
+Na prática, trazemos algumas afirmações acerca de situações que envolvem nosso evento e você responde o quanto você concorda com cada uma delas. As questões são sensíveis e estão propositalmente fora de contexto para que tragam uma reflexão acerca dos temas. Se você sentir necessidade, pode deixar um comentário, que é opcional.
+
+Não existem respostas certas ou erradas. Queremos entender se existem pontos sensíveis que precisamos trabalhar na nossa comunidade.
+
+Se você sair no meio do processo, o que já respondeu fica guardado neste navegador até você enviar.
+
+Os resultados não serão compartilhados com ninguém.`,
   beforeApplying:
     "Antes de se inscrever, responda a escala. Basta uma vez: quando terminar, você volta direto para a sua inscrição.",
   sent: "Suas respostas foram enviadas.",
