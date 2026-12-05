@@ -26,6 +26,10 @@ there. Tickets migrated from Linear stay as they were written.
    other's data
 7. Use the Context7 MCP for library/API documentation without being asked
 8. To reset the database: `supabase db reset` — no `--local` flag
+9. **TDD is non-negotiable** — see
+   [TDD Workflow](docs/testing-guidelines.md#tdd-workflow)
+10. **NEVER edit an applied migration or run `supabase db push`** — see
+    [Database](docs/database.md#migration-rules)
 
 Plan approval is a gate: no implementation without an explicit yes. Never put a
 credential inline on a command line.
