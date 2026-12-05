@@ -6,6 +6,7 @@ const renderStatement = (comment: string | null) =>
   render(
     <ol>
       <LikertAnsweredStatement
+        number={3}
         statementText="Sinto ciúme e sei conversar sobre isso."
         answer={4}
         comment={comment}
@@ -21,6 +22,22 @@ describe("LikertAnsweredStatement", () => {
     const item = screen.getByRole("listitem")
     expect(item).toHaveTextContent("Sinto ciúme e sei conversar sobre isso.")
     expect(screen.getByText("Concordo").dataset.side).toBe("agree")
+  })
+
+  it("numbers the statement", () => {
+    renderStatement(null)
+
+    expect(screen.getByText("3")).toBeVisible()
+  })
+
+  it("closes the card with the scale, below the comment", () => {
+    renderStatement("Depende do dia.")
+
+    expect(
+      screen
+        .getByText("Depende do dia.")
+        .compareDocumentPosition(screen.getByText("Concordo")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it("shows the comment, named for screen readers", () => {
@@ -41,6 +58,7 @@ describe("LikertAnsweredStatement", () => {
     render(
       <ol>
         <LikertAnsweredStatement
+          number={1}
           statementText="Sinto ciúme e sei conversar sobre isso."
           answer={4}
           comment={null}

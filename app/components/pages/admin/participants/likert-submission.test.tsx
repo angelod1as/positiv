@@ -63,6 +63,8 @@ describe("LikertSubmission", () => {
     expect(items).toHaveLength(2)
 
     const first = within(items[0])
+    expect(first.getByText("1")).toBeInTheDocument()
+    expect(within(items[1]).getByText("2")).toBeInTheDocument()
     expect(
       first.getByText("Sinto ciúme e sei conversar sobre isso."),
     ).toBeInTheDocument()

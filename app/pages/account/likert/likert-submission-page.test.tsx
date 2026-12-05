@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -10,12 +10,17 @@ vi.mock("~/business/profile/likert-answers.server", () => ({
   canSeeLikert: vi.fn(),
 }))
 
+vi.mock("~/business/profile/likert-canonical-order.server", () => ({
+  inCanonicalOrder: vi.fn(),
+}))
+
 vi.mock("~/business/profile/likert-submissions.server", () => ({
   getLikertSubmission: vi.fn(),
 }))
 
 import { getUserContext } from "~/business/auth/auth.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
+import { inCanonicalOrder } from "~/business/profile/likert-canonical-order.server"
 import { getLikertSubmission } from "~/business/profile/likert-submissions.server"
 import LikertSubmissionPage, { loader } from "./likert-submission-page"
 
@@ -60,6 +65,7 @@ describe("LikertSubmissionPage loader", () => {
       currentProfile,
     } as unknown as Awaited<ReturnType<typeof getUserContext>>)
     vi.mocked(canSeeLikert).mockResolvedValue(true)
+    vi.mocked(inCanonicalOrder).mockImplementation(async (read) => read)
   })
 
   it("hands the page the submission as it was saved", async () => {
@@ -76,6 +82,22 @@ describe("LikertSubmissionPage loader", () => {
       SUBMISSION_ID,
       currentProfile,
     )
+  })
+
+  it("hands the page the answers in the canonical order", async () => {
+    vi.mocked(getLikertSubmission).mockResolvedValue(stored)
+    vi.mocked(inCanonicalOrder).mockResolvedValue({
+      ...stored,
+      answers: [stored.answers[1], stored.answers[0]],
+    })
+
+    const data = (await runLoader()) as { answers: { statementText: string }[] }
+
+    expect(data.answers.map(({ statementText }) => statementText)).toEqual([
+      "Pergunto antes de tocar.",
+      "Sinto ciúme e tudo bem.",
+    ])
+    expect(inCanonicalOrder).toHaveBeenCalledWith(stored)
   })
 
   it("answers an id that is not a uuid with 404, before any query", async () => {
@@ -148,6 +170,9 @@ describe("LikertSubmissionPage", () => {
     expect(screen.getByText("às vezes")).toBeVisible()
     expect(screen.getByText("Pergunto antes de tocar.")).toBeVisible()
     expect(screen.getByText("Concordo totalmente")).toBeVisible()
+    const [first, second] = screen.getAllByRole("listitem")
+    expect(within(first).getByText("1")).toBeVisible()
+    expect(within(second).getByText("2")).toBeVisible()
     expect(
       screen.getByRole("link", { name: "Voltar para o histórico" }),
     ).toHaveAttribute("href", "/conta/escala")

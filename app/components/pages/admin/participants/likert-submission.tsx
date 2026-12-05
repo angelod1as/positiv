@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react"
 import type { LikertSubmission as LikertSubmissionData } from "~/business/profile/likert-submissions.server"
 import { Link } from "~/components/atoms/link/link"
+import { LikertAnsweredGrid } from "~/components/molecules/likert-answered-grid/likert-answered-grid"
 import { LikertAnsweredStatement } from "~/components/molecules/likert-answered-statement/likert-answered-statement"
 import { adminParticipantsCopy } from "~/copy/admin/participants"
 import { formatDateTime } from "~/lib/helpers/format-date-time"
@@ -76,17 +77,18 @@ export const LikertSubmission = ({
         )}
       </nav>
 
-      <ol className="flex flex-col gap-6">
-        {submission.answers.map((answer) => (
+      <LikertAnsweredGrid>
+        {submission.answers.map((answer, index) => (
           <LikertAnsweredStatement
             key={answer.statementKey}
+            number={index + 1}
             statementText={answer.statementText}
             answer={answer.answer}
             comment={answer.comment}
             commentLabel={copy.comment}
           />
         ))}
-      </ol>
+      </LikertAnsweredGrid>
     </div>
   )
 }

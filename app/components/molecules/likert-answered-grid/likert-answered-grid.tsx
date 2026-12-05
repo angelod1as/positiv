@@ -1,0 +1,23 @@
+import type { ComponentProps } from "react"
+import { cn } from "~/lib/utils"
+
+type LikertAnsweredGridProps = ComponentProps<"ol"> & {
+  breakOut?: boolean
+}
+
+export function LikertAnsweredGrid({
+  breakOut,
+  className,
+  ...props
+}: LikertAnsweredGridProps) {
+  return (
+    <ol
+      {...props}
+      className={cn(
+        "grid grid-cols-1 gap-4 pl-0 sm:grid-cols-2 lg:grid-cols-3",
+        breakOut && "lg:w-[min(64rem,calc(100vw-3rem))] lg:self-center",
+        className,
+      )}
+    />
+  )
+}

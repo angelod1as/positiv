@@ -1,6 +1,7 @@
 import type { z } from "zod"
 import type { currentProfileSchema } from "~/business/auth/auth-schemas"
 import { logger } from "~/lib/logger/logger.server"
+import { inCanonicalOrder } from "./likert-canonical-order.server"
 import type { LikertSubmission } from "./likert-submissions.server"
 import {
   getLikertSubmission,
@@ -53,7 +54,7 @@ export async function getParticipantLikertSubmission({
   if (!submission) return null
 
   return {
-    submission,
+    submission: await inCanonicalOrder(submission),
     newerId: submissions[index - 1]?.id ?? null,
     olderId: submissions[index + 1]?.id ?? null,
   }

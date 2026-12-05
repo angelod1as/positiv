@@ -3,16 +3,18 @@ import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/li
 import { cn } from "~/lib/utils"
 
 type LikertAnsweredStatementProps = {
+  number: number
   statementText: string
   answer: number
   comment: string | null
   commentLabel: string
-  /** Drawn beside the statement, such as a button that edits the answer. */
+  /** Drawn beside the number, such as a button that edits the answer. */
   action?: ReactNode
   className?: string
 }
 
 export function LikertAnsweredStatement({
+  number,
   statementText,
   answer,
   comment,
@@ -22,21 +24,22 @@ export function LikertAnsweredStatement({
 }: LikertAnsweredStatementProps) {
   return (
     <li className={cn("flex flex-col gap-3 rounded-lg border p-4", className)}>
-      {action ? (
-        <div className="flex items-start justify-between gap-3">
-          <p className="font-semibold">{statementText}</p>
-          {action}
-        </div>
-      ) : (
-        <p className="font-semibold">{statementText}</p>
-      )}
-      <LikertAnswerScale answer={answer} />
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-sm font-semibold text-muted-foreground">
+          {number}
+        </span>
+        {action}
+      </div>
+      <p className="font-semibold">{statementText}</p>
       {comment ? (
         <div className="border-l-2 pl-3 text-sm text-muted-foreground">
           <p className="sr-only">{commentLabel}</p>
           <p>{comment}</p>
         </div>
       ) : null}
+      <div className="mt-auto">
+        <LikertAnswerScale answer={answer} />
+      </div>
     </li>
   )
 }
