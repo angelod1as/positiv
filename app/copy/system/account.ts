@@ -5,7 +5,7 @@ import { POSITIV_EMAIL } from "../../lib/constants/constants"
 export const accountSystemCopy = {
   accountTitle: "Gerenciar conta",
   deleteAccountTitle: "Apagar conta",
-  deleteAccount: `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email ${POSITIV_EMAIL}`,
+  deleteAccountBody: `Esta funcionalidade está em implementação. Entre em contato conosco para deletar sua conta, através do email [${POSITIV_EMAIL}](mailto:${POSITIV_EMAIL})`,
   changePasswordTitle: "Mudar senha",
   changePasswordIntro: "Por favor digite sua nova senha abaixo",
   passwordChanged: "Um link chegará em seu e-mail, veja lá!",

@@ -15,6 +15,14 @@ export const hrefSchema = zod.union([
   zod.url({ protocol: /^https$/ }),
 ])
 
+// A link inside text may also open an e-mail to an address; a navigation link
+// may not. The Studio's textHrefRule (studio/schemas/objects/rich-text.ts)
+// holds the same pattern.
+export const textHrefSchema = zod.union([
+  hrefSchema,
+  zod.string().regex(/^mailto:[^\s\p{Cc}@()<>"]+@[^\s\p{Cc}@()<>"]+$/u),
+])
+
 const blockSchema = <
   Style extends z.ZodType<string>,
   ListItem extends z.ZodType<string | undefined>,
@@ -34,7 +42,7 @@ const blockSchema = <
           zod.object({
             _type: zod.literal("link"),
             _key: zod.string(),
-            href: hrefSchema,
+            href: textHrefSchema,
           }),
         )
         .optional(),

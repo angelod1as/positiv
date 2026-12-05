@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { textHrefSchema } from "./content.schema"
 import {
   likertSystemCopyPage,
   SYSTEM_COPY_PAGES,
@@ -105,8 +106,8 @@ describe("the Escala de Likert texts", () => {
 })
 
 describe("the system copy texts in code", () => {
-  // A formatted text's links take only a page of the site or https: a mailto
-  // link in the code copy would be refused once the migration wrote it.
+  // A formatted text's links take a page of the site, https or an e-mail: any
+  // other link in the code copy would be refused once the migration wrote it.
   it("link only to what the Studio accepts", () => {
     const refused = SYSTEM_COPY_PAGES.flatMap((page) =>
       Object.entries(page.fallback)
@@ -114,7 +115,7 @@ describe("the system copy texts in code", () => {
         .flatMap(([key, text]) =>
           [...text.matchAll(/\]\(([^)]*)\)/g)]
             .map((match) => match[1])
-            .filter((href) => !/^(\/(?![/\\])|https:\/\/)/.test(href))
+            .filter((href) => !textHrefSchema.safeParse(href).success)
             .map((href) => `${page.title} ${key}: ${href}`),
         ),
     )

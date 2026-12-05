@@ -89,7 +89,7 @@ describe("AccountPage", () => {
     renderPage({ basic_data_filled: true, likert: false }, {
       copy: {
         ...systemCopy.copy,
-        deleteAccount: { format: "plain", text: "Escreva para a gente." },
+        deleteAccountBody: { format: "plain", text: "Escreva para a gente." },
       },
       live: null,
     })
@@ -113,6 +113,17 @@ describe("AccountPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sua conta" })).toBeVisible()
     await user.click(screen.getByRole("button", { name: "Apagar conta" }))
     expect(await screen.findByRole("heading", { name: "Quer mesmo sair?" })).toBeVisible()
+  })
+
+  it("offers the e-mail to write to, as a link, in the delete dialog", async () => {
+    const user = userEvent.setup()
+    renderPage({ basic_data_filled: true, likert: false })
+
+    await user.click(screen.getByRole("button", { name: "Apagar conta" }))
+
+    expect(
+      await screen.findByRole("link", { name: "contato@positivparty.com" }),
+    ).toHaveAttribute("href", "mailto:contato@positivparty.com")
   })
 
   it("links to Seus e-mails", () => {

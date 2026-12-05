@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import {
+  hrefSchema,
   longPortableTextSchema,
   portableTextSchema,
   sectionsFields,
@@ -96,7 +98,13 @@ describe("portableTextSchema", () => {
     }),
   ]
 
-  it.each(["/", "/eventos", "/sobre/equipe", "https://instagram.com/positiv"])(
+  it.each([
+    "/",
+    "/eventos",
+    "/sobre/equipe",
+    "https://instagram.com/positiv",
+    "mailto:oi@positiv.party",
+  ])(
     "accepts a link to %s",
     (href) => {
       const value = linked({ _type: "link", href })
@@ -119,7 +127,11 @@ describe("portableTextSchema", () => {
     "/\n/evil.example",
     "/eventos futuros",
     "javascript:alert(1)",
-    "mailto:oi@positiv.party",
+    "mailto:",
+    "mailto:sem-arroba",
+    "mailto:oi@positiv.party?subject=x y",
+    "mailto:oi@positiv.party)",
+    'mailto:"oi"@positiv.party',
     "eventos",
     "https://",
     "",
@@ -236,5 +248,25 @@ describe("longPortableTextSchema", () => {
 
   it("rejects empty text", () => {
     expect(longPortableTextSchema.safeParse([]).success).toBe(false)
+  })
+})
+
+describe("the e-mail link pattern", () => {
+  // The Studio cannot import the app's contract, so each writes the pattern
+  // out; this keeps the two from drifting apart.
+  it("is the same in the app's contract and in the Studio's rule", () => {
+    const mailtoPattern = (path: string) =>
+      readFileSync(path, "utf8").match(/\/\^mailto:[^\n]*?\$\/u/)?.[0]
+
+    const app = mailtoPattern("app/business/cms/content.schema.ts")
+
+    expect(app).toBeDefined()
+    expect(mailtoPattern("studio/schemas/objects/rich-text.ts")).toBe(app)
+  })
+})
+
+describe("hrefSchema", () => {
+  it("refuses an e-mail link in navigation: only text links may open one", () => {
+    expect(hrefSchema.safeParse("mailto:oi@positiv.party").success).toBe(false)
   })
 })
