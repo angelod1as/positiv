@@ -31,6 +31,15 @@ describe("siteLink", () => {
     ).toEqual([])
   })
 
+  it("rejects an e-mail link: only text links may open one", async () => {
+    expect(
+      await validateValueOf("siteLink", {
+        ...toUrl,
+        url: "mailto:oi@positiv.party",
+      }),
+    ).not.toEqual([])
+  })
+
   it("requires the label", async () => {
     const errors = await validateValueOf("siteLink", {
       ...toPage,

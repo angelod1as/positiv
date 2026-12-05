@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import {
+  hrefSchema,
   longPortableTextSchema,
   portableTextSchema,
   sectionsFields,
@@ -261,5 +262,11 @@ describe("the e-mail link pattern", () => {
 
     expect(app).toBeDefined()
     expect(mailtoPattern("studio/schemas/objects/rich-text.ts")).toBe(app)
+  })
+})
+
+describe("hrefSchema", () => {
+  it("refuses an e-mail link in navigation: only text links may open one", () => {
+    expect(hrefSchema.safeParse("mailto:oi@positiv.party").success).toBe(false)
   })
 })
