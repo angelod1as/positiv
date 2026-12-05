@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import {
   longPortableTextSchema,
@@ -246,5 +247,19 @@ describe("longPortableTextSchema", () => {
 
   it("rejects empty text", () => {
     expect(longPortableTextSchema.safeParse([]).success).toBe(false)
+  })
+})
+
+describe("the e-mail link pattern", () => {
+  // The Studio cannot import the app's contract, so each writes the pattern
+  // out; this keeps the two from drifting apart.
+  it("is the same in the app's contract and in the Studio's rule", () => {
+    const mailtoPattern = (path: string) =>
+      readFileSync(path, "utf8").match(/\/\^mailto:[^\n]*?\$\/u/)?.[0]
+
+    const app = mailtoPattern("app/business/cms/content.schema.ts")
+
+    expect(app).toBeDefined()
+    expect(mailtoPattern("studio/schemas/objects/rich-text.ts")).toBe(app)
   })
 })
