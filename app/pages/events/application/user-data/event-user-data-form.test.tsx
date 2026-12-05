@@ -157,6 +157,20 @@ describe("the event application form", () => {
     )
   })
 
+  it("keeps the introduction's paragraphs together, with the site's paragraph spacing", async () => {
+    vi.stubGlobal("fetch", answered({ ok: true, emailSent: false }))
+
+    renderForm()
+
+    const [first, ...rest] = dashboardSystemCopy.applicationIntro.split("\n\n")
+    const paragraph = await screen.findByText(first)
+    expect(paragraph.tagName).toBe("P")
+    expect(paragraph.parentElement).toHaveClass("text-content")
+    for (const text of rest) {
+      expect(screen.getByText(text).parentElement).toBe(paragraph.parentElement)
+    }
+  })
+
   it("shows the texts published in the Studio", async () => {
     vi.stubGlobal("fetch", answered({ ok: true, emailSent: false }))
 

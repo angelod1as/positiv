@@ -19,7 +19,7 @@ const Probe = ({ loaded }: { loaded: Loaded }) => {
   return (
     <>
       {live}
-      <p>{copy.answerIntro.format === "plain" ? copy.answerIntro.text : ""}</p>
+      <p>{copy.historyIntro.format === "plain" ? copy.historyIntro.text : ""}</p>
     </>
   )
 }
@@ -28,11 +28,11 @@ describe("useSystemCopy", () => {
   it("uses the loaded copy and renders nothing live outside draft mode", () => {
     render(<Probe loaded={{ copy: fallbackSystemCopy(page), live: null }} />)
 
-    expect(screen.getByText(page.fallback.answerIntro)).toBeInTheDocument()
+    expect(screen.getByText(page.fallback.historyIntro)).toBeInTheDocument()
   })
 
   it("follows the live draft as the Editor types", async () => {
-    liveData.current = { ...page.fallback, answerIntro: "Editado agora." }
+    liveData.current = { ...page.fallback, historyIntro: "Editado agora." }
 
     render(
       <Probe
@@ -52,14 +52,14 @@ describe("useSystemCopy", () => {
   })
 
   it("shows the code text for a draft field left blank", async () => {
-    liveData.current = { ...page.fallback, answerIntro: "" }
+    liveData.current = { ...page.fallback, historyIntro: "" }
 
     render(
       <Probe
         loaded={{
           copy: {
             ...fallbackSystemCopy(page),
-            answerIntro: { format: "plain", text: "Último bom." },
+            historyIntro: { format: "plain", text: "Último bom." },
           },
           live: {
             initial: { data: page.fallback, sourceMap: undefined },
@@ -71,6 +71,6 @@ describe("useSystemCopy", () => {
       />,
     )
 
-    expect(await screen.findByText(page.fallback.answerIntro)).toBeInTheDocument()
+    expect(await screen.findByText(page.fallback.historyIntro)).toBeInTheDocument()
   })
 })

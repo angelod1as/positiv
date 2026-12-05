@@ -35,6 +35,7 @@ import { likertScaleCache } from "~/business/cms/likert-scale-cache.server"
 import { canSeeLikert } from "~/business/profile/likert-answers.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
+import { paragraphBlocks } from "~/business/cms/paragraphs"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { likertPageCopy } from "~/copy/account"
 import { likertSystemCopy } from "~/copy/system/likert"
@@ -620,8 +621,8 @@ describe("LikertAnswerPage", () => {
         copy: {
           ...systemCopy.copy,
           answerIntro: {
-            format: "plain",
-            text: "As perguntas estão em ordem aleatória.",
+            format: "blocks",
+            blocks: paragraphBlocks("As perguntas estão em ordem aleatória."),
           },
         },
         live: null,
@@ -631,6 +632,35 @@ describe("LikertAnswerPage", () => {
     expect(
       await screen.findByText("As perguntas estão em ordem aleatória."),
     ).toBeVisible()
+  })
+
+  it("shows the introduction in its paragraphs, apart from the keyboard help", async () => {
+    renderPage({
+      statements,
+      profileId: "profile-1",
+      eventId: null,
+      systemCopy: {
+        copy: {
+          ...systemCopy.copy,
+          answerIntro: {
+            format: "blocks",
+            blocks: paragraphBlocks("Primeiro parágrafo.\n\nSegundo parágrafo."),
+          },
+        },
+        live: null,
+      },
+    })
+
+    const first = await screen.findByText("Primeiro parágrafo.")
+    const second = screen.getByText("Segundo parágrafo.")
+    const help = screen.getByRole("button", {
+      name: "Use o teclado para preencher",
+    })
+    expect(first.tagName).toBe("P")
+    expect(second.tagName).toBe("P")
+    expect(first.parentElement).toBe(second.parentElement)
+    expect(first.parentElement).toHaveClass("text-content")
+    expect(first.parentElement).not.toContainElement(help)
   })
 
   it("titles the screen with the text published in the Studio", async () => {

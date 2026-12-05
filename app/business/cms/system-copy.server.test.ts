@@ -28,7 +28,7 @@ const page = likertSystemCopyPage
 const fallback = fallbackSystemCopy(page)
 const published = {
   ...fallback,
-  answerIntro: { format: "plain" as const, text: "As perguntas estão em ordem aleatória." },
+  historyIntro: { format: "plain" as const, text: "As perguntas estão em ordem aleatória." },
 }
 
 const get = vi.fn()
@@ -44,14 +44,14 @@ describe("readSystemCopy", () => {
   it("fetches the page's document and resolves it, warning about each invalid field", async () => {
     const fetch = vi.fn().mockResolvedValue({
       ...page.fallback,
-      answerIntro: "As perguntas estão em ordem aleatória.",
+      historyIntro: "As perguntas estão em ordem aleatória.",
       empty: "",
     })
 
     const copy = await readSystemCopy(page, { fetch })
 
     expect(fetch).toHaveBeenCalledWith(systemCopyQuery(page))
-    expect(copy.answerIntro).toEqual(published.answerIntro)
+    expect(copy.historyIntro).toEqual(published.historyIntro)
     expect(copy.empty).toEqual(fallback.empty)
     expect(logger.warn).toHaveBeenCalledTimes(1)
   })
@@ -107,7 +107,7 @@ describe("loadSystemCopy", () => {
     vi.mocked(isDraftModeEnabled).mockResolvedValue(true)
     const live = {
       initial: {
-        data: { ...page.fallback, answerIntro: "Rascunho." },
+        data: { ...page.fallback, historyIntro: "Rascunho." },
         sourceMap: undefined,
         tags: [],
       },
@@ -122,7 +122,7 @@ describe("loadSystemCopy", () => {
     const loaded = await loadSystemCopy(page, request, { get })
 
     expect(loadDraftQuery).toHaveBeenCalledWith(systemCopyQuery(page))
-    expect(loaded.copy.answerIntro).toEqual({ format: "plain", text: "Rascunho." })
+    expect(loaded.copy.historyIntro).toEqual({ format: "plain", text: "Rascunho." })
     expect(loaded.live).toEqual(live)
     expect(get).not.toHaveBeenCalled()
   })

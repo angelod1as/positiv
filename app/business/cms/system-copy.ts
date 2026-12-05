@@ -7,6 +7,7 @@ import {
   type PortableText,
   portableTextSchema,
 } from "./content.schema"
+import { paragraphBlocks } from "./paragraphs"
 import { splitVariables, unknownVariables } from "./placeholders"
 import type { SystemCopyField, SystemCopyPage } from "./system-copy-pages"
 
@@ -92,7 +93,14 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
       .transform((blocks) => ({ format: "longBlocks" as const, blocks }))
   }
 
-  return portableTextSchema
+  // A plain text saved before its field became formatted: its blank lines are
+  // its paragraphs.
+  const blocks = zod.preprocess(
+    (value) => (typeof value === "string" ? paragraphBlocks(value) : value),
+    portableTextSchema,
+  )
+
+  return blocks
     .refine((blocks) => stegaClean(blockText(blocks)).trim().length > 0, {
       error: "cannot be blank",
     })

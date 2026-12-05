@@ -81,6 +81,31 @@ describe("resolveSystemCopy", () => {
     expect(problems).toEqual([])
   })
 
+  // A field that became formatted keeps its plain text until the migration
+  // converts it: the blank lines its Editor wrote still split the paragraphs.
+  it("reads a formatted field still saved as plain text as its paragraphs", () => {
+    const { copy, problems } = resolveSystemCopy(page, {
+      intro: "Oi.",
+      notice: "Primeiro parágrafo. \n\nSegundo parágrafo.",
+    })
+
+    expect(copy.notice.format).toBe("blocks")
+    expect(systemCopyText(copy.notice)).toBe(
+      "Primeiro parágrafo.\n\nSegundo parágrafo.",
+    )
+    expect(problems).toEqual([])
+  })
+
+  it("rejects a formatted field saved as blank plain text", () => {
+    const { copy, problems } = resolveSystemCopy(page, {
+      intro: "Oi.",
+      notice: " \n\n ",
+    })
+
+    expect(copy.notice).toEqual(fallbackSystemCopy(page).notice)
+    expect(problems).toHaveLength(1)
+  })
+
   it("falls back to code for the whole page when the document is missing", () => {
     const { copy, problems, published } = resolveSystemCopy(page, null)
 
