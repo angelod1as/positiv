@@ -24,7 +24,12 @@ To create a new ADR: `pnpm adr:new`
 
 ### 🔧 Development
 
-- [CLAUDE.md](../CLAUDE.md) - Claude Code configuration and guidelines
+- [AGENTS.md](../AGENTS.md) - Entry file for agents: non-negotiable rules and where to read about each task
+- [Workflow](./workflow.md) - Commands, plan approval, definition of done, commits, pull requests and tickets
+- [Architecture overview](./architecture/overview.md) - Project structure, patterns and code guidelines
+- [Database](./database.md) - Data access, migrations, grants and advisors
+- [Testing guidelines](./testing-guidelines.md) - Suites, TDD and how to write tests
+- [Agent tooling](./agent-tooling.md) - Shared Claude Code settings and MCP servers
 
 ### 💳 Operations
 

@@ -9,6 +9,20 @@ pnpm workspace package, deployed to Sanity's hosting at
 - Field titles and descriptions are in Brazilian Portuguese; schema names are
   in English.
 
+Public Site content lives in Sanity; the Platform's own labels stay in
+[`app/copy/`](../app/copy/README.md).
+
+## How the app reads it
+
+- **The app reads Sanity in `app/business/cms/`.** Every response is parsed by
+  the zod contract in `*.schema.ts`, which mirrors the Studio schema.
+- **`pnpm test:contract` reads the published `production` content** and checks
+  it against that contract. Run it after changing a query or tightening the
+  contract: content the new contract rejects takes the page down once the
+  cache is cold. It only reads — never write to `production`.
+- **Unit tests never call Sanity.** Pass a fake client to the loader, or build
+  content from the committed `e2e/fixtures/*.json`.
+
 ## Layout
 
 | Path                                | What it holds                                                                    |

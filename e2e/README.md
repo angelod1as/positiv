@@ -6,6 +6,8 @@ This guide explains our E2E testing philosophy and best practices for the Positi
 
 **Important**: E2E tests run against a production build of the application, not the development server. This ensures we test what users actually experience and catch build-specific issues early.
 
+Tests run one at a time.
+
 ### How It Works
 
 1. **Build Phase**: The application is built using `pnpm build` before tests start
@@ -27,10 +29,12 @@ them do. Each shard uploads its report as `playwright-report-<shard>`.
 
 ## One Run At A Time
 
-Every worktree shares one local Supabase instance and one machine, so runs must
-not overlap. `pnpm test:e2e` goes through `scripts/with-db-lock.sh`, which waits
-for its turn before starting anything. `pnpm test:integration` takes the same
-lock, since it reads and writes the same database.
+Every worktree shares one local Supabase instance and one machine, and most of
+the time several agents are working in this repository at once, so runs must not
+overlap. `pnpm test:e2e` goes through `scripts/with-db-lock.sh`, which waits for
+its turn before starting anything. `pnpm test:integration` takes the same lock,
+since it reads and writes the same database. E2E is the worst offender — it
+takes ~13 minutes and holds the database and a port for all of it.
 
 Both suites run in CI on every pull request, and pushing never takes the lock.
 Run them locally only when the change reaches them — E2E when it touches
@@ -38,8 +42,27 @@ Run them locally only when the change reaches them — E2E when it touches
 code that reaches the database (anything that queries through Kysely or
 supabase-js). The lock is for those local runs.
 
-**Always start the suite with `pnpm test:e2e`.** Calling `playwright test`
-directly skips the lock, and two suites at once corrupt each other's data.
+When you do run E2E, run it once, as the last step: code written, unit tests and
+lint green, integration green if it applies. Never as a mid-task check, never a
+second time "to be sure".
+
+Before starting a local run:
+
+1. **Check the lock before starting**:
+
+   ```bash
+   cat "$(git rev-parse --git-common-dir)/db-lock/owner" 2>/dev/null
+   ```
+
+   Output — `pid`, the `worktree` it runs from, `started` as a Unix timestamp
+   — means another run holds the lock. No output means it is free.
+2. **If it is held, do not queue behind it.** Wait and check again; 5 minutes
+   is a reasonable default. Do other work in the meantime, or tell the user
+   the run is pending.
+3. **Never route around the lock.** Calling `playwright test` or `vitest
+   --config vitest.integration.config.ts` directly skips it and lets two
+   suites corrupt each other's data. Do not delete the lock directory unless
+   the `pid` in `owner` is genuinely dead.
 
 Waiting behind a full E2E run costs a few minutes. That is the price of the
 data being trustworthy when the suite finally runs.
@@ -171,7 +194,7 @@ test('complete login flow from validation to logout', async ({ page }) => {
 ## Running Tests
 
 ```bash
-# Run all E2E tests
+# Run all E2E tests, every project
 pnpm test:e2e
 
 # Run only unauthenticated tests
@@ -256,6 +279,7 @@ pnpm test:e2e --ui
 All pages should extend `BasePage` and follow these patterns:
 - Place in `pages/` directory
 - Use descriptive locators with proper selectors
+- Carry the wait strategies
 - Provide methods for common interactions
 - Include verification methods for page state
 

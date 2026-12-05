@@ -25,6 +25,7 @@ test.describe('Site Settings from Sanity', () => {
     const sitePage = new SitePage(page)
 
     await sitePage.goto('/')
+    await sitePage.waitForHydration()
     await page.getByRole('button', { name: headerCopy.openMenu }).click()
 
     const link = sitePage
@@ -41,6 +42,7 @@ test.describe('Site Settings from Sanity', () => {
     const sitePage = new SitePage(page)
 
     await sitePage.goto('/')
+    await sitePage.waitForHydration()
     await page.getByRole('button', { name: headerCopy.openMenu }).click()
 
     const menu = page.getByRole('dialog', { name: headerCopy.menuTitle })

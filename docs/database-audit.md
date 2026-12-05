@@ -21,8 +21,8 @@ database where `anon` could escalate to admin. Indexes and query plans also
 drift as the data grows.
 
 Running the advisors after every DDL change is a separate, per-PR rule. It
-lives in [CLAUDE.md](../CLAUDE.md), under "After Any DDL Change, Run the
-Advisors". This audit is the monthly sweep that catches what slipped past it.
+lives in [Database](database.md#after-any-ddl-change-run-the-advisors). This
+audit is the monthly sweep that catches what slipped past it.
 
 ## Checklist
 
@@ -31,18 +31,9 @@ Advisors". This audit is the monthly sweep that catches what slipped past it.
 - [ ] `get_advisors` type `security` (production Supabase MCP). Every ERROR and
       WARN gets a ticket or a documented reason.
 - [ ] Every `SECURITY DEFINER` function: no unintended EXECUTE for `anon` or
-      `authenticated`. Check with `has_function_privilege`, not by reading the
-      migration. The `PUBLIC` grant survives `REVOKE ... FROM anon, authenticated`.
-
-  ```sql
-  SELECT p.proname,
-         has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_execute,
-         has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authed_can_execute
-    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-   WHERE n.nspname = 'public' AND p.prosecdef
-   ORDER BY p.proname;
-  ```
-
+      `authenticated`. Run the
+      [`has_function_privilege` query](database.md#after-any-ddl-change-run-the-advisors),
+      do not read the migration.
 - [ ] Every table in `public` has RLS enabled. Any table with a grant but no
       policy, or a policy but no grant, is explained.
 - [ ] Default privileges in `public` are still revoked

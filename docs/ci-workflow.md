@@ -194,12 +194,7 @@ Runs share the `production` concurrency group: one at a time, and a run in progr
 
 ### Migration Best Practices
 
-Follow the guidelines in [CLAUDE.md](../CLAUDE.md#database-migration-rules):
-
-- **NEVER** modify already-applied migrations
-- **ALWAYS** test with `supabase db reset` locally
-- **ALWAYS** handle duplicate objects gracefully (use `IF NOT EXISTS`, `DO` blocks)
-- **ALWAYS** use proper delimiters for complex SQL
+Follow the [migration rules](database.md#migration-rules).
 
 ---
 
@@ -380,7 +375,7 @@ Total time: ~30 minutes for 3 PRs (runs simultaneously)
 
 ## Related Documentation
 
-- [CLAUDE.md](../CLAUDE.md) - Development guidelines and migration rules
+- [Database](database.md) - Data access and migration rules
 - [Testing Guidelines](./testing-guidelines.md) - How to write and run tests
 - [README.md](../README.md) - Project setup and commands
 
