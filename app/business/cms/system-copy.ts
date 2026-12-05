@@ -113,13 +113,12 @@ function fieldSchema(field: SystemCopyField): z.ZodType<SystemText> {
     .transform((blocks) => ({ format: "blocks" as const, blocks }))
 }
 
-// A text a document does not have yet - one that joined a document predating
-// it, or one added to a page after its document was written - stays missing
-// until the migration runs again: that gap is expected, not an invalid text.
+// Strict on purpose: the site falls back quietly to the code copy for a text a
+// document lacks, so the contract test is what reports it.
 export function systemCopyContract(page: SystemCopyPage) {
   return zod.object(
     Object.fromEntries(
-      keysOf(page).map((key) => [key, fieldSchema(page.fields[key]).nullish()]),
+      keysOf(page).map((key) => [key, fieldSchema(page.fields[key])]),
     ),
   )
 }

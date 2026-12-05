@@ -129,8 +129,7 @@ describe("resolveSystemCopy", () => {
     expect(problems[0]).toContain("intro")
   })
 
-  // A text added to a page reaches its document only when the migration runs
-  // again: until then the code copy is expected, not an invalid text.
+  // The site keeps working on the code copy; the contract test reports the gap.
   it("falls back quietly for a text the document does not have yet", () => {
     const { copy, problems } = resolveSystemCopy(page, {
       notice: blocks("Sem pressa."),
@@ -291,16 +290,31 @@ describe("systemCopyContract", () => {
     ).toBe(true)
   })
 
-  it("accepts a joined document whose texts are not written yet", () => {
+  it("rejects a joined document whose texts are not written", () => {
     expect(
       systemCopyContract(joined).safeParse({ intro: null, notice: null })
         .success,
-    ).toBe(true)
+    ).toBe(false)
   })
 
-  it("accepts a document of its own whose newer texts are not written yet", () => {
+  it("rejects a document of its own with a text missing", () => {
     expect(
       systemCopyContract(page).safeParse({ intro: "Oi", notice: null }).success,
+    ).toBe(false)
+  })
+
+  it("rejects a document that does not exist", () => {
+    expect(systemCopyContract(page).safeParse(null).success).toBe(false)
+  })
+
+  // The Escala de Likert introduction stays plain text in production until
+  // likert-intro-paragraphs runs: its blank lines are its paragraphs.
+  it("accepts a formatted text still saved as plain text", () => {
+    expect(
+      systemCopyContract(page).safeParse({
+        intro: "Oi",
+        notice: "Sem pressa.\n\nCom calma.",
+      }).success,
     ).toBe(true)
   })
 
