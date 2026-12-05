@@ -131,7 +131,9 @@ const EventUserInfo = ({ params, loaderData }: Route.ComponentProps) => {
       <h1>
         <SystemCopy inline value={text.applicationTitle} />
       </h1>
-      <SystemCopy value={text.applicationIntro} />
+      <div className="text-content">
+        <SystemCopy value={text.applicationIntro} />
+      </div>
 
       <FormRunner
         questions={questions}
