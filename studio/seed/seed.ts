@@ -7,7 +7,7 @@ import {
   paymentSystemCopyPage,
   rulesSystemCopyPage,
 } from "../../app/business/cms/system-copy-pages"
-import { systemCopyDocument } from "../migrations/system-copy-from-code/run"
+import { systemCopyDocument } from "./system-copy-document"
 import { codeOfConductToPage } from "./code-of-conduct-page"
 import { HOMEPAGE_PAGE_ID } from "../schemas/documents/page"
 import {

@@ -7,7 +7,7 @@ import {
   type SourceBlock,
 } from "./transform"
 import { rulesSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
-import { systemCopyDocument } from "../system-copy-from-code/run"
+import { systemCopyDocument } from "../../seed/system-copy-document"
 
 const block = (
   spans: [string, string[]?][],

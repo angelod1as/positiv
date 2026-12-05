@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { LIKERT_KEY_PATTERN } from "../../../app/business/cms/likert-key"
 import { likertSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
-import { systemCopyDocument } from "../../migrations/system-copy-from-code/run"
+import { systemCopyDocument } from "../../seed/system-copy-document"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import { likertScale as likertScaleType, newLikertKey } from "./likert-scale"
