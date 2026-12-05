@@ -13,6 +13,7 @@ test.describe('POS-192: User Settings and Profile Management', () => {
     // On a small screen the Platform's links live in the header menu
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true')
 
     await page.getByRole('button', { name: headerCopy.openMenu }).click()
     const menu = page.getByRole('dialog', { name: headerCopy.menuTitle })
