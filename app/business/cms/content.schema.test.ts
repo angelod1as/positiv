@@ -128,6 +128,8 @@ describe("portableTextSchema", () => {
     "mailto:",
     "mailto:sem-arroba",
     "mailto:oi@positiv.party?subject=x y",
+    "mailto:oi@positiv.party)",
+    'mailto:"oi"@positiv.party',
     "eventos",
     "https://",
     "",

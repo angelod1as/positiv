@@ -25,13 +25,14 @@ export function hrefRule(rule: UrlRule) {
     )
 }
 
-// A link inside text may also open an e-mail to an address.
+// A link inside text may also open an e-mail to an address. The app's
+// textHrefSchema (app/business/cms/content.schema.ts) holds the same pattern.
 function textHrefRule(rule: UrlRule) {
   return rule
     .uri({ scheme: ["https", "mailto"], allowRelative: true })
     .custom<string>((href) =>
       href?.startsWith("mailto:")
-        ? /^mailto:[^\s\p{Cc}@]+@[^\s\p{Cc}@]+$/u.test(href) ||
+        ? /^mailto:[^\s\p{Cc}@()<>"]+@[^\s\p{Cc}@()<>"]+$/u.test(href) ||
           "Depois de mailto:, escreva um e-mail, como mailto:contato@positivparty.com"
         : href?.startsWith("//") ||
             href?.startsWith("/\\") ||

@@ -16,10 +16,11 @@ export const hrefSchema = zod.union([
 ])
 
 // A link inside text may also open an e-mail to an address; a navigation link
-// may not.
+// may not. The Studio's textHrefRule (studio/schemas/objects/rich-text.ts)
+// holds the same pattern.
 export const textHrefSchema = zod.union([
   hrefSchema,
-  zod.string().regex(/^mailto:[^\s\p{Cc}@]+@[^\s\p{Cc}@]+$/u),
+  zod.string().regex(/^mailto:[^\s\p{Cc}@()<>"]+@[^\s\p{Cc}@()<>"]+$/u),
 ])
 
 const blockSchema = <
