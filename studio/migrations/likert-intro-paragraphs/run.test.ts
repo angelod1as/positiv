@@ -8,7 +8,7 @@ const published = "Primeiro. \n\nSegundo.\n\n"
 function fakeStore(documents: Record<string, Record<string, unknown> | null>) {
   return {
     read: vi.fn(async (id: string) => documents[id] ?? null),
-    setIntro: vi.fn(async () => undefined),
+    setIntro: vi.fn(async (_id: string) => true),
   }
 }
 
@@ -54,6 +54,18 @@ describe("run", () => {
       "Rascunho.\n\nEditado.",
       paragraphBlocks("Rascunho.\n\nEditado."),
     )
+  })
+
+  it("reports only the introductions it wrote, not one an Editor changed meanwhile", async () => {
+    const store = fakeStore({
+      likertScale: { answerIntro: published },
+      "drafts.likertScale": { answerIntro: "Rascunho." },
+    })
+    store.setIntro.mockImplementation(async (id: string) => id === "likertScale")
+
+    const result = await run(["--dataset", "development", "--no-dry-run"], () => store)
+
+    expect(result.converted.map(({ id }) => id)).toEqual(["likertScale"])
   })
 
   it("never touches an introduction that is already formatted, nor a missing document", async () => {

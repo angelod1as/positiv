@@ -15,12 +15,13 @@ const { dryRun, converted } = await run(
       read: (id) => client.getDocument(id).then((document) => document ?? null),
       setIntro: async (id, text, blocks) => {
         const document = await client.getDocument(id)
-        if (document?.answerIntro !== text) return
+        if (document?.answerIntro !== text) return false
         await client
           .patch(id)
           .ifRevisionId(document._rev)
           .set({ answerIntro: blocks })
           .commit()
+        return true
       },
     }
   },

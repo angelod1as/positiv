@@ -9,8 +9,9 @@ import { LIKERT_SCALE_ID } from "../../singletons"
 export type Store = {
   read(id: string): Promise<Record<string, unknown> | null>
   // Writes the blocks only while the introduction is still this text, so an
-  // Editor's change made since the read is never overwritten.
-  setIntro(id: string, text: string, blocks: ParagraphBlock[]): Promise<unknown>
+  // Editor's change made since the read is never overwritten. Says whether it
+  // wrote.
+  setIntro(id: string, text: string, blocks: ParagraphBlock[]): Promise<boolean>
 }
 
 const usage = "Usage: --dataset <name> [--no-dry-run]"
@@ -43,8 +44,9 @@ export async function run(
     if (typeof intro !== "string") continue
 
     const blocks = paragraphBlocks(intro)
-    converted.push({ id, blocks })
-    if (!dryRun) await store.setIntro(id, intro, blocks)
+    if (dryRun || (await store.setIntro(id, intro, blocks))) {
+      converted.push({ id, blocks })
+    }
   }
 
   return { dryRun, converted }
