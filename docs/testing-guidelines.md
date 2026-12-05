@@ -2,6 +2,23 @@
 
 This document provides guidelines for writing effective tests in the Positiv project, based on lessons learned from our test cleanup initiative.
 
+## Test Suites
+
+**Unit** — Vitest and React Testing Library. Tests sit next to the component as
+`.test.tsx` or `.spec.tsx`. Config in `vitest.config.ts`, setup in
+`app/test/setup.ts`, render helpers in `app/test/test-utils.tsx`.
+
+**Integration** — a real database. Files end in
+`.integration.test.ts`, run in the Node environment through
+`vitest.integration.config.ts`, sequentially, against local Supabase. Run them
+only through `pnpm test:integration`, which takes the
+[database lock](../e2e/README.md#one-run-at-a-time). Build fixtures with the
+factories in `app/test/db-test-utils.ts` and wrap the suite in
+`setupIntegrationTest` / `cleanupAfterTest` from
+`app/test/integration-setup.ts` — the tracker they share is what lets cleanup
+find the rows a test created. Copy the shape from an existing suite;
+`app/test/registration-limit.integration.test.ts` is a good one.
+
 ## Core Principles
 
 ### 1. Test Behavior, Not Implementation
@@ -73,6 +90,14 @@ it("should process user data end-to-end", async () => {
   expect(result.emailSent).toBe(true)
 })
 ```
+
+### 4. Everyday Rules
+
+- Test the exposed API — inputs and outputs, not implementation details
+- Focus on user behaviour and interactions
+- Prefer accessible queries (`getByRole`, `getByLabelText`); `data-testid` sparingly
+- Mock external dependencies and API calls
+- Keep tests isolated and independent
 
 ## Component Testing
 
@@ -341,7 +366,6 @@ it("renders email template with all sections", () => {
 
 **Fast tests:**
 - Mock external I/O (APIs, file system)
-- Use in-memory database for integration tests
 - Avoid unnecessary sleeps/waits
 - Clean up test data efficiently
 
@@ -371,7 +395,12 @@ it("should process user", async () => {
 
 ## TDD Workflow
 
-Follow the Red-Green-Refactor cycle (as per CLAUDE.md):
+**TDD is non-negotiable.** Red, green, refactor, in baby steps: the test exists
+and fails before the implementation does. A test that fails only because a file
+or an import is missing proves nothing — it has to fail on behaviour that stays
+testable once the code is there.
+
+Follow the Red-Green-Refactor cycle:
 
 1. **Red**: Write a failing test for the new behavior
 2. **Green**: Write minimal code to make the test pass

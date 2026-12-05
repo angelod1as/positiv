@@ -9,24 +9,11 @@ description: This skill should be used when the user asks to "create worktree", 
 
 This skill manages the complete lifecycle of Git worktrees for the Positiv project, including creation from Jira tickets, environment setup, and cleanup. It integrates with Atlassian MCP to automatically fetch task information and follows strict project conventions.
 
-## Critical: Read CLAUDE.md First
+## Critical: Read AGENTS.md First
 
-**MANDATORY FIRST STEP**: Before ANY worktree operation, read the project's
-CLAUDE.md to understand current project state and requirements:
-
-- **CLAUDE.md**: `CLAUDE.md` at the root of whichever worktree you are in
-
-There used to be two of these — one in a parent config directory and one in the
-repository. They were merged into this single versioned file, so every worktree
-carries an identical copy.
-
-It contains critical information about:
-- TDD requirements (Red-Green-Refactor cycle)
-- Testing requirements (100% green tests mandatory)
-- Commit conventions (Conventional Commits)
-- Pre-push hook requirements (NEVER bypass)
-- News dialog update requirements
-- Database migration rules
+**MANDATORY FIRST STEP**: Before ANY worktree operation, read `AGENTS.md` at the
+root of whichever worktree you are in, then the documents its routing table names
+for the task. `CLAUDE.md` only imports it.
 
 ## When to Use This Skill
 
@@ -57,7 +44,7 @@ positiv/
 ├── .git                         # File containing "gitdir: ./.bare"
 └── wt/                          # Every worktree lives here, main included
     ├── main/                    # The main branch, just another worktree
-    │   ├── CLAUDE.md           # Development guide (versioned)
+    │   ├── AGENTS.md           # Agent entry file (versioned)
     │   ├── .claude/            # Shared settings + this skill (versioned)
     │   └── .env                # Environment variables to copy
     ├── web-314-description/    # Jira ticket worktree
@@ -68,7 +55,23 @@ positiv/
 **`main` is not special.** It is a worktree like any other, at `wt/main`. The
 git objects live in `.bare/`, which has no working tree of its own. This means
 worktree commands can be run from inside any worktree — there is no "parent"
-directory to return to first.
+directory to return to first. `.git` at the top is a file, not a directory.
+
+**By hand**, from any worktree:
+
+```bash
+# Create a new one
+git worktree add ../<branch-name> <branch-name>
+
+cd ../<branch-name>
+cp ../main/.env .env      # env files are not versioned
+pnpm install              # always, right after creating it
+```
+
+- `git worktree list` — list all worktrees
+- `git worktree remove ../<name>` — remove one after its PR merges
+- Fast-forward `wt/main` before creating a worktree and after removing one
+- Name worktrees descriptively but concisely
 
 **Paths in this skill are relative.** Every worktree is a direct child of `wt/`,
 so from inside any one of them `../main` is the main worktree and
@@ -84,7 +87,7 @@ per machine and is never assumed.
 - Portuguese: "crie worktree para WEB-XXX", "novo worktree para WEB-XXX"
 
 **Prerequisites**:
-1. Read CLAUDE.md
+1. Read AGENTS.md
 2. Verify Atlassian MCP server is available
 3. Any worktree works as the starting point — `wt/main` is the conventional one
 
@@ -175,7 +178,7 @@ per machine and is never assumed.
 
 **Workflow**:
 
-1. **Read CLAUDE.md Files** (same as Operation 1, step 1)
+1. **Read AGENTS.md** (same as Operation 1, step 1)
 
 2. **Fetch Jira Ticket Details**:
    - Use `getJiraIssue` with the key
@@ -383,7 +386,7 @@ per machine and is never assumed.
 
 **Workflow**:
 
-1. **Read CLAUDE.md Files** (same as Operation 1, step 1)
+1. **Read AGENTS.md** (same as Operation 1, step 1)
 
 2. **Ask for Branch Name**:
    ```
@@ -937,7 +940,7 @@ The user's global CLAUDE.md defines shortcuts:
 ## Additional Resources
 
 ### References
-- CLAUDE.md: `CLAUDE.md` at the root of any worktree
+- AGENTS.md: `AGENTS.md` at the root of any worktree
 - PR Template: `.github/pull_request_template.md`
 
 ### Examples of Existing Worktrees

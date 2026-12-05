@@ -340,14 +340,16 @@ instead when the number of items varies (rules sections, events).
   `shared.ts` when the second use actually appears, not in anticipation.
 - Some Portuguese strings are **not** copy and must not move here: the values in
   `app/lib/constants/constants.ts` (`GENDERS`, `ORIENTATIONS`, `PRONOUNS`,
-  `RACE_COLOR`) are stored in the database, and the news dialog in
-  `app/components/organisms/news-dialog/items/` has its own workflow — one file per item.
+  `RACE_COLOR`) are stored in the database, the Listmonk list name in
+  `app/business/newsletter/event-listmonk-sync.server.ts` is an external label,
+  and the news dialog in `app/components/organisms/news-dialog/items/` has its
+  own workflow — one file per item.
 
 ## The lint rule
 
 Directories that have finished migrating are guarded by `react/jsx-no-literals`,
 which fails `pnpm lint` if raw text reappears between JSX tags in one of them.
-The guard is a config block in `eslint.config.js` that names those directories
+The guard is block 4b in `eslint.config.js`, which names those directories
 explicitly. When you finish migrating a directory, add its glob to that block's
 `files` list.
 
