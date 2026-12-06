@@ -3,10 +3,8 @@ import { getUserContext } from "~/business/auth/auth.server"
 import { findEventId } from "~/business/event/event.server"
 import { isVeteran } from "~/business/profile/is-veteran.server"
 import { rulesSessionStorage } from "~/business/application/rules-session.server"
-import {
-  OPENING_QUESTION,
-  SHORT_RUN_LENGTH,
-} from "~/components/forms/custom/rules/build-rules-flow"
+import { loadRulesQuiz } from "~/business/cms/load-rules-quiz.server"
+import { SHORT_RUN_LENGTH } from "~/components/forms/custom/rules/build-rules-flow"
 import { getRulesFormSchema } from "~/components/forms/custom/rules/rules-form-schema"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
@@ -40,7 +38,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return Response.json({ ok: false, errors: [] }, { status: 400 })
   }
 
-  const schemas = getRulesFormSchema()
+  // The published quiz, the one the page dealt. A quiz changed in between
+  // turns down the answers it no longer has, and the runtime sends the person
+  // back to that question.
+  const quiz = await loadRulesQuiz()
+  const schemas = getRulesFormSchema(quiz.questions)
 
   const given = Object.keys(schemas).filter(
     (questionId) => answers[questionId] !== undefined,
@@ -61,7 +63,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   // and skip the long quiz they were sent to. That is a nudge, not a lock, and
   // it is meant to be.
   const shortRun =
-    given.includes(OPENING_QUESTION) &&
+    given.includes(quiz.opening) &&
     given.length >= SHORT_RUN_LENGTH &&
     Boolean(
       currentProfile && (await isVeteran(currentProfile.id)),

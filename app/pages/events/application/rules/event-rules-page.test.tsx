@@ -28,6 +28,10 @@ vi.mock("~/business/cms/system-copy.server", () => ({
   loadSystemCopy: vi.fn(),
 }))
 
+vi.mock("~/business/cms/load-rules-quiz.server", () => ({
+  loadRulesQuiz: vi.fn(),
+}))
+
 const { ENV } = vi.hoisted(() => ({
   ENV: { NODE_ENV: "development" } as Record<string, unknown>,
 }))
@@ -52,6 +56,8 @@ import type { EventStatus } from "~types/database/entities.types"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { loadRulesQuiz } from "~/business/cms/load-rules-quiz.server"
+import { codeRulesQuiz, type RulesQuiz } from "~/business/cms/rules-quiz"
 import { studioCopy } from "~/test/studio-copy"
 
 const systemCopy = { copy: fallbackSystemCopy(rulesSystemCopyPage), live: null }
@@ -86,6 +92,7 @@ describe("event-rules-page loader", () => {
     vi.mocked(rulesCache.get).mockResolvedValue(rulesFixture)
     mockMustAnswerLikert.mockResolvedValue(false)
     vi.mocked(loadSystemCopy).mockResolvedValue(systemCopy)
+    vi.mocked(loadRulesQuiz).mockResolvedValue(codeRulesQuiz())
   })
 
   it("sends someone who still has to answer the Likert scale to it, to come back here", async () => {
@@ -160,7 +167,30 @@ describe("event-rules-page loader", () => {
       profileId: "profile-1",
       rules: rulesFixture,
       systemCopy,
+      quiz: codeRulesQuiz(),
     })
+  })
+
+  it("hands the page the published quiz", async () => {
+    eventExists()
+    const published: RulesQuiz = {
+      opening: "abertura",
+      questions: {
+        abertura: {
+          question: "Tudo bem?",
+          kind: "single",
+          answers: { correct: ["Sim"], incorrect: ["Não"] },
+        },
+      },
+    }
+    vi.mocked(loadRulesQuiz).mockResolvedValue(published)
+
+    const data = await loader({
+      request: new Request("http://localhost"),
+      params: { id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" },
+    } as Route.LoaderArgs)
+
+    expect(data).toEqual(expect.objectContaining({ quiz: published }))
   })
 
   it("hands the page no Rules when Sanity cannot give them", async () => {
@@ -191,6 +221,7 @@ describe("event-rules-page loader", () => {
       profileId: "",
       rules: rulesFixture,
       systemCopy,
+      quiz: codeRulesQuiz(),
     })
   })
 })
@@ -214,19 +245,21 @@ const renderPage = ({
   eventStatus = "Registration Open",
   rules = rulesFixture,
   text = systemCopy,
+  quiz: rulesQuiz = codeRulesQuiz(),
 }: {
   isVeteran?: boolean
   profileId?: string
   eventStatus?: EventStatus
   rules?: Rules | null
   text?: typeof systemCopy
+  quiz?: RulesQuiz
 } = {}) =>
   render(
     <MemoryRouter initialEntries={["/dashboard/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c/regras"]}>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus, isVeteran, profileId, rules, systemCopy: text }}
+        loaderData={{ eventStatus, isVeteran, profileId, rules, systemCopy: text, quiz: rulesQuiz }}
       />
     </MemoryRouter>,
   )
@@ -355,6 +388,51 @@ describe("event-rules-page quiz", () => {
     await shownQuestion()
 
     expect(promptHeadings()).toHaveLength(1)
+  })
+
+  it("asks the published quiz", async () => {
+    const question = (id: string) => ({
+      question: `Pergunta publicada ${id}?`,
+      kind: "single" as const,
+      answers: { correct: [`Certa ${id}`], incorrect: [`Errada ${id}`] },
+    })
+    renderPage({
+      quiz: {
+        opening: "um",
+        questions: Object.fromEntries(
+          ["um", "dois", "tres", "quatro"].map((id) => [id, question(id)]),
+        ),
+      },
+    })
+
+    await waitFor(() => expect(promptHeadings()).toHaveLength(1))
+
+    expect(promptHeadings()[0].textContent).toMatch(/^Pergunta publicada/)
+  })
+
+  it("opens a veteran's run on the published opening question", async () => {
+    // Pinned so the shuffle alone never deals the opening question first.
+    vi.spyOn(Math, "random").mockReturnValue(0)
+    const question = (id: string) => ({
+      question: `Pergunta publicada ${id}?`,
+      kind: "single" as const,
+      answers: { correct: [`Certa ${id}`], incorrect: [`Errada ${id}`] },
+    })
+    renderPage({
+      isVeteran: true,
+      quiz: {
+        opening: "tres",
+        questions: Object.fromEntries(
+          ["um", "dois", "tres", "quatro", "cinco"].map((id) => [id, question(id)]),
+        ),
+      },
+    })
+
+    await waitFor(() => expect(promptHeadings()).toHaveLength(1))
+
+    expect(promptHeadings()[0].textContent).toBe("Pergunta publicada tres?")
+
+    vi.mocked(Math.random).mockRestore()
   })
 
   it("keeps the rules readable while the quiz runs", async () => {
@@ -493,7 +571,7 @@ const renderPageAt = (entry: string) =>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
+        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy, quiz: codeRulesQuiz() }}
       />
       <Location />
     </MemoryRouter>,
@@ -612,7 +690,7 @@ const renderPageWithPathname = () =>
       <EventRulesPage
         {...({} as Route.ComponentProps)}
         params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
+        loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy, quiz: codeRulesQuiz() }}
       />
       <Pathname />
     </MemoryRouter>,
@@ -767,7 +845,7 @@ describe("event-rules-page for two people in one browser session", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy, quiz: codeRulesQuiz() }}
         />
       </MemoryRouter>,
     )
@@ -872,7 +950,7 @@ describe("what the quiz tells a veteran it is about to ask", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: true, profileId: "profile-2", rules: rulesFixture, systemCopy, quiz: codeRulesQuiz() }}
         />
       </MemoryRouter>,
     )
@@ -1006,7 +1084,7 @@ describe("event-rules-page analytics", () => {
         <EventRulesPage
           {...({} as Route.ComponentProps)}
           params={{ id: OTHER_EVENT_ID }}
-          loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy }}
+          loaderData={{ eventStatus: "Registration Open", isVeteran: false, profileId: "profile-1", rules: rulesFixture, systemCopy, quiz: codeRulesQuiz() }}
         />
       </MemoryRouter>,
     )
