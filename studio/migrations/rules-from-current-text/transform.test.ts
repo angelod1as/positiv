@@ -8,6 +8,8 @@ import {
 } from "./transform"
 import { rulesSystemCopyPage } from "../../../app/business/cms/system-copy-pages"
 import { systemCopyDocument } from "../../seed/system-copy-document"
+import { codeRulesQuiz } from "../../../app/business/cms/rules-quiz"
+import { rulesQuizItems } from "../../../app/business/cms/rules-quiz-items"
 
 const block = (
   spans: [string, string[]?][],
@@ -152,10 +154,12 @@ describe("rulesDocument", () => {
 
     expect(document._id).toBe("drafts.rules")
     expect(document._type).toBe("rules")
-    // The page texts came later, from the system copy migration.
+    // The page texts came later, from the system copy migration, and the quiz
+    // from rules-quiz-from-code.
     const { _id, _type, ...texts } = systemCopyDocument(rulesSystemCopyPage)
+    const quiz = rulesQuizItems(codeRulesQuiz())
     expect(
-      await validateDocumentOf("rules", { ...texts, ...document }),
+      await validateDocumentOf("rules", { ...texts, quiz, ...document }),
     ).toEqual([])
   })
 })

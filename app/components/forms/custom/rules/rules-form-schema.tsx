@@ -1,14 +1,14 @@
 import type { z } from "zod"
 import { rulesQuizCopy } from "~/copy/events"
 import { zod } from "~/lib/helpers/zod"
-import { getRulesFormQuestions } from "./rules-questions"
+import { getRulesFormQuestions, type RulesFormQuestions } from "./rules-questions"
 
-export const getRulesFormSchema = () => {
-  const rulesFormQuestions = getRulesFormQuestions()
-  
+export const getRulesFormSchema = (
+  rulesFormQuestions: RulesFormQuestions = getRulesFormQuestions(),
+) => {
   return Object.entries(rulesFormQuestions).reduce(
     (acc, [key, question]) => {
-      if (question.answers.correct.length === 1) {
+      if (question.kind === "single") {
         // Single-select (radio button)
         acc[key] = zod
           .string()

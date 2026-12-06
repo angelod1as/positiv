@@ -9,6 +9,7 @@ import {
   writeRuntimeState,
 } from "~/components/forms/runtime/persistence"
 import { getRulesFormQuestions } from "~/components/forms/custom/rules/rules-questions"
+import { codeRulesQuiz } from "~/business/cms/rules-quiz"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
 import EventRulesPage from "./event-rules-page"
@@ -30,6 +31,7 @@ const quizPageProps = {
     isVeteran: false,
     profileId: PROFILE,
     systemCopy: { copy: fallbackSystemCopy(rulesSystemCopyPage), live: null },
+    quiz: codeRulesQuiz(),
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any

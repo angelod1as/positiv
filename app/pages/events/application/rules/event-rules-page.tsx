@@ -8,6 +8,7 @@ import {
 import { ENV } from "varlock/env"
 import { getUserContext } from "~/business/auth/auth.server"
 import { loadRules } from "~/business/cms/load-rules.server"
+import { loadRulesQuiz } from "~/business/cms/load-rules-quiz.server"
 import { systemCopyText } from "~/business/cms/system-copy"
 import { rulesSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
@@ -83,10 +84,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   // Asked here rather than taken from the browser: the quiz is a gate, and the
   // shorter run behind it has to be earned against the database.
-  const [veteran, rules, systemCopy] = await Promise.all([
+  //
+  // The quiz is the published one even in a preview: it is graded against
+  // what is published, so a draft would deal questions nobody can pass.
+  const [veteran, rules, systemCopy, quiz] = await Promise.all([
     currentProfile ? isVeteran(currentProfile.id) : false,
     loadRules(),
     loadSystemCopy(rulesSystemCopyPage, request),
+    loadRulesQuiz(),
   ])
 
   return {
@@ -95,6 +100,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     profileId: currentProfile?.id ?? "",
     rules,
     systemCopy,
+    quiz,
   }
 }
 
@@ -197,8 +203,12 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
   // after it — while the alternatives swapped places under a question that had
   // not changed.
   const questions = useMemo(
-    () => buildRulesQuestions(readRulesDeal(runId) ?? undefined),
-    [runId],
+    () =>
+      buildRulesQuestions(
+        readRulesDeal(runId) ?? undefined,
+        loaderData.quiz.questions,
+      ),
+    [runId, loaderData.quiz],
   )
 
   useEffect(() => {
@@ -245,19 +255,23 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
   )
 
   const flow = useMemo(
-    () => buildRulesFlow(questions, commit, { isVeteran: loaderData.isVeteran }),
-    [questions, commit, loaderData.isVeteran],
+    () =>
+      buildRulesFlow(questions, commit, {
+        isVeteran: loaderData.isVeteran,
+        opening: loaderData.quiz.opening,
+      }),
+    [questions, commit, loaderData.isVeteran, loaderData.quiz.opening],
   )
 
   // Answering fourteen screens to reach the next page is the cost of testing
   // anything past the quiz, and it is a cost only development pays. The answers
   // still travel to the same check, so the gate is the one everyone passes.
   const skipQuiz = useCallback(async () => {
-    const result = await commit(buildCorrectRulesAnswers())
+    const result = await commit(buildCorrectRulesAnswers(loaderData.quiz.questions))
     if (!result.ok) return
 
     void navigate(EVENT_DATA(eventId))
-  }, [commit, eventId, navigate])
+  }, [commit, eventId, navigate, loaderData.quiz])
 
   const notice = !loaderData.isVeteran
     ? undefined
