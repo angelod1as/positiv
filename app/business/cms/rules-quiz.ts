@@ -1,5 +1,6 @@
 // No ~ imports: the Studio package imports this file for its validation and
 // migration.
+import { rulesQuestionsCopy } from "../../copy/system/rules-quiz"
 
 export type RulesQuizKind = "single" | "multiple"
 
@@ -94,4 +95,31 @@ export function quizProblems(questions: { key?: string }[]): string[] {
   }
 
   return problems
+}
+
+const CODE_OPENING = "trigger" satisfies keyof typeof rulesQuestionsCopy
+
+/**
+ * The quiz written in code, in the shape a published one takes: the opening
+ * question first, and each question's kind spelled out — one right answer is
+ * a single choice, more than one a multiple choice.
+ */
+export function codeRulesQuiz(): RulesQuiz {
+  const { [CODE_OPENING]: opening, ...rest } = rulesQuestionsCopy
+
+  const questions = Object.entries({ [CODE_OPENING]: opening, ...rest }).map(
+    ([id, { question, answers }]): [string, RulesQuizQuestion] => {
+      const correct: string[] = Object.values(answers.correct)
+      return [
+        id,
+        {
+          question,
+          kind: correct.length === 1 ? "single" : "multiple",
+          answers: { correct, incorrect: Object.values(answers.incorrect) },
+        },
+      ]
+    },
+  )
+
+  return { opening: CODE_OPENING, questions: Object.fromEntries(questions) }
 }

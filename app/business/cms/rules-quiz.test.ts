@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  codeRulesQuiz,
   quizProblems,
   RULES_QUIZ_MIN_QUESTIONS,
   type RulesQuizQuestion,
@@ -101,5 +102,32 @@ describe("quizProblems", () => {
     ).toContain(
       "Uma pergunta é cópia de outra (q0). Apague a cópia e crie de novo.",
     )
+  })
+})
+
+describe("codeRulesQuiz", () => {
+  it("is a quiz the Studio would accept", () => {
+    const { questions } = codeRulesQuiz()
+
+    expect(
+      quizProblems(Object.keys(questions).map((key) => ({ key }))),
+    ).toEqual([])
+    for (const question of Object.values(questions)) {
+      expect(questionProblems(question)).toEqual([])
+    }
+  })
+
+  it("opens a veteran's run on how they are", () => {
+    const { opening, questions } = codeRulesQuiz()
+
+    expect(opening).toBe("trigger")
+    expect(Object.keys(questions)[0]).toBe("trigger")
+  })
+
+  it("asks for every right answer when a question has more than one", () => {
+    const { questions } = codeRulesQuiz()
+
+    expect(questions["protection-2"].kind).toBe("multiple")
+    expect(questions.phone.kind).toBe("single")
   })
 })
