@@ -20,6 +20,8 @@ export const SHORT_RUN_LENGTH = PROBE_COUNT + 1
 type RulesFlowOptions = {
   /** Someone who has been to a Positiv before, as the server counted it. */
   isVeteran?: boolean
+  /** The question a veteran is always asked first. */
+  opening?: StepId
 }
 
 // The projection that draws the progress count runs on every render, inside a
@@ -42,17 +44,17 @@ const trippedOn = (context: FlowContext, id: StepId) =>
 export function buildRulesFlow(
   questions: Question[],
   commit: CommitFn,
-  { isVeteran = false }: RulesFlowOptions = {},
+  { isVeteran = false, opening = OPENING_QUESTION }: RulesFlowOptions = {},
 ): Flow {
   const dealt = questions.map((question) => question.id)
 
   // A quiz too short to shorten, or one without the opening question, is walked
   // as it was dealt: there would be nothing to save anyone.
   const branches =
-    isVeteran && dealt.includes(OPENING_QUESTION) && dealt.length > SHORT_RUN_LENGTH
+    isVeteran && dealt.includes(opening) && dealt.length > SHORT_RUN_LENGTH
 
   const order = branches
-    ? [OPENING_QUESTION, ...dealt.filter((id) => id !== OPENING_QUESTION)]
+    ? [opening, ...dealt.filter((id) => id !== opening)]
     : dealt
 
   const probes = order.slice(1, PROBE_COUNT + 1)

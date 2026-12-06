@@ -1,32 +1,19 @@
-import { rulesQuestionsCopy } from "~/copy/events"
+import {
+  codeRulesQuiz,
+  type RulesQuizQuestion,
+} from "~/business/cms/rules-quiz"
+import type { rulesQuestionsCopy } from "~/copy/system/rules-quiz"
 
-type RulesFormQuestion = {
-  question: string
-  answers: {
-    correct: string[]
-    incorrect: string[]
-  }
-}
+export type RulesFormQuestion = RulesQuizQuestion
 
+export type RulesFormQuestions = Record<string, RulesFormQuestion>
+
+/** The quiz written in code, which the app grades against when none is published. */
 export const getRulesFormQuestions = (): Record<
   keyof typeof rulesQuestionsCopy,
   RulesFormQuestion
-> => {
-  const entries = Object.entries(rulesQuestionsCopy).map(
-    ([name, { question, answers }]): [string, RulesFormQuestion] => [
-      name,
-      {
-        question,
-        answers: {
-          correct: Object.values(answers.correct),
-          incorrect: Object.values(answers.incorrect),
-        },
-      },
-    ],
-  )
-
-  return Object.fromEntries(entries) as Record<
+> =>
+  codeRulesQuiz().questions as Record<
     keyof typeof rulesQuestionsCopy,
     RulesFormQuestion
   >
-}

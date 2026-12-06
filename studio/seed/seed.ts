@@ -8,6 +8,8 @@ import {
   rulesSystemCopyPage,
 } from "../../app/business/cms/system-copy-pages"
 import { systemCopyDocument } from "./system-copy-document"
+import { codeRulesQuiz } from "../../app/business/cms/rules-quiz"
+import { rulesQuizItems } from "../../app/business/cms/rules-quiz-items"
 import { codeOfConductToPage } from "./code-of-conduct-page"
 import { HOMEPAGE_PAGE_ID } from "../schemas/documents/page"
 import {
@@ -182,6 +184,7 @@ function rules() {
     ],
     agreements: [rule("pontualidade", "Acordo 1"), rule("comida", "Acordo 2")],
     privateRules: [rule("privada", "Regra privada 1")],
+    quiz: rulesQuizItems(codeRulesQuiz()),
   }
 }
 

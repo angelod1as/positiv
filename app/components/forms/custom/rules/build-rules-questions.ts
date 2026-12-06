@@ -4,10 +4,14 @@ import type {
   Question,
 } from "~/components/forms/runtime/question.types"
 import { getRulesFormSchema } from "./rules-form-schema"
-import { getRulesFormQuestions } from "./rules-questions"
+import {
+  getRulesFormQuestions,
+  type RulesFormQuestion,
+  type RulesFormQuestions,
+} from "./rules-questions"
 import { shuffleArray } from "./shuffle-array"
 
-type Answers = { correct: string[]; incorrect: string[] }
+type Answers = RulesFormQuestion["answers"]
 
 /**
  * How a run was dealt: the questions in the order they are asked, and the
@@ -36,10 +40,13 @@ const toOptions = ({ correct, incorrect }: Answers, dealt?: string[]) => {
   return laid.map((answer) => ({ label: answer, value: answer }))
 }
 
-function toInput(answers: Answers, dealt?: string[]): InputSpec {
+function toInput(
+  { kind, answers }: RulesFormQuestion,
+  dealt?: string[],
+): InputSpec {
   const options = toOptions(answers, dealt)
 
-  return answers.correct.length === 1
+  return kind === "single"
     ? { kind: "radio", options }
     : { kind: "checkbox", options }
 }
@@ -69,9 +76,12 @@ export function dealOf(questions: Question[]): RulesDeal {
  * questions exactly is from an older shape of the quiz and is dropped for a
  * fresh shuffle; the same goes, question by question, for its answers.
  */
-export function buildRulesQuestions(deal?: RulesDeal): Question[] {
-  const schemas = getRulesFormSchema()
-  const entries = Object.entries(getRulesFormQuestions())
+export function buildRulesQuestions(
+  deal?: RulesDeal,
+  quiz: RulesFormQuestions = getRulesFormQuestions(),
+): Question[] {
+  const schemas = getRulesFormSchema(quiz)
+  const entries = Object.entries(quiz)
 
   const byId = new Map(entries)
 
@@ -99,7 +109,7 @@ export function buildRulesQuestions(deal?: RulesDeal): Question[] {
   return asked.map(([id, question]) => ({
     id,
     prompt: question.question,
-    input: toInput(question.answers, usable ? deal?.options?.[id] : undefined),
+    input: toInput(question, usable ? deal?.options?.[id] : undefined),
     schema: schemas[id],
   }))
 }

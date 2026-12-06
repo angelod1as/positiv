@@ -176,6 +176,17 @@ describe("buildRulesFlow for someone who has been to a Positiv", () => {
   })
 })
 
+describe("buildRulesFlow with a published quiz", () => {
+  it("opens a veteran's run on the opening question it was given", () => {
+    const questions = buildRulesQuestions()
+    const opening = questions[questions.length - 1].id
+
+    const flow = buildRulesFlow(questions, vi.fn(), { isVeteran: true, opening })
+
+    expect(flow.start).toBe(opening)
+  })
+})
+
 describe("what the veteran flow promises the progress count", () => {
   it("counts three screens until both probes have gone wrong, then all of them", () => {
     const { flow, order, probeA, probeB } = veteranFlow()

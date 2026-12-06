@@ -77,6 +77,53 @@ describe("buildRulesQuestions input kind", () => {
   })
 })
 
+const published = {
+  "quem-limpa": {
+    question: "Quem limpa a suíte?",
+    kind: "single" as const,
+    answers: { correct: ["Todo mundo"], incorrect: ["O motel"] },
+  },
+  "o-que-vale": {
+    question: "O que vale na festa?",
+    kind: "multiple" as const,
+    answers: { correct: ["Consentimento", "Camisinha"], incorrect: ["Celular"] },
+  },
+}
+
+describe("buildRulesQuestions with a published quiz", () => {
+  it("asks the questions it was given instead of the ones in code", () => {
+    const built = buildRulesQuestions(undefined, published)
+
+    expect(built.map((question) => question.id).sort()).toEqual([
+      "o-que-vale",
+      "quem-limpa",
+    ])
+  })
+
+  it("draws each question in the kind the Editor chose", () => {
+    const built = buildRulesQuestions(undefined, published)
+    const kindOf = (id: string) =>
+      built.find((question) => question.id === id)?.input.kind
+
+    expect(kindOf("quem-limpa")).toBe("radio")
+    expect(kindOf("o-que-vale")).toBe("checkbox")
+  })
+
+  it("grades against the published answers", () => {
+    const built = buildRulesQuestions(undefined, published)
+    const schemaOf = (id: string) =>
+      built.find((question) => question.id === id)?.schema
+
+    expect(schemaOf("quem-limpa")?.safeParse("Todo mundo").success).toBe(true)
+    expect(
+      schemaOf("o-que-vale")?.safeParse(["Consentimento", "Camisinha"]).success,
+    ).toBe(true)
+    expect(schemaOf("o-que-vale")?.safeParse(["Consentimento"]).success).toBe(
+      false,
+    )
+  })
+})
+
 const orderOf = () =>
   buildRulesQuestions()
     .map((question) => question.id)

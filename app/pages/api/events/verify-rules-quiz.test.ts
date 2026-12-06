@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { action } from "./verify-rules-quiz"
 
 vi.mock("~/business/auth/auth.server", () => ({
@@ -22,6 +22,11 @@ vi.mock("~/business/profile/is-veteran.server", () => ({
   isVeteran: vi.fn(),
 }))
 
+vi.mock("~/business/cms/load-rules-quiz.server", async () => {
+  const { codeRulesQuiz } = await import("~/business/cms/rules-quiz")
+  return { loadRulesQuiz: vi.fn().mockResolvedValue(codeRulesQuiz()) }
+})
+
 import { db } from "~/lib/supabase/db.server"
 
 const mockKysely = vi.mocked(db)
@@ -30,11 +35,14 @@ import { getUserContext } from "~/business/auth/auth.server"
 import { isVeteran } from "~/business/profile/is-veteran.server"
 import { rulesSessionStorage } from "~/business/application/rules-session.server"
 import { getRulesFormQuestions } from "~/components/forms/custom/rules/rules-questions"
+import { loadRulesQuiz } from "~/business/cms/load-rules-quiz.server"
+import { codeRulesQuiz, type RulesQuiz } from "~/business/cms/rules-quiz"
 
 const mockGetSession = vi.mocked(rulesSessionStorage.getSession)
 const mockCommitSession = vi.mocked(rulesSessionStorage.commitSession)
 const mockGetUserContext = vi.mocked(getUserContext)
 const mockIsVeteran = vi.mocked(isVeteran)
+const mockLoadRulesQuiz = vi.mocked(loadRulesQuiz)
 
 const rightAnswersTo = (...ids: string[]) =>
   Object.fromEntries(
@@ -257,5 +265,80 @@ describe("the rules quiz check for someone who has been to a Positiv", () => {
     )
 
     expect(body.ok).toBe(false)
+  })
+})
+
+describe("the rules quiz check against a published quiz", () => {
+  const question = (id: string) => ({
+    question: `Pergunta ${id}?`,
+    kind: "single" as const,
+    answers: { correct: [`Certa ${id}`], incorrect: [`Errada ${id}`] },
+  })
+
+  const published: RulesQuiz = {
+    opening: "abertura",
+    questions: Object.fromEntries(
+      ["abertura", "dois", "tres", "quatro"].map((id) => [id, question(id)]),
+    ),
+  }
+
+  const publishedAnswers = (...ids: string[]) =>
+    Object.fromEntries(ids.map((id) => [id, `Certa ${id}`]))
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+
+    mockKysely.selectFrom = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          executeTakeFirst: vi.fn().mockResolvedValue({ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }),
+        }),
+      }),
+    })
+
+    mockGetSession.mockResolvedValue({
+      get: vi.fn().mockReturnValue(undefined),
+      set: vi.fn(),
+    } as never)
+    mockCommitSession.mockResolvedValue("__session_rules=signed")
+    mockGetUserContext.mockResolvedValue({
+      currentProfile: { id: "profile-1" },
+    } as never)
+    mockIsVeteran.mockResolvedValue(false)
+    mockLoadRulesQuiz.mockResolvedValue(published)
+  })
+
+  it("lets the published right answers through", async () => {
+    const { body } = await postAnswers(
+      publishedAnswers("abertura", "dois", "tres", "quatro"),
+    )
+
+    expect(body).toEqual({ ok: true })
+  })
+
+  it("no longer accepts the quiz in code once another one is published", async () => {
+    const { body } = await postAnswers(rightAnswers())
+
+    expect(body.ok).toBe(false)
+  })
+
+  it("lets a veteran through on the published opening question and two more", async () => {
+    mockIsVeteran.mockResolvedValue(true)
+
+    const { body } = await postAnswers(publishedAnswers("abertura", "dois", "tres"))
+
+    expect(body).toEqual({ ok: true })
+  })
+
+  it("holds a veteran who skipped the published opening question", async () => {
+    mockIsVeteran.mockResolvedValue(true)
+
+    const { body } = await postAnswers(publishedAnswers("dois", "tres", "quatro"))
+
+    expect(body.ok).toBe(false)
+  })
+
+  afterAll(() => {
+    mockLoadRulesQuiz.mockResolvedValue(codeRulesQuiz())
   })
 })
