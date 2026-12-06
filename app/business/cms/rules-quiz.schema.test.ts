@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { codeRulesQuiz } from "./rules-quiz"
 import { rulesQuizSchema } from "./rules-quiz.schema"
+import { rulesQuizItems } from "./rules-quiz-items"
 
 const question = (key: string, fields: Record<string, unknown> = {}) => ({
   key,
@@ -40,14 +41,7 @@ describe("rulesQuizSchema", () => {
   })
 
   it("reads the quiz the migration writes from code back as the code quiz", () => {
-    const { questions } = codeRulesQuiz()
-    const written = Object.entries(questions).map(([key, entry]) => ({
-      key,
-      kind: entry.kind,
-      question: entry.question,
-      correctAnswers: entry.answers.correct,
-      incorrectAnswers: entry.answers.incorrect,
-    }))
+    const written = rulesQuizItems(codeRulesQuiz())
 
     expect(rulesQuizSchema.parse(written)).toEqual(codeRulesQuiz())
   })
