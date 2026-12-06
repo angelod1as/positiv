@@ -16,11 +16,17 @@ const { dryRun, written, quiz } = await run(
       setQuiz: async (id, items) => {
         const document = await client.getDocument(id)
         if (!document || document.quiz !== undefined) return false
-        await client
-          .patch(id)
-          .ifRevisionId(document._rev)
-          .setIfMissing({ quiz: items })
-          .commit()
+        try {
+          await client
+            .patch(id)
+            .ifRevisionId(document._rev)
+            .setIfMissing({ quiz: items })
+            .commit()
+        } catch (error) {
+          // Changed since the read: an Editor got there first, so leave it.
+          if ((error as { statusCode?: number }).statusCode === 409) return false
+          throw error
+        }
         return true
       },
     }

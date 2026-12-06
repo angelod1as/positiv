@@ -428,11 +428,13 @@ describe("event-rules-page quiz", () => {
       },
     })
 
-    await waitFor(() => expect(promptHeadings()).toHaveLength(1))
+    try {
+      await waitFor(() => expect(promptHeadings()).toHaveLength(1))
 
-    expect(promptHeadings()[0].textContent).toBe("Pergunta publicada tres?")
-
-    vi.mocked(Math.random).mockRestore()
+      expect(promptHeadings()[0].textContent).toBe("Pergunta publicada tres?")
+    } finally {
+      vi.mocked(Math.random).mockRestore()
+    }
   })
 
   it("keeps the rules readable while the quiz runs", async () => {
