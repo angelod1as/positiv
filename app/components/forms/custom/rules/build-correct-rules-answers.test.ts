@@ -43,4 +43,24 @@ describe("buildCorrectRulesAnswers", () => {
       expect(schema.safeParse(answers[id]).success).toBe(true)
     }
   })
+
+  it("answers a published quiz with its own right answers", () => {
+    const published = {
+      "quem-limpa": {
+        question: "Quem limpa a suíte?",
+        kind: "single" as const,
+        answers: { correct: ["Todo mundo"], incorrect: ["O motel"] },
+      },
+      "o-que-vale": {
+        question: "O que vale na festa?",
+        kind: "multiple" as const,
+        answers: { correct: ["Consentimento", "Camisinha"], incorrect: ["Celular"] },
+      },
+    }
+
+    expect(buildCorrectRulesAnswers(published)).toEqual({
+      "quem-limpa": "Todo mundo",
+      "o-que-vale": ["Consentimento", "Camisinha"],
+    })
+  })
 })
