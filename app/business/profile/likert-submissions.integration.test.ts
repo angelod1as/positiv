@@ -359,13 +359,14 @@ describe("Likert submissions", () => {
         is_veteran: true,
       })
       await saveLikertSubmission(viewerFor(veteran), submission())
-      await aProfile("newcomer")
+      const newcomer = await aProfile("newcomer")
+      await saveLikertSubmission(viewerFor(newcomer), submission())
 
       const after = await countLikertRespondents()
 
       expect(after.veterans.answered - before.veterans.answered).toBe(1)
       expect(after.veterans.total - before.veterans.total).toBe(1)
-      expect(after.everyone.answered - before.everyone.answered).toBe(1)
+      expect(after.everyone.answered - before.everyone.answered).toBe(2)
       expect(after.everyone.total - before.everyone.total).toBe(2)
     })
   })

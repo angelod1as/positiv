@@ -59,7 +59,7 @@ export const likertProgressCopy = {
   answered: (answered: number) => count(answered),
   ofTotal: (total: number) => `de ${count(total)}`,
   missing: (missing: number, percent: string) =>
-    `Faltam ${count(missing)} · ${percent}`,
+    `Faltam ${count(missing)} · ${percent} responderam`,
   barText: (answered: number, total: number) =>
     `${count(answered)} de ${count(total)} responderam`,
 } as const

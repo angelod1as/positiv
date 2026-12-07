@@ -21,7 +21,7 @@ describe("LikertProgress", () => {
     const everyone = screen.getByRole("group", { name: copy.everyone })
     expect(within(everyone).getByText("6")).toBeInTheDocument()
     expect(within(everyone).getByText("de 1.186")).toBeInTheDocument()
-    expect(within(everyone).getByText("Faltam 1.180 · 0,5%")).toBeInTheDocument()
+    expect(within(everyone).getByText("Faltam 1.180 · 0,5% responderam")).toBeInTheDocument()
   })
 
   it("should show the same for veterans apart", () => {
@@ -29,7 +29,7 @@ describe("LikertProgress", () => {
 
     const veterans = screen.getByRole("group", { name: copy.veterans })
     expect(within(veterans).getByText("de 457")).toBeInTheDocument()
-    expect(within(veterans).getByText("Faltam 451 · 1,3%")).toBeInTheDocument()
+    expect(within(veterans).getByText("Faltam 451 · 1,3% responderam")).toBeInTheDocument()
   })
 
   it("should fill a bar to the proportion, read out in words", () => {
@@ -52,7 +52,7 @@ describe("LikertProgress", () => {
     )
 
     const everyone = screen.getByRole("group", { name: copy.everyone })
-    expect(within(everyone).getByText("Faltam 0 · 0%")).toBeInTheDocument()
+    expect(within(everyone).getByText("Faltam 0 · 0% responderam")).toBeInTheDocument()
     expect(within(everyone).getByRole("progressbar")).toHaveAttribute(
       "aria-valuemax",
       "1",
