@@ -25,6 +25,31 @@ export const adminLayoutCopy = {
   accessDenied: "Você precisa ser administradore para visitar essa página",
 } as const
 
+export const adminMenuCopy = {
+  title: "Admin",
+  menu: "Menu do admin",
+  openMenu: "Abrir menu",
+  breadcrumb: "Caminho",
+  sections: {
+    dashboard: "Painel",
+    events: "Eventos",
+    profiles: "Perfis",
+    feedbacks: "Feedbacks",
+    dataviz: "Números",
+    settings: "Configurações",
+  },
+  external: {
+    studio: "Abrir Studio",
+    asaas: "Abrir Asaas",
+    site: "Voltar ao site",
+  },
+  crumbs: {
+    createEvent: "Criar evento",
+    editEvent: "Editar",
+    likert: "Escala de Likert",
+  },
+} as const
+
 export const adminDashboardCopy = {
   title: "Visão geral",
   activeEventsTitle: "Eventos com candidaturas abertas",
