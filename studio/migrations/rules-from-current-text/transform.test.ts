@@ -155,7 +155,7 @@ describe("rulesDocument", () => {
     expect(document._id).toBe("drafts.rules")
     expect(document._type).toBe("rules")
     // The page texts came later, from the system copy migration, and the quiz
-    // from rules-quiz-from-code.
+    // from the rules quiz migration (deleted, see git history).
     const { _id, _type, ...texts } = systemCopyDocument(rulesSystemCopyPage)
     const quiz = rulesQuizItems(codeRulesQuiz())
     expect(
