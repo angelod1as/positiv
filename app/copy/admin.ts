@@ -27,6 +27,7 @@ export const adminLayoutCopy = {
 
 export const adminMenuCopy = {
   title: "Admin",
+  logoAlt: "Logo Positiv, voltar ao site",
   menu: "Menu do admin",
   openMenu: "Abrir menu",
   breadcrumb: "Caminho",

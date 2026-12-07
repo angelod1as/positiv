@@ -91,6 +91,16 @@ describe("AdminShell", () => {
     ).toHaveAttribute("href", HOME)
   })
 
+  it("shows the Positiv logo, which leads back to the site", () => {
+    renderShell()
+
+    const logos = screen.getAllByRole("img", { name: adminMenuCopy.logoAlt })
+    expect(logos.length).toBeGreaterThan(0)
+    for (const logo of logos) {
+      expect(logo.closest("a")).toHaveAttribute("href", HOME)
+    }
+  })
+
   it("leaves Asaas out for whoever may not manage payments", () => {
     renderShell({ asaasUrl: null })
 
