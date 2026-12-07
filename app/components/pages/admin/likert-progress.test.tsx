@@ -53,5 +53,9 @@ describe("LikertProgress", () => {
 
     const everyone = screen.getByRole("group", { name: copy.everyone })
     expect(within(everyone).getByText("Faltam 0 · 0%")).toBeInTheDocument()
+    expect(within(everyone).getByRole("progressbar")).toHaveAttribute(
+      "aria-valuemax",
+      "1",
+    )
   })
 })

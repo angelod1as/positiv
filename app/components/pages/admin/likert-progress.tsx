@@ -23,7 +23,7 @@ function RespondentsRow({
       </p>
       <p className="flex items-baseline gap-2">
         <span className="text-3xl font-bold leading-none tabular-nums">
-          {answered.toLocaleString("pt-BR")}
+          {copy.answered(answered)}
         </span>
         <span className="tabular-nums">{copy.ofTotal(total)}</span>
       </p>
@@ -31,7 +31,7 @@ function RespondentsRow({
         role="progressbar"
         aria-labelledby={labelId}
         aria-valuemin={0}
-        aria-valuemax={total}
+        aria-valuemax={Math.max(total, 1)}
         aria-valuenow={answered}
         aria-valuetext={copy.barText(answered, total)}
         className="bg-muted h-2 w-full overflow-hidden rounded-full"

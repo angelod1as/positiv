@@ -56,6 +56,7 @@ export const likertProgressCopy = {
   rule: "Conta quem tem perfil completo; respondeu = enviou a escala ao menos uma vez.",
   everyone: "Todas as pessoas",
   veterans: "Veteranes",
+  answered: (answered: number) => count(answered),
   ofTotal: (total: number) => `de ${count(total)}`,
   missing: (missing: number, percent: string) =>
     `Faltam ${count(missing)} · ${percent}`,
