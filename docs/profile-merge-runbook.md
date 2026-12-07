@@ -33,7 +33,7 @@ read `profile_merges`.
 
 ## Running it
 
-The ids are the ones in `/admin/participantes/<id>`, which are `profiles.id`
+The ids are the ones in `/admin/perfis/<id>`, which are `profiles.id`
 and not `user_id`. Run the SQL in the Supabase SQL editor for production, or
 through the production Supabase MCP.
 

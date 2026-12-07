@@ -63,7 +63,7 @@ describe("ParticipantsPage loader", () => {
   describe("when the search asks to open a profile", () => {
     const profileId = "11111111-1111-4111-8111-111111111111"
     const lookupUrl = (query: string) =>
-      `http://localhost/admin/participantes?perfil=${encodeURIComponent(query)}`
+      `http://localhost/admin/perfis?perfil=${encodeURIComponent(query)}`
 
     beforeEach(() => givenAdminWith(["admin.panel"]))
 

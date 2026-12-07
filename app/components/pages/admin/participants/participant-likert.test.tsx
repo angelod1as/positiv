@@ -67,7 +67,7 @@ describe("ParticipantLikert", () => {
       within(items[0]).getByRole("link", { name: "Ver respostas" }),
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${latestId}`,
+      `/admin/perfis/${profileId}/escala/${latestId}`,
     )
 
     expect(items[1]).toHaveTextContent("01/10/26")
@@ -76,7 +76,7 @@ describe("ParticipantLikert", () => {
       within(items[1]).getByRole("link", { name: "Ver respostas" }),
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${olderId}`,
+      `/admin/perfis/${profileId}/escala/${olderId}`,
     )
   })
 
@@ -87,7 +87,7 @@ describe("ParticipantLikert", () => {
       screen.getAllByRole("link", { name: "Ver respostas" })[0],
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${latestId}?evento=${eventId}`,
+      `/admin/perfis/${profileId}/escala/${latestId}?evento=${eventId}`,
     )
   })
 })
