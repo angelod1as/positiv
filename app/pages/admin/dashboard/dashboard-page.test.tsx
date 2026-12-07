@@ -98,6 +98,13 @@ vi.mock("~/business/feedback/feedback.server", () => ({
   }),
 }))
 
+vi.mock("~/business/profile/likert-submissions.server", () => ({
+  countLikertRespondents: vi.fn().mockResolvedValue({
+    everyone: { answered: 6, total: 1186 },
+    veterans: { answered: 6, total: 457 },
+  }),
+}))
+
 // Import after mocking
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { loader } from "./dashboard-page"
@@ -109,6 +116,15 @@ describe("Dashboard Page Loader", () => {
     const result = await loader()
 
     expect(result.cardPaymentsEnabled).toBe(true)
+  })
+
+  it("loads how many have answered the Likert scale", async () => {
+    const result = await loader()
+
+    expect(result.likertRespondents).toEqual({
+      everyone: { answered: 6, total: 1186 },
+      veterans: { answered: 6, total: 457 },
+    })
   })
 
   it("should load events with only required fields", async () => {

@@ -49,6 +49,21 @@ export const adminDashboardCopy = {
   },
 } as const
 
+const count = (value: number) => value.toLocaleString("pt-BR")
+
+export const likertProgressCopy = {
+  title: "Escala de Likert",
+  rule: "Conta quem tem perfil completo; respondeu = enviou a escala ao menos uma vez.",
+  everyone: "Todas as pessoas",
+  veterans: "Veteranes",
+  answered: (answered: number) => count(answered),
+  ofTotal: (total: number) => `de ${count(total)}`,
+  missing: (missing: number, percent: string) =>
+    `Faltam ${count(missing)} · ${percent} responderam`,
+  barText: (answered: number, total: number) =>
+    `${count(answered)} de ${count(total)} responderam`,
+} as const
+
 export const adminSettingsCopy = {
   title: "Configurações",
 } as const

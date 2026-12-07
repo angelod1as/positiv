@@ -142,3 +142,52 @@ export async function hasAnsweredLikert(
 
   return row !== undefined
 }
+
+export interface LikertRespondents {
+  answered: number
+  total: number
+}
+
+// Who should answer is everyone with a complete profile: the scale is asked
+// of anyone before their first signup. Answered means sent at least once;
+// a half-filled scale lives only in the browser and does not count.
+export async function countLikertRespondents(): Promise<{
+  everyone: LikertRespondents
+  veterans: LikertRespondents
+}> {
+  const row = await db
+    .selectFrom("profiles")
+    .where("basic_data_filled", "=", true)
+    .select((eb) => {
+      const answered = eb.exists(
+        eb
+          .selectFrom("likert_submissions")
+          .select("likert_submissions.id")
+          .whereRef("likert_submissions.profile_id", "=", "profiles.id"),
+      )
+      return [
+        eb.fn.countAll<string>().as("total"),
+        eb.fn
+          .countAll<string>()
+          .filterWhere(answered)
+          .as("answered"),
+        eb.fn
+          .countAll<string>()
+          .filterWhere("is_veteran", "=", true)
+          .as("veterans_total"),
+        eb.fn
+          .countAll<string>()
+          .filterWhere((f) => f.and([f("is_veteran", "=", true), answered]))
+          .as("veterans_answered"),
+      ]
+    })
+    .executeTakeFirstOrThrow()
+
+  return {
+    everyone: { answered: Number(row.answered), total: Number(row.total) },
+    veterans: {
+      answered: Number(row.veterans_answered),
+      total: Number(row.veterans_total),
+    },
+  }
+}

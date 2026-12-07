@@ -7,6 +7,7 @@ import {
 } from "~/test/integration-setup"
 import type { LikertSubmissionInput } from "./likert-schema"
 import {
+  countLikertRespondents,
   getLikertSubmission,
   hasAnsweredLikert,
   listLikertSubmissions,
@@ -312,6 +313,61 @@ describe("Likert submissions", () => {
 
     it("should say no when no one is signed in", async () => {
       expect(await hasAnsweredLikert(null)).toBe(false)
+    })
+  })
+
+  describe("how many have answered", () => {
+    // The database is shared with the seed and other suites, so each case
+    // reads the counts before and after and checks only the difference.
+    it("should count a complete profile once, however many times it answered", async () => {
+      const before = await countLikertRespondents()
+
+      const person = await aProfile("counted-twice")
+      await saveLikertSubmission(viewerFor(person), submission())
+      await saveLikertSubmission(viewerFor(person), submission())
+      await aProfile("counted-missing")
+
+      const after = await countLikertRespondents()
+
+      expect(after.everyone.answered - before.everyone.answered).toBe(1)
+      expect(after.everyone.total - before.everyone.total).toBe(2)
+    })
+
+    it("should leave out profiles that are not complete, answered or not", async () => {
+      const before = await countLikertRespondents()
+
+      const incomplete = await createTestProfile(tracker, kysely, {
+        user_id: null,
+        full_name: "incomplete",
+        email: `likert-incomplete-${Date.now()}-${Math.random()}@example.com`,
+        basic_data_filled: false,
+      })
+      await saveLikertSubmission(viewerFor(incomplete), submission())
+
+      const after = await countLikertRespondents()
+
+      expect(after.everyone).toEqual(before.everyone)
+    })
+
+    it("should count veterans apart, within everyone", async () => {
+      const before = await countLikertRespondents()
+
+      const veteran = await createTestProfile(tracker, kysely, {
+        user_id: null,
+        full_name: "veteran",
+        email: `likert-veteran-${Date.now()}-${Math.random()}@example.com`,
+        is_veteran: true,
+      })
+      await saveLikertSubmission(viewerFor(veteran), submission())
+      const newcomer = await aProfile("newcomer")
+      await saveLikertSubmission(viewerFor(newcomer), submission())
+
+      const after = await countLikertRespondents()
+
+      expect(after.veterans.answered - before.veterans.answered).toBe(1)
+      expect(after.veterans.total - before.veterans.total).toBe(1)
+      expect(after.everyone.answered - before.everyone.answered).toBe(2)
+      expect(after.everyone.total - before.everyone.total).toBe(2)
     })
   })
 

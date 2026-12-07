@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import type { DashboardEvent } from "~/components/organisms/tables/admin/events-table"
-import { adminDashboardCopy } from "~/copy/admin"
+import { adminDashboardCopy, likertProgressCopy } from "~/copy/admin"
 import paths from "~/lib/paths"
 
 vi.mock("react-router", async () => {
@@ -62,6 +62,10 @@ const createMockComponentProps = (
       recentProfiles: [] as LoaderData["recentProfiles"],
       recentFeedbacks: [] as LoaderData["recentFeedbacks"],
       cardPaymentsEnabled: false,
+      likertRespondents: {
+        everyone: { answered: 6, total: 1186 },
+        veterans: { answered: 6, total: 457 },
+      },
     },
     params: {},
     matches: [] as unknown as Route.ComponentProps["matches"],
@@ -181,5 +185,16 @@ describe("AdminDashboard Component", () => {
     expect(
       screen.getByRole("link", { name: adminDashboardCopy.numbers.cta }),
     ).toHaveAttribute("href", paths.admin.ADMIN_DATAVIZ)
+  })
+
+  it("should show how many have answered the Likert scale", () => {
+    render(<AdminDashboard {...createMockComponentProps([])} />)
+
+    expect(
+      screen.getByRole("heading", { name: likertProgressCopy.title }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("group", { name: likertProgressCopy.everyone }),
+    ).toBeInTheDocument()
   })
 })
