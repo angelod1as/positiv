@@ -191,9 +191,7 @@ export default [
         route("numeros", "pages/admin/dataviz/dataviz-page.tsx"),
         // Configurações
         route("configuracoes", "pages/admin/settings/settings-page.tsx"),
-      ]),
-      ...prefix("eventos", [
-        layout("pages/admin/events/layout.tsx", [
+        ...prefix("eventos", [
           // Eventos (redirect)
           index("pages/admin/events/events-page.tsx"),
           // Ver evento
