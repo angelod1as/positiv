@@ -144,7 +144,7 @@
     "install": "^0.13.0",
     "lighthouse": "^13.6.0",
     "log4brains": "^1.1.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "puppeteer": "^24.43.1",
     "react-router-devtools": "^5.1.6",
     "supabase": "3.4.0",
