@@ -2,7 +2,9 @@ import { Link } from "react-router"
 import { getEventsForDashboard } from "~/business/event/event.server"
 import { getRecentProfiles } from "~/business/profile/profiles.server"
 import { getRecentFeedbacks } from "~/business/feedback/feedback.server"
+import { countLikertRespondents } from "~/business/profile/likert-submissions.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
+import { LikertProgress } from "~/components/pages/admin/likert-progress"
 import { EventCard } from "~/components/organisms/event-card/event-card"
 import { AdminDashboardEventsTable } from "~/components/organisms/tables/admin/events-table"
 import { RecentFeedbacksTable } from "~/components/organisms/tables/admin/recent-feedbacks-table"
@@ -24,24 +26,36 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader() {
-  const [events, recentProfiles, feedbacksResult, cardPaymentsEnabled] =
-    await Promise.all([
-      getEventsForDashboard(),
-      getRecentProfiles(),
-      getRecentFeedbacks(10),
-      isCardPaymentsEnabled(),
-    ])
+  const [
+    events,
+    recentProfiles,
+    feedbacksResult,
+    cardPaymentsEnabled,
+    likertRespondents,
+  ] = await Promise.all([
+    getEventsForDashboard(),
+    getRecentProfiles(),
+    getRecentFeedbacks(10),
+    isCardPaymentsEnabled(),
+    countLikertRespondents(),
+  ])
   return {
     events,
     recentProfiles,
     recentFeedbacks: feedbacksResult.success ? feedbacksResult.data : [],
     cardPaymentsEnabled,
+    likertRespondents,
   }
 }
 
 const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
-  const { events, recentProfiles, recentFeedbacks, cardPaymentsEnabled } =
-    loaderData
+  const {
+    events,
+    recentProfiles,
+    recentFeedbacks,
+    cardPaymentsEnabled,
+    likertRespondents,
+  } = loaderData
 
   const activeEvents = events
     .filter(
@@ -73,6 +87,10 @@ const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
       )}
 
       {events && <AdminDashboardEventsTable events={events} />}
+
+      <Separator />
+
+      <LikertProgress {...likertRespondents} />
 
       <Separator />
 
