@@ -11,7 +11,7 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react"
-import { Fragment, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { Link, NavLink } from "react-router"
 import PositivLogo from "~/assets/brand/positiv-logo-colors.png"
 import { Button } from "~/components/ui/button"
@@ -148,27 +148,26 @@ function Breadcrumb({ trail }: { trail: Crumb[] }) {
         {trail.map((crumb, index) => {
           const isLast = index === trail.length - 1
           return (
-            <Fragment key={`${index}-${crumb.label}`}>
-              <li className="min-w-0 pl-0">
-                {crumb.to && !isLast ? (
-                  <Link to={crumb.to} className="hover:underline">
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span
-                    aria-current={isLast ? "page" : undefined}
-                    className={cn(isLast && "text-foreground font-medium")}
-                  >
-                    {crumb.label}
-                  </span>
-                )}
-              </li>
-              {!isLast && (
-                <li aria-hidden className="pl-0">
-                  <ChevronRightIcon className="size-3.5" />
-                </li>
+            <li
+              key={`${index}-${crumb.label}`}
+              className="flex items-center gap-1 min-w-0 pl-0"
+            >
+              {crumb.to && !isLast ? (
+                <Link to={crumb.to} className="hover:underline">
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span
+                  aria-current={isLast ? "page" : undefined}
+                  className={cn(isLast && "text-foreground font-medium")}
+                >
+                  {crumb.label}
+                </span>
               )}
-            </Fragment>
+              {!isLast && (
+                <ChevronRightIcon className="size-3.5 shrink-0" aria-hidden />
+              )}
+            </li>
           )
         })}
       </ol>

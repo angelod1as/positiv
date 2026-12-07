@@ -127,6 +127,7 @@ describe("AdminShell", () => {
       "aria-current",
       "page",
     )
+    expect(within(breadcrumb).getAllByRole("listitem")).toHaveLength(2)
   })
 
   it("leaves the path out on a section page, where the menu already says it", () => {
