@@ -24,8 +24,11 @@ import { RegistrationLimitSection } from "~/components/pages/admin/registration-
 import { CenteredLayout } from "~/components/layouts/centered-layout"
 import { Separator } from "~/components/ui/separator"
 import { adminSettingsCopy, registrationLimitSettingCopy } from "~/copy/admin"
-import { metaCopy } from "~/copy/meta"
-import { createMetaArray } from "~/lib/helpers/meta"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import { zod } from "~/lib/helpers/zod"
 import { MAX_REGISTRATION_LIMIT } from "~/lib/constants/constants"
 import type { Route } from "./+types/settings-page"
@@ -41,8 +44,12 @@ const {
 // area; the other settings come with the door.
 const PAYMENT_INTENTS = new Set(["set-online-payments", "set-card-payments"])
 
+export const handle: AdminHandle = {
+  trail: () => adminTrail.section("settings"),
+}
+
 export function meta({}: Route.MetaArgs) {
-  return createMetaArray(metaCopy.adminSettings.title)
+  return adminMeta(handle.trail(undefined))
 }
 
 export async function action({ request, params }: Route.ActionArgs) {

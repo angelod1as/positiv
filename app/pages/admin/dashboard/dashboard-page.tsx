@@ -12,8 +12,11 @@ import { RecentProfilesTable } from "~/components/organisms/tables/admin/recent-
 import { Button } from "~/components/ui/button"
 import { Separator } from "~/components/ui/separator"
 import { adminDashboardCopy } from "~/copy/admin"
-import { metaCopy } from "~/copy/meta"
-import { createMetaArray } from "~/lib/helpers/meta"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import paths from "~/lib/paths"
 import type { Route } from "./+types/dashboard-page"
 
@@ -21,8 +24,12 @@ const {
   admin: { ADMIN_PARTICIPANTS, ADMIN_FEEDBACKS, ADMIN_SETTINGS, ADMIN_DATAVIZ },
 } = paths
 
+export const handle: AdminHandle = {
+  trail: () => adminTrail.section("dashboard"),
+}
+
 export function meta({}: Route.MetaArgs) {
-  return createMetaArray(metaCopy.adminDashboard.title)
+  return adminMeta(handle.trail(undefined))
 }
 
 export async function loader() {
