@@ -197,4 +197,12 @@ describe("AdminDashboard Component", () => {
       screen.getByRole("group", { name: likertProgressCopy.everyone }),
     ).toBeInTheDocument()
   })
+
+  it("should call the recent list Perfis recentes", () => {
+    render(<AdminDashboard {...createMockComponentProps([])} />)
+
+    expect(
+      screen.getByRole("heading", { name: "Perfis recentes" }),
+    ).toBeInTheDocument()
+  })
 })

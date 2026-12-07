@@ -83,8 +83,8 @@ describe("LikertSubmission", () => {
     renderPage()
 
     expect(
-      screen.getByRole("link", { name: /Voltar para a participante/ }),
-    ).toHaveAttribute("href", `/admin/participantes/${profileId}`)
+      screen.getByRole("link", { name: /Voltar para o perfil/ }),
+    ).toHaveAttribute("href", `/admin/perfis/${profileId}`)
   })
 
   it("goes back to the event page the admin came from, and keeps it while browsing", () => {
@@ -100,7 +100,7 @@ describe("LikertSubmission", () => {
       screen.getByRole("link", { name: /Envio anterior/ }),
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${olderId}?evento=${eventId}`,
+      `/admin/perfis/${profileId}/escala/${olderId}?evento=${eventId}`,
     )
   })
 
@@ -111,13 +111,13 @@ describe("LikertSubmission", () => {
       screen.getByRole("link", { name: /Envio mais novo/ }),
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${newerId}`,
+      `/admin/perfis/${profileId}/escala/${newerId}`,
     )
     expect(
       screen.getByRole("link", { name: /Envio anterior/ }),
     ).toHaveAttribute(
       "href",
-      `/admin/participantes/${profileId}/escala/${olderId}`,
+      `/admin/perfis/${profileId}/escala/${olderId}`,
     )
   })
 

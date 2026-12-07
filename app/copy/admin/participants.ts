@@ -94,7 +94,8 @@ export const adminParticipantsCopy = {
   likertSubmission: {
     title: (name: string) => `Escala de Likert de ${name}`,
     submittedAt: (date: string) => `Enviada em ${date}`,
-    back: "Voltar para a participante",
+    backToProfile: "Voltar para o perfil",
+    backToParticipant: "Voltar para a participante",
     newer: "Envio mais novo",
     older: "Envio anterior",
     comment: "Comentário",

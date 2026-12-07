@@ -11,9 +11,15 @@ vi.mock("react-router", async (importOriginal) => {
   }
 })
 
-import ParticipantsPage from "./participants-page"
+import ParticipantsPage, { meta } from "./participants-page"
 
 describe("ParticipantsPage", () => {
+  it("should name the browser tab Perfis", () => {
+    expect(meta({} as Parameters<typeof meta>[0])).toContainEqual({
+      title: expect.stringContaining("Admin - Perfis"),
+    })
+  })
+
   it("should render the page heading", async () => {
     mockUseLoaderData.mockReturnValue({ profiles: [] })
 

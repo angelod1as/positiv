@@ -42,7 +42,7 @@ export const LikertSubmission = ({
     <div className="space-y-6">
       <Link to={backHref} className="inline-flex items-center gap-1 text-sm">
         <ArrowLeft className="size-4" aria-hidden />
-        {copy.back}
+        {eventId ? copy.backToParticipant : copy.backToProfile}
       </Link>
 
       <div className="space-y-1">
