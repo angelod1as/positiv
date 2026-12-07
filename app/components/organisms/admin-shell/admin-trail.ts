@@ -20,7 +20,7 @@ type EventLike = { id: string; title?: string | null }
 const eventsCrumb: Crumb = { label: sections.events, to: ADMIN_EVENTS }
 const profilesCrumb: Crumb = { label: sections.profiles, to: ADMIN_PARTICIPANTS }
 
-// A page whose name or title is still empty falls back to its section, so a
+// A page whose name or title is still empty gets a neutral stand-in, so a
 // crumb or a tab title is never blank.
 const named = (value: string | null | undefined, fallback: string) =>
   value?.trim() || fallback
@@ -33,14 +33,14 @@ export const adminTrail = {
   section: (section: AdminSection): Crumb[] => [{ label: sections[section] }],
   event: (event: EventLike): Crumb[] => [
     eventsCrumb,
-    { label: named(event.title, sections.events) },
+    { label: named(event.title, crumbs.unnamedEvent) },
   ],
   eventForm: (event: EventLike | undefined): Crumb[] =>
     event
       ? [
           eventsCrumb,
           {
-            label: named(event.title, sections.events),
+            label: named(event.title, crumbs.unnamedEvent),
             to: ADMIN_VIEW_EVENT(event.id),
           },
           { label: crumbs.editEvent },
@@ -56,12 +56,12 @@ export const adminTrail = {
     name?: string | null
   }): Crumb[] => [
     eventsCrumb,
-    { label: named(eventTitle, sections.events), to: ADMIN_VIEW_EVENT(eventId) },
-    { label: named(name, sections.profiles) },
+    { label: named(eventTitle, crumbs.unnamedEvent), to: ADMIN_VIEW_EVENT(eventId) },
+    { label: named(name, crumbs.unnamedProfile) },
   ],
   profile: ({ name }: { name?: string | null }): Crumb[] => [
     profilesCrumb,
-    { label: named(name, sections.profiles) },
+    { label: named(name, crumbs.unnamedProfile) },
   ],
   likert: ({
     profileId,
@@ -72,7 +72,7 @@ export const adminTrail = {
   }): Crumb[] => [
     profilesCrumb,
     {
-      label: named(name, sections.profiles),
+      label: named(name, crumbs.unnamedProfile),
       to: ADMIN_VIEW_PARTICIPANT(profileId),
     },
     { label: crumbs.likert },

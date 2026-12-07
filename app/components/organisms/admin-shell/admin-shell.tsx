@@ -185,7 +185,7 @@ export function AdminShell({
       </aside>
 
       <div className="flex flex-col grow min-w-0">
-        <header className="lg:hidden flex items-center gap-2 border-b px-2 py-2">
+        <header className="lg:hidden sticky top-0 z-10 bg-background flex items-center gap-2 border-b px-2 py-2">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
               <Button

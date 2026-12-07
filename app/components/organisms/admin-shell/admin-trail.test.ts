@@ -67,11 +67,11 @@ describe("adminTrail", () => {
   it("never leaves a crumb blank when a name or title is missing", () => {
     expect(adminTrail.event({ id: "e1", title: null })).toEqual([
       { label: sections.events, to: ADMIN_EVENTS },
-      { label: sections.events },
+      { label: crumbs.unnamedEvent },
     ])
     expect(adminTrail.profile({ name: "" })).toEqual([
       { label: sections.profiles, to: ADMIN_PARTICIPANTS },
-      { label: sections.profiles },
+      { label: crumbs.unnamedProfile },
     ])
   })
 })

@@ -42,11 +42,12 @@ function isAdminHandle(handle: unknown): handle is AdminHandle {
 
 // The deepest page that names its path wins, fed its own loader data.
 function useTrail(): Crumb[] {
-  const match = useMatches()
-    .filter((match) => isAdminHandle(match.handle))
-    .at(-1)
-  if (!match) return []
-  return (match.handle as AdminHandle).trail(match.loaderData)
+  const matches = useMatches()
+  for (let index = matches.length - 1; index >= 0; index--) {
+    const { handle, loaderData } = matches[index]
+    if (isAdminHandle(handle)) return handle.trail(loaderData)
+  }
+  return []
 }
 
 const AdminLayout = ({ loaderData }: Route.ComponentProps) => {
