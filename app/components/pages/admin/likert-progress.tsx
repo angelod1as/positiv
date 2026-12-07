@@ -1,3 +1,4 @@
+import { useId } from "react"
 import { likertProgressCopy as copy } from "~/copy/admin"
 
 type Respondents = { answered: number; total: number }
@@ -13,10 +14,13 @@ function RespondentsRow({
   total,
 }: Respondents & { label: string }) {
   const share = total > 0 ? answered / total : 0
+  const labelId = useId()
 
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-2">
-      <p className="text-sm text-muted-foreground">{label}</p>
+    <div role="group" aria-labelledby={labelId} className="flex flex-col gap-2">
+      <p id={labelId} className="text-sm text-muted-foreground">
+        {label}
+      </p>
       <p className="flex items-baseline gap-2">
         <span className="text-3xl font-bold leading-none tabular-nums">
           {answered.toLocaleString("pt-BR")}
@@ -25,7 +29,7 @@ function RespondentsRow({
       </p>
       <div
         role="progressbar"
-        aria-label={label}
+        aria-labelledby={labelId}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={answered}
