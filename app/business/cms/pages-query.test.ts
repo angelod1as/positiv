@@ -18,6 +18,12 @@ describe("pagesQuery", () => {
     )
   })
 
+  it("reads the title, link and description of a Vídeo Section", () => {
+    expect(pagesQuery).toMatch(
+      /_type == "videoSection" => \{ title, videoUrl, videoTitle \}/,
+    )
+  })
+
   // The snapshot is cached for every visitor and, in draft mode, sent to the
   // browser: the Regras Privadas are read per request, only for a signed-in
   // visitor.

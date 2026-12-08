@@ -1,4 +1,6 @@
+import { stegaClean } from "@sanity/client/stega"
 import type { z } from "zod"
+import { youtubeEmbedUrl } from "~/lib/helpers/youtube-embed-url"
 import { zod } from "~/lib/helpers/zod"
 import { reservedAddresses } from "../../reserved-addresses"
 import { calloutColors } from "./callout-colors"
@@ -132,6 +134,15 @@ const sharedSections = [
   section("sideBySide", {
     title: zod.string().nullish(),
     items: zod.array(calloutSchema).min(2),
+  }),
+  section("videoSection", {
+    title: zod.string().nullish(),
+    videoUrl: zod
+      .url()
+      .refine((url) => youtubeEmbedUrl(stegaClean(url)) !== null, {
+        message: "Not a YouTube video link",
+      }),
+    videoTitle: zod.string(),
   }),
   section("systemComponent", {
     component: zod.enum(["analyticsOptOut"]),
