@@ -1,5 +1,7 @@
 const VIDEO_ID = /^[\w-]{11}$/
 const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"])
+// A Short is a vertical video; its embed plays in the same horizontal frame.
+const EMBEDDABLE_SECTIONS = new Set(["embed", "shorts"])
 
 function videoId(url: URL): string | null {
   if (url.hostname === "youtu.be") {
@@ -12,7 +14,7 @@ function videoId(url: URL): string | null {
     return url.searchParams.get("v")
   }
   const [, section, id] = url.pathname.split("/")
-  return section === "embed" ? (id ?? null) : null
+  return EMBEDDABLE_SECTIONS.has(section) ? (id ?? null) : null
 }
 
 export const youtubeEmbedUrl = (link: string): string | null => {
