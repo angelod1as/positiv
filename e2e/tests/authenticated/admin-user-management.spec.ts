@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import path from "path"
-import { AdminDashboardPage } from "../../pages/admin/AdminDashboardPage"
+import { AdminEventsPage } from "../../pages/admin/AdminEventsPage"
 import { UserManagementPage } from "../../pages/admin/UserManagementPage"
 import { getBaseUrl } from "../../utils/run-context"
 import {
@@ -31,12 +31,12 @@ test.describe("Admin User Management", () => {
   })
 
   let userManagement: UserManagementPage
-  let adminDashboard: AdminDashboardPage
+  let adminEvents: AdminEventsPage
   let testParticipants: TestParticipant[] = []
 
   test.beforeEach(async ({ page }) => {
     userManagement = new UserManagementPage(page)
-    adminDashboard = new AdminDashboardPage(page)
+    adminEvents = new AdminEventsPage(page)
   })
 
   test.afterEach(async () => {
@@ -415,11 +415,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid sorting functionality", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with known participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for AG Grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -441,11 +441,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid filter persistence across page reload", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -481,11 +481,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid row selection and navigation", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -526,11 +526,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid pagination controls", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with participants (need one with enough for pagination)
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -557,11 +557,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid accessibility - ARIA roles and attributes", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with known participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for AG Grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -596,11 +596,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid keyboard navigation", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with known participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for AG Grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")
@@ -644,11 +644,11 @@ test.describe("Admin User Management", () => {
   })
 
   test("AG Grid fullscreen toggle", async ({ page }) => {
-    await adminDashboard.navigate()
-    await adminDashboard.verifyAdminAccess()
+    await adminEvents.navigate()
+    await adminEvents.verifyAdminAccess()
 
     // Click on an event with known participants
-    await adminDashboard.clickViewEvent("Evento Com Inscrições Abertas 1")
+    await adminEvents.clickViewEvent("Evento Com Inscrições Abertas 1")
 
     // Wait for AG Grid to be ready
     const grid = await waitForAGGridReady(page, "participants-table")

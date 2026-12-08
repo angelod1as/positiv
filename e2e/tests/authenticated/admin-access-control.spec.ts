@@ -30,22 +30,27 @@ test.describe('Admin Access Control', () => {
     // Verify admin panel content
     await expect(page.getByRole('heading', { name: 'Visão geral' })).toBeVisible()
 
-    // Check for open events cards section
-    const openEventsHeading = page.getByRole('heading', { name: 'Eventos com candidaturas abertas', exact: true })
-    const openEventsCards = page.getByTestId('admin-event-card')
-    const openEventsCount = await openEventsCards.count()
+    // The dashboard keeps only what needs the admin now, in this order
+    const sections = page.getByRole('heading', { level: 2 })
+    await expect(sections).toHaveText([
+      'Eventos em andamento',
+      'Perfis pendentes de aprovação',
+      'Escala de Likert',
+      'Feedbacks recentes',
+    ])
 
-    if (openEventsCount > 0) {
-      // If there are open events, verify the section appears
-      await expect(openEventsHeading).toBeVisible()
-      // Should have between 1 and 3 cards
-      expect(openEventsCount).toBeGreaterThanOrEqual(1)
-      expect(openEventsCount).toBeLessThanOrEqual(3)
-    }
+    // The seed has events open for applications, each with its numbers
+    const openEventCard = page
+      .getByTestId('admin-event-card')
+      .filter({ hasText: 'Evento Com Inscrições Abertas 1' })
+    await expect(openEventCard.getByRole('list', { name: 'Números do evento' })).toHaveText(
+      /Candidaturas\d+Aceites\d+Pagos\d+/,
+    )
 
-    // Check for events table section (always present) - AG Grid uses "Todos os eventos" header
-    await expect(page.getByRole('heading', { name: 'Todos os eventos', exact: true })).toBeVisible()
-    await expect(page.locator('[data-testid="ag-data-table-admin-events"]')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver perfis' })).toHaveAttribute('href', '/admin/perfis')
+
+    // The table of every event lives on Eventos now
+    await expect(page.locator('[data-testid="ag-data-table-admin-events"]')).toHaveCount(0)
     
     // Test 3: Account page access (allowed)
     await page.goto('/conta')

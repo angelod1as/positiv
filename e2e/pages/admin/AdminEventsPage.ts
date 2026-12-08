@@ -2,7 +2,8 @@ import { type Locator, type Page } from "@playwright/test"
 import { waitForAGGridReady } from "../../helpers/ag-grid"
 import { BasePage } from "../BasePage"
 
-export class AdminDashboardPage extends BasePage {
+// The Eventos page of the admin menu, home of the table of every event.
+export class AdminEventsPage extends BasePage {
   readonly pageTitle: Locator
   readonly eventsTitle: Locator
   readonly eventsTable: Locator
@@ -11,7 +12,11 @@ export class AdminDashboardPage extends BasePage {
 
   constructor(page: Page) {
     super(page)
-    this.pageTitle = page.getByRole("heading", { name: "Visão geral" })
+    this.pageTitle = page.getByRole("heading", {
+      level: 1,
+      name: "Eventos",
+      exact: true,
+    })
     // AG Grid events table has header "Todos os eventos"
     this.eventsTitle = page.getByRole("heading", { name: "Todos os eventos" })
     // AG Grid table container
@@ -23,10 +28,10 @@ export class AdminDashboardPage extends BasePage {
   }
 
   async navigate(): Promise<void> {
-    await this.page.goto("/admin")
+    await this.page.goto("/admin/eventos")
     await this.waitForHydration()
 
-    // The dashboard streams its data in, and what says it arrived is the grid
+    // The page streams its data in, and what says it arrived is the grid
     // having drawn something. The page's own text cannot say so: AG Grid keeps
     // the word "Carregando..." in its pagination panel after the rows are
     // there, so waiting for that word to leave the document waits forever.

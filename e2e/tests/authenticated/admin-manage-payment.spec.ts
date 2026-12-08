@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import path from 'path'
 import { waitForAGGridReady } from '../../helpers/ag-grid'
-import { AdminDashboardPage } from '../../pages/admin/AdminDashboardPage'
+import { AdminEventsPage } from '../../pages/admin/AdminEventsPage'
 import { UserManagementPage } from '../../pages/admin/UserManagementPage'
 import { createSoonOpenEvent } from '../../utils/direct-application-helpers'
 import { recordManualPayment } from '../../utils/payment-helpers'
@@ -97,10 +97,10 @@ test.describe('POS-525: managing a payment from the admin grid', () => {
   // WEB-40: the seeded foreigner, exempted from the CPF, can only be paid by
   // hand -- the provider will not take a customer without one.
   test('a participant without a CPF can only be paid by hand', async ({ page }) => {
-    const adminDashboard = new AdminDashboardPage(page)
+    const adminEvents = new AdminEventsPage(page)
     const userManagement = new UserManagementPage(page)
-    await adminDashboard.navigate()
-    await adminDashboard.clickViewEvent('Evento Com Inscrições Abertas 1')
+    await adminEvents.navigate()
+    await adminEvents.clickViewEvent('Evento Com Inscrições Abertas 1')
     await userManagement.waitForTableToLoad()
 
     await userManagement.participantsTable
