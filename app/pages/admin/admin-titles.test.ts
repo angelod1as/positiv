@@ -3,6 +3,7 @@ import * as createEditEvent from "./events/create-edit-event"
 import * as viewEvent from "./events/view-event-page/view-event-page"
 import * as viewEventParticipant from "./events/view-event-participant/view-event-participant"
 import * as dashboard from "./dashboard/dashboard-page"
+import * as events from "./events/events-page"
 import * as dataviz from "./dataviz/dataviz-page"
 import * as feedbacks from "./feedbacks/feedbacks-page"
 import * as likertSubmission from "./participants/likert-submission-page"
@@ -37,6 +38,7 @@ const profile = { social_name: "Ana", full_name: "Ana Maria" }
 describe("Admin page titles", () => {
   it.each([
     ["dashboard", dashboard, "Admin · Painel | Positiv Party"],
+    ["events", events, "Admin · Eventos | Positiv Party"],
     ["profiles", participants, "Admin · Perfis | Positiv Party"],
     ["feedbacks", feedbacks, "Admin · Feedbacks | Positiv Party"],
     ["dataviz", dataviz, "Admin · Números | Positiv Party"],
@@ -95,7 +97,6 @@ const pageModules = import.meta.glob<Record<string, unknown>>(
 )
 // Only redirect, so they never render a title.
 const REDIRECT_ONLY = [
-  "pages/admin/events/events-page.tsx",
   "pages/redirect/admin-participants-redirect-page.tsx",
 ]
 
