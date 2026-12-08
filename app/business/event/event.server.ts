@@ -27,6 +27,39 @@ export const getEventsForDashboard = async () => {
   return events
 }
 
+// The dashboard's events in progress: registrations open or closed, soonest
+// first. Each counts the applications still standing (a withdrawal clears
+// is_user_applied), the accepted ones (finalised) and the paid ones.
+export const getEventsInProgress = async () => {
+  return await db
+    .selectFrom("events")
+    .leftJoin("event_participants as ep", (join) =>
+      join
+        .onRef("ep.event_id", "=", "events.id")
+        .on("ep.is_user_applied", "=", true),
+    )
+    .leftJoin(
+      "event_participant_payments as epp",
+      "epp.event_participant_id",
+      "ep.id",
+    )
+    .where("events.event_status", "in", [
+      "Registration Open",
+      "Registration Closed",
+    ])
+    .groupBy("events.id")
+    .orderBy("events.time_event_start", "asc")
+    .selectAll("events")
+    .select([
+      sql<number>`count(ep.id)::int`.as("applications"),
+      sql<number>`count(*) filter (where ep.application_status = 'finalised')::int`.as(
+        "accepted",
+      ),
+      sql<number>`count(*) filter (where epp.has_paid)::int`.as("paid"),
+    ])
+    .execute()
+}
+
 export const getAdminEventById = composable(
   async ({ eventId }: { eventId: string }) => {
     return await db

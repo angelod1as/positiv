@@ -56,25 +56,28 @@ export const adminMenuCopy = {
 
 export const adminDashboardCopy = {
   title: "Visão geral",
-  activeEventsTitle: "Eventos com candidaturas abertas",
-  recentProfiles: {
-    title: "Perfis recentes",
-    cta: "Ver todos os perfis",
-    hint: "Veja a tabela completa para editar os dados",
+  inProgress: {
+    title: "Eventos em andamento",
+    empty: "Nenhum evento com candidaturas abertas ou encerradas agora.",
+    numbersLabel: "Números do evento",
+    applications: "Candidaturas",
+    accepted: "Aceites",
+    paid: "Pagos",
+  },
+  pendingProfiles: {
+    title: "Perfis pendentes de aprovação",
+    count: (pending: number) =>
+      pending === 0
+        ? "Nenhum perfil esperando aprovação"
+        : pending === 1
+          ? "1 perfil esperando aprovação"
+          : `${pending.toLocaleString("pt-BR")} perfis esperando aprovação`,
+    cta: "Ver perfis",
   },
   recentFeedbacks: {
     title: "Feedbacks recentes",
     cta: "Ver todos os feedbacks",
-  },
-  settings: {
-    title: "Configurações",
-    cta: "Abrir configurações",
-    hint: "Pagamentos online e diagnóstico de email",
-  },
-  numbers: {
-    title: "Números e métricas",
-    cta: "Ver números",
-    hint: "Festas, pessoas e dinheiro, sempre atualizados",
+    empty: "Nenhum feedback recente.",
   },
 } as const
 

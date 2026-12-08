@@ -1,76 +1,20 @@
 import { describe, expect, it, vi } from "vitest"
-import type { SupabaseClient } from "@supabase/supabase-js"
 
-// Mock the getAdminContext to return without events
-vi.mock("~/business/auth/admin-context.server", () => ({
-  getAdminContext: vi.fn().mockResolvedValue({
-    user: {
-      id: "test-user-id",
-      email: "admin@test.com",
-    },
-    supabase: {} as SupabaseClient,
-  }),
-}))
 vi.mock("~/business/profile/profiles.server", () => ({
-  getRecentProfiles: vi.fn().mockResolvedValue([
-    {
-      id: "profile-1",
-      social_name: "Test User",
-      full_name: "Test User Full",
-      created_at: "2025-01-15T10:00:00Z",
-      gender: ["mulher cis"],
-      orientation: ["bissexual"],
-      is_veteran: false,
-      approved_to_attend: "approved",
-    },
-  ]),
+  countPendingProfiles: vi.fn().mockResolvedValue(7),
 }))
+
 vi.mock("~/business/event/event.server", () => ({
-  getEventsForDashboard: vi.fn().mockResolvedValue([
+  getEventsInProgress: vi.fn().mockResolvedValue([
     {
       id: "event-1",
       title: "Test Event 1",
       emoji: "🎉",
-      location: "Test Location 1",
-      ticket_price: "10000",
       event_status: "Registration Open",
       time_event_start: "2024-03-01T10:00:00",
-      time_event_end: "2024-03-01T12:00:00",
-      time_application_start: "2024-02-01T00:00:00",
-      time_group_start: null,
-      time_group_end: null,
-      time_payment_start: null,
-      time_payment_end: null,
-    },
-    {
-      id: "event-2",
-      title: "Test Event 2",
-      emoji: "🎭",
-      location: "Test Location 2",
-      ticket_price: "15000",
-      event_status: "Scheduled",
-      time_event_start: "2024-02-01T10:00:00",
-      time_event_end: "2024-02-01T12:00:00",
-      time_application_start: "2024-01-01T00:00:00",
-      time_group_start: null,
-      time_group_end: null,
-      time_payment_start: null,
-      time_payment_end: null,
-    },
-    {
-      id: "event-3",
-      title: "Test Event 3",
-      emoji: "🎪",
-      location: "Test Location 3",
-      ticket_price: "20000",
-      event_status: "Registration Open",
-      time_event_start: "2024-04-01T10:00:00",
-      time_event_end: "2024-04-01T12:00:00",
-      time_application_start: "2024-03-01T00:00:00",
-      time_group_start: null,
-      time_group_end: null,
-      time_payment_start: null,
-      time_payment_end: null,
+      applications: 40,
+      accepted: 25,
+      paid: 18,
     },
   ]),
 }))
@@ -106,6 +50,7 @@ vi.mock("~/business/profile/likert-submissions.server", () => ({
 }))
 
 // Import after mocking
+import { getRecentFeedbacks } from "~/business/feedback/feedback.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { loader } from "./dashboard-page"
 
@@ -127,50 +72,41 @@ describe("Dashboard Page Loader", () => {
     })
   })
 
-  it("should load events with only required fields", async () => {
+  it("loads the events in progress with their numbers", async () => {
     const result = await loader()
 
-    expect(result).toBeDefined()
-    expect(result.events).toBeDefined()
-    expect(Array.isArray(result.events)).toBe(true)
-
-    if (result.events && result.events.length > 0) {
-      const event = result.events[0]
-      expect(event).toHaveProperty("id")
-      expect(event).toHaveProperty("title")
-      expect(event).toHaveProperty("emoji")
-      expect(event).toHaveProperty("event_status")
-      expect(event).toHaveProperty("time_event_start")
-    }
+    expect(result.eventsInProgress).toEqual([
+      expect.objectContaining({
+        id: "event-1",
+        applications: 40,
+        accepted: 25,
+        paid: 18,
+      }),
+    ])
   })
 
-  it("should return events sorted by time_event_start in descending order", async () => {
+  it("loads how many profiles wait for approval", async () => {
     const result = await loader()
 
-    if (result.events && result.events.length > 1) {
-      const firstEventTime = result.events[0].time_event_start
-      const secondEventTime = result.events[1].time_event_start
-
-      if (firstEventTime && secondEventTime) {
-        expect(new Date(firstEventTime).getTime()).toBeGreaterThanOrEqual(
-          new Date(secondEventTime).getTime(),
-        )
-      }
-    }
+    expect(result.pendingProfiles).toBe(7)
   })
 
-  it("should load recent feedbacks", async () => {
+  it("loads the recent feedbacks", async () => {
     const result = await loader()
 
-    expect(result).toBeDefined()
-    expect(result.recentFeedbacks).toBeDefined()
-    expect(Array.isArray(result.recentFeedbacks)).toBe(true)
+    expect(result.recentFeedbacks).toEqual([
+      expect.objectContaining({ id: "feedback-1", status: "new" }),
+    ])
+  })
 
-    if (result.recentFeedbacks && result.recentFeedbacks.length > 0) {
-      const feedback = result.recentFeedbacks[0]
-      expect(feedback).toHaveProperty("id")
-      expect(feedback).toHaveProperty("feedback_text")
-      expect(feedback).toHaveProperty("status")
-    }
+  it("shows no feedbacks when they fail to load", async () => {
+    vi.mocked(getRecentFeedbacks).mockResolvedValueOnce({
+      success: false,
+      errors: [new Error("boom")],
+    })
+
+    const result = await loader()
+
+    expect(result.recentFeedbacks).toEqual([])
   })
 })

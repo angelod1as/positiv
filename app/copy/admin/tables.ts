@@ -65,18 +65,6 @@ export const adminTablesCopy = {
     searchAriaLabel: "Buscar eventos",
     emptyMessage: "Nenhum evento encontrado",
   },
-  recentProfiles: {
-    emptyMessage: "Nenhum perfil recente",
-    columns: {
-      socialName: "Nome Social",
-      fullName: "Nome Completo",
-      createdAt: "Registro",
-      createdAtTooltip: "Data de cadastro",
-      veteran: "Veterane",
-      isVeteranYes: sharedCopy.values.yes,
-      isVeteranNo: "Nao",
-    },
-  },
   allParticipants: {
     searchAriaLabel: "Buscar perfis",
     openProfile: "Abrir perfil",
