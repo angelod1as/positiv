@@ -60,7 +60,11 @@ export const link = defineField({
 
 const decoratorValues = decorators.map((decorator) => decorator.value)
 
-function isAllowed(block: PortableTextBlock) {
+function isAllowed(block: PortableTextBlock, objectTypes: string[]) {
+  if (objectTypes.includes(block._type)) {
+    return true
+  }
+
   if (block._type !== "block" || !isPortableTextTextBlock(block)) {
     return false
   }
@@ -79,9 +83,13 @@ function isAllowed(block: PortableTextBlock) {
   )
 }
 
-export function blockProblem(message: string) {
+// objectTypes: the objects a text holds between its blocks, such as a Botão,
+// which carry their own validation.
+export function blockProblem(message: string, objectTypes: string[] = []) {
   return (blocks: PortableTextBlock[] | undefined) => {
-    const block = blocks?.find((candidate) => !isAllowed(candidate))
+    const block = blocks?.find(
+      (candidate) => !isAllowed(candidate, objectTypes),
+    )
 
     return block ? { message, path: [{ _key: block._key }] } : true
   }

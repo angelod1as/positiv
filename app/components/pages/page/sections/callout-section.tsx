@@ -4,14 +4,20 @@ import { cn } from "~/lib/utils"
 
 type Content = Extract<PageSection, { _type: "callout" }>
 
-// Listed whole so Tailwind finds every class.
+// Listed whole so Tailwind finds every class. --button-accent colours a Botão
+// in the Callout's text, with text that reads on it; a neutral Callout
+// leaves the Botão in the primary colour.
 const COLORS: Record<Content["color"], string> = {
-  purple: "border-purple bg-purple/10",
-  blue: "border-blue bg-blue/10",
-  green: "border-green bg-green/10",
-  lightgreen: "border-lightgreen bg-lightgreen/10",
-  yellow: "border-yellow bg-yellow/10",
-  red: "border-red bg-red/10",
+  purple:
+    "border-purple bg-purple/10 [--button-accent:var(--color-purple)] [--button-accent-foreground:white]",
+  blue: "border-blue bg-blue/10 [--button-accent:var(--color-blue)] [--button-accent-foreground:white]",
+  green:
+    "border-green bg-green/10 [--button-accent:var(--color-green)] [--button-accent-foreground:black]",
+  lightgreen:
+    "border-lightgreen bg-lightgreen/10 [--button-accent:var(--color-lightgreen)] [--button-accent-foreground:black]",
+  yellow:
+    "border-yellow bg-yellow/10 [--button-accent:var(--color-yellow)] [--button-accent-foreground:black]",
+  red: "border-red bg-red/10 [--button-accent:var(--color-red)] [--button-accent-foreground:white]",
   neutral: "border-border bg-muted/40",
 }
 
@@ -29,7 +35,7 @@ const Emoji = ({ emoji }: { emoji: string }) => (
 export const Callout = ({ content, headingLevel = 2 }: CalloutProps) => {
   const Heading = headingLevel === 2 ? "h2" : "h3"
   const body = (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-1 flex-col gap-4">
       <LongRichText value={content.body} />
     </div>
   )
@@ -53,7 +59,7 @@ export const Callout = ({ content, headingLevel = 2 }: CalloutProps) => {
           {body}
         </>
       ) : content.emoji ? (
-        <div className="flex gap-2">
+        <div className="flex flex-1 gap-2">
           <Emoji emoji={content.emoji} />
           {body}
         </div>

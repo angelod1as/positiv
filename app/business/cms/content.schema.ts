@@ -89,13 +89,43 @@ export const longPortableTextSchema = zod
   )
   .min(1)
 
+// A Botão a page text holds between its blocks. It leads to a Page or to an
+// address, exactly one of them, as a site link does (site-settings.schema.ts).
+export const textButtonSchema = zod
+  .object({
+    _type: zod.literal("textButton"),
+    _key: zod.string(),
+    label: zod.string().min(1),
+    page: zod.object({ address: zod.string() }).nullish(),
+    url: hrefSchema.nullish(),
+    style: zod.enum(["primary", "secondary"]),
+  })
+  .refine((button) => Boolean(button.page) !== Boolean(button.url), {
+    message: "A button points to a Page or to an address, exactly one of them",
+  })
+  .transform(({ _type, _key, label, page, url, style }) => ({
+    _type,
+    _key,
+    label,
+    href: page?.address ?? url ?? "",
+    style,
+  }))
+
 export const calloutPortableTextSchema = zod
   .array(
-    blockSchema(
-      zod.literal("normal"),
-      zod.enum(["bullet", "number"]).optional(),
-    ),
+    zod.union([
+      blockSchema(
+        zod.literal("normal"),
+        zod.enum(["bullet", "number"]).optional(),
+      ),
+      textButtonSchema,
+    ]),
   )
+  .min(1)
+
+// The text of a Texto Section: a long text that may also hold a Botão.
+export const sectionPortableTextSchema = zod
+  .array(zod.union([longPortableTextSchema.element, textButtonSchema]))
   .min(1)
 
 export const sanityImageSchema = zod.object({
@@ -203,3 +233,5 @@ export type PageImage = z.infer<typeof pageImageSchema>
 export type PortableText = z.infer<typeof portableTextSchema>
 export type LongPortableText = z.infer<typeof longPortableTextSchema>
 export type CalloutPortableText = z.infer<typeof calloutPortableTextSchema>
+export type SectionPortableText = z.infer<typeof sectionPortableTextSchema>
+export type TextButton = z.infer<typeof textButtonSchema>

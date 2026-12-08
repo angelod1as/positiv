@@ -9,10 +9,11 @@ import { rules } from "./documents/rules"
 import { siteSettings } from "./documents/site-settings"
 import { systemCopyTypes } from "./documents/system-copy"
 import { calloutText } from "./objects/callout-text"
-import { longRichText } from "./objects/long-rich-text"
+import { longRichText, sectionText } from "./objects/long-rich-text"
 import { richText } from "./objects/rich-text"
 import { seo } from "./objects/seo"
 import { siteLink } from "./objects/site-link"
+import { textButton } from "./objects/text-button"
 import { homepageHero } from "./page-header/homepage-hero"
 import { pageHero } from "./page-header/page-hero"
 import { pageTitle } from "./page-header/page-title"
@@ -36,6 +37,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   richText,
   longRichText,
   calloutText,
+  sectionText,
+  textButton,
   seo,
   siteLink,
   person,

@@ -5,7 +5,7 @@ import { hrefRule } from "./rich-text"
 
 type SiteLink = { page?: unknown; url?: string }
 
-function targetProblem(link: SiteLink | undefined) {
+export function targetProblem(link: SiteLink | undefined) {
   if (!link) {
     return undefined
   }

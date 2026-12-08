@@ -1489,7 +1489,7 @@
     "header": [
       {
         "_type": "pageTitle",
-        "intro": "Todas as cores, com e sem título ou emoji, e Lado-a-lado com 2, 3, 4 e 7 blocos.",
+        "intro": "Todas as cores, com e sem título ou emoji, Lado-a-lado com 2, 3, 4 e 7 blocos, e botões.",
         "title": "Callouts"
       }
     ],
@@ -1822,6 +1822,218 @@
           }
         ],
         "title": null
+      },
+      {
+        "_key": "buttons-alone",
+        "_type": "callout",
+        "body": [
+          {
+            "_key": "p0",
+            "_type": "block",
+            "children": [
+              {
+                "_key": "s0",
+                "_type": "span",
+                "marks": [],
+                "text": "Dois botões seguidos ficam lado a lado, no pé do callout."
+              }
+            ],
+            "markDefs": [],
+            "style": "normal"
+          },
+          {
+            "_key": "buttons-alone-a",
+            "_type": "textButton",
+            "label": "Ver eventos",
+            "page": null,
+            "style": "primary",
+            "url": "/eventos"
+          },
+          {
+            "_key": "buttons-alone-b",
+            "_type": "textButton",
+            "label": "Falar com a gente",
+            "page": null,
+            "style": "secondary",
+            "url": "/eventos"
+          }
+        ],
+        "color": "purple",
+        "emoji": "🎟️",
+        "title": "Com botões"
+      },
+      {
+        "_key": "buttons",
+        "_type": "sideBySide",
+        "items": [
+          {
+            "_key": "buttons-blue",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Pouco texto."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              },
+              {
+                "_key": "buttons-blue-a",
+                "_type": "textButton",
+                "label": "Principal",
+                "page": null,
+                "style": "primary",
+                "url": "/eventos"
+              }
+            ],
+            "color": "blue",
+            "emoji": "📅",
+            "title": "Texto curto"
+          },
+          {
+            "_key": "buttons-yellow",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto bem mais longo, que ocupa várias linhas, para mostrar que o botão fica na mesma altura dos botões ao lado."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              },
+              {
+                "_key": "p1",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s1",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "E um segundo parágrafo."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              },
+              {
+                "_key": "buttons-yellow-a",
+                "_type": "textButton",
+                "label": "Principal",
+                "page": null,
+                "style": "primary",
+                "url": "/eventos"
+              }
+            ],
+            "color": "yellow",
+            "emoji": "☀️",
+            "title": "Texto longo"
+          },
+          {
+            "_key": "buttons-neutral",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "A cor do botão segue o fundo."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              },
+              {
+                "_key": "buttons-neutral-a",
+                "_type": "textButton",
+                "label": "Secundário",
+                "page": null,
+                "style": "secondary",
+                "url": "/eventos"
+              }
+            ],
+            "color": "neutral",
+            "emoji": null,
+            "title": "Neutro"
+          }
+        ],
+        "title": "Botões lado a lado"
+      },
+      {
+        "_key": "buttons-text",
+        "_type": "richTextSection",
+        "body": [
+          {
+            "_key": "buttons-text-1",
+            "_type": "block",
+            "children": [
+              {
+                "_key": "buttons-text-1-span",
+                "_type": "span",
+                "marks": [],
+                "text": "Um botão no meio do texto fica onde foi posto."
+              }
+            ],
+            "markDefs": [],
+            "style": "normal"
+          },
+          {
+            "_key": "buttons-text-a",
+            "_type": "textButton",
+            "label": "Ver eventos",
+            "page": null,
+            "style": "primary",
+            "url": "/eventos"
+          },
+          {
+            "_key": "buttons-text-2",
+            "_type": "block",
+            "children": [
+              {
+                "_key": "buttons-text-2-span",
+                "_type": "span",
+                "marks": [],
+                "text": "E o texto continua depois dele."
+              }
+            ],
+            "markDefs": [],
+            "style": "normal"
+          },
+          {
+            "_key": "buttons-text-b",
+            "_type": "textButton",
+            "label": "Principal",
+            "page": null,
+            "style": "primary",
+            "url": "/eventos"
+          },
+          {
+            "_key": "buttons-text-c",
+            "_type": "textButton",
+            "label": "Secundário",
+            "page": null,
+            "style": "secondary",
+            "url": "/eventos"
+          }
+        ],
+        "title": "Botões num texto"
       },
       {
         "_key": "seven",

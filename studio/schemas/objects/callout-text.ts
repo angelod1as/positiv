@@ -3,7 +3,8 @@ import { defineArrayMember, defineType } from "sanity"
 import { blockProblem, decorators, link } from "./rich-text"
 
 export const calloutTextProblem = blockProblem(
-  "Só são permitidos parágrafos e listas, com negrito, itálico e links",
+  "Só são permitidos parágrafos e listas, com negrito, itálico e links, e botões",
+  ["textButton"],
 )
 
 export const calloutText = defineType({
@@ -21,5 +22,6 @@ export const calloutText = defineType({
       ],
       marks: { decorators, annotations: [link] },
     }),
+    defineArrayMember({ type: "textButton" }),
   ],
 })

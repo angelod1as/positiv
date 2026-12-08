@@ -17,6 +17,8 @@ const NON_DISPLAY_FIELDS = new Set([
   "color", // callout: a zod.enum picking the colour classes
   "emoji", // callout: one emoji, where hidden characters break the icon slot
   "part", // rulesSection: a zod.enum picking which part of the Rules to show
+  "url", // a Botão's address, which ends up in its href
+  "style", // a Botão's zod.enum, and a text block's style
 ])
 
 // Paths that only feed <head> through meta(), never a rendered node: the

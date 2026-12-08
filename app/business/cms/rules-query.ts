@@ -1,10 +1,13 @@
+import { textBodyProjection } from "./text-button-query"
+
+// A Callout rule's body may hold Botões, which textBodyProjection resolves.
 export const ruleProjection = `{
   _type,
   _key,
   emoji,
   title,
-  body,
-  color
+  color,
+  ${textBodyProjection}
 }`
 
 export const rulesQuery = `*[_id == "rules"][0]{
