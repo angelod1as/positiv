@@ -131,7 +131,7 @@ const sharedSections = [
   calloutSchema,
   section("sideBySide", {
     title: zod.string().nullish(),
-    items: zod.array(calloutSchema).min(2).max(4),
+    items: zod.array(calloutSchema).min(2),
   }),
   section("systemComponent", {
     component: zod.enum(["analyticsOptOut"]),

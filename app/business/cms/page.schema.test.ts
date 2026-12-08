@@ -150,6 +150,22 @@ describe("pageDocumentSchema", () => {
       accepts(page({ sections: [{ ...sections.sideBySide, title: null }] }))
     })
 
+    it("accepts a Lado-a-lado with more than four items", () => {
+      accepts(
+        page({
+          sections: [
+            {
+              ...sections.sideBySide,
+              items: Array.from({ length: 12 }, (_, index) => ({
+                ...sections.callout,
+                _key: `item-${index}`,
+              })),
+            },
+          ],
+        }),
+      )
+    })
+
     it("accepts a Stats Section without a title", () => {
       accepts(page({ sections: [{ ...sections.statsSection, title: null }] }))
     })
@@ -371,18 +387,6 @@ describe("pageDocumentSchema", () => {
       [
         "a Lado-a-lado with one item",
         [{ ...sections.sideBySide, items: sections.sideBySide.items.slice(0, 1) }],
-      ],
-      [
-        "a Lado-a-lado with five items",
-        [
-          {
-            ...sections.sideBySide,
-            items: ["a", "b", "c", "d", "e"].map((_key) => ({
-              ...sections.callout,
-              _key,
-            })),
-          },
-        ],
       ],
       [
         "a Lado-a-lado holding something other than a Callout",

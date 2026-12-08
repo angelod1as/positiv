@@ -25,11 +25,11 @@ describe("sideBySide", () => {
     ).toEqual([])
   })
 
-  it.each([2, 3, 4])("accepts %s callouts", async (count) => {
+  it.each([2, 3, 4, 5, 7, 12])("accepts %s callouts", async (count) => {
     expect(await validateValueOf("sideBySide", withItems(count))).toEqual([])
   })
 
-  it.each([0, 1, 5])("rejects %s callouts", async (count) => {
+  it.each([0, 1])("rejects %s callouts", async (count) => {
     const errors = await validateValueOf("sideBySide", withItems(count))
 
     expect(pathsOf(errors)).toContain("sideBySide.items")
