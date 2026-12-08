@@ -97,17 +97,17 @@ export const Header: FC<HeaderProps> = ({
           notice={notice}
           editorialSystemUnavailable={editorialSystemUnavailable}
         />
-        <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60 px-[1.75rem]">
-          <div className="shrink-0 text-xl font-bold">
+        <header className="flex items-center justify-between gap-2 p-4 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60 px-[1.75rem]">
+          <div className="min-w-0 sm:shrink-0 text-xl font-bold">
             <Link variant="unstyled" to={HOME}>
               <img
                 alt={headerCopy.logoAlt}
                 src={PositivLogo}
-                className="w-auto px-2 py-1 rounded-lg max-h-8"
+                className="w-auto max-w-full object-contain px-2 py-1 rounded-lg max-h-8"
               />
             </Link>
           </div>
-          <div className="flex min-w-0 items-center space-x-2">
+          <div className="flex min-w-0 shrink-0 sm:shrink items-center space-x-2">
             {showButton &&
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">

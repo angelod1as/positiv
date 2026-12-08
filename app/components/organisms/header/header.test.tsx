@@ -278,6 +278,18 @@ describe("Header", () => {
     ).toBeTruthy()
   })
 
+  // At 320px the logo has to give way, or the menu button leaves the screen.
+  it("lets the logo shrink on a phone, never the buttons", () => {
+    renderHeader()
+
+    const logo = screen.getByRole("img", { name: headerCopy.logoAlt })
+    expect(logo).toHaveClass("max-w-full")
+    expect(logo.closest("div")).toHaveClass("min-w-0")
+    expect(
+      screen.getByRole("button", { name: headerCopy.openMenu }).parentElement,
+    ).toHaveClass("shrink-0", "sm:shrink")
+  })
+
   it("closes the menu once a link in it is followed", async () => {
     renderHeader()
 
