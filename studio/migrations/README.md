@@ -31,7 +31,19 @@ was applied to `production`.
    patch that only touches documents that exist.
 5. **Run `development` first, then `production`.** Dry-run, apply with
    `--no-dry-run`, check the Studio, then repeat against `production`.
-6. **Delete the script once it has run against `production`,** and say so in the
+6. **Wait for the live app, and let the script check it.** A green
+   `deploy-app` job only asks Coolify to build, and a newer merge can replace
+   that build; on 2026-12-08 a migration ran while the previous app was still
+   serving, and that app rejected the migrated content. So every `cli.ts`
+   calls `requireLiveApp` from [`live-app.ts`](live-app.ts) before it writes.
+   With `--dataset production --no-dry-run`, it asks Coolify which commit
+   finished deploying last and refuses unless that commit contains the
+   checked-out commit, so run it from `main` once the migration and the app
+   change it needs are merged. It needs `COOLIFY_URL` and `COOLIFY_READ_TOKEN` (a
+   token with only the read ability) in the shell that runs it, and refuses
+   without them. Dry runs and `development` skip the check. An agent can see
+   the same answer first with the Coolify MCP's `list_deployments`.
+7. **Delete the script once it has run against `production`,** and say so in the
    deletion commit message — the migration's name and the date it was applied.
    Do not keep it around: a re-run (including a retry after a half-failed
    deploy) can silently overwrite an Editor's changes.

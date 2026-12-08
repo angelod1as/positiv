@@ -147,11 +147,36 @@ function routePattern(request: Record<string, unknown>): string | null {
     .join("/")
 }
 
+// Fields that differ on every log line, so they never tell two alerts apart.
+const PER_LINE_KEYS = new Set(["timestamp", "incidentId"])
+
 // The same error on the same route, whatever the ids in its path, is one
-// burst: POS-666 sent six identical alerts in a few minutes. Only request
-// errors group; elsewhere the metadata a repeat would drop is the point.
-function burstKey(info: Record<string, unknown>): string | null {
-  if (!isRecord(info.request)) return null
+// burst: POS-666 sent six identical alerts in a few minutes. Any other alert
+// groups only when everything else in it is the same, word for word, so a
+// repeat never drops metadata that would have said something new: WEB-127's
+// content reload failed once a minute and sent an alert every time.
+// An error counts by its name and message, so the same failure thrown from a
+// different stack still groups. A field that changes on every line defeats the
+// grouping: add it to PER_LINE_KEYS.
+function burstKey(info: Record<string, unknown>): string {
+  if (!isRecord(info.request)) {
+    const seen = new WeakSet<object>()
+    // At any depth an error counts by its name and message: a stack is never
+    // part of the key, and an Error, which serializes to {}, keeps its words.
+    return JSON.stringify(info, function (this: unknown, key, value: unknown) {
+      if (key === "stack" || (this === info && PER_LINE_KEYS.has(key))) {
+        return undefined
+      }
+      if (typeof value === "object" && value !== null) {
+        if (seen.has(value)) return "[Circular]"
+        seen.add(value)
+      }
+      if (value instanceof Error) {
+        return { name: value.name, message: value.message, cause: value.cause }
+      }
+      return value
+    })
+  }
   const request = info.request
   const error = isRecord(info.error) ? info.error : {}
   return JSON.stringify([
@@ -264,7 +289,7 @@ export class TelegramTransport extends TransportStream {
       if (now - burst.firstAt >= BURST_WINDOW_MS) this.bursts.delete(key)
     }
     const key = burstKey(info)
-    const known = key === null ? undefined : this.bursts.get(key)
+    const known = this.bursts.get(key)
     if (known) {
       known.count++
       known.lastAt = now
@@ -375,7 +400,7 @@ export class TelegramTransport extends TransportStream {
       return `${head}${repetition}${message}${context}${anchors}${pre}`
     }
     const burst: Burst = { count: 1, firstAt: now, lastAt: now, render }
-    if (key !== null) this.bursts.set(key, burst)
+    this.bursts.set(key, burst)
 
     burst.sent = this.send(burst, render(""))
     burst.sent.finally(() => {

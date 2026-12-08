@@ -563,6 +563,69 @@ describe("TelegramTransport", () => {
       expect(sent[1].text).toContain("pay-2")
     })
 
+    // WEB-127: a content reload failing every minute sent one alert per
+    // attempt. The same alert, word for word, is one burst.
+    describe("an alert that is not about a request", () => {
+      function stale(error = "Unknown field: rules[0]._type") {
+        return {
+          level: "error",
+          message: "Could not reload the site content, serving it stale",
+          error,
+          timestamp: new Date().toISOString(),
+          incidentId: `inc-${Math.random()}`,
+        }
+      }
+
+      it("groups the same alert repeated word for word", async () => {
+        for (let i = 0; i < 4; i++) {
+          await log(stale())
+          await vi.advanceTimersByTimeAsync(1_000)
+        }
+        await vi.advanceTimersByTimeAsync(60_000)
+
+        expect(calls("sendMessage")).toHaveLength(1)
+        expect(calls("editMessageText").at(-1).text).toContain(
+          "<b>🔁 Repeated 4× in 3s",
+        )
+      })
+
+      it("sends a different error as its own alert", async () => {
+        await log(stale())
+        await log(stale("Request timed out"))
+
+        expect(calls("sendMessage")).toHaveLength(2)
+      })
+
+      it("groups the same error thrown from different stacks", async () => {
+        await log({ ...stale(), error: { name: "Error", message: "Unknown field", stack: "at a" } })
+        await log({ ...stale(), error: { name: "Error", message: "Unknown field", stack: "at b" } })
+
+        expect(calls("sendMessage")).toHaveLength(1)
+      })
+
+      it("sends a different nested error as its own alert", async () => {
+        await log({ ...stale(), meta: { cause: new Error("Unknown field") } })
+        await log({ ...stale(), meta: { cause: new Error("Request timed out") } })
+
+        expect(calls("sendMessage")).toHaveLength(2)
+      })
+
+      it("still alerts on an error whose cause loops back to itself", async () => {
+        const error = new Error("Unknown field")
+        error.cause = error
+        await log({ ...stale(), error })
+
+        expect(calls("sendMessage")).toHaveLength(1)
+      })
+
+      it("sends a different thrown error as its own alert", async () => {
+        await log({ ...stale(), error: new Error("Unknown field") })
+        await log({ ...stale(), error: new Error("Request timed out") })
+
+        expect(calls("sendMessage")).toHaveLength(2)
+      })
+    })
+
     it("waits for a slow first send instead of sending the count twice", async () => {
       let answer: (value: unknown) => void = () => {}
       fetchSpy.mockImplementation((url: string) =>

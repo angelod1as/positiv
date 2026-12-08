@@ -1,11 +1,18 @@
+import { fileURLToPath } from "node:url"
+
 import { getCliClient } from "sanity/cli"
 
+import { liveAppDeps, requireLiveApp } from "../live-app"
 import { run } from "./run"
 
 const separator = process.argv.indexOf("--")
+const args = process.argv.slice(separator === -1 ? 2 : separator + 1)
+const here = fileURLToPath(new URL(".", import.meta.url))
+
+await requireLiveApp(args, here, liveAppDeps(here))
 
 const { dryRun, converted } = await run(
-  process.argv.slice(separator === -1 ? 2 : separator + 1),
+  args,
   (dataset) => {
     const client = getCliClient({ apiVersion: "2026-09-24" }).withConfig({
       dataset,

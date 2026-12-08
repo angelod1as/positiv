@@ -146,6 +146,8 @@ SUPABASE_CONNECT_URL: (GitHub secret - production)
 
 Starts the Coolify deployment through `POST /api/v1/deploy`. Coolify's own auto-deploy is off, so this is the only path the app takes to production. Skips publishing when `main` has moved past the run's commit: the newer run, queued behind this one, migrates and publishes it.
 
+A green `deploy-app` only means Coolify accepted the request: the app is live once `smoke` is green. A Sanity content migration does not wait on this job; it checks Coolify itself before writing to production ([studio/migrations](../studio/migrations/README.md)).
+
 **Secrets**: `COOLIFY_URL` (the panel address) and `COOLIFY_DEPLOY_TOKEN` (a Coolify API token with the `deploy` and `read` abilities only).
 
 ---
