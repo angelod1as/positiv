@@ -13,20 +13,20 @@ const numberFor = (label: string) => {
 }
 
 describe("EventNumbers", () => {
-  it("shows applications, accepted, paid and capacity", () => {
+  it("shows applications, accepted in the process, paid and capacity", () => {
     render(
-      <EventNumbers applications={42} accepted={23} paid={12} capacity={137} />,
+      <EventNumbers applications={42} acceptedInProcess={23} paid={12} capacity={137} />,
     )
 
     expect(numberFor("Candidaturas")).toHaveTextContent("42")
-    expect(numberFor("Aceites")).toHaveTextContent("23")
+    expect(numberFor("Aceites no processo")).toHaveTextContent("23")
     expect(numberFor("Pagos")).toHaveTextContent("12")
     expect(numberFor("Lotação")).toHaveTextContent("137")
   })
 
   it("leaves paid out for someone who cannot see payments", () => {
     render(
-      <EventNumbers applications={42} accepted={23} paid={null} capacity={137} />,
+      <EventNumbers applications={42} acceptedInProcess={23} paid={null} capacity={137} />,
     )
 
     expect(screen.queryByText("Pagos")).not.toBeInTheDocument()
@@ -39,7 +39,7 @@ describe("EventNumbers", () => {
 
   it("marks a capacity that was never set", () => {
     render(
-      <EventNumbers applications={0} accepted={0} paid={0} capacity={null} />,
+      <EventNumbers applications={0} acceptedInProcess={0} paid={0} capacity={null} />,
     )
 
     expect(numberFor("Lotação")).toHaveTextContent("—")

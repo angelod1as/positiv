@@ -5,7 +5,7 @@ const numbersCopy = adminEventsCopy.viewEvent.numbers
 
 type EventNumbersProps = {
   applications: number
-  accepted: number
+  acceptedInProcess: number
   // Null for someone who cannot see payments: a count of paid people is
   // payment data too.
   paid: number | null
@@ -14,15 +14,18 @@ type EventNumbersProps = {
 
 export const EventNumbers: FC<EventNumbersProps> = ({
   applications,
-  accepted,
+  acceptedInProcess,
   paid,
   capacity,
 }) => {
-  const numbers: Array<[string, number | string]> = [
-    [numbersCopy.applications, applications],
-    [numbersCopy.accepted, accepted],
-    ...(paid === null ? [] : [[numbersCopy.paid, paid] as [string, number]]),
-    [numbersCopy.capacity, capacity ?? numbersCopy.noCapacity],
+  const numbers = [
+    { label: numbersCopy.applications, value: applications },
+    { label: numbersCopy.acceptedInProcess, value: acceptedInProcess },
+    ...(paid === null ? [] : [{ label: numbersCopy.paid, value: paid }]),
+    {
+      label: numbersCopy.capacity,
+      value: capacity ?? numbersCopy.noCapacity,
+    },
   ]
 
   return (
@@ -30,7 +33,7 @@ export const EventNumbers: FC<EventNumbersProps> = ({
       aria-label={numbersCopy.label}
       className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4"
     >
-      {numbers.map(([label, value]) => (
+      {numbers.map(({ label, value }) => (
         <li
           key={label}
           className="flex flex-col rounded-xl border border-border px-4 py-3 sm:min-w-36"

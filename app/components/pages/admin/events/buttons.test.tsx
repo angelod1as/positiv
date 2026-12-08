@@ -208,6 +208,15 @@ describe("Buttons", () => {
     )
   })
 
+  it("shows on the closed menu that the newsletter list is syncing", () => {
+    renderButtons([goingParticipant], {
+      eventOverrides: { listmonk_list_id: 123 },
+      fetcher: createMockFetcher("submitting", "sync-listmonk-list"),
+    })
+
+    expect(screen.getByTestId("listmonk-syncing")).toBeInTheDocument()
+  })
+
   it("is not busy while the fetcher submits another intent", async () => {
     renderButtons([goingParticipant], {
       eventOverrides: { listmonk_list_id: 123 },

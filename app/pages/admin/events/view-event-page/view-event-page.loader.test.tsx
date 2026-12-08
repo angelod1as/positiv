@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getAdminEventById, getEventNumbers } from "~/business/event/event.server"
-import { getProfilesWithExtraDataById, getRejectedEventParticipants } from "~/business/application/event-participants.server"
+import { getAdminEventById } from "~/business/event/event.server"
+import {
+  countPaidApplications,
+  getProfilesWithExtraDataById,
+  getRejectedEventParticipants,
+} from "~/business/application/event-participants.server"
 import { listInvitesForEvent } from "~/business/event/event-invites.server"
 import { getPaymentsForEvent } from "~/business/payment/payment-totals.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
@@ -22,11 +26,11 @@ vi.mock("~/business/auth/admin-context.server", () => ({
 vi.mock("~/business/application/event-participants.server", () => ({
   getProfilesWithExtraDataById: vi.fn(),
   getRejectedEventParticipants: vi.fn(),
+  countPaidApplications: vi.fn(),
 }))
 vi.mock("~/business/event/event.server", () => ({
   getAdminEventById: vi.fn(),
   getEventDemographicsById: vi.fn(),
-  getEventNumbers: vi.fn(),
 }))
 
 vi.mock("~/business/settings/app-settings.server", () => ({
@@ -81,11 +85,7 @@ describe("view event page loader", () => {
     } as unknown as Awaited<ReturnType<typeof getProfilesWithExtraDataById>>)
     vi.mocked(getPaymentsForEvent).mockResolvedValue({})
     vi.mocked(listInvitesForEvent).mockResolvedValue([])
-    vi.mocked(getEventNumbers).mockResolvedValue({
-      applications: 42,
-      accepted: 23,
-      paid: 12,
-    })
+    vi.mocked(countPaidApplications).mockResolvedValue(12)
     vi.mocked(getAdminContext).mockResolvedValue({
       currentProfile: { permissions: [PERMISSIONS.PAYMENTS_MANAGE] },
     } as unknown as Awaited<ReturnType<typeof getAdminContext>>)
@@ -225,15 +225,15 @@ describe("view event page loader", () => {
     expect(whatsappMessageByParticipant["ep-2"]).toBeNull()
   })
 
-  it("hands the page the event's numbers, paid included, to a person with payments.manage", async () => {
+  it("hands the paid count to a person with payments.manage", async () => {
     vi.mocked(getRejectedEventParticipants).mockResolvedValue([])
 
     const data = await runLoader()
 
-    expect(getEventNumbers).toHaveBeenCalledWith(
+    expect(countPaidApplications).toHaveBeenCalledWith(
       "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c",
     )
-    expect(data.numbers).toEqual({ applications: 42, accepted: 23, paid: 12 })
+    expect(data.paidCount).toBe(12)
   })
 
   it("leaves the paid count out for a person without payments.manage", async () => {
@@ -244,6 +244,7 @@ describe("view event page loader", () => {
 
     const data = await runLoader()
 
-    expect(data.numbers).toEqual({ applications: 42, accepted: 23, paid: null })
+    expect(countPaidApplications).not.toHaveBeenCalled()
+    expect(data.paidCount).toBeNull()
   })
 })

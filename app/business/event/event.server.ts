@@ -27,14 +27,13 @@ export const getEventsForDashboard = async () => {
   return events
 }
 
-// Events with their numbers: the applications still standing (a withdrawal
-// clears is_user_applied), the accepted ones (finalised) and the paid ones.
+// The dashboard's events in progress: registrations open or closed, soonest
+// first. Each counts the applications still standing (a withdrawal clears
+// is_user_applied), the accepted ones (finalised) and the paid ones.
 // event_participant_payments is one row per participant, so its join keeps
 // the counts honest; joining the raw payments table would inflate them.
-// The dashboard cards and the event page both count through here, so they
-// never disagree about the same event.
-const eventsWithNumbers = () =>
-  db
+export const getEventsInProgress = async () => {
+  return await db
     .selectFrom("events")
     .leftJoin("event_participants as ep", (join) =>
       join
@@ -46,7 +45,14 @@ const eventsWithNumbers = () =>
       "epp.event_participant_id",
       "ep.id",
     )
+    .where("events.event_status", "in", [
+      "Registration Open",
+      "Registration Closed",
+    ])
     .groupBy("events.id")
+    .orderBy("events.time_event_start", "asc")
+    .orderBy("events.id")
+    .selectAll("events")
     .select([
       sql<number>`count(ep.id)::int`.as("applications"),
       sql<number>`count(*) filter (where ep.application_status = 'finalised')::int`.as(
@@ -54,39 +60,7 @@ const eventsWithNumbers = () =>
       ),
       sql<number>`count(*) filter (where epp.has_paid)::int`.as("paid"),
     ])
-
-// The dashboard's events in progress: registrations open or closed, soonest
-// first.
-export const getEventsInProgress = async () => {
-  return await eventsWithNumbers()
-    .where("events.event_status", "in", [
-      "Registration Open",
-      "Registration Closed",
-    ])
-    .orderBy("events.time_event_start", "asc")
-    .orderBy("events.id")
-    .selectAll("events")
     .execute()
-}
-
-export type EventNumbers = {
-  applications: number
-  accepted: number
-  paid: number
-}
-
-export const getEventNumbers = async (
-  eventId: string,
-): Promise<EventNumbers> => {
-  const numbers = await eventsWithNumbers()
-    .where("events.id", "=", eventId)
-    .executeTakeFirst()
-
-  return {
-    applications: numbers?.applications ?? 0,
-    accepted: numbers?.accepted ?? 0,
-    paid: numbers?.paid ?? 0,
-  }
 }
 
 export const getAdminEventById = composable(

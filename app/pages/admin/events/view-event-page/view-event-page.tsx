@@ -4,12 +4,12 @@ import { redirectWithError } from "remix-toast"
 import { listInvitesForEvent } from "~/business/event/event-invites.server"
 import { getAdminContext } from "~/business/auth/admin-context.server"
 import { can, PERMISSIONS } from "~/business/auth/permissions"
-import { getProfilesWithExtraDataById, getRejectedEventParticipants } from "~/business/application/event-participants.server"
 import {
-  getAdminEventById,
-  getEventDemographicsById,
-  getEventNumbers,
-} from "~/business/event/event.server"
+  countPaidApplications,
+  getProfilesWithExtraDataById,
+  getRejectedEventParticipants,
+} from "~/business/application/event-participants.server"
+import { getAdminEventById, getEventDemographicsById } from "~/business/event/event.server"
 import {
   listmonkSyncFiltersSchema,
   updateEventListmonkList,
@@ -29,6 +29,7 @@ import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.serv
 import { AddParticipantsSection } from "~/components/organisms/add-participants-modal/add-participants-section"
 import { InviteParticipantSection } from "~/components/organisms/event-invite-modal/invite-participant-section"
 import { ManagePaymentModal } from "~/components/organisms/payment/manage-payment-modal"
+import { countParticipants } from "~/components/organisms/tables/admin/participants-table/count-participants"
 import { AdminViewEventParticipantsTable } from "~/components/organisms/tables/admin/participants-table/view-event-participants-table"
 import { Buttons } from "~/components/pages/admin/events/buttons"
 import { DatesAndTimes } from "~/components/pages/admin/events/dates-and-times"
@@ -185,7 +186,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     cardPaymentsEnabled,
     invites,
     whatsappMessageTemplate,
-    numbers,
+    paidCount,
   ] =
     await Promise.all([
       loadParticipants(eventId),
@@ -197,7 +198,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       isCardPaymentsEnabled(),
       listInvitesForEvent(eventId),
       loadWhatsappPaymentMessage(),
-      getEventNumbers(eventId),
+      // A count of paid people is payment data as well.
+      canManagePayments ? countPaidApplications(eventId) : null,
     ])
 
   // The same origin the link email builds from, so the two channels cannot
@@ -234,8 +236,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     whatsappMessageByParticipant,
     providerName: paymentProvider().name,
     invites,
-    // A count of paid people is payment data as well.
-    numbers: { ...numbers, paid: canManagePayments ? numbers.paid : null },
+    paidCount,
     demographics: demographics?.success ? demographics.data : undefined,
     canManagePayments,
     canAddParticipantsDirectly: can(
@@ -276,14 +277,20 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
     invites,
     canAddParticipantsDirectly,
     canManagePayments,
-    numbers,
+    paidCount,
   } = loaderData
 
+  // Counted the way the applications table counts them, so the numbers on
+  // top and the table under them never disagree.
+  const { applications, acceptedInProcess } = countParticipants(participants)
+
   const tabsCopy = adminEventsCopy.viewEvent.tabs
+  const { acceptsDirectAdditions, isClosed } = checkEventStatus(
+    event.event_status,
+  )
   const showsAddParticipants =
-    canAddParticipantsDirectly &&
-    checkEventStatus(event.event_status).acceptsDirectAdditions
-  const showsInvites = checkEventStatus(event.event_status).isClosed
+    canAddParticipantsDirectly && acceptsDirectAdditions
+  const showsInvites = isClosed
 
   const managedParticipant = participants.find(
     (participant) => participant.id === managedParticipantId,
@@ -305,16 +312,16 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
       </EventHeader>
 
       <EventNumbers
-        applications={numbers.applications}
-        accepted={numbers.accepted}
-        paid={numbers.paid}
+        applications={applications.total}
+        acceptedInProcess={acceptedInProcess.total}
+        paid={paidCount}
         capacity={event.total_spots}
       />
 
       <Tabs defaultValue="applications">
         <TabsList aria-label={tabsCopy.label}>
           <TabsTrigger value="applications">
-            {tabsCopy.applications(numbers.applications)}
+            {tabsCopy.applications(applications.total)}
           </TabsTrigger>
           <TabsTrigger value="add-and-invite">
             {tabsCopy.addAndInvite}
@@ -323,7 +330,13 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
           <TabsTrigger value="details">{tabsCopy.details}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="applications">
+        {/* Kept mounted while another tab is open, so the table's search,
+            filters and sorting are still there on the way back. */}
+        <TabsContent
+          value="applications"
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
           <AdminViewEventParticipantsTable
             participants={participants}
             eventId={event.id}

@@ -1,4 +1,9 @@
-import { AlertTriangleIcon, ChevronDownIcon, DownloadIcon } from "lucide-react"
+import {
+  AlertTriangleIcon,
+  ChevronDownIcon,
+  DownloadIcon,
+  RefreshCwIcon,
+} from "lucide-react"
 import { useState, type FC } from "react"
 import type { FetcherWithComponents } from "react-router"
 
@@ -41,6 +46,9 @@ export const Buttons: FC<ButtonProps> = ({
   const { id, event_status, listmonk_list_id } = event
   const [isListmonkModalOpen, setIsListmonkModalOpen] = useState(false)
   const offersListmonk = event_status !== "Draft"
+  const isSyncingListmonk =
+    fetcher.state !== "idle" &&
+    fetcher.formData?.get("intent") === "sync-listmonk-list"
 
   const handleDownload = () => {
     const filteredParticipants =
@@ -56,9 +64,15 @@ export const Buttons: FC<ButtonProps> = ({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="flex items-center gap-2">
-            {/* The menu hides the newsletter entry, so the warning that the
-                list is out of date sits on the button that opens it. */}
-            {offersListmonk && isListStale && (
+            {/* The menu hides the newsletter entry, so what it would say
+                (syncing, or out of date) sits on the button that opens it. */}
+            {offersListmonk && isSyncingListmonk && (
+              <RefreshCwIcon
+                className="h-4 w-4 animate-spin"
+                data-testid="listmonk-syncing"
+              />
+            )}
+            {offersListmonk && !isSyncingListmonk && isListStale && (
               <AlertTriangleIcon
                 className="h-4 w-4 text-amber-500"
                 data-testid="stale-warning"

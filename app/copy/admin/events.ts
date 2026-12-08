@@ -37,7 +37,7 @@ export const adminEventsCopy = {
     numbers: {
       label: "Números do evento",
       applications: "Candidaturas",
-      accepted: "Aceites",
+      acceptedInProcess: "Aceites no processo",
       paid: "Pagos",
       capacity: "Lotação",
       noCapacity: "—",
