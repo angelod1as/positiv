@@ -71,6 +71,28 @@ test.describe('Admin Event Management', () => {
     await expect(eventManagement.eventHeading).toContainText(event.title)
   })
 
+  // The Eventos page shows the same table as the dashboard, so the dashboard's
+  // page object reads it too
+  test('an event opens from the Eventos page of the menu', async ({ page }) => {
+    const adminDashboard = new AdminDashboardPage(page)
+    const eventManagement = new EventManagementPage(page)
+    const event = await createEventAsAdmin(`Menu ${Date.now()}`)
+
+    await adminDashboard.navigate()
+    await page
+      .getByRole('navigation', { name: 'Menu do admin' })
+      .getByRole('link', { name: 'Eventos', exact: true })
+      .click()
+
+    await expect(page).toHaveURL('/admin/eventos')
+    await expect(adminDashboard.createEventButton).toBeVisible()
+    await adminDashboard.waitForEventInList(event.title)
+    await adminDashboard.clickViewEvent(event.title)
+
+    await expect(page).toHaveURL(`/admin/eventos/${event.id}`)
+    await expect(eventManagement.eventHeading).toContainText(event.title)
+  })
+
   // The sheet is produced on the event page itself, rather than on a page of
   // its own
   test('the event page downloads the participants sheet', async ({ page }) => {

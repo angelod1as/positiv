@@ -192,7 +192,7 @@ export default [
         // Configurações
         route("configuracoes", "pages/admin/settings/settings-page.tsx"),
         ...prefix("eventos", [
-          // Eventos (redirect)
+          // Eventos
           index("pages/admin/events/events-page.tsx"),
           // Ver evento
           route(
