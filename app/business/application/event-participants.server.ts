@@ -221,6 +221,28 @@ export const getProfilesWithExtraDataById = composable(
   },
 )
 
+// The paid among the applications the event page's table lists: standing
+// applications from profiles that were not rejected. event_participant_payments
+// is one row per participant, so the count is one per paid person.
+export async function countPaidApplications(eventId: string): Promise<number> {
+  const { paid } = await db
+    .selectFrom("event_participants as ep")
+    .innerJoin("profiles as p", "ep.profile_id", "p.id")
+    .innerJoin(
+      "event_participant_payments as epp",
+      "epp.event_participant_id",
+      "ep.id",
+    )
+    .select(sql<number>`count(*)::int`.as("paid"))
+    .where("ep.event_id", "=", eventId)
+    .where("ep.is_user_applied", "=", true)
+    .where("p.approved_to_attend", "!=", "rejected")
+    .where("epp.has_paid", "=", true)
+    .executeTakeFirstOrThrow()
+
+  return paid
+}
+
 export type RejectedEventParticipant = {
   profile_id: string
   social_name: string | null

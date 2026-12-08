@@ -20,7 +20,8 @@ export class EventManagementPage extends BasePage {
   readonly calculateDatesButton: Locator
   readonly saveButton: Locator
   readonly editButton: Locator
-  readonly downloadDataButton: Locator
+  readonly moreActionsButton: Locator
+  readonly downloadDataItem: Locator
   
   // Status dropdown
   readonly statusDropdown: Locator
@@ -57,7 +58,8 @@ export class EventManagementPage extends BasePage {
     this.calculateDatesButton = page.getByRole('button', { name: 'Calcular datas automaticamente' })
     this.saveButton = page.getByRole('button', { name: 'Salvar' })
     this.editButton = page.getByRole('link', { name: 'Editar' })
-    this.downloadDataButton = page.getByRole('button', { name: 'Baixar dados' })
+    this.moreActionsButton = page.getByRole('button', { name: 'Mais ações' })
+    this.downloadDataItem = page.getByRole('menuitem', { name: 'Baixar dados' })
     
     // Status dropdown on view page
     this.statusDropdown = page.getByLabel('Status do evento')
@@ -135,7 +137,13 @@ export class EventManagementPage extends BasePage {
   }
 
   async clickDownloadData(): Promise<void> {
-    await this.downloadDataButton.click()
+    await this.moreActionsButton.click()
+    await this.downloadDataItem.click()
+  }
+
+  // The event page splits into tabs; only Candidaturas is open at first.
+  async openTab(name: string): Promise<void> {
+    await this.page.getByRole('tab', { name }).click()
   }
 
   async clearField(field: Locator): Promise<void> {

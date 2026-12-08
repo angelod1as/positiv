@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event"
 import type { FetcherWithComponents } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter, screen, waitFor } from "~/test/test-utils"
@@ -14,16 +15,25 @@ vi.mock("~/lib/helpers/download-csv", async (importOriginal) => ({
   downloadCSV: vi.fn(),
 }))
 
-const mockFetcher = {
-  Form: ({ children, ...props }: { children: React.ReactNode }) => (
-    <form {...props}>{children}</form>
-  ),
-  state: "idle",
-  data: undefined,
-  formData: undefined,
-  submit: vi.fn(),
-  load: vi.fn(),
-} as unknown as FetcherWithComponents<ComposableFetcherData>
+function createMockFetcher(
+  state: "idle" | "submitting" | "loading" = "idle",
+  intent?: string,
+) {
+  const formData = intent ? new FormData() : undefined
+  if (formData && intent) {
+    formData.set("intent", intent)
+  }
+  return {
+    Form: ({ children, ...props }: { children: React.ReactNode }) => (
+      <form {...props}>{children}</form>
+    ),
+    state,
+    data: undefined,
+    formData,
+    submit: vi.fn(),
+    load: vi.fn(),
+  } as unknown as FetcherWithComponents<ComposableFetcherData>
+}
 
 const event = {
   id: "event-1",
@@ -53,15 +63,29 @@ const withdrewParticipant = {
   attendance_status: "withdrew",
 } as ProfileWithExtraData
 
-const renderButtons = (participants: ProfileWithExtraData[]) =>
+const renderButtons = (
+  participants: ProfileWithExtraData[],
+  {
+    eventOverrides = {},
+    isListStale = false,
+    fetcher = createMockFetcher(),
+  }: {
+    eventOverrides?: Partial<Event>
+    isListStale?: boolean
+    fetcher?: FetcherWithComponents<ComposableFetcherData>
+  } = {},
+) =>
   renderWithRouter(
     <Buttons
-      event={event}
+      event={{ ...event, ...eventOverrides }}
       participants={participants}
-      isListStale={false}
-      fetcher={mockFetcher}
+      isListStale={isListStale}
+      fetcher={fetcher}
     />,
   )
+
+const openMoreActions = () =>
+  userEvent.click(screen.getByRole("button", { name: /mais ações/i }))
 
 describe("Buttons", () => {
   beforeEach(() => {
@@ -71,7 +95,8 @@ describe("Buttons", () => {
   it("should download the names and CPF sheet when clicking 'Baixar dados'", async () => {
     renderButtons([goingParticipant])
 
-    screen.getByRole("button", { name: /baixar dados/i }).click()
+    await openMoreActions()
+    await userEvent.click(screen.getByRole("menuitem", { name: /baixar dados/i }))
 
     await waitFor(() => expect(downloadCSV).toHaveBeenCalled())
     expect(downloadCSV).toHaveBeenCalledWith(
@@ -83,11 +108,125 @@ describe("Buttons", () => {
   it("should leave out participants who will not go to the event", async () => {
     renderButtons([goingParticipant, withdrewParticipant])
 
-    screen.getByRole("button", { name: /baixar dados/i }).click()
+    await openMoreActions()
+    await userEvent.click(screen.getByRole("menuitem", { name: /baixar dados/i }))
 
     await waitFor(() => expect(downloadCSV).toHaveBeenCalled())
     const [content] = vi.mocked(downloadCSV).mock.calls[0]
     expect(content).toContain("João Silva")
     expect(content).not.toContain("Maria Santos")
+  })
+
+  it("links to the edit page", () => {
+    renderButtons([goingParticipant])
+
+    expect(screen.getByRole("link", { name: "Editar" })).toHaveAttribute(
+      "href",
+      "/admin/eventos/novo/event-1",
+    )
+  })
+
+  it("offers to create the newsletter list when the event has none", async () => {
+    renderButtons([goingParticipant])
+
+    await openMoreActions()
+
+    expect(
+      screen.getByRole("menuitem", { name: /criar lista da newsletter/i }),
+    ).toBeInTheDocument()
+  })
+
+  it("offers to update the newsletter list when the event has one", async () => {
+    renderButtons([goingParticipant], { eventOverrides: { listmonk_list_id: 123 } })
+
+    await openMoreActions()
+
+    expect(
+      screen.getByRole("menuitem", { name: /atualizar lista da newsletter/i }),
+    ).toBeInTheDocument()
+  })
+
+  it("leaves the newsletter list out of a draft", async () => {
+    renderButtons([goingParticipant], { eventOverrides: { event_status: "Draft" } })
+
+    await openMoreActions()
+
+    expect(screen.getByRole("menuitem", { name: /baixar dados/i })).toBeInTheDocument()
+    expect(
+      screen.queryByRole("menuitem", { name: /lista da newsletter/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("opens the newsletter filters from the menu", async () => {
+    renderButtons([goingParticipant])
+
+    await openMoreActions()
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: /criar lista da newsletter/i }),
+    )
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("warns on the closed menu when the newsletter list is stale", () => {
+    renderButtons([goingParticipant], {
+      eventOverrides: { listmonk_list_id: 123 },
+      isListStale: true,
+    })
+
+    expect(screen.getByTestId("stale-warning")).toBeInTheDocument()
+  })
+
+  it("shows no warning when the newsletter list is up to date", () => {
+    renderButtons([goingParticipant], { eventOverrides: { listmonk_list_id: 123 } })
+
+    expect(screen.queryByTestId("stale-warning")).not.toBeInTheDocument()
+  })
+
+  it("says the list is being updated while it syncs", async () => {
+    renderButtons([goingParticipant], {
+      eventOverrides: { listmonk_list_id: 123 },
+      fetcher: createMockFetcher("submitting", "sync-listmonk-list"),
+    })
+
+    await openMoreActions()
+
+    const item = screen.getByRole("menuitem", { name: /atualizando/i })
+    expect(item).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("says the list is being created while it syncs", async () => {
+    renderButtons([goingParticipant], {
+      fetcher: createMockFetcher("submitting", "sync-listmonk-list"),
+    })
+
+    await openMoreActions()
+
+    expect(screen.getByRole("menuitem", { name: /criando/i })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+  })
+
+  it("shows on the closed menu that the newsletter list is syncing", () => {
+    renderButtons([goingParticipant], {
+      eventOverrides: { listmonk_list_id: 123 },
+      fetcher: createMockFetcher("submitting", "sync-listmonk-list"),
+    })
+
+    expect(screen.getByTestId("listmonk-syncing")).toBeInTheDocument()
+  })
+
+  it("is not busy while the fetcher submits another intent", async () => {
+    renderButtons([goingParticipant], {
+      eventOverrides: { listmonk_list_id: 123 },
+      fetcher: createMockFetcher("submitting", "update-event-participant"),
+    })
+
+    await openMoreActions()
+
+    expect(
+      screen.getByRole("menuitem", { name: /atualizar lista da newsletter/i }),
+    ).not.toHaveAttribute("aria-disabled")
   })
 })

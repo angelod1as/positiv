@@ -4,7 +4,11 @@ import { redirectWithError } from "remix-toast"
 import { listInvitesForEvent } from "~/business/event/event-invites.server"
 import { getAdminContext } from "~/business/auth/admin-context.server"
 import { can, PERMISSIONS } from "~/business/auth/permissions"
-import { getProfilesWithExtraDataById, getRejectedEventParticipants } from "~/business/application/event-participants.server"
+import {
+  countPaidApplications,
+  getProfilesWithExtraDataById,
+  getRejectedEventParticipants,
+} from "~/business/application/event-participants.server"
 import { getAdminEventById, getEventDemographicsById } from "~/business/event/event.server"
 import {
   listmonkSyncFiltersSchema,
@@ -25,10 +29,13 @@ import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.serv
 import { AddParticipantsSection } from "~/components/organisms/add-participants-modal/add-participants-section"
 import { InviteParticipantSection } from "~/components/organisms/event-invite-modal/invite-participant-section"
 import { ManagePaymentModal } from "~/components/organisms/payment/manage-payment-modal"
+import { countParticipants } from "~/components/organisms/tables/admin/participants-table/count-participants"
 import { AdminViewEventParticipantsTable } from "~/components/organisms/tables/admin/participants-table/view-event-participants-table"
 import { Buttons } from "~/components/pages/admin/events/buttons"
 import { DatesAndTimes } from "~/components/pages/admin/events/dates-and-times"
-import { DemographicsData } from "~/components/pages/admin/events/demographics"
+import { EventAudience } from "~/components/pages/admin/events/event-audience"
+import { EventHeader } from "~/components/pages/admin/events/event-header"
+import { EventNumbers } from "~/components/pages/admin/events/event-numbers"
 import { EventStatusForm } from "~/components/pages/admin/events/event-status-form"
 import { GeneralData } from "~/components/pages/admin/events/general-data"
 import { RejectedParticipantsSection } from "~/components/pages/admin/events/rejected-participants-section"
@@ -36,8 +43,14 @@ import {
   buildWhatsappPaymentMessage,
   loadWhatsappPaymentMessage,
 } from "~/business/payment/payment-messages.server"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "~/components/ui/tabs"
 import { adminEventsCopy } from "~/copy/admin/events"
-import { formatDateTime } from "~/lib/helpers/format-date-time"
+import { checkEventStatus } from "~/lib/helpers/check-event-status"
 import { appOrigin } from "~/lib/helpers/app-origin"
 import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
@@ -173,6 +186,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     cardPaymentsEnabled,
     invites,
     whatsappMessageTemplate,
+    paidCount,
   ] =
     await Promise.all([
       loadParticipants(eventId),
@@ -184,6 +198,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       isCardPaymentsEnabled(),
       listInvitesForEvent(eventId),
       loadWhatsappPaymentMessage(),
+      // A count of paid people is payment data as well.
+      canManagePayments ? countPaidApplications(eventId) : null,
     ])
 
   // The same origin the link email builds from, so the two channels cannot
@@ -220,6 +236,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     whatsappMessageByParticipant,
     providerName: paymentProvider().name,
     invites,
+    paidCount,
     demographics: demographics?.success ? demographics.data : undefined,
     canManagePayments,
     canAddParticipantsDirectly: can(
@@ -260,9 +277,20 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
     invites,
     canAddParticipantsDirectly,
     canManagePayments,
+    paidCount,
   } = loaderData
 
-  const { title, emoji, time_event_start } = event
+  // Counted the way the applications table counts them, so the numbers on
+  // top and the table under them never disagree.
+  const { applications, acceptedInProcess } = countParticipants(participants)
+
+  const tabsCopy = adminEventsCopy.viewEvent.tabs
+  const { acceptsDirectAdditions, isClosed } = checkEventStatus(
+    event.event_status,
+  )
+  const showsAddParticipants =
+    canAddParticipantsDirectly && acceptsDirectAdditions
+  const showsInvites = isClosed
 
   const managedParticipant = participants.find(
     (participant) => participant.id === managedParticipantId,
@@ -273,38 +301,96 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <>
-      <h1>
-        {emoji} {title}
-      </h1>
-      <Buttons
-        event={event}
-        participants={participants}
-        isListStale={isListStale}
-        fetcher={fetcher}
+      <EventHeader event={event}>
+        <EventStatusForm {...event} />
+        <Buttons
+          event={event}
+          participants={participants}
+          isListStale={isListStale}
+          fetcher={fetcher}
+        />
+      </EventHeader>
+
+      <EventNumbers
+        applications={applications.total}
+        acceptedInProcess={acceptedInProcess.total}
+        paid={paidCount}
+        capacity={event.total_spots}
       />
 
-      <p className="font-bold">
-        {adminEventsCopy.viewEvent.date(
-          formatDateTime(time_event_start, "long").full,
-        )}
-      </p>
+      <Tabs defaultValue="applications">
+        <TabsList aria-label={tabsCopy.label}>
+          <TabsTrigger value="applications">
+            {tabsCopy.applications(applications.total)}
+          </TabsTrigger>
+          <TabsTrigger value="add-and-invite">
+            {tabsCopy.addAndInvite}
+          </TabsTrigger>
+          <TabsTrigger value="audience">{tabsCopy.audience}</TabsTrigger>
+          <TabsTrigger value="details">{tabsCopy.details}</TabsTrigger>
+        </TabsList>
 
-      <EventStatusForm {...event} />
+        {/* Kept mounted while another tab is open, so the table's search,
+            filters and sorting are still there on the way back. */}
+        <TabsContent
+          value="applications"
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
+          <AdminViewEventParticipantsTable
+            participants={participants}
+            eventId={event.id}
+            showPayments={canManagePayments}
+            onParticipantSaved={() => setIsListStale(true)}
+            onManagePayment={setManagedParticipantId}
+          />
+          <RejectedParticipantsSection participants={rejectedParticipants} />
+        </TabsContent>
 
-      {demographics && (
-        <DemographicsData demographics={demographics} eventId={event.id} />
-      )}
+        <TabsContent value="add-and-invite">
+          {showsAddParticipants || showsInvites ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <AddParticipantsSection
+                eventId={event.id}
+                eventStatus={event.event_status}
+                canAdd={canAddParticipantsDirectly}
+                onAdded={() => {
+                  setIsListStale(true)
+                  void revalidator.revalidate()
+                }}
+              />
 
-      <div>
-        <AdminViewEventParticipantsTable
-          participants={participants}
-          eventId={event.id}
-          showPayments={canManagePayments}
-          onParticipantSaved={() => setIsListStale(true)}
-          onManagePayment={setManagedParticipantId}
-        />
-        <RejectedParticipantsSection participants={rejectedParticipants} />
-      </div>
+              <InviteParticipantSection
+                eventId={event.id}
+                eventStatus={event.event_status}
+                invites={invites}
+                participants={participants.map((participant) => ({
+                  id: participant.id,
+                  full_name: participant.full_name,
+                  social_name: participant.social_name,
+                }))}
+              />
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              {adminEventsCopy.viewEvent.addAndInviteUnavailable}
+            </p>
+          )}
+        </TabsContent>
+
+        <TabsContent value="audience">
+          <EventAudience
+            eventId={event.id}
+            eventStatus={event.event_status}
+            demographics={demographics ?? null}
+          />
+        </TabsContent>
+
+        <TabsContent value="details">
+          <GeneralData {...event} />
+          <DatesAndTimes {...event} />
+        </TabsContent>
+      </Tabs>
 
       {canManagePayments && managedParticipant && (
         <ManagePaymentModal
@@ -332,30 +418,6 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
           ticketPrice={event.ticket_price}
         />
       )}
-
-      <AddParticipantsSection
-        eventId={event.id}
-        eventStatus={event.event_status}
-        canAdd={canAddParticipantsDirectly}
-        onAdded={() => {
-          setIsListStale(true)
-          void revalidator.revalidate()
-        }}
-      />
-
-      <InviteParticipantSection
-        eventId={event.id}
-        eventStatus={event.event_status}
-        invites={invites}
-        participants={participants.map((participant) => ({
-          id: participant.id,
-          full_name: participant.full_name,
-          social_name: participant.social_name,
-        }))}
-      />
-
-      <GeneralData {...event} />
-      <DatesAndTimes {...event} />
     </>
   )
 }
