@@ -31,6 +31,7 @@ import { sideBySide } from "./sections/side-by-side"
 import { statsSection } from "./sections/stats-section"
 import { systemComponent } from "./sections/system-component"
 import { testimonials } from "./sections/testimonials"
+import { videoSection } from "./sections/video-section"
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   richText,
@@ -48,6 +49,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   feedback,
   richTextSection,
   imageSection,
+  videoSection,
   statsSection,
   chartSection,
   callout,

@@ -91,6 +91,13 @@ export const sections = {
     },
     caption: "O primeiro evento da Positiv",
   },
+  videoSection: {
+    _type: "videoSection",
+    _key: "video",
+    title: "A Positiv em dois minutos",
+    videoUrl: "https://www.youtube.com/watch?v=WIveBynr7Yc",
+    videoTitle: "Vídeo de apresentação da Positiv",
+  },
   statsSection: {
     _type: "statsSection",
     _key: "stats",

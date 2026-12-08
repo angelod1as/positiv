@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { youtubeEmbedUrl } from "./youtube-embed-url"
+import { youtubeEmbedUrl, youtubeThumbnailUrl } from "./youtube-embed-url"
 
 const EMBED = "https://www.youtube.com/embed/WIveBynr7Yc"
 
@@ -32,5 +32,20 @@ describe("youtubeEmbedUrl", () => {
     "not a url",
   ])("returns null for %s", (url) => {
     expect(youtubeEmbedUrl(url)).toBeNull()
+  })
+})
+
+describe("youtubeThumbnailUrl", () => {
+  it.each([
+    "https://www.youtube.com/watch?v=WIveBynr7Yc",
+    "https://www.youtube.com/shorts/WIveBynr7Yc",
+  ])("points %s at the video's thumbnail", (url) => {
+    expect(youtubeThumbnailUrl(url)).toBe(
+      "https://i.ytimg.com/vi/WIveBynr7Yc/hqdefault.jpg",
+    )
+  })
+
+  it("returns null for a link that is not a YouTube video", () => {
+    expect(youtubeThumbnailUrl("https://vimeo.com/123456")).toBeNull()
   })
 })
