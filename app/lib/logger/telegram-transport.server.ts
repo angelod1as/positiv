@@ -167,12 +167,12 @@ function burstKey(info: Record<string, unknown>): string {
       if (key === "stack" || (this === info && PER_LINE_KEYS.has(key))) {
         return undefined
       }
-      if (value instanceof Error) {
-        return { name: value.name, message: value.message, cause: value.cause }
-      }
       if (typeof value === "object" && value !== null) {
         if (seen.has(value)) return "[Circular]"
         seen.add(value)
+      }
+      if (value instanceof Error) {
+        return { name: value.name, message: value.message, cause: value.cause }
       }
       return value
     })

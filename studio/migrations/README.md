@@ -38,7 +38,8 @@ was applied to `production`.
    calls `requireLiveApp` from [`live-app.ts`](live-app.ts) before it writes.
    With `--dataset production --no-dry-run`, it asks Coolify which commit
    finished deploying last and refuses unless that commit contains the
-   migration's last commit. It needs `COOLIFY_URL` and `COOLIFY_READ_TOKEN` (a
+   checked-out commit, so run it from `main` once the migration and the app
+   change it needs are merged. It needs `COOLIFY_URL` and `COOLIFY_READ_TOKEN` (a
    token with only the read ability) in the shell that runs it, and refuses
    without them. Dry runs and `development` skip the check. An agent can see
    the same answer first with the Coolify MCP's `list_deployments`.

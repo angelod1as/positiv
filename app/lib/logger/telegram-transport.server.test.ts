@@ -610,6 +610,14 @@ describe("TelegramTransport", () => {
         expect(calls("sendMessage")).toHaveLength(2)
       })
 
+      it("still alerts on an error whose cause loops back to itself", async () => {
+        const error = new Error("Unknown field")
+        error.cause = error
+        await log({ ...stale(), error })
+
+        expect(calls("sendMessage")).toHaveLength(1)
+      })
+
       it("sends a different thrown error as its own alert", async () => {
         await log({ ...stale(), error: new Error("Unknown field") })
         await log({ ...stale(), error: new Error("Request timed out") })

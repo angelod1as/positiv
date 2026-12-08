@@ -33,7 +33,7 @@ const short = (sha: string) => sha.slice(0, 7)
 // the previous app was still serving, and that app rejected the migrated
 // content. So a write to production first asks Coolify which commit finished
 // deploying last, and goes ahead only when that commit contains the
-// migration's own last commit. A failed deployment leaves the previous
+// checked-out commit. A failed deployment leaves the previous
 // container serving, so the last *finished* one is the live app.
 export async function requireLiveApp(
   args: string[],
@@ -57,12 +57,9 @@ export async function requireLiveApp(
     )
   }
 
-  const migration = (
-    await git(["log", "-1", "--format=%H", "--", migrationDir])
-  ).stdout.trim()
-  if (migration === "") {
-    throw new Error(`${migrationDir} is not committed. Merge it first.`)
-  }
+  // The checked-out commit, not the migration folder's last one: the app
+  // change the migration depends on can land in a later commit.
+  const migration = (await git(["rev-parse", "HEAD"])).stdout.trim()
 
   const { COOLIFY_URL, COOLIFY_READ_TOKEN } = env
   if (!COOLIFY_URL || !COOLIFY_READ_TOKEN) {
@@ -94,7 +91,6 @@ export async function requireLiveApp(
       (deployment): deployment is typeof deployment & { commit: string } =>
         deployment.status === "finished" &&
         typeof deployment.commit === "string" &&
-        FULL_SHA.test(deployment.commit) &&
         !deployment.pull_request_id &&
         !Number.isNaN(deployment.finishedAt),
     )
@@ -103,6 +99,11 @@ export async function requireLiveApp(
   if (live === undefined) {
     throw new Error(
       `No finished deployment among the last ${TAKE} in Coolify: nothing tells which commit is live.`,
+    )
+  }
+  if (!FULL_SHA.test(live)) {
+    throw new Error(
+      `Coolify's last finished deployment records "${live}", not a commit sha: nothing tells which commit is live.`,
     )
   }
 
@@ -116,7 +117,7 @@ export async function requireLiveApp(
   if (contains.code === 0) return
   if (contains.code === 1) {
     throw new Error(
-      `The live app runs ${short(live)}, which does not contain this migration (${short(migration)}). Merge it to main if it is not merged yet, wait for the deployment of a commit that contains it, then run it again.`,
+      `The live app runs ${short(live)}, which does not contain the checked-out commit ${short(migration)}. Check out main once the migration is merged, wait for the deployment of a commit that contains it, then run it again.`,
     )
   }
   throw new Error(`git could not compare ${short(migration)} with ${short(live)}.`)

@@ -26,7 +26,7 @@ function deps({
 } = {}) {
   const answers: Git = {
     [`status --porcelain -- ${DIR}`]: { code: 0, stdout: "" },
-    [`log -1 --format=%H -- ${DIR}`]: { code: 0, stdout: `${MIGRATION}\n` },
+    [`rev-parse HEAD`]: { code: 0, stdout: `${MIGRATION}\n` },
     [`cat-file -e ${LIVE}^{commit}`]: { code: 0 },
     [`merge-base --is-ancestor ${MIGRATION} ${LIVE}`]: { code: 0 },
     ...git,
@@ -73,7 +73,7 @@ describe("requireLiveApp", () => {
       git: { [`merge-base --is-ancestor ${MIGRATION} ${LIVE}`]: { code: 1 } },
     })
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
-      `The live app runs ${LIVE.slice(0, 7)}, which does not contain this migration (${MIGRATION.slice(0, 7)})`,
+      `The live app runs ${LIVE.slice(0, 7)}, which does not contain the checked-out commit ${MIGRATION.slice(0, 7)}`,
     )
   })
 
@@ -108,15 +108,16 @@ describe("requireLiveApp", () => {
     )
   })
 
-  it("ignores a deployment whose commit is not a full sha", async () => {
+  it("refuses when the last finished deployment records no sha", async () => {
     const fake = deps({
       deployments: [
         { status: "finished", commit: "HEAD", finished_at: "2026-12-08T21:00:00Z" },
         { status: "finished", commit: LIVE, finished_at: "2026-12-08T20:11:58Z" },
       ],
     })
-    await requireLiveApp(PRODUCTION, DIR, fake)
-    expect(fake.git).toHaveBeenCalledWith(["merge-base", "--is-ancestor", MIGRATION, LIVE])
+    await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
+      'records "HEAD", not a commit sha',
+    )
   })
 
   it("ignores pull request previews and deployments without a finish time", async () => {
@@ -169,15 +170,6 @@ describe("requireLiveApp", () => {
     })
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
       "has uncommitted changes",
-    )
-  })
-
-  it("refuses a migration that was never committed", async () => {
-    const fake = deps({
-      git: { [`log -1 --format=%H -- ${DIR}`]: { code: 0, stdout: "" } },
-    })
-    await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
-      "is not committed",
     )
   })
 
