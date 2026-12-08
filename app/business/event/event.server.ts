@@ -51,6 +51,7 @@ export const getEventsInProgress = async () => {
     ])
     .groupBy("events.id")
     .orderBy("events.time_event_start", "asc")
+    .orderBy("events.id")
     .selectAll("events")
     .select([
       sql<number>`count(ep.id)::int`.as("applications"),
