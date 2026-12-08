@@ -28,6 +28,7 @@ import { Button } from "~/components/atoms/button/button"
 import { Copy } from "~/components/atoms/copy/copy"
 import { adminEventsCopy } from "~/copy/admin/events"
 import { adminTablesCopy } from "~/copy/admin/tables"
+import { useIsPhone } from "~/lib/hooks/use-is-phone"
 import { getEventCountColors } from "~/lib/helpers/cell-colors"
 import { formatCurrency } from "~/lib/helpers/format-currency"
 import {
@@ -51,6 +52,7 @@ import paths from "~/lib/paths"
 import type { CommitResult } from "~types/forms/commit.types"
 import { CategoryLabelWithTooltip } from "./category-label-with-tooltip"
 import { countParticipants } from "./count-participants"
+import { ParticipantCards } from "./participant-cards"
 import { eventCountComparator } from "./event-count-column-helpers"
 import { shouldAutoCheckWasSelectedForRotation } from "./rotation-column-helpers"
 import {
@@ -131,6 +133,7 @@ export const AdminViewEventParticipantsTable: FC<
   onManagePayment,
 }) => {
   const navigate = useNavigate()
+  const isPhone = useIsPhone()
 
   // What the toolbar's indicator used to read off the page's fetcher. Off the
   // fetcher there is no state to read, so the save keeps its own.
@@ -701,27 +704,35 @@ export const AdminViewEventParticipantsTable: FC<
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">{tableCopy.title}</h2>
-      <AGDataTable
-        id="participants-table"
-        data={participants}
-        columnDefs={columnDefs}
-        context={{ eventId }}
-        getRowId={(params) => params.data.id}
-        pagination
-        paginationAutoPageSize
-        showSearch
-        searchAriaLabel={tableCopy.searchAriaLabel}
-        emptyMessage={tableCopy.emptyMessage}
-        persistState
-        stateVersion={3}
-        suppressColumnVirtualisation
-        showToolbar
-        onClearFilters={handleClearFilters}
-        fetcher={saveState}
-        onSave={handleSave}
-        onCellValueChanged={handleCellValueChanged}
-        headerContent={tableHeader}
-      />
+      {isPhone ? (
+        <ParticipantCards
+          participants={participants}
+          eventId={eventId}
+          showPayments={showPayments}
+        />
+      ) : (
+        <AGDataTable
+          id="participants-table"
+          data={participants}
+          columnDefs={columnDefs}
+          context={{ eventId }}
+          getRowId={(params) => params.data.id}
+          pagination
+          paginationAutoPageSize
+          showSearch
+          searchAriaLabel={tableCopy.searchAriaLabel}
+          emptyMessage={tableCopy.emptyMessage}
+          persistState
+          stateVersion={3}
+          suppressColumnVirtualisation
+          showToolbar
+          onClearFilters={handleClearFilters}
+          fetcher={saveState}
+          onSave={handleSave}
+          onCellValueChanged={handleCellValueChanged}
+          headerContent={tableHeader}
+        />
+      )}
     </div>
   )
 }

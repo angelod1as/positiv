@@ -92,6 +92,12 @@ export const adminTablesCopy = {
     title: "Candidaturas",
     searchAriaLabel: "Buscar participantes",
     emptyMessage: "Nenhum participante encontrado",
+    cards: {
+      searchPlaceholder: "Buscar candidatura",
+      searchAriaLabel: "Buscar candidatura pelo nome",
+      eventsCount: (count: number) =>
+        count === 1 ? "1 evento" : `${count} eventos`,
+    },
     header: {
       applications: (total: number) => `**${total}** candidates`,
       acceptedInProcess: (total: number) => `**${total}** aceites no processo`,
