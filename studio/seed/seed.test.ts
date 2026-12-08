@@ -154,7 +154,7 @@ describe("seedDocuments", () => {
       ])
   })
 
-  it("seeds a Callout showcase: every colour, with and without title or emoji, and Lado-a-lado of 2, 3 and 4", () => {
+  it("seeds a Callout showcase: every colour, with and without title or emoji, and Lado-a-lado of 2, 3, 4 and 7", () => {
     const showcase = pages.find((page) => page._id === CALLOUTS_PAGE_ID)
     type Callout = { title?: string; emoji?: string; color: string }
     const sections = (showcase?.sections ?? []) as (Callout & {
@@ -183,7 +183,7 @@ describe("seedDocuments", () => {
       sections
         .filter((section) => section._type === "sideBySide")
         .map((section) => section.items?.length),
-    ).toEqual([2, 3, 4])
+    ).toEqual([2, 3, 4, 7])
   })
 
   it("seeds one Chart Section of each chart type on the e2e test page", () => {

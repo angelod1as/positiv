@@ -63,7 +63,7 @@ export const PageSections = ({
         section,
         events,
         isLoggedIn,
-        sections[index - 1]?._type === "callout",
+        sections[index - 1]?._type,
         privateRules,
       )}
     </div>
@@ -74,7 +74,7 @@ const renderSection = (
   section: PageSection,
   events: PageSectionsProps["events"],
   isLoggedIn: boolean,
-  followsCallout: boolean,
+  previousType: PageSection["_type"] | undefined,
   privateRules: Rule[] | null,
 ) => {
   switch (section._type) {
@@ -110,10 +110,18 @@ const renderSection = (
       return <ChartSection content={section} />
     case "callout":
       return (
-        <CalloutSection content={section} followsCallout={followsCallout} />
+        <CalloutSection
+          content={section}
+          followsCallout={previousType === "callout"}
+        />
       )
     case "sideBySide":
-      return <SideBySideSection content={section} />
+      return (
+        <SideBySideSection
+          content={section}
+          followsSideBySide={previousType === "sideBySide"}
+        />
+      )
     case "systemComponent":
       return <SystemComponentSection content={section} />
     case "rulesSection":

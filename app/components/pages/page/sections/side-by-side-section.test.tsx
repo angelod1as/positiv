@@ -50,39 +50,96 @@ describe("SideBySideSection", () => {
     ).toEqual(["Bloco 1", "Bloco 2"])
   })
 
+  // The grid has 24 columns from a tablet up, so a row of 4, 3, 2 or 1 splits
+  // it evenly and a shorter row can start where it sits centred.
+  const placement = (prefix: string) =>
+    screen.getAllByRole("listitem").map((item) => {
+      const classOf = (kind: string) => {
+        const pattern = new RegExp(`^${prefix}col-${kind}-(\\d+)$`)
+        const match = [...item.classList]
+          .map((name) => pattern.exec(name))
+          .find(Boolean)
+        return match ? Number(match[1]) : null
+      }
+      return { span: classOf("span"), start: classOf("start") }
+    })
+
+  const expectRows = (prefix: string, rows: number[]) => {
+    const widest = Math.max(...rows)
+    const span = 24 / widest
+    expect(placement(prefix)).toEqual(
+      rows.flatMap((size) =>
+        Array.from({ length: size }, (_, index) => ({
+          span,
+          start:
+            index === 0 && size < widest ? (24 - size * span) / 2 + 1 : null,
+        })),
+      ),
+    )
+  }
+
+  it("stacks every callout on a phone and uses 24 columns from a tablet up", () => {
+    renderWithRouter(
+      <SideBySideSection content={sideBySide({ items: items(6) })} />,
+    )
+
+    expect(screen.getByRole("list")).toHaveClass("grid-cols-1", "sm:grid-cols-24")
+  })
+
+  it("centres the short rows of seven callouts with literal classes", () => {
+    renderWithRouter(
+      <SideBySideSection content={sideBySide({ items: items(7) })} />,
+    )
+
+    const listItems = screen.getAllByRole("listitem")
+    expect(listItems[4]).toHaveClass("lg:col-span-6", "lg:col-start-4")
+    expect(listItems[3]).toHaveClass(
+      "sm:max-lg:col-span-8",
+      "sm:max-lg:col-start-5",
+    )
+    expect(listItems[5]).toHaveClass("sm:max-lg:col-start-5")
+  })
+
   it.each([
-    [2, "lg:grid-cols-2"],
-    [3, "lg:grid-cols-3"],
-    [4, "lg:grid-cols-4"],
-  ])("puts %s callouts in one row on a wide screen", (count, columns) => {
-    renderWithRouter(
-      <SideBySideSection content={sideBySide({ items: items(count) })} />,
-    )
+    [2, [2]],
+    [3, [3]],
+    [4, [4]],
+    [5, [3, 2]],
+    [6, [3, 3]],
+    [7, [4, 3]],
+    [8, [4, 4]],
+    [9, [3, 3, 3]],
+    [10, [4, 3, 3]],
+    [12, [4, 4, 4]],
+  ])(
+    "spreads %s callouts evenly, at most four a row, on a wide screen",
+    (count, rows) => {
+      renderWithRouter(
+        <SideBySideSection content={sideBySide({ items: items(count) })} />,
+      )
 
-    const list = screen.getByRole("list")
-    expect(list).toHaveClass(columns)
-    expect(list).toHaveClass("grid-cols-1", "sm:grid-cols-4")
-    expect(screen.getAllByRole("listitem")).toHaveLength(count)
-  })
+      expectRows("lg:", rows)
+    },
+  )
 
-  it("centres the leftover Callout when two per row leave one alone", () => {
-    renderWithRouter(
-      <SideBySideSection content={sideBySide({ items: items(3) })} />,
-    )
+  it.each([
+    [2, [2]],
+    [3, [3]],
+    [4, [2, 2]],
+    [5, [3, 2]],
+    [6, [3, 3]],
+    [7, [3, 2, 2]],
+    [8, [3, 3, 2]],
+    [10, [3, 3, 2, 2]],
+    [11, [3, 3, 3, 2]],
+  ])(
+    "spreads %s callouts evenly, at most three a row, on a tablet",
+    (count, rows) => {
+      renderWithRouter(
+        <SideBySideSection content={sideBySide({ items: items(count) })} />,
+      )
 
-    const [first, second, third] = screen.getAllByRole("listitem")
-    expect(third).toHaveClass("sm:max-lg:col-start-2")
-    expect(first).not.toHaveClass("sm:max-lg:col-start-2")
-    expect(second).not.toHaveClass("sm:max-lg:col-start-2")
-  })
-
-  it.each([2, 4])("centres nothing when %s Callouts fill their rows", (count) => {
-    renderWithRouter(
-      <SideBySideSection content={sideBySide({ items: items(count) })} />,
-    )
-
-    for (const item of screen.getAllByRole("listitem")) {
-      expect(item).not.toHaveClass("sm:max-lg:col-start-2")
-    }
-  })
+      expectRows("sm:max-lg:", rows)
+    },
+  )
 })

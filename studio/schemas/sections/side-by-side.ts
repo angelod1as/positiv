@@ -5,7 +5,7 @@ export const sideBySide = defineType({
   name: "sideBySide",
   title: "Lado-a-lado",
   description:
-    "De 2 a 4 blocos lado a lado; no celular, um por linha. Por enquanto, só Callouts",
+    "2 blocos ou mais, divididos por igual em linhas de até 4. Por enquanto, só Callouts",
   type: "object",
   icon: SplitVerticalIcon,
   fields: [
@@ -20,13 +20,11 @@ export const sideBySide = defineType({
       title: "Blocos",
       type: "array",
       of: [defineArrayMember({ type: "callout" })],
-      validation: (rule) => [
+      validation: (rule) =>
         rule
           .required()
           .min(2)
           .error("Use pelo menos 2 blocos; para um só, use um Callout"),
-        rule.max(4).error("No máximo 4 blocos lado a lado"),
-      ],
     }),
   ],
   preview: {
