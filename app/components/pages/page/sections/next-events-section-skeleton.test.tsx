@@ -21,4 +21,19 @@ describe("NextEventsSectionSkeleton", () => {
       "true",
     )
   })
+
+  it("lays the placeholders out like the cards they stand for", () => {
+    renderWithRouter(<NextEventsSectionSkeleton content={content} />)
+
+    const row = screen.getByTestId("homepage-next-events-skeleton")
+
+    expect(row).toHaveClass("md:flex-row", "md:flex-wrap", "md:w-full")
+    expect(row).toHaveClass("md:max-w-[88rem]")
+    for (const placeholder of row.children) {
+      expect(placeholder).toHaveClass(
+        "md:flex-none",
+        "md:w-[calc((100%-2rem)/3)]",
+      )
+    }
+  })
 })
