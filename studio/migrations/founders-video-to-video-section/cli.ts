@@ -34,6 +34,7 @@ const { dryRun, moved, skipped } = await run(
 
 console.log(JSON.stringify(moved, null, 2))
 if (skipped.length > 0) {
+  process.exitCode = 1
   console.log(
     `Changed since the read, left alone: ${skipped.join(", ")}. Run again to move them.`,
   )

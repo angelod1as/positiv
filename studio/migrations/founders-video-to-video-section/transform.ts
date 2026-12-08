@@ -24,7 +24,9 @@ export function moveFoundersVideo(sections: Section[]): Section[] | null {
     if (!holdsVideo(section)) return [section]
 
     const { videoUrl, videoTitle, ...founders } = section
-    if (typeof videoUrl !== "string") return [founders]
+    if (typeof videoUrl !== "string" || videoUrl.trim() === "") {
+      return [founders]
+    }
 
     return [
       founders,

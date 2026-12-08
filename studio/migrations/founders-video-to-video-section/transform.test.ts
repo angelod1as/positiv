@@ -70,6 +70,17 @@ describe("moveFoundersVideo", () => {
     ).toBeNull()
   })
 
+  it("treats an empty link as no link, moving nothing", () => {
+    expect(moveFoundersVideo([{ ...founders, videoUrl: "  " }])).toEqual([
+      {
+        _type: "founders",
+        _key: "founders",
+        title: "Quem faz a Positiv?",
+        people: founders.people,
+      },
+    ])
+  })
+
   it("picks a key no other Section on the Page uses", () => {
     const taken = { ...feedback, _key: "founders-video" }
 
