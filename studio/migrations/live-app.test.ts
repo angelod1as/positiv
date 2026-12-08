@@ -1,3 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+
 import { describe, expect, it, vi } from "vitest"
 
 import { type LiveAppDeps, requireLiveApp } from "./live-app"
@@ -202,5 +206,22 @@ describe("requireLiveApp", () => {
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
       "No finished deployment among the last 20",
     )
+  })
+})
+
+describe("every migration", () => {
+  // Already run against production, and deleted by WEB-126.
+  const RUN_BEFORE_THE_CHECK = new Set(["rules-from-current-text", "rules-to-callouts"])
+
+  it("checks the live app before it writes", () => {
+    const here = dirname(fileURLToPath(import.meta.url))
+    const clis = readdirSync(here, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !RUN_BEFORE_THE_CHECK.has(entry.name))
+      .map((entry) => join(here, entry.name, "cli.ts"))
+      .filter((path) => existsSync(path))
+    expect(clis.length).toBeGreaterThan(0)
+    for (const cli of clis) {
+      expect(readFileSync(cli, "utf8"), cli).toContain("await requireLiveApp(")
+    }
   })
 })

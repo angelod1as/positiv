@@ -603,6 +603,13 @@ describe("TelegramTransport", () => {
         expect(calls("sendMessage")).toHaveLength(1)
       })
 
+      it("sends a different nested error as its own alert", async () => {
+        await log({ ...stale(), meta: { cause: new Error("Unknown field") } })
+        await log({ ...stale(), meta: { cause: new Error("Request timed out") } })
+
+        expect(calls("sendMessage")).toHaveLength(2)
+      })
+
       it("sends a different thrown error as its own alert", async () => {
         await log({ ...stale(), error: new Error("Unknown field") })
         await log({ ...stale(), error: new Error("Request timed out") })

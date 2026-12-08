@@ -160,17 +160,22 @@ const PER_LINE_KEYS = new Set(["timestamp", "incidentId"])
 // grouping: add it to PER_LINE_KEYS.
 function burstKey(info: Record<string, unknown>): string {
   if (!isRecord(info.request)) {
-    const fields: Record<string, unknown> = {}
-    for (const [key, value] of Object.entries(info)) {
-      if (PER_LINE_KEYS.has(key)) continue
-      // An error logged as a plain object still carries its stack.
-      fields[key] =
-        value instanceof Error ||
-        (isRecord(value) && typeof value.message === "string" && "stack" in value)
-          ? { name: value.name, message: value.message }
-          : value
-    }
-    return safeStringify(fields)
+    const seen = new WeakSet<object>()
+    // At any depth an error counts by its name and message: a stack is never
+    // part of the key, and an Error, which serializes to {}, keeps its words.
+    return JSON.stringify(info, function (this: unknown, key, value: unknown) {
+      if (key === "stack" || (this === info && PER_LINE_KEYS.has(key))) {
+        return undefined
+      }
+      if (value instanceof Error) {
+        return { name: value.name, message: value.message, cause: value.cause }
+      }
+      if (typeof value === "object" && value !== null) {
+        if (seen.has(value)) return "[Circular]"
+        seen.add(value)
+      }
+      return value
+    })
   }
   const request = info.request
   const error = isRecord(info.error) ? info.error : {}
