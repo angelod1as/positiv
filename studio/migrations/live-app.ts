@@ -8,12 +8,23 @@ export type LiveAppDeps = {
   env: Record<string, string | undefined>
   fetch: (
     url: string,
-    init: { headers: Record<string, string> },
+    init: { headers: Record<string, string>; signal: AbortSignal },
   ) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
   git: (args: string[]) => Promise<{ code: number; stdout: string }>
 }
 
-type Deployment = { status?: unknown; commit?: unknown; finished_at?: unknown }
+type Deployment = {
+  status?: unknown
+  commit?: unknown
+  finished_at?: unknown
+  pull_request_id?: unknown
+}
+
+const TAKE = 20
+const COOLIFY_TIMEOUT_MS = 30_000
+// Coolify can record a ref such as HEAD instead of a sha, and git would resolve
+// that against this clone rather than against what is live.
+const FULL_SHA = /^[0-9a-f]{40}$/
 
 const short = (sha: string) => sha.slice(0, 7)
 
@@ -61,8 +72,11 @@ export async function requireLiveApp(
   }
 
   const response = await fetch(
-    `${COOLIFY_URL.replace(/\/+$/, "")}/api/v1/deployments/applications/${COOLIFY_APP_UUID}?take=20`,
-    { headers: { Authorization: `Bearer ${COOLIFY_READ_TOKEN}` } },
+    `${COOLIFY_URL.replace(/\/+$/, "")}/api/v1/deployments/applications/${COOLIFY_APP_UUID}?take=${TAKE}`,
+    {
+      headers: { Authorization: `Bearer ${COOLIFY_READ_TOKEN}` },
+      signal: AbortSignal.timeout(COOLIFY_TIMEOUT_MS),
+    },
   )
   if (!response.ok) {
     throw new Error(
@@ -70,18 +84,26 @@ export async function requireLiveApp(
     )
   }
   const body = (await response.json()) as { deployments?: Deployment[] }
+  // Pull request previews run elsewhere; only main's deployments are live.
   const finished = (body.deployments ?? [])
+    .map((deployment) => ({
+      ...deployment,
+      finishedAt: Date.parse(String(deployment.finished_at)),
+    }))
     .filter(
-      (deployment): deployment is Deployment & { commit: string } =>
-        deployment.status === "finished" && typeof deployment.commit === "string",
+      (deployment): deployment is typeof deployment & { commit: string } =>
+        deployment.status === "finished" &&
+        typeof deployment.commit === "string" &&
+        FULL_SHA.test(deployment.commit) &&
+        !deployment.pull_request_id &&
+        !Number.isNaN(deployment.finishedAt),
     )
-    .sort(
-      (a, b) =>
-        Date.parse(String(b.finished_at)) - Date.parse(String(a.finished_at)),
-    )
+    .sort((a, b) => b.finishedAt - a.finishedAt)
   const live = finished[0]?.commit
   if (live === undefined) {
-    throw new Error("No finished deployment in Coolify: nothing tells which commit is live.")
+    throw new Error(
+      `No finished deployment among the last ${TAKE} in Coolify: nothing tells which commit is live.`,
+    )
   }
 
   if ((await git(["cat-file", "-e", `${live}^{commit}`])).code !== 0) {

@@ -60,7 +60,7 @@ describe("requireLiveApp", () => {
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).resolves.toBeUndefined()
     expect(fake.fetch).toHaveBeenCalledWith(
       "https://coolify.example/api/v1/deployments/applications/v4oo4owsw4wgsks40484w4wo?take=20",
-      { headers: { Authorization: "Bearer t" } },
+      expect.objectContaining({ headers: { Authorization: "Bearer t" } }),
     )
   })
 
@@ -85,6 +85,38 @@ describe("requireLiveApp", () => {
     })
     await requireLiveApp(PRODUCTION, DIR, fake)
     expect(fake.git).toHaveBeenCalledWith(["merge-base", "--is-ancestor", MIGRATION, LIVE])
+  })
+
+  it("ignores a deployment whose commit is not a full sha", async () => {
+    const fake = deps({
+      deployments: [
+        { status: "finished", commit: "HEAD", finished_at: "2026-12-08T21:00:00Z" },
+        { status: "finished", commit: LIVE, finished_at: "2026-12-08T20:11:58Z" },
+      ],
+    })
+    await requireLiveApp(PRODUCTION, DIR, fake)
+    expect(fake.git).toHaveBeenCalledWith(["merge-base", "--is-ancestor", MIGRATION, LIVE])
+  })
+
+  it("ignores pull request previews and deployments without a finish time", async () => {
+    const fake = deps({
+      deployments: [
+        { status: "finished", commit: "c".repeat(40), pull_request_id: 12, finished_at: "2026-12-08T21:00:00Z" },
+        { status: "finished", commit: "d".repeat(40) },
+        { status: "finished", commit: LIVE, pull_request_id: 0, finished_at: "2026-12-08T20:11:58Z" },
+      ],
+    })
+    await requireLiveApp(PRODUCTION, DIR, fake)
+    expect(fake.git).toHaveBeenCalledWith(["merge-base", "--is-ancestor", MIGRATION, LIVE])
+  })
+
+  it("gives up on a Coolify that does not answer in time", async () => {
+    const fake = deps()
+    await requireLiveApp(PRODUCTION, DIR, fake)
+    expect(fake.fetch.mock.calls[0]).toEqual([
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    ])
   })
 
   it("fetches the live commit when this clone does not have it yet", async () => {
@@ -151,7 +183,7 @@ describe("requireLiveApp", () => {
   it("refuses when no deployment has finished", async () => {
     const fake = deps({ deployments: [{ status: "in_progress", commit: LIVE }] })
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
-      "No finished deployment",
+      "No finished deployment among the last 20",
     )
   })
 })

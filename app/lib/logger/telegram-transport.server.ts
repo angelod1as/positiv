@@ -155,6 +155,9 @@ const PER_LINE_KEYS = new Set(["timestamp", "incidentId"])
 // groups only when everything else in it is the same, word for word, so a
 // repeat never drops metadata that would have said something new: WEB-127's
 // content reload failed once a minute and sent an alert every time.
+// An error counts by its name and message, so the same failure thrown from a
+// different stack still groups. A field that changes on every line defeats the
+// grouping: add it to PER_LINE_KEYS.
 function burstKey(info: Record<string, unknown>): string {
   if (!isRecord(info.request)) {
     const fields: Record<string, unknown> = {}
