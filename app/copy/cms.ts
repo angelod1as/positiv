@@ -10,7 +10,7 @@ const fieldLabels = {
   count: "a quantidade",
   comingSoon: "o aviso de novos eventos",
   videoUrl: "o link do vídeo",
-  videoTitle: "o título do vídeo",
+  videoTitle: "a descrição do vídeo",
   ctaLabel: "o texto do botão",
   caption: "a legenda",
   summary: "o resumo",

@@ -11,6 +11,15 @@ describe("PagePlaceholder", () => {
     ).toBeInTheDocument()
   })
 
+  // The Studio calls this field Descrição do vídeo; the notice uses its name.
+  it("names a missing video description as the Studio does", () => {
+    render(<PagePlaceholder variant="section" missing={["videoTitle"]} />)
+
+    expect(
+      screen.getByText("Seção incompleta: falta a descrição do vídeo"),
+    ).toBeInTheDocument()
+  })
+
   it("names the missing Header field in pt-BR", () => {
     render(<PagePlaceholder variant="header" missing={["subtitle"]} />)
 
