@@ -116,6 +116,8 @@ describe("SideBySideSection", () => {
     [6, [3, 3]],
     [7, [3, 2, 2]],
     [8, [3, 3, 2]],
+    [10, [3, 3, 2, 2]],
+    [11, [3, 3, 3, 2]],
   ])(
     "spreads %s callouts evenly, at most three a row, on a tablet",
     (count, rows) => {
