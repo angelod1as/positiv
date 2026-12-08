@@ -121,22 +121,16 @@ function AdminNav({ studioUrl, asaasUrl, onNavigate }: AdminNavProps) {
   )
 }
 
-// The site's logo leads back to the site, as it does in the site header;
-// "Admin" next to it leads to the dashboard.
+// The site's logo leads back to the site, as it does in the site header.
 function AdminBrand() {
   return (
-    <div className="flex items-center gap-2">
-      <Link to={HOME} className="shrink-0">
-        <img
-          alt={adminMenuCopy.logoAlt}
-          src={PositivLogo}
-          className="w-auto px-2 py-1 rounded-lg max-h-8"
-        />
-      </Link>
-      <Link to={ADMIN_DASHBOARD} className="text-lg font-bold">
-        {adminMenuCopy.title}
-      </Link>
-    </div>
+    <Link to={HOME} className="shrink-0">
+      <img
+        alt={adminMenuCopy.logoAlt}
+        src={PositivLogo}
+        className="w-auto px-2 py-1 rounded-lg max-h-6"
+      />
+    </Link>
   )
 }
 
@@ -198,7 +192,7 @@ export function AdminShell({
 
   return (
     <div className="flex grow min-w-0">
-      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r px-4 py-6 gap-6 sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-52 shrink-0 border-r px-4 py-6 gap-6 sticky top-0 h-screen overflow-y-auto">
         <div className="px-1">
           <AdminBrand />
         </div>
@@ -218,9 +212,10 @@ export function AdminShell({
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-64 px-4 py-6 gap-6">
-              <SheetTitle className="px-3 text-lg font-bold">
-                {adminMenuCopy.title}
-              </SheetTitle>
+              <SheetTitle className="sr-only">{adminMenuCopy.title}</SheetTitle>
+              <div className="px-1">
+                <AdminBrand />
+              </div>
               <SheetDescription className="sr-only">
                 {adminMenuCopy.menu}
               </SheetDescription>

@@ -101,6 +101,14 @@ describe("AdminShell", () => {
     }
   })
 
+  it("leaves out an \"Admin\" label, which the menu already makes plain", () => {
+    renderShell()
+
+    expect(
+      screen.queryByRole("link", { name: adminMenuCopy.title }),
+    ).not.toBeInTheDocument()
+  })
+
   it("leaves Asaas out for whoever may not manage payments", () => {
     renderShell({ asaasUrl: null })
 
