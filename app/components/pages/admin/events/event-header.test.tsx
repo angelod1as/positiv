@@ -21,26 +21,16 @@ describe("EventHeader", () => {
     ).toBeInTheDocument()
   })
 
-  it("gives the date, place and price under the title", () => {
+  it("gives only the date and time under the title", () => {
     render(<EventHeader event={event} />)
 
-    const facts = screen.getByRole("list", { name: "Sobre o evento" })
     expect(
-      within(facts).getByText(
+      screen.getByText(
         formatDateTime(event.time_event_start, "long").full ?? "",
       ),
     ).toBeInTheDocument()
-    expect(within(facts).getByText("Motel Harmony")).toBeInTheDocument()
-    expect(within(facts).getByText(formatCurrency(9589))).toBeInTheDocument()
-  })
-
-  it("leaves out the place and price an event does not have yet", () => {
-    render(
-      <EventHeader event={{ ...event, location: null, ticket_price: null }} />,
-    )
-
-    const facts = screen.getByRole("list", { name: "Sobre o evento" })
-    expect(within(facts).getAllByRole("listitem")).toHaveLength(1)
+    expect(screen.queryByText("Motel Harmony")).not.toBeInTheDocument()
+    expect(screen.queryByText(formatCurrency(9589))).not.toBeInTheDocument()
   })
 
   it("puts the actions it is given beside the title", () => {
