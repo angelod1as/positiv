@@ -86,6 +86,20 @@ describe("SideBySideSection", () => {
     expect(screen.getByRole("list")).toHaveClass("grid-cols-1", "sm:grid-cols-24")
   })
 
+  it("centres the short rows of seven callouts with literal classes", () => {
+    renderWithRouter(
+      <SideBySideSection content={sideBySide({ items: items(7) })} />,
+    )
+
+    const listItems = screen.getAllByRole("listitem")
+    expect(listItems[4]).toHaveClass("lg:col-span-6", "lg:col-start-4")
+    expect(listItems[3]).toHaveClass(
+      "sm:max-lg:col-span-8",
+      "sm:max-lg:col-start-5",
+    )
+    expect(listItems[5]).toHaveClass("sm:max-lg:col-start-5")
+  })
+
   it.each([
     [2, [2]],
     [3, [3]],
