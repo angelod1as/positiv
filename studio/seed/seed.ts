@@ -164,14 +164,13 @@ function likertScale() {
 
 // Placeholder content: the real rules are written in the Studio.
 function rules() {
-  const rule = (key: string, title: string, highlight?: string) => ({
-    _type: "rule",
+  const rule = (key: string, title: string, emoji?: string, color = "neutral") => ({
+    _type: "callout",
     _key: key,
+    ...(emoji && { emoji }),
     title: `[Exemplo] ${title}`,
     body: paragraphs("Texto de exemplo do ambiente de desenvolvimento."),
-    ...(highlight && {
-      highlight: { title: highlight, body: paragraphs("Destaque de exemplo.") },
-    }),
+    color,
   })
 
   return {
@@ -179,11 +178,15 @@ function rules() {
     _id: RULES_ID,
     _type: "rules",
     generalRules: [
-      rule("consentimento", "Regra geral 1", "Um destaque de exemplo"),
+      rule("consentimento", "Regra geral 1", "👍"),
+      rule("destaque", "Um destaque de exemplo", "🚨", "red"),
       rule("privacidade", "Regra geral 2"),
     ],
-    agreements: [rule("pontualidade", "Acordo 1"), rule("comida", "Acordo 2")],
-    privateRules: [rule("privada", "Regra privada 1")],
+    agreements: [
+      rule("pontualidade", "Acordo 1", "⏰"),
+      rule("comida", "Acordo 2", "🥯", "yellow"),
+    ],
+    privateRules: [rule("privada", "Regra privada 1", "🥡", "purple")],
     quiz: rulesQuizItems(codeRulesQuiz()),
   }
 }

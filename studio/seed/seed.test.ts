@@ -289,7 +289,7 @@ describe("seedDocuments", () => {
 
   describe("Rules", () => {
     const rules = documents.find((document) => document._id === RULES_ID) as
-      | (Record<string, { title: string; highlight?: unknown }[]> & {
+      | (Record<string, { title: string; _type: string; color: string }[]> & {
           _type: string
         })
       | undefined
@@ -310,12 +310,15 @@ describe("seedDocuments", () => {
       }
     })
 
-    it("seeds a rule with a highlight", () => {
-      expect(
-        Object.values(rules ?? {})
-          .flat()
-          .some((rule) => typeof rule === "object" && rule.highlight),
-      ).toBe(true)
+    it("seeds every rule as a Callout, in more than one colour", () => {
+      const items = ["generalRules", "agreements", "privateRules"].flatMap(
+        (part) => rules?.[part] ?? [],
+      )
+
+      expect(new Set(items.map(({ _type }) => _type))).toEqual(
+        new Set(["callout"]),
+      )
+      expect(new Set(items.map(({ color }) => color)).size).toBeGreaterThan(1)
     })
   })
 

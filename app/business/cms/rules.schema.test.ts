@@ -66,6 +66,45 @@ describe("rulesSchema", () => {
     })
   })
 
+  const callout = (key: string, fields: Record<string, unknown> = {}) => ({
+    _type: "callout",
+    _key: key,
+    emoji: "👍",
+    title: "Apenas SIM é SIM",
+    body: paragraph("Essa é nossa regra de ouro do rolê."),
+    color: "neutral",
+    ...fields,
+  })
+
+  it("accepts Callouts beside the rules not yet converted", () => {
+    const rules = {
+      ...valid,
+      generalRules: [callout("g1"), rule("g2")],
+      agreements: [callout("a1", { emoji: null, title: null })],
+    }
+
+    expect(rulesSchema.parse(rules)).toEqual(rules)
+  })
+
+  it("rejects a Callout without a text", () => {
+    const rules = { ...valid, agreements: [callout("a1", { body: null })] }
+
+    expect(rulesSchema.safeParse(rules).success).toBe(false)
+  })
+
+  it("rejects a Callout with a colour the site does not draw", () => {
+    const rules = { ...valid, agreements: [callout("a1", { color: "pink" })] }
+
+    expect(rulesSchema.safeParse(rules).success).toBe(false)
+  })
+
+  it("rejects a Callout whose text holds a heading", () => {
+    const body = [{ ...paragraph("Título")[0], style: "h3" }]
+    const rules = { ...valid, agreements: [callout("a1", { body })] }
+
+    expect(rulesSchema.safeParse(rules).success).toBe(false)
+  })
+
   it("rejects a rule without a title", () => {
     const rules = { ...valid, generalRules: [{ ...rule("g1"), title: null }] }
 

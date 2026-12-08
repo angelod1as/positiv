@@ -70,6 +70,51 @@ describe("rules", () => {
     },
   )
 
+  it("accepts Callouts in every part, beside the rules not yet converted", async () => {
+    const callout = (key: string, fields: Record<string, unknown> = {}) => ({
+      _type: "callout",
+      _key: key,
+      emoji: "👍",
+      title: "Apenas SIM é SIM",
+      body: paragraphs("Essa é nossa regra de ouro do rolê."),
+      color: "neutral",
+      ...fields,
+    })
+
+    expect(
+      await validate({
+        generalRules: [callout("g1"), rule("g2")],
+        agreements: [callout("a1", { emoji: undefined, title: undefined })],
+        privateRules: [callout("p1", { color: "red" })],
+      }),
+    ).toEqual([])
+  })
+
+  it("offers the Callout first when adding to a part", () => {
+    const parts = rulesType.fields.slice(0, 3) as unknown as {
+      of: { type: string }[]
+    }[]
+
+    for (const part of parts) {
+      expect(part.of.map(({ type }) => type)).toEqual(["callout", "rule"])
+    }
+  })
+
+  it("checks a Callout in the Rules as it does on a Page", async () => {
+    const callout = {
+      _type: "callout",
+      _key: "g1",
+      emoji: "nada",
+      body: undefined,
+      color: "neutral",
+    }
+
+    const paths = pathsOf(await validate({ generalRules: [callout] }))
+
+    expect(paths).toContain("generalRules.g1.emoji")
+    expect(paths).toContain("generalRules.g1.body")
+  })
+
   it("requires a rule's title", async () => {
     expect(
       pathsOf(await validate({ generalRules: [rule("g1", { title: undefined })] })),
