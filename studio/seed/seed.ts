@@ -566,7 +566,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           _key: "header",
           title: "Callouts",
           intro:
-            "Todas as cores, com e sem título ou emoji, e Lado-a-lado com 2, 3 e 4 blocos.",
+            "Todas as cores, com e sem título ou emoji, e Lado-a-lado com 2, 3, 4 e 7 blocos.",
         },
       ],
       sections: [
