@@ -93,8 +93,11 @@ const pageModules = import.meta.glob<Record<string, unknown>>(
   ["./**/*.tsx", "!./**/*.test.tsx"],
   { eager: true },
 )
-// Only redirects, so it never renders a title.
-const REDIRECT_ONLY = ["pages/admin/events/events-page.tsx"]
+// Only redirect, so they never render a title.
+const REDIRECT_ONLY = [
+  "pages/admin/events/events-page.tsx",
+  "pages/redirect/admin-participants-redirect-page.tsx",
+]
 
 async function adminPages() {
   const routes = (await import("~/routes")).default as RouteNode[]
