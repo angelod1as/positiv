@@ -120,7 +120,6 @@ const withClosingRow = (items: ReturnType<typeof withButtonRows>) => {
     : items
 }
 
-
 type RichTextProps = {
   value: PortableText
   inline?: boolean
@@ -140,7 +139,6 @@ export const RichText = ({
 // does for Markdown copy.
 const LONG_BARE_LIST_COMPONENTS: PortableTextComponents = {
   ...LONG_COMPONENTS,
-  types: TYPES,
   list: {
     bullet: ({ children }) => <ul>{children}</ul>,
     number: ({ children }) => <ol>{children}</ol>,

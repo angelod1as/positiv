@@ -1,5 +1,7 @@
 import { textBodyProjection } from "./text-button-query"
 
+// A Callout rule reads its body again through textBodyProjection, which
+// resolves its Botões; the later key wins over the plain body above.
 export const ruleProjection = `{
   _type,
   _key,
