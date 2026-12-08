@@ -33,9 +33,8 @@ export function splitTitle(text: string) {
   const emoji = parts[0] && isSingleEmoji(parts[0]) ? parts[0] : undefined
   if (emoji) parts.shift()
 
-  while (parts.length > 0 && (parts.at(-1)!.trim() === "" || isSingleEmoji(parts.at(-1)!))) {
-    parts.pop()
-  }
+  const isTrailing = (part: string) => part.trim() === "" || isSingleEmoji(part)
+  while (parts.length > 0 && isTrailing(parts.at(-1)!)) parts.pop()
 
   const title = parts.join("").trim()
   return { emoji, title: title || undefined }
@@ -81,7 +80,12 @@ function highlightBlocks(highlight: Rule["highlight"]): Block[] {
           style: "normal",
           markDefs: [],
           children: [
-            { _type: "span", _key: "destaque-titulo-s", text: highlight.title, marks: [] },
+            {
+              _type: "span",
+              _key: "destaque-titulo-s",
+              text: highlight.title,
+              marks: [],
+            },
           ],
         }),
       ]

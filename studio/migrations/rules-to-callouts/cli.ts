@@ -20,7 +20,9 @@ const { dryRun, converted } = await run(
         } catch (error) {
           // Only a revision mismatch is a skip; anything else stops the run.
           if ((error as { statusCode?: number }).statusCode !== 409) throw error
-          console.error(`Skipped ${id}: it changed since it was read. Run the migration again.`)
+          console.error(
+            `Skipped ${id}: it changed since it was read. Run the migration again.`,
+          )
           process.exitCode = 1
           return false
         }
