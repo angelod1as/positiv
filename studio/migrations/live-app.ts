@@ -116,7 +116,7 @@ export async function requireLiveApp(
   if (contains.code === 0) return
   if (contains.code === 1) {
     throw new Error(
-      `The live app runs ${short(live)}, which does not contain this migration (${short(migration)}). Wait for the deployment of a commit that does, then run it again.`,
+      `The live app runs ${short(live)}, which does not contain this migration (${short(migration)}). Merge it to main if it is not merged yet, wait for the deployment of a commit that contains it, then run it again.`,
     )
   }
   throw new Error(`git could not compare ${short(migration)} with ${short(live)}.`)
