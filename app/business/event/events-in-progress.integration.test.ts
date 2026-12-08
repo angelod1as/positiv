@@ -36,7 +36,10 @@ describe("getEventsInProgress", () => {
 
   const anApplicant = async (
     eventId: string,
-    overrides: { application_status?: "pending" | "finalised"; is_user_applied?: boolean } = {},
+    overrides: {
+      application_status?: "pending" | "finalised"
+      is_user_applied?: boolean
+    } = {},
   ) => {
     const profile = await createTestProfile(tracker, kysely, {
       user_id: null,

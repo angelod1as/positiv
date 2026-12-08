@@ -30,6 +30,8 @@ export const getEventsForDashboard = async () => {
 // The dashboard's events in progress: registrations open or closed, soonest
 // first. Each counts the applications still standing (a withdrawal clears
 // is_user_applied), the accepted ones (finalised) and the paid ones.
+// event_participant_payments is one row per participant, so its join keeps
+// the counts honest; joining the raw payments table would inflate them.
 export const getEventsInProgress = async () => {
   return await db
     .selectFrom("events")
