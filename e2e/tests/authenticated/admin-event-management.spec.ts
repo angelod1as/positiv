@@ -57,7 +57,7 @@ test.describe('Admin Event Management', () => {
     expect(allDatesFilled).toBeTruthy()
   })
 
-  test('an event opens from the dashboard', async ({ page }) => {
+  test('an event opens from the table of every event', async ({ page }) => {
     const adminEvents = new AdminEventsPage(page)
     const eventManagement = new EventManagementPage(page)
     const event = await createEventAsAdmin(`Listed ${Date.now()}`)
