@@ -264,6 +264,7 @@ export default defineConfig([
             "clientLoader",
             "clientAction",
             "shouldRevalidate",
+            "handle",
           ],
         },
       ],

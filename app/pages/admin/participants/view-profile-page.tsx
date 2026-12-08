@@ -18,6 +18,11 @@ import { adminParticipantsCopy } from "~/copy/admin/participants"
 import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import type { Route } from "./+types/view-profile-page"
 import type { ParticipantEventHistoryData } from "~types/database/entities.types"
 import { readFormData } from "~/lib/request/read-form-data.server"
@@ -25,6 +30,19 @@ import { readFormData } from "~/lib/request/read-form-data.server"
 const {
   admin: { ADMIN_PARTICIPANTS },
 } = paths
+
+export const handle: AdminHandle<Route.ComponentProps["loaderData"]> = {
+  trail: (data) =>
+    data
+      ? adminTrail.profile({
+          name: data.profile.social_name || data.profile.full_name,
+        })
+      : adminTrail.section("profiles"),
+}
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return adminMeta(handle.trail(loaderData))
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   assertUuidParams(params.profileId)

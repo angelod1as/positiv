@@ -58,17 +58,5 @@ export const metaCopy = {
   agreeToTerms: {
     title: "Termos e Condições",
   },
-  adminDashboard: {
-    title: "Admin - Visão Geral",
-  },
-  adminParticipants: {
-    title: "Admin - Perfis",
-  },
-  adminFeedbacks: {
-    title: "Admin - Feedbacks",
-  },
-  adminSettings: {
-    title: "Admin - Configurações",
-  },
   applicationConfirmation: "Candidatura enviada",
 } as const

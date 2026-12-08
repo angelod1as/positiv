@@ -29,6 +29,11 @@ import { appOrigin } from "~/lib/helpers/app-origin"
 import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import type { Route } from "./+types/view-event-participant"
 import type { ParticipantEventHistoryData } from "~types/database/entities.types"
 import { ParticipantDetail } from "~/components/pages/admin/participants/participant-detail"
@@ -98,6 +103,21 @@ export async function action({ request, params }: Route.ActionArgs) {
     context.currentProfile,
   )
   if (paymentResult) return paymentResult
+}
+
+export const handle: AdminHandle<Route.ComponentProps["loaderData"]> = {
+  trail: (data) =>
+    data
+      ? adminTrail.eventParticipant({
+          eventId: data.eventId,
+          eventTitle: data.eventParticipant.event_title,
+          name: data.profile.social_name || data.profile.full_name,
+        })
+      : adminTrail.section("events"),
+}
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return adminMeta(handle.trail(loaderData))
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {

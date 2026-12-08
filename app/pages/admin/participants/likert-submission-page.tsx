@@ -7,6 +7,11 @@ import { adminParticipantsCopy } from "~/copy/admin/participants"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import { zod } from "~/lib/helpers/zod"
 import paths from "~/lib/paths"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import type { Route } from "./+types/likert-submission-page"
 
 const {
@@ -16,6 +21,17 @@ const {
     events: { ADMIN_EVENT_VIEW_PARTICIPANT },
   },
 } = paths
+
+export const handle: AdminHandle<Route.ComponentProps["loaderData"]> = {
+  trail: (data) =>
+    data
+      ? adminTrail.likert({ profileId: data.profileId, name: data.name })
+      : adminTrail.section("profiles"),
+}
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return adminMeta(handle.trail(loaderData))
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   assertUuidParams(params.profileId, params.submissionId)

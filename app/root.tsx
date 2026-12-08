@@ -368,17 +368,22 @@ function AppShell({
   siteSettings,
   editorialSystemUnavailable,
 }: AppShellProps) {
+  // The admin carries its own menu, so the site's header and footer stay out.
+  const isAdmin = isAdminPath(currentPath)
+
   return (
     <>
-      <Header
-        isProdInDev={Boolean(isProdInDev)}
-        profile={profile}
-        userEmail={userEmail}
-        isThereAnyNews={isThereAnyNews}
-        navigation={siteSettings?.navigation}
-        notice={siteSettings?.notice}
-        editorialSystemUnavailable={editorialSystemUnavailable}
-      />
+      {!isAdmin && (
+        <Header
+          isProdInDev={Boolean(isProdInDev)}
+          profile={profile}
+          userEmail={userEmail}
+          isThereAnyNews={isThereAnyNews}
+          navigation={siteSettings?.navigation}
+          notice={siteSettings?.notice}
+          editorialSystemUnavailable={editorialSystemUnavailable}
+        />
+      )}
       <ProfileUpdateGuard
         currentProfile={profile}
         currentPath={currentPath}
@@ -387,14 +392,22 @@ function AppShell({
         cpfExemptionLink={cpfExemptionLink}
         text={noticeCopy}
       />
-      <div className="flex flex-col grow mt-[var(--site-header-height,4rem)]">
+      <div
+        className={
+          isAdmin
+            ? "flex flex-col grow"
+            : "flex flex-col grow mt-[var(--site-header-height,4rem)]"
+        }
+      >
         <Outlet />
       </div>
-      <Footer
-        isThereAnyNews={isThereAnyNews}
-        currentProfile={profile}
-        siteSettings={siteSettings}
-      />
+      {!isAdmin && (
+        <Footer
+          isThereAnyNews={isThereAnyNews}
+          currentProfile={profile}
+          siteSettings={siteSettings}
+        />
+      )}
     </>
   )
 }

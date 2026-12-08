@@ -3,8 +3,11 @@ import { redirectWithError } from "remix-toast"
 import { getAllFeedbacksWithVerification } from "~/business/feedback/feedback.server"
 import { FeedbacksTable } from "~/components/organisms/tables/admin/feedbacks-table"
 import { adminFeedbacksCopy } from "~/copy/admin"
-import { metaCopy } from "~/copy/meta"
-import { createMetaArray } from "~/lib/helpers/meta"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import paths from "~/lib/paths"
 import type { Route } from "./+types/feedbacks-page"
 
@@ -12,8 +15,12 @@ const {
   admin: { ADMIN_DASHBOARD },
 } = paths
 
+export const handle: AdminHandle = {
+  trail: () => adminTrail.section("feedbacks"),
+}
+
 export function meta({}: Route.MetaArgs) {
-  return createMetaArray(metaCopy.adminFeedbacks.title)
+  return adminMeta(handle.trail(undefined))
 }
 
 export async function loader() {

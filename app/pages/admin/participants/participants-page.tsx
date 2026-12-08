@@ -12,8 +12,11 @@ import { syncVeteransListmonkList } from "~/business/newsletter/veterans-list.se
 import { AllParticipantsTable } from "~/components/organisms/tables/admin/all-participants-table"
 import { SyncVeteransListButton } from "~/components/pages/admin/participants/sync-veterans-list-button"
 import { adminParticipantsCopy } from "~/copy/admin/participants"
-import { metaCopy } from "~/copy/meta"
-import { createMetaArray } from "~/lib/helpers/meta"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import { logger } from "~/lib/logger/logger.server"
 import paths from "~/lib/paths"
 import type { Route } from "./+types/participants-page"
@@ -23,8 +26,12 @@ const {
   admin: { ADMIN_DASHBOARD, ADMIN_PARTICIPANTS, ADMIN_VIEW_PARTICIPANT },
 } = paths
 
+export const handle: AdminHandle = {
+  trail: () => adminTrail.section("profiles"),
+}
+
 export function meta({}: Route.MetaArgs) {
-  return createMetaArray(metaCopy.adminParticipants.title)
+  return adminMeta(handle.trail(undefined))
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {

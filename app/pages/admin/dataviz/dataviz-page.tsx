@@ -35,7 +35,20 @@ import { MoneyChapter } from "~/components/pages/admin/dataviz/money-chapter"
 import { OverviewChapter } from "~/components/pages/admin/dataviz/overview-chapter"
 import { PartiesChapter } from "~/components/pages/admin/dataviz/parties-chapter"
 import { PeopleChapter } from "~/components/pages/admin/dataviz/people-chapter"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import { umamiDashboardUrl } from "~/lib/analytics/umami"
+
+export const handle: AdminHandle = {
+  trail: () => adminTrail.section("dataviz"),
+}
+
+export function meta() {
+  return adminMeta(handle.trail(undefined))
+}
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { currentProfile } = await getAdminContext(request, params)

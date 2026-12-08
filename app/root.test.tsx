@@ -326,3 +326,32 @@ describe("App email confirmation landing", () => {
     )
   })
 })
+
+describe("App chrome on admin pages", () => {
+  async function renderAt(path: string) {
+    vi.resetModules()
+    const { MemoryRouter } = await import("react-router")
+    const { default: App } = await import("./root")
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <App
+          {...({
+            loaderData: { draftMode: false, siteSettings: null },
+          } as Route.ComponentProps)}
+        />
+      </MemoryRouter>,
+    )
+  }
+
+  it("leaves the site header out of the admin, which has its own menu", { timeout: 15000 }, async () => {
+    await renderAt("/admin/eventos")
+
+    expect(screen.queryByTestId("chrome")).not.toBeInTheDocument()
+  })
+
+  it("keeps the site header on a page whose path only starts like admin", { timeout: 15000 }, async () => {
+    await renderAt("/administracao")
+
+    expect(screen.getByTestId("chrome")).toBeInTheDocument()
+  })
+})

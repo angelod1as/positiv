@@ -43,6 +43,11 @@ import { logger } from "~/lib/logger/logger.server"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import paths from "~/lib/paths"
 import type { ComposableFetcherData } from "~types/database/entities.types"
+import {
+  adminMeta,
+  adminTrail,
+  type AdminHandle,
+} from "~/components/organisms/admin-shell/admin-trail"
 import type { Route } from "./+types/view-event-page"
 import { sendToast } from "./send-toast"
 import { readFormData } from "~/lib/request/read-form-data.server"
@@ -122,6 +127,15 @@ async function loadParticipants(eventId: string) {
 const noPayments: Record<string, PaymentRow[]> = {}
 
 /** LOADER */
+export const handle: AdminHandle<Route.ComponentProps["loaderData"]> = {
+  trail: (data) =>
+    data?.event ? adminTrail.event(data.event) : adminTrail.section("events"),
+}
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  return adminMeta(handle.trail(loaderData))
+}
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   assertUuidParams(params.id)
 
