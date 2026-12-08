@@ -203,6 +203,13 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
       _key: _id,
       _ref: _id,
     })),
+  }
+
+  // Where founders-video-to-video-section puts the video Quem faz a Positiv
+  // used to hold: right after it, without a title.
+  const foundersVideo = {
+    _type: "videoSection",
+    _key: "founders-video",
     videoUrl: "https://www.youtube.com/watch?v=WIveBynr7Yc",
     videoTitle: "Vídeo de apresentação",
   }
@@ -449,6 +456,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           body: paragraphs("Faça login para se inscrever."),
         },
         founders,
+        foundersVideo,
         feedback,
         {
           _type: "richTextSection",
@@ -549,7 +557,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           subtitle: paragraphs("Uma página aninhada com Destaque."),
         },
       ],
-      sections: [founders],
+      sections: [founders, foundersVideo],
       seo: seo(
         "As pessoas por trás dos eventos: conteúdo de exemplo do ambiente de desenvolvimento.",
       ),
@@ -683,6 +691,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           body: paragraphs("Faça login para se inscrever."),
         },
         founders,
+        foundersVideo,
         feedback,
         {
           _type: "richTextSection",
