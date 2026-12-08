@@ -67,7 +67,6 @@ const props = (
 ): Route.ComponentProps => ({
   loaderData: {
     eventsInProgress: [],
-    pendingProfiles: 0,
     recentFeedbacks: [] as LoaderData["recentFeedbacks"],
     cardPaymentsEnabled: false,
     likertRespondents: {
@@ -144,38 +143,6 @@ describe("AdminDashboard", () => {
     })
   })
 
-  describe("profiles pending approval", () => {
-    it("says how many are waiting and links to Perfis", () => {
-      render(<AdminDashboard {...props({ pendingProfiles: 12 })} />)
-
-      expect(
-        screen.getByRole("heading", {
-          name: adminDashboardCopy.pendingProfiles.title,
-        }),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByText(adminDashboardCopy.pendingProfiles.count(12)),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByRole("link", {
-          name: adminDashboardCopy.pendingProfiles.cta,
-        }),
-      ).toHaveAttribute("href", paths.admin.ADMIN_PARTICIPANTS)
-    })
-
-    it("speaks of one profile in the singular", () => {
-      expect(adminDashboardCopy.pendingProfiles.count(1)).toBe(
-        "1 perfil esperando aprovação",
-      )
-      expect(adminDashboardCopy.pendingProfiles.count(0)).toBe(
-        "Nenhum perfil esperando aprovação",
-      )
-      expect(adminDashboardCopy.pendingProfiles.count(1234)).toBe(
-        "1.234 perfis esperando aprovação",
-      )
-    })
-  })
-
   it("shows how many have answered the Likert scale", () => {
     render(<AdminDashboard {...props()} />)
 
@@ -219,7 +186,7 @@ describe("AdminDashboard", () => {
     })
   })
 
-  it("shows the sections in order: events, pending profiles, Likert, feedbacks", () => {
+  it("shows the sections in order: events, Likert, feedbacks", () => {
     render(<AdminDashboard {...props()} />)
 
     const headings = screen
@@ -228,17 +195,19 @@ describe("AdminDashboard", () => {
 
     expect(headings).toEqual([
       adminDashboardCopy.inProgress.title,
-      adminDashboardCopy.pendingProfiles.title,
       likertProgressCopy.title,
       adminDashboardCopy.recentFeedbacks.title,
     ])
   })
 
-  it("leaves the full events table, recent profiles, settings and numbers to the menu", () => {
+  it("leaves the full events table, profiles, settings and numbers to the menu", () => {
     render(<AdminDashboard {...props()} />)
 
     expect(screen.queryByText("Todos os eventos")).not.toBeInTheDocument()
     expect(screen.queryByText("Perfis recentes")).not.toBeInTheDocument()
+    expect(
+      screen.queryByText("Perfis pendentes de aprovação"),
+    ).not.toBeInTheDocument()
     expect(screen.queryByText("Configurações")).not.toBeInTheDocument()
     expect(screen.queryByText("Números e métricas")).not.toBeInTheDocument()
   })

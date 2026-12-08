@@ -64,16 +64,6 @@ export const adminDashboardCopy = {
     accepted: "Aceites",
     paid: "Pagos",
   },
-  pendingProfiles: {
-    title: "Perfis pendentes de aprovação",
-    count: (pending: number) =>
-      pending === 0
-        ? "Nenhum perfil esperando aprovação"
-        : pending === 1
-          ? "1 perfil esperando aprovação"
-          : `${pending.toLocaleString("pt-BR")} perfis esperando aprovação`,
-    cta: "Ver perfis",
-  },
   recentFeedbacks: {
     title: "Feedbacks recentes",
     cta: "Ver todos os feedbacks",

@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
 
-vi.mock("~/business/profile/profiles.server", () => ({
-  countPendingProfiles: vi.fn().mockResolvedValue(7),
-}))
-
 vi.mock("~/business/event/event.server", () => ({
   getEventsInProgress: vi.fn().mockResolvedValue([
     {
@@ -83,12 +79,6 @@ describe("Dashboard Page Loader", () => {
         paid: 18,
       }),
     ])
-  })
-
-  it("loads how many profiles wait for approval", async () => {
-    const result = await loader()
-
-    expect(result.pendingProfiles).toBe(7)
   })
 
   it("loads the recent feedbacks", async () => {

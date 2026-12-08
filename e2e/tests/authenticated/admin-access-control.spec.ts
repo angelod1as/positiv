@@ -34,7 +34,6 @@ test.describe('Admin Access Control', () => {
     const sections = page.getByRole('heading', { level: 2 })
     await expect(sections).toHaveText([
       'Eventos em andamento',
-      'Perfis pendentes de aprovação',
       'Escala de Likert',
       'Feedbacks recentes',
     ])
@@ -46,8 +45,6 @@ test.describe('Admin Access Control', () => {
     await expect(openEventCard.getByRole('list', { name: 'Números do evento' })).toHaveText(
       /Candidaturas\d+Aceites\d+Pagos\d+/,
     )
-
-    await expect(page.getByRole('link', { name: 'Ver perfis' })).toHaveAttribute('href', '/admin/perfis')
 
     // The table of every event lives on Eventos now
     await expect(page.locator('[data-testid="ag-data-table-admin-events"]')).toHaveCount(0)

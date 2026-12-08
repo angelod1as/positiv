@@ -73,17 +73,6 @@ export const getAllProfiles = composable(
   },
 )
 
-// Same rule as the Perfis list: only profiles with their basic data filled in.
-export const countPendingProfiles = async () => {
-  const { count } = await db
-    .selectFrom("profiles")
-    .select((eb) => eb.fn.countAll<number>().as("count"))
-    .where("approved_to_attend", "=", "pending")
-    .where("basic_data_filled", "=", true)
-    .executeTakeFirstOrThrow()
-  return Number(count)
-}
-
 export const getAdminProfileById = composable(
   async ({ profileId }: { profileId: string }) => {
     return await db

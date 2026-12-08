@@ -1,6 +1,5 @@
 import { Link } from "react-router"
 import { getEventsInProgress } from "~/business/event/event.server"
-import { countPendingProfiles } from "~/business/profile/profiles.server"
 import { getRecentFeedbacks } from "~/business/feedback/feedback.server"
 import { countLikertRespondents } from "~/business/profile/likert-submissions.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
@@ -19,7 +18,7 @@ import paths from "~/lib/paths"
 import type { Route } from "./+types/dashboard-page"
 
 const {
-  admin: { ADMIN_PARTICIPANTS, ADMIN_FEEDBACKS },
+  admin: { ADMIN_FEEDBACKS },
 } = paths
 
 export const handle: AdminHandle = {
@@ -33,35 +32,30 @@ export function meta({}: Route.MetaArgs) {
 export async function loader() {
   const [
     eventsInProgress,
-    pendingProfiles,
     feedbacksResult,
     cardPaymentsEnabled,
     likertRespondents,
   ] = await Promise.all([
     getEventsInProgress(),
-    countPendingProfiles(),
     getRecentFeedbacks(10),
     isCardPaymentsEnabled(),
     countLikertRespondents(),
   ])
   return {
     eventsInProgress,
-    pendingProfiles,
     recentFeedbacks: feedbacksResult.success ? feedbacksResult.data : [],
     cardPaymentsEnabled,
     likertRespondents,
   }
 }
 
-const { inProgress, pendingProfiles: pendingCopy, recentFeedbacks: feedbacksCopy } =
-  adminDashboardCopy
+const { inProgress, recentFeedbacks: feedbacksCopy } = adminDashboardCopy
 
 // What needs the admin now. The full events table lives on Eventos, and
 // settings and numbers are in the menu.
 const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
   const {
     eventsInProgress,
-    pendingProfiles,
     recentFeedbacks,
     cardPaymentsEnabled,
     likertRespondents,
@@ -110,20 +104,6 @@ const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
         ) : (
           <p className="text-muted-foreground">{inProgress.empty}</p>
         )}
-      </section>
-
-      <Separator />
-
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h2>{pendingCopy.title}</h2>
-            <p>{pendingCopy.count(pendingProfiles)}</p>
-          </div>
-          <Button asChild>
-            <Link to={ADMIN_PARTICIPANTS}>{pendingCopy.cta}</Link>
-          </Button>
-        </div>
       </section>
 
       <Separator />
