@@ -10,7 +10,7 @@ type FilterParams = Parameters<FilterDefault>[0]
 const NON_DISPLAY_FIELDS = new Set([
   "instagram", // founder-card builds https://instagram.com/${instagram}
   "alt", // image alt attribute
-  "videoTitle", // founders iframe title attribute
+  "videoTitle", // Vídeo iframe title attribute
   "network", // siteSettings social: a zod.literal, and the icon key
   "address", // a Page's routing key, matched by addressSchema's regex
   "component", // systemComponent: a zod.enum naming the React component

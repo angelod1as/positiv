@@ -122,18 +122,6 @@ describe("pageDocumentSchema", () => {
       )
     })
 
-    // The video moves out of Quem faz a Positiv into its own Vídeo Section,
-    // so a migrated Founders Section holds none.
-    it("accepts Founders without a video", () => {
-      accepts(
-        page({
-          sections: [
-            { ...sections.founders, videoUrl: null, videoTitle: null },
-          ],
-        }),
-      )
-    })
-
     it("accepts a Rich Text Section without a title", () => {
       accepts(
         page({ sections: [{ ...sections.richTextSection, title: null }] }),
