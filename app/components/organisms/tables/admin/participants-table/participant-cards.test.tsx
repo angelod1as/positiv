@@ -72,6 +72,12 @@ describe("ParticipantCards", () => {
     expect(within(card).getByText("Novate")).toBeInTheDocument()
   })
 
+  it("leaves out an application with no person to open", () => {
+    renderCards([participant({ profile_id: null })])
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("orders by events attended, most first", () => {
     renderCards([
       participant({

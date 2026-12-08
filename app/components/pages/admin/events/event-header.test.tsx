@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { render, screen, within } from "~/test/test-utils"
+import { render, screen } from "~/test/test-utils"
 import { formatCurrency } from "~/lib/helpers/format-currency"
 import { formatDateTime } from "~/lib/helpers/format-date-time"
 import { EventHeader } from "./event-header"

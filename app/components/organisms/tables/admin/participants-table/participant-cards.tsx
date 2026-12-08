@@ -48,12 +48,20 @@ export function ParticipantCards({
 }: ParticipantCardsProps) {
   const [search, setSearch] = useState("")
 
+  // A card opens a person: an application with no profile behind it has
+  // nothing to open, as the grid's own eye button shows nothing for it.
   const sorted = useMemo(
     () =>
-      [...participants].sort(
-        (a, b) =>
-          (b.attended_events_count ?? 0) - (a.attended_events_count ?? 0),
-      ),
+      participants
+        .filter(
+          (participant): participant is ProfileWithExtraData & {
+            profile_id: string
+          } => Boolean(participant.profile_id),
+        )
+        .sort(
+          (a, b) =>
+            (b.attended_events_count ?? 0) - (a.attended_events_count ?? 0),
+        ),
     [participants],
   )
 
