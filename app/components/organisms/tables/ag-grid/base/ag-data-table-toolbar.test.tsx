@@ -18,6 +18,20 @@ describe("AGDataTableToolbar", () => {
     vi.clearAllMocks()
   })
 
+  it("wraps its buttons onto more lines on a narrow screen", () => {
+    render(
+      <AGDataTableToolbar
+        gridApi={mockGridApi}
+        clearState={mockClearState}
+        isFullscreen={false}
+        onToggleFullscreen={mockOnToggleFullscreen}
+      />,
+    )
+
+    const button = screen.getByRole("button", { name: /limpar filtros/i })
+    expect(button.parentElement).toHaveClass("flex-wrap")
+  })
+
   describe("Clear Filters Button", () => {
     it("should render clear filters button with correct text", () => {
       render(

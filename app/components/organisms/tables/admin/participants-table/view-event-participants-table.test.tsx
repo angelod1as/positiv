@@ -134,6 +134,39 @@ describe("AdminViewEventParticipantsTable", () => {
     mockSessionStorage.clear()
   })
 
+  describe("on a phone", () => {
+    const originalMatchMedia = window.matchMedia
+
+    beforeEach(() => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+    })
+
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia
+    })
+
+    it("shows the applications as cards instead of the grid", () => {
+      renderWithRouter()
+
+      expect(screen.queryByRole("grid")).not.toBeInTheDocument()
+      expect(screen.getByRole("link", { name: /Bia/ })).toHaveAttribute(
+        "href",
+        "/admin/eventos/event-123/participantes/profile-1",
+      )
+    })
+
+    it("keeps the applications counts above the cards", () => {
+      renderWithRouter()
+
+      expect(screen.getByText(/candidates/)).toBeInTheDocument()
+    })
+  })
+
   describe("rendering", () => {
     it("renders the AG Grid table", () => {
       renderWithRouter()

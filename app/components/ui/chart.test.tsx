@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
-import { ChartContainer, ChartTooltipContent } from "./chart"
+import {
+  ChartContainer,
+  ChartLegendContent,
+  ChartTooltipContent,
+} from "./chart"
 
 vi.mock("recharts", async () => {
   const actual = await vi.importActual<typeof import("recharts")>("recharts")
@@ -35,5 +39,19 @@ describe("ChartTooltipContent", () => {
     tooltip({})
 
     expect(screen.getByText((12400).toLocaleString())).toBeInTheDocument()
+  })
+})
+
+describe("ChartLegendContent", () => {
+  it("wraps its items onto more lines on a narrow screen", () => {
+    render(
+      <ChartContainer config={{ spend: { label: "Gastos" } }}>
+        <ChartLegendContent
+          payload={[{ dataKey: "spend", value: "spend", color: "#000" }]}
+        />
+      </ChartContainer>,
+    )
+
+    expect(screen.getByText("Gastos").closest(".flex-wrap")).not.toBeNull()
   })
 })

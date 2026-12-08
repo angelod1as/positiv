@@ -101,7 +101,7 @@ const ParticipantsPage = () => {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
         <h1 className="text-2xl font-bold">
           {adminParticipantsCopy.list.title}
         </h1>

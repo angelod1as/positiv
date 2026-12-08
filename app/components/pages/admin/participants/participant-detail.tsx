@@ -84,7 +84,7 @@ export const ParticipantDetail = ({
               </Copy>
             </p>
           )}
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <ApprovalStatusDropdown
               value={profile.approved_to_attend ?? "pending"}
               profileId={profileId}

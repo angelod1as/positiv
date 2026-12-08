@@ -33,7 +33,6 @@ export const adminEventsCopy = {
   },
   viewEvent: {
     loadParticipantsFailed: "Falha ao carregar participantes",
-    factsLabel: "Sobre o evento",
     numbers: {
       label: "Números do evento",
       applications: "Candidaturas",

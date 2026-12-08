@@ -60,7 +60,7 @@ export const DemographicsData: FC<DemographicsProps> = ({
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>{demographicsCopy.title}</h2>
         {eventId && (
           <Button
