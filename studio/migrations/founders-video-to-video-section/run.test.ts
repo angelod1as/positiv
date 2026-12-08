@@ -20,7 +20,9 @@ const page = (id: string, sections: Record<string, unknown>[]) => ({
 function fakeStore(pages: ReturnType<typeof page>[]) {
   return {
     pages: vi.fn(async () => pages),
-    write: vi.fn(async () => true),
+    write: vi.fn(
+      async (_id: string, _rev: string, _sections: unknown) => true,
+    ),
   }
 }
 

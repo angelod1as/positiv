@@ -1,3 +1,4 @@
+import type { ConditionalPropertyCallbackContext } from "sanity"
 import { describe, expect, it } from "vitest"
 
 import { pathsOf } from "../../test/errors"
@@ -58,24 +59,37 @@ describe("founders", () => {
   })
 
   describe("the old video fields", () => {
-    const field = (name: string) =>
-      foundersType.fields.find((candidate) => candidate.name === name) as {
-        hidden: (context: { value: unknown }) => boolean
-        deprecated?: { reason: string }
-      }
+    const field = (name: string) => {
+      const found = foundersType.fields.find(
+        (candidate) => candidate.name === name,
+      )
+      if (!found) throw new Error(`No field ${name}`)
+      return found
+    }
+
+    const hiddenWith = (name: string, value: unknown) => {
+      const found = field(name)
+      const hidden = "hidden" in found ? found.hidden : undefined
+      return typeof hidden === "function"
+        ? hidden({ value } as ConditionalPropertyCallbackContext)
+        : hidden
+    }
 
     it.each(["videoUrl", "videoTitle"])(
       "hides %s once it is empty, so no new video goes there",
       (name) => {
-        expect(field(name).hidden({ value: undefined })).toBe(true)
-        expect(field(name).hidden({ value: "something" })).toBe(false)
+        expect(hiddenWith(name, undefined)).toBe(true)
+        expect(hiddenWith(name, "something")).toBe(false)
       },
     )
 
     it.each(["videoUrl", "videoTitle"])(
       "points %s at the Vídeo block",
       (name) => {
-        expect(field(name).deprecated?.reason).toMatch(/bloco Vídeo/)
+        const found = field(name)
+        expect("deprecated" in found && found.deprecated?.reason).toMatch(
+          /bloco Vídeo/,
+        )
       },
     )
   })

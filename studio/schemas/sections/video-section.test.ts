@@ -81,13 +81,19 @@ describe("videoSection", () => {
 
     it("falls back to the description, then to Vídeo, with no thumbnail for a bad link", () => {
       expect(
-        prepare?.({ videoTitle: "Vídeo de apresentação", videoUrl: "x" }),
+        prepare?.({
+          title: undefined,
+          videoTitle: "Vídeo de apresentação",
+          videoUrl: "x",
+        }),
       ).toEqual({
         title: "Vídeo de apresentação",
         subtitle: "Vídeo · x",
         media: undefined,
       })
-      expect(prepare?.({})).toEqual({
+      expect(
+        prepare?.({ title: undefined, videoTitle: undefined, videoUrl: undefined }),
+      ).toEqual({
         title: "Vídeo",
         subtitle: "Vídeo · sem link",
         media: undefined,
