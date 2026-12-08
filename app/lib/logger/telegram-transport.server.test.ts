@@ -596,6 +596,13 @@ describe("TelegramTransport", () => {
         expect(calls("sendMessage")).toHaveLength(2)
       })
 
+      it("groups the same error thrown from different stacks", async () => {
+        await log({ ...stale(), error: { name: "Error", message: "Unknown field", stack: "at a" } })
+        await log({ ...stale(), error: { name: "Error", message: "Unknown field", stack: "at b" } })
+
+        expect(calls("sendMessage")).toHaveLength(1)
+      })
+
       it("sends a different thrown error as its own alert", async () => {
         await log({ ...stale(), error: new Error("Unknown field") })
         await log({ ...stale(), error: new Error("Request timed out") })

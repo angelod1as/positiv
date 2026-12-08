@@ -87,6 +87,23 @@ describe("requireLiveApp", () => {
     expect(fake.git).toHaveBeenCalledWith(["merge-base", "--is-ancestor", MIGRATION, LIVE])
   })
 
+  it("takes a rollback to an older commit as the live app", async () => {
+    const older = "c".repeat(40)
+    const fake = deps({
+      deployments: [
+        { status: "finished", commit: older, finished_at: "2026-12-08T21:00:00Z" },
+        { status: "finished", commit: LIVE, finished_at: "2026-12-08T20:11:58Z" },
+      ],
+      git: {
+        [`cat-file -e ${older}^{commit}`]: { code: 0 },
+        [`merge-base --is-ancestor ${MIGRATION} ${older}`]: { code: 1 },
+      },
+    })
+    await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
+      `The live app runs ${older.slice(0, 7)}`,
+    )
+  })
+
   it("ignores a deployment whose commit is not a full sha", async () => {
     const fake = deps({
       deployments: [

@@ -163,8 +163,12 @@ function burstKey(info: Record<string, unknown>): string {
     const fields: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(info)) {
       if (PER_LINE_KEYS.has(key)) continue
+      // An error logged as a plain object still carries its stack.
       fields[key] =
-        value instanceof Error ? { name: value.name, message: value.message } : value
+        value instanceof Error ||
+        (isRecord(value) && typeof value.message === "string" && "stack" in value)
+          ? { name: value.name, message: value.message }
+          : value
     }
     return safeStringify(fields)
   }
