@@ -187,6 +187,50 @@ describe("PageSections", () => {
     ).toEqual([false, true, false, false, false, false])
   })
 
+  it("pulls a Lado-a-lado up to the one before it", () => {
+    const parse = (key: string, title: string | null) => {
+      const parsed = pageSectionDocumentSchema.parse({
+        ...sections.sideBySide,
+        _key: key,
+        title,
+      })
+      if (parsed._type !== "sideBySide") throw new Error("Not sideBySide")
+      return parsed
+    }
+    const stats = pageSectionDocumentSchema.parse(sections.statsSection)
+    if (stats._type !== "statsSection") throw new Error("Not stats")
+
+    const { container } = renderWithRouter(
+      <PageSections
+        page="/exemplo"
+        sections={[
+          parse("a", "Antes de ir"),
+          parse("b", null),
+          parse("c", "Depois"),
+          stats,
+          parse("d", null),
+        ]}
+        events={undefined}
+        isLoggedIn={false}
+      />,
+    )
+
+    const sideBySides = [...container.querySelectorAll("section")].filter(
+      (section) => section.querySelector("ul [role=note]"),
+    )
+    expect(
+      sideBySides.map((section) => [
+        section.classList.contains("pt-0"),
+        section.classList.contains("-mt-4"),
+      ]),
+    ).toEqual([
+      [false, false],
+      [true, true],
+      [true, false],
+      [false, false],
+    ])
+  })
+
   it("renders a Chart Section", () => {
     const chartSection = pageSectionDocumentSchema.parse(sections.chartSection)
     if (chartSection._type !== "chartSection") throw new Error("Not a chart")
