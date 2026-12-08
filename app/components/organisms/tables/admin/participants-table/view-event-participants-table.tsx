@@ -28,7 +28,6 @@ import { Button } from "~/components/atoms/button/button"
 import { Copy } from "~/components/atoms/copy/copy"
 import { adminEventsCopy } from "~/copy/admin/events"
 import { adminTablesCopy } from "~/copy/admin/tables"
-import { useIsPhone } from "~/lib/hooks/use-is-phone"
 import { getEventCountColors } from "~/lib/helpers/cell-colors"
 import { formatCurrency } from "~/lib/helpers/format-currency"
 import {
@@ -48,12 +47,13 @@ import {
   profilePropMap,
   spotTypeOptions,
 } from "~/lib/helpers/propMaps"
+import { useIsPhone } from "~/lib/hooks/use-is-phone"
 import paths from "~/lib/paths"
 import type { CommitResult } from "~types/forms/commit.types"
 import { CategoryLabelWithTooltip } from "./category-label-with-tooltip"
 import { countParticipants } from "./count-participants"
-import { ParticipantCards } from "./participant-cards"
 import { eventCountComparator } from "./event-count-column-helpers"
+import { ParticipantCards } from "./participant-cards"
 import { shouldAutoCheckWasSelectedForRotation } from "./rotation-column-helpers"
 import {
   acceptedInProcessTooltipContent,

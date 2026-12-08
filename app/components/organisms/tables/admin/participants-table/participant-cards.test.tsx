@@ -74,8 +74,18 @@ describe("ParticipantCards", () => {
 
   it("orders by events attended, most first", () => {
     renderCards([
-      participant({ id: "ep-1", profile_id: "p-1", social_name: "Ana", attended_events_count: 1 }),
-      participant({ id: "ep-2", profile_id: "p-2", social_name: "Rui", attended_events_count: 9 }),
+      participant({
+        id: "ep-1",
+        profile_id: "p-1",
+        social_name: "Ana",
+        attended_events_count: 1,
+      }),
+      participant({
+        id: "ep-2",
+        profile_id: "p-2",
+        social_name: "Rui",
+        attended_events_count: 9,
+      }),
     ])
 
     const names = screen.getAllByRole("link").map((link) => link.textContent)
@@ -87,7 +97,12 @@ describe("ParticipantCards", () => {
     const user = userEvent.setup()
     renderCards([
       participant({ id: "ep-1", profile_id: "p-1", social_name: "Ana" }),
-      participant({ id: "ep-2", profile_id: "p-2", social_name: "Rui", full_name: "Rui Souza" }),
+      participant({
+        id: "ep-2",
+        profile_id: "p-2",
+        social_name: "Rui",
+        full_name: "Rui Souza",
+      }),
     ])
 
     await user.type(
