@@ -1,9 +1,11 @@
+import { textBodyProjection } from "./text-button-query"
+
 export const ruleProjection = `{
   _type,
   _key,
   title,
   body,
-  _type == "callout" => { emoji, color },
+  _type == "callout" => { emoji, color, ${textBodyProjection} },
   _type != "callout" => { highlight{ title, body } }
 }`
 

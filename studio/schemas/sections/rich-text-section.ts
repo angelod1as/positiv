@@ -1,7 +1,7 @@
 import { TextIcon } from "@sanity/icons/Text"
 import { defineField, defineType } from "sanity"
 
-import { contentProblem } from "../objects/long-rich-text"
+import { sectionTextProblem } from "../objects/long-rich-text"
 
 export const richTextSection = defineType({
   name: "richTextSection",
@@ -20,8 +20,8 @@ export const richTextSection = defineType({
     defineField({
       name: "body",
       title: "Texto",
-      type: "longRichText",
-      validation: (rule) => rule.required().custom(contentProblem),
+      type: "sectionText",
+      validation: (rule) => rule.required().custom(sectionTextProblem),
     }),
   ],
   preview: {

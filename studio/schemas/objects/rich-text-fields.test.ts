@@ -14,7 +14,12 @@ type CompiledType = {
 
 type Case = { value: Record<string, unknown>; path: string[] }
 
-const richTextTypes = ["richText", "longRichText", "calloutText"]
+const richTextTypes = [
+  "richText",
+  "longRichText",
+  "calloutText",
+  "sectionText",
+]
 
 const image = [
   {

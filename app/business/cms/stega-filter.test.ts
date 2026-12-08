@@ -30,6 +30,8 @@ describe("stegaFilter", () => {
     "color",
     "emoji",
     "part",
+    "url",
+    "style",
   ])(
     "skips the non-display field %s",
     (field) => {

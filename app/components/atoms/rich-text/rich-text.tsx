@@ -8,7 +8,10 @@ import { ContentLink } from "~/components/atoms/content-link/content-link"
 import type {
   LongPortableText,
   PortableText,
+  SectionPortableText,
+  TextButton,
 } from "~/business/cms/content.schema"
+import { TextButtonRow } from "./text-button"
 
 type LinkMark = { _type: "link"; href?: string }
 
@@ -31,6 +34,19 @@ const BLOCK_COMPONENTS: PortableTextComponents = {
 const INLINE_COMPONENTS: PortableTextComponents = {
   block: { normal: ({ children }) => <>{children}</> },
   marks: MARKS,
+}
+
+type ButtonRow = {
+  _type: "buttonRow"
+  _key: string
+  buttons: TextButton[]
+  atEnd: boolean
+}
+
+const TYPES: PortableTextComponents["types"] = {
+  buttonRow: ({ value }: { value: ButtonRow }) => (
+    <TextButtonRow buttons={value.buttons} atEnd={value.atEnd} />
+  ),
 }
 
 const LONG_COMPONENTS: PortableTextComponents = {
@@ -68,14 +84,42 @@ const LONG_COMPONENTS: PortableTextComponents = {
   },
   listItem: ({ children }) => <li>{children}</li>,
   marks: MARKS,
+  types: TYPES,
 }
 
-const withoutBlankBlocks = <Block extends LongPortableText[number]>(
+const withoutBlankBlocks = <Block extends SectionPortableText[number]>(
   value: Block[],
 ): Block[] =>
-  value.filter((block) =>
-    block.children.some((span) => span.text.trim() !== ""),
+  value.filter(
+    (block) =>
+      block._type === "textButton" ||
+      block.children.some((span) => span.text.trim() !== ""),
   )
+
+// Consecutive Botões share one row.
+const withButtonRows = (value: SectionPortableText) =>
+  value.reduce<(LongPortableText[number] | ButtonRow)[]>((items, item) => {
+    const last = items.at(-1)
+    if (item._type !== "textButton") return [...items, item]
+    if (last?._type === "buttonRow") {
+      return [
+        ...items.slice(0, -1),
+        { ...last, buttons: [...last.buttons, item] },
+      ]
+    }
+    return [
+      ...items,
+      { _type: "buttonRow", _key: item._key, buttons: [item], atEnd: false },
+    ]
+  }, [])
+
+const withClosingRow = (items: ReturnType<typeof withButtonRows>) => {
+  const last = items.at(-1)
+  return last?._type === "buttonRow"
+    ? [...items.slice(0, -1), { ...last, atEnd: true }]
+    : items
+}
+
 
 type RichTextProps = {
   value: PortableText
@@ -96,6 +140,7 @@ export const RichText = ({
 // does for Markdown copy.
 const LONG_BARE_LIST_COMPONENTS: PortableTextComponents = {
   ...LONG_COMPONENTS,
+  types: TYPES,
   list: {
     bullet: ({ children }) => <ul>{children}</ul>,
     number: ({ children }) => <ol>{children}</ol>,
@@ -103,7 +148,7 @@ const LONG_BARE_LIST_COMPONENTS: PortableTextComponents = {
 }
 
 type LongRichTextProps = {
-  value: LongPortableText
+  value: SectionPortableText
   bareLists?: boolean
 }
 
@@ -112,7 +157,7 @@ export const LongRichText = ({
   bareLists = false,
 }: LongRichTextProps): ReactNode => (
   <PortableTextRenderer
-    value={withoutBlankBlocks(value)}
+    value={withClosingRow(withButtonRows(withoutBlankBlocks(value)))}
     components={bareLists ? LONG_BARE_LIST_COMPONENTS : LONG_COMPONENTS}
   />
 )
