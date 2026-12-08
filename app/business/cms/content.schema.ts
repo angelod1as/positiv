@@ -184,12 +184,8 @@ export const sectionsFields = {
   }),
 }
 
-// The video is moving out of Quem faz a Positiv into the Vídeo Section: until
-// the migration has run everywhere, a Founders Section may or may not hold one.
 export const foundersFields = {
   title: zod.string(),
-  videoUrl: zod.url().nullish(),
-  videoTitle: zod.string().nullish(),
 }
 
 export const pageContentSchema = zod.object({

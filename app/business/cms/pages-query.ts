@@ -24,8 +24,6 @@ export const pagesQuery = `*[_type == "page"]{
     _type == "ctaBanner" => { title, body },
     _type == "founders" => {
       title,
-      videoUrl,
-      videoTitle,
       people[]->{
         _id,
         name,

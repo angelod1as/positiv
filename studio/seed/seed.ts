@@ -205,8 +205,8 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
     })),
   }
 
-  // Where founders-video-to-video-section puts the video Quem faz a Positiv
-  // used to hold: right after it, without a title.
+  // The Vídeo Section right after Quem faz a Positiv, without a title, where
+  // the video Quem faz a Positiv used to hold lives now.
   const foundersVideo = {
     _type: "videoSection",
     _key: "founders-video",

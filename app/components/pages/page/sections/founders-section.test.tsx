@@ -20,8 +20,6 @@ const paragraph = (key: string, text: string): PortableText[number] => ({
 const founders: PageContent["founders"] = {
   ...pageContentFixture.founders,
   title: "Quem organiza",
-  videoUrl: "https://youtu.be/dQw4w9WgXcQ",
-  videoTitle: "Vídeo das pessoas fundadoras",
   people: [
     {
       _id: "person-bia",
@@ -99,37 +97,6 @@ describe("FoundersSection", () => {
       "https://instagram.com/bia.souza",
       "https://instagram.com/caio.lima",
     ])
-  })
-
-  it("embeds the Editor's YouTube video with its title", () => {
-    renderWithRouter(<FoundersSection content={founders} />)
-
-    expect(screen.getByTitle("Vídeo das pessoas fundadoras")).toHaveAttribute(
-      "src",
-      "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    )
-  })
-
-  it("leaves the video out when the link is not a YouTube video", () => {
-    renderWithRouter(
-      <FoundersSection
-        content={{ ...founders, videoUrl: "https://vimeo.com/123456" }}
-      />,
-    )
-
-    expect(
-      screen.queryByTitle("Vídeo das pessoas fundadoras"),
-    ).not.toBeInTheDocument()
-  })
-
-  it("renders no video once it has moved to its own Vídeo Section", () => {
-    const { container } = renderWithRouter(
-      <FoundersSection
-        content={{ ...founders, videoUrl: null, videoTitle: null }}
-      />,
-    )
-
-    expect(container.querySelector("iframe")).toBeNull()
   })
 
   it("marks each founder's photo and Instagram button for click-to-edit in draft mode", async () => {

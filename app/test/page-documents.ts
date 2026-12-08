@@ -52,8 +52,6 @@ export const sections = {
     _type: "founders",
     _key: "founders",
     title: "Quem faz a Positiv",
-    videoUrl: "https://www.youtube.com/watch?v=abc",
-    videoTitle: "Vídeo de apresentação",
     people: [
       {
         _id: "person-1",

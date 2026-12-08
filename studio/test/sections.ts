@@ -44,8 +44,6 @@ export const sections = {
     _key: "founders",
     title: "Quem faz a Positiv?",
     people: [{ _type: "reference", _key: "j", _ref: "person-julia" }],
-    videoUrl: "https://www.youtube.com/watch?v=WIveBynr7Yc",
-    videoTitle: "Vídeo de apresentação",
   },
   feedback: {
     _type: "feedback",
