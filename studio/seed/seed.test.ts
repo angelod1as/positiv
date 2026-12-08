@@ -164,7 +164,11 @@ describe("seedDocuments", () => {
       items?: Callout[]
     })[]
     const callouts = sections.flatMap<Callout>((section) =>
-      section._type === "sideBySide" ? (section.items ?? []) : [section],
+      section._type === "sideBySide"
+        ? (section.items ?? [])
+        : section._type === "callout"
+          ? [section]
+          : [],
     )
 
     expect(showcase?.address).toBe(CALLOUTS_PAGE_ADDRESS)
@@ -185,7 +189,36 @@ describe("seedDocuments", () => {
       sections
         .filter((section) => section._type === "sideBySide")
         .map((section) => section.items?.length),
-    ).toEqual([2, 3, 4, 7])
+    ).toEqual([2, 3, 4, 3, 7])
+  })
+
+  it("seeds Botões on the Callout showcase: both styles, side by side, closing Callouts of different lengths and inside a Texto Section", () => {
+    const showcase = pages.find((page) => page._id === CALLOUTS_PAGE_ID)
+    type Item = { _type: string; style?: string }
+    type Section = { _type: string; body?: Item[]; items?: Section[] }
+    const texts = ((showcase?.sections ?? []) as Section[]).flatMap(
+      (section) => [section, ...(section.items ?? [])],
+    )
+    const buttons = texts.flatMap((text) =>
+      (text.body ?? []).filter((item) => item._type === "textButton"),
+    )
+    const closesWithTwo = (text: Section) =>
+      text.body?.slice(-2).every((item) => item._type === "textButton")
+
+    expect(new Set(buttons.map((button) => button.style))).toEqual(
+      new Set(["primary", "secondary"]),
+    )
+    expect(
+      texts.some((text) => text._type === "richTextSection" && text.body?.some((item) => item._type === "textButton")),
+    ).toBe(true)
+    expect(texts.some(closesWithTwo)).toBe(true)
+    expect(
+      (showcase?.sections as Section[]).some(
+        (section) =>
+          section._type === "sideBySide" &&
+          section.items?.every((item) => item.body?.at(-1)?._type === "textButton"),
+      ),
+    ).toBe(true)
   })
 
   it("seeds one Chart Section of each chart type on the e2e test page", () => {
