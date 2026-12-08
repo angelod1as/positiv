@@ -133,9 +133,9 @@ default (pinned to the seed) when the CMS is unavailable.
 ### Rules
 
 The Rules hold every rule of the Positiv, at the fixed id `rules`, in three
-lists: Regras Gerais, Acordos and Regras Privadas. Each rule is a title, a
-long rich text and an optional highlight, drawn in an alert. Like Site
-Settings, the Studio keeps only publish, discard changes and restore on it.
+lists: Regras Gerais, Acordos and Regras Privadas. Each rule is a Callout: a
+text and a colour, with an optional emoji and title. Like Site Settings, the
+Studio keeps only publish, discard changes and restore on it.
 Regras Gerais and Acordos need at least one rule; Regras Privadas may stay
 empty while they are written, and an empty part is left out wherever it would
 show.
@@ -158,9 +158,10 @@ Step 1 of the event application shows all three parts, read through
 a Regras Section renders nothing and the application says the rules could
 not be loaded.
 
-The rules quiz is not in Sanity: its questions and answers are
-`rulesQuestionsCopy` in `app/copy/events.ts`. A change to a rule that a
-question asks about needs the question changed there too.
+The rules quiz is the **Teste** field of the Rules;
+`app/copy/system/rules-quiz.ts` is what the app falls back to when it cannot
+read it. A change to a rule that a question asks about needs the question
+changed too.
 
 ### Sistema (system copy)
 

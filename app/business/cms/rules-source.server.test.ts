@@ -6,7 +6,9 @@ import { getRules } from "./rules-source.server"
 vi.mock("~/lib/logger/logger.server", () => ({ logger: { error: vi.fn() } }))
 
 const rule = (key: string, title: string) => ({
+  _type: "callout",
   _key: key,
+  emoji: null,
   title,
   body: [
     {
@@ -17,7 +19,7 @@ const rule = (key: string, title: string) => ({
       children: [{ _type: "span", _key: "s", text: "Texto.", marks: [] }],
     },
   ],
-  highlight: null,
+  color: "neutral",
 })
 
 const rules = {
@@ -48,10 +50,10 @@ describe("getRules", () => {
   })
 
   it("returns null and logs why when the content breaks the contract", async () => {
-    const untitled = { ...rule("p1", "x"), title: null }
+    const empty = { ...rule("p1", "x"), body: null }
 
     expect(
-      await getRules(clientReturning({ ...rules, privateRules: [untitled] })),
+      await getRules(clientReturning({ ...rules, privateRules: [empty] })),
     ).toBeNull()
     expect(logger.error).toHaveBeenCalledWith("The Rules failed validation", {
       error: expect.stringContaining("privateRules"),

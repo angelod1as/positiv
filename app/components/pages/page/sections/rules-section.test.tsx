@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import type { LongPortableText } from "~/business/cms/content.schema"
 import type { PageSection } from "~/business/cms/page.schema"
 import type { Rule } from "~/business/cms/rules.schema"
 import { paragraph } from "~/test/page-documents"
@@ -9,10 +8,11 @@ import { RulesSection } from "./rules-section"
 type Content = Extract<PageSection, { _type: "rulesSection" }>
 
 const rule = (title: string): Rule => ({
+  _type: "callout",
   _key: title,
   title,
-  body: paragraph("Texto.") as LongPortableText,
-  highlight: null,
+  body: paragraph("Texto.") as Rule["body"],
+  color: "neutral",
 })
 
 const content = (fields: Partial<Content>): Content => ({

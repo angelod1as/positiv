@@ -392,11 +392,11 @@ describe("pageDocumentSchema", () => {
         [{ ...sections.rulesSection, part: "somethingElse" }],
       ],
       [
-        "a Regras Section with a rule without a title",
+        "a Regras Section with a rule without a text",
         [
           {
             ...sections.rulesSection,
-            rules: [{ ...sections.rulesSection.rules[0], title: null }],
+            rules: [{ ...sections.rulesSection.rules[0], body: null }],
           },
         ],
       ],
