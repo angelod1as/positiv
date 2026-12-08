@@ -42,6 +42,8 @@ const { sections, external } = adminMenuCopy
 
 const SECTIONS: { section: AdminSection; to: string; icon: LucideIcon }[] = [
   { section: "dashboard", to: ADMIN_DASHBOARD, icon: LayoutDashboardIcon },
+  // Until WEB-114 gives it a list, /admin/eventos redirects to the dashboard,
+  // so a click here lights up Painel.
   { section: "events", to: ADMIN_EVENTS, icon: CalendarDaysIcon },
   { section: "profiles", to: ADMIN_PARTICIPANTS, icon: UsersIcon },
   { section: "feedbacks", to: ADMIN_FEEDBACKS, icon: MessageSquareIcon },

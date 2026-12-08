@@ -84,3 +84,48 @@ describe("Admin page titles", () => {
     expect(trailOf(viewProfile)).toEqual(["Perfis"])
   })
 })
+
+// Every route under the admin layout, read from the route config, so a page
+// added later without a handle fails here instead of showing no path and no
+// tab title.
+type RouteNode = { file: string; children?: RouteNode[] }
+const pageModules = import.meta.glob<Record<string, unknown>>(
+  ["./**/*.tsx", "!./**/*.test.tsx"],
+  { eager: true },
+)
+// Only redirects, so it never renders a title.
+const REDIRECT_ONLY = ["pages/admin/events/events-page.tsx"]
+
+async function adminPages() {
+  const routes = (await import("~/routes")).default as RouteNode[]
+  const find = (nodes: RouteNode[]): RouteNode | undefined =>
+    nodes.reduce<RouteNode | undefined>(
+      (found, node) =>
+        found ??
+        (node.file === "pages/admin/layout.tsx"
+          ? node
+          : find(node.children ?? [])),
+      undefined,
+    )
+  const files = (nodes: RouteNode[]): string[] =>
+    nodes.flatMap((node) => [node.file, ...files(node.children ?? [])])
+  return files(find(routes)?.children ?? []).filter(
+    (file) => !REDIRECT_ONLY.includes(file),
+  )
+}
+
+describe("Every admin page", () => {
+  it("names its path and its tab title", async () => {
+    const pages = await adminPages()
+    expect(pages.length).toBeGreaterThan(5)
+
+    const missing = pages.filter((file) => {
+      const page = pageModules[file.replace("pages/admin/", "./")]
+      return (
+        typeof (page?.handle as { trail?: unknown } | undefined)?.trail !==
+          "function" || typeof page?.meta !== "function"
+      )
+    })
+    expect(missing).toEqual([])
+  })
+})
