@@ -607,6 +607,18 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           callout("four-red", "red", { emoji: "🚫", title: "Não é não" }),
           callout("four-yellow", "yellow", { emoji: "🏳️‍🌈" }),
         ]),
+        sideBySide("seven", "Sete lado a lado", [
+          callout("seven-purple", "purple", { emoji: "1️⃣", title: "Um" }),
+          callout("seven-blue", "blue", { emoji: "2️⃣", title: "Dois" }),
+          callout("seven-green", "green", { emoji: "3️⃣", title: "Três" }),
+          callout("seven-yellow", "yellow", { emoji: "4️⃣", title: "Quatro" }),
+          callout("seven-neutral", "neutral", { title: "Cinco" }),
+          callout("seven-red", "red", { emoji: "6️⃣", title: "Seis" }),
+          callout("seven-lightgreen", "lightgreen", {
+            emoji: "7️⃣",
+            title: "Sete",
+          }),
+        ]),
       ],
       seo: {
         _type: "seo",

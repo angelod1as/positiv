@@ -1803,6 +1803,174 @@
           }
         ],
         "title": null
+      },
+      {
+        "_key": "seven",
+        "_type": "sideBySide",
+        "items": [
+          {
+            "_key": "seven-purple",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "purple",
+            "emoji": "1️⃣",
+            "title": "Um"
+          },
+          {
+            "_key": "seven-blue",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "blue",
+            "emoji": "2️⃣",
+            "title": "Dois"
+          },
+          {
+            "_key": "seven-green",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "green",
+            "emoji": "3️⃣",
+            "title": "Três"
+          },
+          {
+            "_key": "seven-yellow",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "yellow",
+            "emoji": "4️⃣",
+            "title": "Quatro"
+          },
+          {
+            "_key": "seven-neutral",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "neutral",
+            "emoji": null,
+            "title": "Cinco"
+          },
+          {
+            "_key": "seven-red",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "red",
+            "emoji": "6️⃣",
+            "title": "Seis"
+          },
+          {
+            "_key": "seven-lightgreen",
+            "_type": "callout",
+            "body": [
+              {
+                "_key": "p0",
+                "_type": "block",
+                "children": [
+                  {
+                    "_key": "s0",
+                    "_type": "span",
+                    "marks": [],
+                    "text": "Um texto curto de exemplo, com o que importa saber."
+                  }
+                ],
+                "markDefs": [],
+                "style": "normal"
+              }
+            ],
+            "color": "lightgreen",
+            "emoji": "7️⃣",
+            "title": "Sete"
+          }
+        ],
+        "title": "Sete lado a lado"
       }
     ],
     "seo": {
