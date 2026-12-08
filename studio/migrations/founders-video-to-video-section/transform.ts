@@ -14,7 +14,7 @@ function freeKey(base: string, taken: Set<string>): string {
 export function moveFoundersVideo(sections: Section[]): Section[] | null {
   const holdsVideo = (section: Section) =>
     section._type === "founders" &&
-    (section.videoUrl !== undefined || section.videoTitle !== undefined)
+    (section.videoUrl != null || section.videoTitle != null)
 
   if (!sections.some(holdsVideo)) return null
 

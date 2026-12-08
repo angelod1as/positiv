@@ -64,6 +64,12 @@ describe("moveFoundersVideo", () => {
     ])
   })
 
+  it("treats a null video field as no video, as the query's defined() does", () => {
+    expect(
+      moveFoundersVideo([{ ...founders, videoUrl: null, videoTitle: null }]),
+    ).toBeNull()
+  })
+
   it("picks a key no other Section on the Page uses", () => {
     const taken = { ...feedback, _key: "founders-video" }
 

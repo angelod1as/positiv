@@ -1,6 +1,8 @@
 import { UsersIcon } from "@sanity/icons/Users"
 import { defineArrayMember, defineField, defineType } from "sanity"
 
+// Deliberately not taught Shorts links: these fields are deprecated, and a new
+// video, Short or not, goes in the Vídeo block.
 const youtubeLink =
   /^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]+/
 
