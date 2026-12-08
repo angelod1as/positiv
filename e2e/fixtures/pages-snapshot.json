@@ -1981,11 +1981,11 @@
         "_type": "richTextSection",
         "body": [
           {
-            "_key": "p0",
+            "_key": "buttons-text-1",
             "_type": "block",
             "children": [
               {
-                "_key": "s0",
+                "_key": "buttons-text-1-span",
                 "_type": "span",
                 "marks": [],
                 "text": "Um botão no meio do texto fica onde foi posto."
@@ -2003,11 +2003,11 @@
             "url": "/eventos"
           },
           {
-            "_key": "p0",
+            "_key": "buttons-text-2",
             "_type": "block",
             "children": [
               {
-                "_key": "s0",
+                "_key": "buttons-text-2-span",
                 "_type": "span",
                 "marks": [],
                 "text": "E o texto continua depois dele."

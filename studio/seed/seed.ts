@@ -666,9 +666,9 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           _key: "buttons-text",
           title: "Botões num texto",
           body: [
-            ...paragraphs("Um botão no meio do texto fica onde foi posto."),
+            block("buttons-text-1", "Um botão no meio do texto fica onde foi posto."),
             textButton("buttons-text-a", "Ver eventos", "primary"),
-            ...paragraphs("E o texto continua depois dele."),
+            block("buttons-text-2", "E o texto continua depois dele."),
             textButton("buttons-text-b", "Principal", "primary"),
             textButton("buttons-text-c", "Secundário", "secondary"),
           ],
