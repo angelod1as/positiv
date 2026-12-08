@@ -6,7 +6,7 @@ import { rulesSystemCopy } from "../../../app/copy/system/rules"
 import { codeRulesQuiz } from "../../../app/business/cms/rules-quiz"
 import { rulesQuizItems } from "../../../app/business/cms/rules-quiz-items"
 import { markdownToLongPortableText } from "../../seed/markdown"
-import { calloutsFromRules, splitTitle } from "./transform"
+import { type Callout, calloutsFromRules, splitTitle } from "./transform"
 
 const rule = (key: string, fields: Record<string, unknown> = {}) => ({
   _type: "rule",
@@ -63,34 +63,60 @@ describe("calloutsFromRules", () => {
     ])
   })
 
-  it("puts a rule's highlight in a Callout of its own, right after it", () => {
+  it("ends the rule's text with its highlight, in italics, title first", () => {
     const highlight = {
       title: "Tirar a camisinha sem avisar é crime",
-      body: paragraphs("Isso tem nome: stealthing."),
+      body: [
+        {
+          ...paragraphs("Isso tem nome: stealthing.")[0],
+          children: [
+            { _type: "span", _key: "s0", text: "Isso tem nome: ", marks: [] },
+            { _type: "span", _key: "s1", text: "stealthing", marks: ["strong"] },
+            { _type: "span", _key: "s2", text: ".", marks: ["em"] },
+          ],
+        },
+      ],
     }
 
-    expect(
-      calloutsFromRules([rule("camisinha", { highlight }), rule("olhar")]).map(
-        ({ _key, title }) => [_key, title],
-      ),
-    ).toEqual([
-      ["camisinha", "Apenas SIM é SIM"],
-      ["camisinha-destaque", "Tirar a camisinha sem avisar é crime"],
-      ["olhar", "Apenas SIM é SIM"],
+    const callouts = calloutsFromRules([
+      rule("camisinha", { highlight }),
+      rule("olhar"),
+    ]) as Callout[]
+
+    expect(callouts.map(({ _key }) => _key)).toEqual(["camisinha", "olhar"])
+    expect(callouts[0].body.slice(1)).toEqual([
+      {
+        _type: "block",
+        _key: "destaque-titulo",
+        style: "normal",
+        markDefs: [],
+        children: [
+          {
+            _type: "span",
+            _key: "destaque-titulo-s",
+            text: "Tirar a camisinha sem avisar é crime",
+            marks: ["em"],
+          },
+        ],
+      },
+      {
+        ...highlight.body[0],
+        _key: "destaque-p0",
+        children: [
+          { _type: "span", _key: "s0", text: "Isso tem nome: ", marks: ["em"] },
+          { _type: "span", _key: "s1", text: "stealthing", marks: ["strong", "em"] },
+          { _type: "span", _key: "s2", text: ".", marks: ["em"] },
+        ],
+      },
     ])
-    expect(calloutsFromRules([rule("camisinha", { highlight })])[1]).toEqual({
-      _type: "callout",
-      _key: "camisinha-destaque",
-      title: "Tirar a camisinha sem avisar é crime",
-      body: highlight.body,
-      color: "neutral",
-    })
   })
 
-  it("ignores a highlight without a text, as the site does", () => {
-    const highlight = { title: "Só o título" }
+  it("adds no title paragraph for a highlight without a title", () => {
+    const highlight = { title: null, body: paragraphs("Só o texto.") }
 
-    expect(calloutsFromRules([rule("sim", { highlight })])).toHaveLength(1)
+    const [callout] = calloutsFromRules([rule("sim", { highlight })]) as Callout[]
+
+    expect(callout.body.map((block) => block._key)).toEqual(["p0", "destaque-p0"])
   })
 
   it("leaves Callouts already in the list as they are", () => {

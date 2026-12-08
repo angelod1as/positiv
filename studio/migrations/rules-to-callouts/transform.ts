@@ -55,40 +55,58 @@ function definedFields<T extends Record<string, unknown>>(object: T) {
   ) as T
 }
 
-function calloutsFromRule(rule: Rule): Callout[] {
-  const { emoji, title } = splitTitle(rule.title ?? "")
-  const callouts: Callout[] = [
-    definedFields({
-      _type: "callout" as const,
-      _key: rule._key,
-      emoji,
-      title,
-      body: calloutBody(rule.body ?? []),
-      color: "neutral" as const,
-    }),
-  ]
+type Span = { marks?: string[]; [field: string]: unknown }
 
-  const highlight = rule.highlight
-  if (highlight?.body?.length) {
-    callouts.push(
-      definedFields({
-        _type: "callout" as const,
-        _key: `${rule._key}-destaque`,
-        title: highlight.title || undefined,
-        body: calloutBody(highlight.body),
-        color: "neutral" as const,
-      }),
-    )
+function italic(block: Block) {
+  return {
+    ...block,
+    _key: `destaque-${block._key}`,
+    children: ((block.children ?? []) as Span[]).map((span) => ({
+      ...span,
+      marks: [...(span.marks ?? []).filter((mark) => mark !== "em"), "em"],
+    })),
   }
-
-  return callouts
 }
 
-// Each rule becomes a neutral Callout, its highlight a second one right after
-// it. Anything else in the list, a Callout already, stays as it is.
+// A rule's highlight has no place of its own in a Callout: it closes the
+// rule's text, its title and its paragraphs in italics.
+function highlightBlocks(highlight: Rule["highlight"]): Block[] {
+  if (!highlight?.body?.length) return []
+
+  const title = highlight.title
+    ? [
+        italic({
+          _type: "block",
+          _key: "titulo",
+          style: "normal",
+          markDefs: [],
+          children: [
+            { _type: "span", _key: "destaque-titulo-s", text: highlight.title, marks: [] },
+          ],
+        }),
+      ]
+    : []
+
+  return [...title, ...calloutBody(highlight.body).map(italic)]
+}
+
+function calloutFromRule(rule: Rule): Callout {
+  const { emoji, title } = splitTitle(rule.title ?? "")
+  return definedFields({
+    _type: "callout" as const,
+    _key: rule._key,
+    emoji,
+    title,
+    body: [...calloutBody(rule.body ?? []), ...highlightBlocks(rule.highlight)],
+    color: "neutral" as const,
+  })
+}
+
+// Each rule becomes a neutral Callout. Anything else in the list, a Callout
+// already, stays as it is.
 export function calloutsFromRules(items: Item[]) {
-  return items.flatMap((item) =>
-    item._type === "rule" ? calloutsFromRule(item as Rule) : [item],
+  return items.map((item) =>
+    item._type === "rule" ? calloutFromRule(item as Rule) : item,
   )
 }
 
