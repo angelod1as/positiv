@@ -1,4 +1,5 @@
 import { ruleProjection } from "./rules-query"
+import { textBodyProjection } from "./text-button-query"
 
 export const pagesQuery = `*[_type == "page"]{
   _id,
@@ -34,7 +35,7 @@ export const pagesQuery = `*[_type == "page"]{
       }
     },
     _type == "feedback" => { title, body, ctaLabel },
-    _type == "richTextSection" => { title, body },
+    _type == "richTextSection" => { title, ${textBodyProjection} },
     _type == "imageSection" => {
       image{
         alt,
@@ -66,10 +67,10 @@ export const pagesQuery = `*[_type == "page"]{
       series,
       rows[]{ _key, label, values, highlight }
     },
-    _type == "callout" => { emoji, title, body, color },
+    _type == "callout" => { emoji, title, ${textBodyProjection}, color },
     _type == "sideBySide" => {
       title,
-      items[]{ _type, _key, emoji, title, body, color }
+      items[]{ _type, _key, emoji, title, ${textBodyProjection}, color }
     },
     _type == "systemComponent" => { component },
     _type == "rulesSection" => {

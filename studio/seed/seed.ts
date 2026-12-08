@@ -94,6 +94,10 @@ function linkedParagraph(
   }
 }
 
+function textButton(key: string, label: string, style: string) {
+  return { _type: "textButton", _key: key, label, url: "/eventos", style }
+}
+
 function block(key: string, text: string, fields: object = {}) {
   return {
     _type: "block",
@@ -577,7 +581,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           _key: "header",
           title: "Callouts",
           intro:
-            "Todas as cores, com e sem título ou emoji, e Lado-a-lado com 2, 3, 4 e 7 blocos.",
+            "Todas as cores, com e sem título ou emoji, Lado-a-lado com 2, 3, 4 e 7 blocos, e botões.",
         },
       ],
       sections: [
@@ -618,6 +622,57 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
           callout("four-red", "red", { emoji: "🚫", title: "Não é não" }),
           callout("four-yellow", "yellow", { emoji: "🏳️‍🌈" }),
         ]),
+        callout("buttons-alone", "purple", {
+          emoji: "🎟️",
+          title: "Com botões",
+          body: [
+            ...paragraphs(
+              "Dois botões seguidos ficam lado a lado, no pé do callout.",
+            ),
+            textButton("buttons-alone-a", "Ver eventos", "primary"),
+            textButton("buttons-alone-b", "Falar com a gente", "secondary"),
+          ],
+        }),
+        sideBySide("buttons", "Botões lado a lado", [
+          callout("buttons-blue", "blue", {
+            emoji: "📅",
+            title: "Texto curto",
+            body: [
+              ...paragraphs("Pouco texto."),
+              textButton("buttons-blue-a", "Principal", "primary"),
+            ],
+          }),
+          callout("buttons-yellow", "yellow", {
+            emoji: "☀️",
+            title: "Texto longo",
+            body: [
+              ...paragraphs(
+                "Um texto bem mais longo, que ocupa várias linhas, para mostrar que o botão fica na mesma altura dos botões ao lado.",
+                "E um segundo parágrafo.",
+              ),
+              textButton("buttons-yellow-a", "Principal", "primary"),
+            ],
+          }),
+          callout("buttons-neutral", "neutral", {
+            title: "Neutro",
+            body: [
+              ...paragraphs("A cor do botão segue o fundo."),
+              textButton("buttons-neutral-a", "Secundário", "secondary"),
+            ],
+          }),
+        ]),
+        {
+          _type: "richTextSection",
+          _key: "buttons-text",
+          title: "Botões num texto",
+          body: [
+            block("buttons-text-1", "Um botão no meio do texto fica onde foi posto."),
+            textButton("buttons-text-a", "Ver eventos", "primary"),
+            block("buttons-text-2", "E o texto continua depois dele."),
+            textButton("buttons-text-b", "Principal", "primary"),
+            textButton("buttons-text-c", "Secundário", "secondary"),
+          ],
+        },
         sideBySide("seven", "Sete lado a lado", [
           callout("seven-purple", "purple", { emoji: "1️⃣", title: "Um" }),
           callout("seven-blue", "blue", { emoji: "2️⃣", title: "Dois" }),

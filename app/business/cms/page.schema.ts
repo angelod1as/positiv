@@ -7,11 +7,11 @@ import { calloutColors } from "./callout-colors"
 import {
   calloutPortableTextSchema,
   foundersFields,
-  longPortableTextSchema,
   pageImageSchema,
   personFields,
   portableTextSchema,
   sanityImageSchema,
+  sectionPortableTextSchema,
   sectionsFields,
 } from "./content.schema"
 import { ruleParts } from "./rule-parts"
@@ -116,7 +116,7 @@ const sharedSections = [
   section("feedback", sectionsFields.feedback.shape),
   section("richTextSection", {
     title: zod.string().nullish(),
-    body: longPortableTextSchema,
+    body: sectionPortableTextSchema,
   }),
   section("statsSection", {
     title: zod.string().nullish(),

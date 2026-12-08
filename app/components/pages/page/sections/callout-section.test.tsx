@@ -125,4 +125,39 @@ describe("Callout paragraph spacing", () => {
         ?.parentElement,
     ).toHaveClass("gap-4")
   })
+
+  it.each([
+    ["with a title", {}],
+    ["with only an emoji", { title: null }],
+    ["alone", { title: null, emoji: null }],
+  ])(
+    "stretches its text %s, so a closing button reaches the foot",
+    (_, fields) => {
+      renderWithRouter(
+        <CalloutSection
+          content={callout({
+            ...fields,
+            body: [
+              ...sections.callout.body,
+              {
+                _type: "textButton",
+                _key: "b",
+                label: "Inscreva-se",
+                page: { address: "/eventos" },
+                style: "primary",
+              },
+            ],
+          })}
+        />,
+      )
+
+      const note = screen.getByRole("note")
+      let row = screen.getByRole("link", { name: "Inscreva-se" }).parentElement
+      expect(row).toHaveClass("mt-auto")
+      while (row?.parentElement && row.parentElement !== note) {
+        row = row.parentElement
+        expect(row).toHaveClass("flex-1")
+      }
+    },
+  )
 })

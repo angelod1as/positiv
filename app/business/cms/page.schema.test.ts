@@ -163,6 +163,75 @@ describe("pageDocumentSchema", () => {
       )
     })
 
+    describe("a Botão in a text", () => {
+      const toPage = {
+        _type: "textButton",
+        _key: "b1",
+        label: "Quero participar",
+        page: { address: "/eventos" },
+        url: null,
+        style: "primary",
+      }
+      const toUrl = {
+        _type: "textButton",
+        _key: "b2",
+        label: "Instagram",
+        page: null,
+        url: "https://instagram.com/positivparty",
+        style: "secondary",
+      }
+      const withButtons = (buttons: object[]) => [
+        { ...sections.callout, body: [...sections.callout.body, ...buttons] },
+        {
+          ...sections.richTextSection,
+          body: [...sections.richTextSection.body, ...buttons],
+        },
+        {
+          ...sections.sideBySide,
+          items: sections.sideBySide.items.map((item) => ({
+            ...item,
+            body: [...item.body, ...buttons],
+          })),
+        },
+      ]
+
+      it("leads to a Page's address or to the URL, in the style chosen", () => {
+        const parsed = pageDocumentSchema.parse(
+          page({ sections: withButtons([toPage, toUrl]) }),
+        )
+        const [callout] = parsed.sections
+
+        expect(callout._type === "callout" && callout.body.slice(-2)).toEqual([
+          {
+            _type: "textButton",
+            _key: "b1",
+            label: "Quero participar",
+            href: "/eventos",
+            style: "primary",
+          },
+          {
+            _type: "textButton",
+            _key: "b2",
+            label: "Instagram",
+            href: "https://instagram.com/positivparty",
+            style: "secondary",
+          },
+        ])
+      })
+
+      it.each([
+        ["without a label", { ...toPage, label: "" }],
+        ["with neither a Page nor a URL", { ...toPage, page: null }],
+        ["with both a Page and a URL", { ...toPage, url: "/sobre" }],
+        ["with a protocol-relative URL", { ...toUrl, url: "//evil.com" }],
+        ["in a style of its own", { ...toPage, style: "ghost" }],
+      ])("rejects one %s", (_, button) => {
+        for (const section of withButtons([button])) {
+          rejects(page({ sections: [section] }))
+        }
+      })
+    })
+
     it("accepts a Lado-a-lado without a title", () => {
       accepts(page({ sections: [{ ...sections.sideBySide, title: null }] }))
     })

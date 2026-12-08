@@ -5,6 +5,7 @@ type ContentLinkProps = {
   href?: string
   children?: ReactNode
   className?: string
+  variant?: "default" | "unstyled"
   onClick?: () => void
   "aria-current"?: "page"
 }
@@ -13,6 +14,7 @@ export const ContentLink = ({
   href,
   children,
   className,
+  variant,
   onClick,
   "aria-current": ariaCurrent,
 }: ContentLinkProps): ReactNode =>
@@ -21,6 +23,7 @@ export const ContentLink = ({
     <Link
       to={href}
       className={className}
+      variant={variant}
       onClick={onClick}
       aria-current={ariaCurrent}
     >
@@ -32,6 +35,7 @@ export const ContentLink = ({
       target="_blank"
       rel="noreferrer"
       className={className}
+      variant={variant}
       onClick={onClick}
     >
       {children}

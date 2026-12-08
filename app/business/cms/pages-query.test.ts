@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { pagesQuery } from "./pages-query"
+import { rulesQuery } from "./rules-query"
 import { siteSnapshotQuery } from "./site-snapshot-query"
 
 describe("pagesQuery", () => {
@@ -22,6 +23,17 @@ describe("pagesQuery", () => {
     expect(pagesQuery).toMatch(
       /_type == "videoSection" => \{ title, videoUrl, videoTitle \}/,
     )
+  })
+
+  it("reads the address of the Page a Botão leads to, in every text that holds one", () => {
+    const resolved =
+      /body\[\]\{\s*\.\.\.,\s*_type == "textButton" => \{ "page": page->\{ address \} \}\s*\}/g
+
+    // A Callout, the Callouts of a Lado-a-lado, a Texto Section, and the
+    // Callout rules of both parts a Regras Section may show.
+    expect(pagesQuery.match(resolved)).toHaveLength(5)
+    // A Callout rule, read by the Regras Section and by the rules pages.
+    expect(rulesQuery).toMatch(resolved)
   })
 
   // The snapshot is cached for every visitor and, in draft mode, sent to the
