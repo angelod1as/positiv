@@ -143,6 +143,7 @@ describe("NextEventsSection", () => {
       "md:flex-row",
       "md:flex-wrap",
       "md:w-full",
+      "md:max-w-[88rem]",
       "justify-center",
     )
   })

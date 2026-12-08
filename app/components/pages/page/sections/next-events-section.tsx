@@ -47,7 +47,7 @@ export const NextEventsSection: FC<NextEventsSectionProps> = ({
             </p>
           ) : (
             <>
-              <div className="flex flex-col md:flex-row md:flex-wrap md:w-full gap-8 md:gap-4 lg:gap-8 items-stretch justify-center">
+              <div className="flex flex-col md:flex-row md:flex-wrap md:w-full md:max-w-[88rem] gap-8 md:gap-4 lg:gap-8 items-stretch justify-center">
                 {events.map(
                   ({
                     id,

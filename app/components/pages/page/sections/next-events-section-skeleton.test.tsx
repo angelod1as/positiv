@@ -28,6 +28,7 @@ describe("NextEventsSectionSkeleton", () => {
     const row = screen.getByTestId("homepage-next-events-skeleton")
 
     expect(row).toHaveClass("md:flex-row", "md:flex-wrap", "md:w-full")
+    expect(row).toHaveClass("md:max-w-[88rem]")
     for (const placeholder of row.children) {
       expect(placeholder).toHaveClass(
         "md:flex-none",
