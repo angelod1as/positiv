@@ -200,7 +200,7 @@ describe("RecentProfilesTable", () => {
       })
 
       const anaLink = screen.getByText("Ana").closest("a")
-      expect(anaLink).toHaveAttribute("href", "/admin/participantes/1")
+      expect(anaLink).toHaveAttribute("href", "/admin/perfis/1")
     })
   })
 

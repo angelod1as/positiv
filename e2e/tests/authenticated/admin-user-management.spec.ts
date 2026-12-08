@@ -685,8 +685,9 @@ test.describe("Admin User Management", () => {
   test("all-participants table profile name links to detail page (POS-378)", async ({
     page,
   }) => {
-    // Navigate to all-participants page
+    // Navigate to the profiles list through its old address, which redirects
     await page.goto("/admin/participantes")
+    await expect(page).toHaveURL(/\/admin\/perfis$/)
     await page.waitForLoadState("networkidle")
 
     // Wait for AG Grid to be ready
@@ -723,7 +724,7 @@ test.describe("Admin User Management", () => {
     await profileLink.click()
 
     // Verify navigation to profile detail page
-    await expect(page).toHaveURL(/\/admin\/participantes\/[\w-]+$/)
+    await expect(page).toHaveURL(/\/admin\/perfis\/[\w-]+$/)
 
     // Verify profile name appears in the detail view
     await expect(page.locator("h2").first()).toContainText(
@@ -763,7 +764,7 @@ test.describe("Admin User Management", () => {
     }
 
     const profileId = await getProfileId((await readSetupUser()).userId)
-    await page.goto(`/admin/participantes/${profileId}`)
+    await page.goto(`/admin/perfis/${profileId}`)
     await expect(
       page.getByRole("heading", { level: 3, name: "Escala de Likert" }),
     ).toBeVisible()
@@ -771,7 +772,7 @@ test.describe("Admin User Management", () => {
     await page.getByRole("link", { name: "Ver respostas" }).first().click()
 
     await expect(page).toHaveURL(
-      new RegExp(`/admin/participantes/${profileId}/escala/[\\w-]+$`),
+      new RegExp(`/admin/perfis/${profileId}/escala/[\\w-]+$`),
     )
     const card = (text: string) =>
       page

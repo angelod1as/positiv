@@ -64,7 +64,7 @@ describe("SocialNameRenderer", () => {
       renderWithRouter(<SocialNameRenderer {...params} />)
 
       const link = screen.getByRole("link")
-      expect(link).toHaveAttribute("href", "/admin/participantes/profile-456")
+      expect(link).toHaveAttribute("href", "/admin/perfis/profile-456")
     })
 
     it("renders without link when id is missing", () => {
@@ -197,7 +197,7 @@ describe("SocialNameRenderer", () => {
       renderWithRouter(<SocialNameRenderer {...params} />)
 
       const link = screen.getByRole("link")
-      expect(link).toHaveAttribute("href", "/admin/participantes/profile-123")
+      expect(link).toHaveAttribute("href", "/admin/perfis/profile-123")
     })
 
     it("uses profile_id from data when in event context", () => {

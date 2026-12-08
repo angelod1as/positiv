@@ -41,7 +41,7 @@ const currentProfile = {
 const runLoader = () =>
   loader({
     request: new Request(
-      `http://localhost/admin/participantes/7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f`,
+      `http://localhost/admin/perfis/7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f`,
     ),
     params: { profileId: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" },
   } as Parameters<typeof loader>[0])

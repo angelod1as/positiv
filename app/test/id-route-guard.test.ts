@@ -139,12 +139,12 @@ const cases: { route: string; handler: Handler; params: object }[] = [
     params: { eventId: UUID, profileId: NOT_A_UUID },
   },
   {
-    route: "loader /admin/participantes/:profileId",
+    route: "loader /admin/perfis/:profileId",
     handler: viewProfileLoader,
     params: { profileId: NOT_A_UUID },
   },
   {
-    route: "action /admin/participantes/:profileId",
+    route: "action /admin/perfis/:profileId",
     handler: viewProfileAction,
     params: { profileId: NOT_A_UUID },
   },

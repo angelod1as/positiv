@@ -29,7 +29,7 @@ export const adminDashboardCopy = {
   title: "Visão geral",
   activeEventsTitle: "Eventos com candidaturas abertas",
   recentProfiles: {
-    title: "Participantes recentes",
+    title: "Perfis recentes",
     cta: "Ver todos os perfis",
     hint: "Veja a tabela completa para editar os dados",
   },

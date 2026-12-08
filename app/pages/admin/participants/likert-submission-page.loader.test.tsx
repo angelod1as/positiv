@@ -43,7 +43,7 @@ const runLoader = (
 ) =>
   loader({
     request: new Request(
-      `http://localhost/admin/participantes/${params.profileId}/escala/${params.submissionId}${search}`,
+      `http://localhost/admin/perfis/${params.profileId}/escala/${params.submissionId}${search}`,
     ),
     params,
   } as Parameters<typeof loader>[0])
@@ -111,7 +111,7 @@ describe("Likert submission page loader", () => {
 
     const response = await runLoader()
 
-    expect(locationOf(response)).toBe(`/admin/participantes/${profileId}`)
+    expect(locationOf(response)).toBe(`/admin/perfis/${profileId}`)
   })
 
   it("sends the admin back to the event page they came from", async () => {
@@ -132,6 +132,6 @@ describe("Likert submission page loader", () => {
 
     const response = await runLoader()
 
-    expect(locationOf(response)).toBe("/admin/participantes")
+    expect(locationOf(response)).toBe("/admin/perfis")
   })
 })

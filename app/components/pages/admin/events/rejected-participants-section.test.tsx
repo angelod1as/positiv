@@ -51,7 +51,7 @@ describe("RejectedParticipantsSection", () => {
 
     const link = screen.getByRole("link", { name: "Social (Full Name)" })
     expect(link).toBeDefined()
-    expect(link.getAttribute("href")).toBe("/admin/participantes/abc-123")
+    expect(link.getAttribute("href")).toBe("/admin/perfis/abc-123")
   })
 
   it("should fall back to just full_name when social_name is null", async () => {
@@ -67,7 +67,7 @@ describe("RejectedParticipantsSection", () => {
 
     const link = screen.getByRole("link", { name: "Only Full Name" })
     expect(link).toBeDefined()
-    expect(link.getAttribute("href")).toBe("/admin/participantes/xyz-456")
+    expect(link.getAttribute("href")).toBe("/admin/perfis/xyz-456")
   })
 
   it("should fall back to '(sem nome)' when both names are null", async () => {
@@ -83,7 +83,7 @@ describe("RejectedParticipantsSection", () => {
 
     const link = screen.getByRole("link", { name: rejectedCopy.noName })
     expect(link).toBeDefined()
-    expect(link.getAttribute("href")).toBe("/admin/participantes/no-name-123")
+    expect(link.getAttribute("href")).toBe("/admin/perfis/no-name-123")
   })
 
   it("should use singular text for 1 participant", () => {

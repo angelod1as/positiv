@@ -57,7 +57,7 @@ const LIKERT_COMMIT = "/api/account/escala"
 //// ADMIN
 const ADMIN_DASHBOARD = "/admin"
 // PARTICIPANTS
-const ADMIN_PARTICIPANTS = `${ADMIN_DASHBOARD}/participantes`
+const ADMIN_PARTICIPANTS = `${ADMIN_DASHBOARD}/perfis`
 const ADMIN_VIEW_PARTICIPANT = (profileId: string) =>
   `${ADMIN_PARTICIPANTS}/${profileId}`
 const ADMIN_VIEW_LIKERT_SUBMISSION = (

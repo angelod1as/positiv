@@ -168,20 +168,22 @@ export default [
     ...prefix("admin", [
       layout("pages/admin/layout.tsx", [
         index("pages/admin/dashboard/dashboard-page.tsx"),
-        // Global participants listing
+        // Global profiles listing
+        route("perfis", "pages/admin/participants/participants-page.tsx"),
+        // View single profile
         route(
-          "participantes",
-          "pages/admin/participants/participants-page.tsx",
-        ),
-        // View single participant (profile-only mode)
-        route(
-          "participantes/:profileId",
+          "perfis/:profileId",
           "pages/admin/participants/view-profile-page.tsx",
         ),
-        // One Likert submission of a participant
+        // One Likert submission of a profile
         route(
-          "participantes/:profileId/escala/:submissionId",
+          "perfis/:profileId/escala/:submissionId",
           "pages/admin/participants/likert-submission-page.tsx",
+        ),
+        // Old address of the profile pages
+        route(
+          "participantes/*",
+          "pages/redirect/admin-participants-redirect-page.tsx",
         ),
         // Feedbacks
         route("feedbacks", "pages/admin/feedbacks/feedbacks-page.tsx"),

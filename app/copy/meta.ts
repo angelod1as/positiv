@@ -62,7 +62,7 @@ export const metaCopy = {
     title: "Admin - Visão Geral",
   },
   adminParticipants: {
-    title: "Admin - Participantes",
+    title: "Admin - Perfis",
   },
   adminFeedbacks: {
     title: "Admin - Feedbacks",
