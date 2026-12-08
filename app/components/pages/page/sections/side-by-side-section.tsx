@@ -37,7 +37,8 @@ const placements = (count: number, most: number) => {
   )
 }
 
-// Listed whole so Tailwind finds every class.
+// Listed whole so Tailwind finds every class. They hold every span and start
+// placements() yields for WIDE_MOST and TABLET_MOST: change those, update these.
 const WIDE_SPAN: Record<number, string> = {
   6: "lg:col-span-6",
   8: "lg:col-span-8",
@@ -77,7 +78,8 @@ export const SideBySideSection = ({
 
   return (
     // Right after another Lado-a-lado, an untitled one reads as more rows of
-    // the same grid, so the gap between them is the gap between Callouts.
+    // the same grid, so the gap between them is the gap between Callouts:
+    // the previous section's pb-8 less -mt-4 leaves the grid's gap-4.
     <section
       className={cn(
         "w-full px-4 py-8 md:px-6",

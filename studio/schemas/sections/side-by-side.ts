@@ -5,7 +5,7 @@ export const sideBySide = defineType({
   name: "sideBySide",
   title: "Lado-a-lado",
   description:
-    "2 blocos ou mais, divididos por igual em linhas de até 4 (até 3 no tablet); no celular, um por linha. Por enquanto, só Callouts",
+    "2 blocos ou mais, divididos por igual em linhas de até 4. Por enquanto, só Callouts",
   type: "object",
   icon: SplitVerticalIcon,
   fields: [
