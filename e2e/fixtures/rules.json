@@ -2,6 +2,7 @@
   "agreements": [
     {
       "_key": "pontualidade",
+      "_type": "callout",
       "body": [
         {
           "_key": "p0",
@@ -18,11 +19,13 @@
           "style": "normal"
         }
       ],
-      "highlight": null,
+      "color": "neutral",
+      "emoji": "⏰",
       "title": "[Exemplo] Acordo 1"
     },
     {
       "_key": "comida",
+      "_type": "callout",
       "body": [
         {
           "_key": "p0",
@@ -39,13 +42,15 @@
           "style": "normal"
         }
       ],
-      "highlight": null,
+      "color": "yellow",
+      "emoji": "🥯",
       "title": "[Exemplo] Acordo 2"
     }
   ],
   "generalRules": [
     {
       "_key": "consentimento",
+      "_type": "callout",
       "body": [
         {
           "_key": "p0",
@@ -62,29 +67,13 @@
           "style": "normal"
         }
       ],
-      "highlight": {
-        "body": [
-          {
-            "_key": "p0",
-            "_type": "block",
-            "children": [
-              {
-                "_key": "s0",
-                "_type": "span",
-                "marks": [],
-                "text": "Destaque de exemplo."
-              }
-            ],
-            "markDefs": [],
-            "style": "normal"
-          }
-        ],
-        "title": "Um destaque de exemplo"
-      },
+      "color": "neutral",
+      "emoji": "👍",
       "title": "[Exemplo] Regra geral 1"
     },
     {
-      "_key": "privacidade",
+      "_key": "destaque",
+      "_type": "callout",
       "body": [
         {
           "_key": "p0",
@@ -101,13 +90,38 @@
           "style": "normal"
         }
       ],
-      "highlight": null,
+      "color": "red",
+      "emoji": "🚨",
+      "title": "[Exemplo] Um destaque de exemplo"
+    },
+    {
+      "_key": "privacidade",
+      "_type": "callout",
+      "body": [
+        {
+          "_key": "p0",
+          "_type": "block",
+          "children": [
+            {
+              "_key": "s0",
+              "_type": "span",
+              "marks": [],
+              "text": "Texto de exemplo do ambiente de desenvolvimento."
+            }
+          ],
+          "markDefs": [],
+          "style": "normal"
+        }
+      ],
+      "color": "neutral",
+      "emoji": null,
       "title": "[Exemplo] Regra geral 2"
     }
   ],
   "privateRules": [
     {
       "_key": "privada",
+      "_type": "callout",
       "body": [
         {
           "_key": "p0",
@@ -124,7 +138,8 @@
           "style": "normal"
         }
       ],
-      "highlight": null,
+      "color": "purple",
+      "emoji": "🥡",
       "title": "[Exemplo] Regra privada 1"
     }
   ]
