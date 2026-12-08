@@ -49,8 +49,6 @@ const WIDE_START: Record<number, string> = {
   4: "lg:col-start-4",
   5: "lg:col-start-5",
   7: "lg:col-start-7",
-  9: "lg:col-start-9",
-  10: "lg:col-start-10",
 }
 const TABLET_SPAN: Record<number, string> = {
   8: "sm:max-lg:col-span-8",
@@ -60,7 +58,6 @@ const TABLET_SPAN: Record<number, string> = {
 const TABLET_START: Record<number, string> = {
   5: "sm:max-lg:col-start-5",
   7: "sm:max-lg:col-start-7",
-  9: "sm:max-lg:col-start-9",
 }
 
 type SideBySideSectionProps = {
