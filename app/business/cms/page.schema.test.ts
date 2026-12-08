@@ -105,6 +105,35 @@ describe("pageDocumentSchema", () => {
       accepts(page({ sections: Object.values(sections).reverse() }))
     })
 
+    it("accepts a Vídeo without a title", () => {
+      accepts(page({ sections: [{ ...sections.videoSection, title: null }] }))
+    })
+
+    it("accepts a Vídeo holding a YouTube Short", () => {
+      accepts(
+        page({
+          sections: [
+            {
+              ...sections.videoSection,
+              videoUrl: "https://www.youtube.com/shorts/WIveBynr7Yc",
+            },
+          ],
+        }),
+      )
+    })
+
+    // The video moves out of Quem faz a Positiv into its own Vídeo Section,
+    // so a migrated Founders Section holds none.
+    it("accepts Founders without a video", () => {
+      accepts(
+        page({
+          sections: [
+            { ...sections.founders, videoUrl: null, videoTitle: null },
+          ],
+        }),
+      )
+    })
+
     it("accepts a Rich Text Section without a title", () => {
       accepts(
         page({ sections: [{ ...sections.richTextSection, title: null }] }),
@@ -383,6 +412,18 @@ describe("pageDocumentSchema", () => {
             body: [{ ...sections.callout.body[0], style: "h2" }],
           },
         ],
+      ],
+      [
+        "a Vídeo without a link",
+        [{ ...sections.videoSection, videoUrl: null }],
+      ],
+      [
+        "a Vídeo whose link is not a YouTube video",
+        [{ ...sections.videoSection, videoUrl: "https://vimeo.com/123456" }],
+      ],
+      [
+        "a Vídeo without its description",
+        [{ ...sections.videoSection, videoTitle: null }],
       ],
       [
         "a Lado-a-lado with one item",

@@ -13,7 +13,7 @@ type FoundersSectionProps = {
 }
 
 export const FoundersSection = ({ content }: FoundersSectionProps) => {
-  const videoSrc = youtubeEmbedUrl(content.videoUrl)
+  const videoSrc = content.videoUrl ? youtubeEmbedUrl(content.videoUrl) : null
 
   return (
     <Section>
@@ -44,7 +44,7 @@ export const FoundersSection = ({ content }: FoundersSectionProps) => {
               <iframe
                 className="h-full w-full rounded-lg"
                 src={videoSrc}
-                title={content.videoTitle}
+                title={content.videoTitle ?? undefined}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen={true}

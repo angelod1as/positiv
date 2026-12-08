@@ -20,6 +20,7 @@ import { RulesSection } from "./rules-section"
 import { SideBySideSection } from "./side-by-side-section"
 import { StatsSection } from "./stats-section"
 import { SystemComponentSection } from "./system-component-section"
+import { VideoSection } from "./video-section"
 
 type PageSectionsProps = {
   page: string
@@ -104,6 +105,8 @@ const renderSection = (
       return <RichTextSection content={section} />
     case "imageSection":
       return <ImageSection content={section} />
+    case "videoSection":
+      return <VideoSection content={section} />
     case "statsSection":
       return <StatsSection content={section} />
     case "chartSection":

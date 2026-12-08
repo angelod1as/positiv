@@ -92,6 +92,13 @@ export const sections = {
     image: { ...image, dimensions: { width: 800, height: 600 } },
     caption: "Uma legenda",
   },
+  videoSection: {
+    _type: "videoSection",
+    _key: "video",
+    title: "A Positiv em dois minutos",
+    videoUrl: "https://www.youtube.com/watch?v=WIveBynr7Yc",
+    videoTitle: "Vídeo de apresentação",
+  },
   statsSection: {
     _type: "statsSection",
     _key: "stats",

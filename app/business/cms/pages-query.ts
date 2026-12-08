@@ -47,6 +47,7 @@ export const pagesQuery = `*[_type == "page"]{
       },
       caption
     },
+    _type == "videoSection" => { title, videoUrl, videoTitle },
     _type == "statsSection" => {
       title,
       cards[]{

@@ -122,6 +122,16 @@ describe("FoundersSection", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("renders no video once it has moved to its own Vídeo Section", () => {
+    const { container } = renderWithRouter(
+      <FoundersSection
+        content={{ ...founders, videoUrl: null, videoTitle: null }}
+      />,
+    )
+
+    expect(container.querySelector("iframe")).toBeNull()
+  })
+
   it("marks each founder's photo and Instagram button for click-to-edit in draft mode", async () => {
     renderWithRouter(
       <OverlayProvider pageId="page-1" studioUrl="https://positiv.sanity.studio">
