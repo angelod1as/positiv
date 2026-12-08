@@ -108,6 +108,39 @@ describe("Header — the Platform in the menu on small screens", () => {
     expect(follows(divider, nav)).toBe(true)
   })
 
+  it("puts the menu button last, after the greeting and the buttons", () => {
+    renderLoggedIn({ isThereAnyNews: true })
+
+    const inOrder = [
+      screen.getByText(headerCopy.greeting("Someone")),
+      screen.getByTitle(headerCopy.dashboardTitle),
+      screen.getByTitle(headerCopy.adminTitle),
+      screen.getByTitle(headerCopy.accountTitle),
+      screen.getByRole("button", { name: headerCopy.openMenu }),
+    ]
+
+    inOrder.slice(1).forEach((element, index) => {
+      expect(
+        inOrder[index].compareDocumentPosition(element) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+  })
+
+  it("cuts a long name short in the bar and wraps it in the menu", async () => {
+    renderLoggedIn()
+    const inBar = screen.getByText(headerCopy.greeting("Someone"))
+    expect(inBar).toHaveClass("truncate")
+
+    await openMenu()
+
+    expect(
+      within(screen.getByRole("dialog")).getByText(
+        headerCopy.greeting("Someone"),
+      ),
+    ).toHaveClass("wrap-anywhere")
+  })
+
   // Umami's Block Selector is `[data-umami-block]`: the visitor's name never
   // shows in a replay.
   it("keeps the greeting out of session recordings, in the bar and in the menu", async () => {
@@ -234,13 +267,13 @@ describe("Header", () => {
     ).toHaveAttribute("target", "_blank")
   })
 
-  it("keeps the Platform's login button outside the menu, after its button", () => {
+  it("keeps the Platform's login button outside the menu, before its button", () => {
     renderHeader()
 
     const menuButton = screen.getByRole("button", { name: headerCopy.openMenu })
     const login = screen.getByRole("link", { name: headerCopy.login })
     expect(
-      menuButton.compareDocumentPosition(login) &
+      login.compareDocumentPosition(menuButton) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })

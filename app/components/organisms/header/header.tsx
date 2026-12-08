@@ -98,7 +98,7 @@ export const Header: FC<HeaderProps> = ({
           editorialSystemUnavailable={editorialSystemUnavailable}
         />
         <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60 px-[1.75rem]">
-          <div className="text-xl font-bold">
+          <div className="shrink-0 text-xl font-bold">
             <Link variant="unstyled" to={HOME}>
               <img
                 alt={headerCopy.logoAlt}
@@ -107,7 +107,48 @@ export const Header: FC<HeaderProps> = ({
               />
             </Link>
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex min-w-0 items-center space-x-2">
+            {showButton &&
+              (showButtons ? (
+                <div className="hidden sm:flex min-w-0 items-center space-x-2">
+                  {!!displayName && (
+                    <p className="hidden sm:block truncate" data-umami-block>
+                      {headerCopy.greeting(displayName)}
+                    </p>
+                  )}
+                  <NewsDialog isThereAnyNews={isThereAnyNews} isHeader={true} currentProfile={profile} />
+                  <Button
+                    asChild
+                    variant="outline"
+                    title={headerCopy.dashboardTitle}
+                    to={DASHBOARD}
+                  >
+                    <CalendarIcon />
+                  </Button>
+                  {canEnterAdminPanel && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      title={headerCopy.adminTitle}
+                      to={ADMIN_DASHBOARD}
+                    >
+                      <Table2Icon />
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" title={headerCopy.accountTitle} to={ACCOUNT}>
+                    <UserIcon />
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  to={LOGIN}
+                  onClick={() =>
+                    track("auth_link_clicked", { action: "login", area: "header" })
+                  }
+                >
+                  {headerCopy.login}
+                </Button>
+              ))}
             {(hasNavigation || platformInMenu) && (
               <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                 <SheetTrigger asChild>
@@ -126,7 +167,7 @@ export const Header: FC<HeaderProps> = ({
                   {platformInMenu && (
                     <div className="flex flex-col gap-2 px-1 sm:hidden">
                       {!!displayName && (
-                        <p className="px-3" data-umami-block>
+                        <p className="px-3 wrap-anywhere" data-umami-block>
                           {headerCopy.greeting(displayName)}
                         </p>
                       )}
@@ -203,47 +244,6 @@ export const Header: FC<HeaderProps> = ({
                 </SheetContent>
               </Sheet>
             )}
-            {showButton &&
-              (showButtons ? (
-                <div className="hidden sm:flex items-center space-x-2">
-                  {!!displayName && (
-                    <p className="hidden sm:block" data-umami-block>
-                      {headerCopy.greeting(displayName)}
-                    </p>
-                  )}
-                  <NewsDialog isThereAnyNews={isThereAnyNews} isHeader={true} currentProfile={profile} />
-                  <Button
-                    asChild
-                    variant="outline"
-                    title={headerCopy.dashboardTitle}
-                    to={DASHBOARD}
-                  >
-                    <CalendarIcon />
-                  </Button>
-                  {canEnterAdminPanel && (
-                    <Button
-                      asChild
-                      variant="outline"
-                      title={headerCopy.adminTitle}
-                      to={ADMIN_DASHBOARD}
-                    >
-                      <Table2Icon />
-                    </Button>
-                  )}
-                  <Button asChild variant="outline" title={headerCopy.accountTitle} to={ACCOUNT}>
-                    <UserIcon />
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  to={LOGIN}
-                  onClick={() =>
-                    track("auth_link_clicked", { action: "login", area: "header" })
-                  }
-                >
-                  {headerCopy.login}
-                </Button>
-              ))}
           </div>
         </header>
       </div>
