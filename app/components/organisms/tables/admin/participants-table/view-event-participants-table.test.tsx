@@ -159,6 +159,12 @@ describe("AdminViewEventParticipantsTable", () => {
         "/admin/eventos/event-123/participantes/profile-1",
       )
     })
+
+    it("keeps the applications counts above the cards", () => {
+      renderWithRouter()
+
+      expect(screen.getByText(/candidates/)).toBeInTheDocument()
+    })
   })
 
   describe("rendering", () => {

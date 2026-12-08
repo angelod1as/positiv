@@ -99,6 +99,17 @@ describe("ParticipantCards", () => {
     expect(names[1]).toMatch(/Ana/)
   })
 
+  it("breaks a tie in events attended by name", () => {
+    renderCards([
+      participant({ id: "ep-1", profile_id: "p-1", social_name: "Rui" }),
+      participant({ id: "ep-2", profile_id: "p-2", social_name: "Ana" }),
+    ])
+
+    const names = screen.getAllByRole("link").map((link) => link.textContent)
+    expect(names[0]).toMatch(/Ana/)
+    expect(names[1]).toMatch(/Rui/)
+  })
+
   it("filters by name as the admin types", async () => {
     const user = userEvent.setup()
     renderCards([

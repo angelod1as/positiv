@@ -705,11 +705,14 @@ export const AdminViewEventParticipantsTable: FC<
     <div className="space-y-4">
       <h2 className="text-2xl font-bold">{tableCopy.title}</h2>
       {isPhone ? (
-        <ParticipantCards
-          participants={participants}
-          eventId={eventId}
-          showPayments={showPayments}
-        />
+        <>
+          {tableHeader}
+          <ParticipantCards
+            participants={participants}
+            eventId={eventId}
+            showPayments={showPayments}
+          />
+        </>
       ) : (
         <AGDataTable
           id="participants-table"

@@ -60,7 +60,8 @@ export function ParticipantCards({
         )
         .sort(
           (a, b) =>
-            (b.attended_events_count ?? 0) - (a.attended_events_count ?? 0),
+            (b.attended_events_count ?? 0) - (a.attended_events_count ?? 0) ||
+            displayName(a).localeCompare(displayName(b), "pt-BR"),
         ),
     [participants],
   )
