@@ -249,6 +249,25 @@ describe("PageSections", () => {
     ).toBeInTheDocument()
   })
 
+  it("renders a Vídeo Section", () => {
+    const videoSection = pageSectionDocumentSchema.parse(sections.videoSection)
+    if (videoSection._type !== "videoSection") throw new Error("Not a video")
+
+    renderWithRouter(
+      <PageSections
+        page="/"
+        sections={[videoSection]}
+        events={undefined}
+        isLoggedIn={false}
+      />,
+    )
+
+    expect(screen.getByTitle("Vídeo de apresentação")).toHaveAttribute(
+      "src",
+      "https://www.youtube.com/embed/WIveBynr7Yc",
+    )
+  })
+
   it("renders the System Component an Editor picked", () => {
     const systemComponent = pageSectionDocumentSchema.parse(
       sections.systemComponent,
