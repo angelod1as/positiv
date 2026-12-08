@@ -1,6 +1,6 @@
 import { textBodyProjection } from "./text-button-query"
 
-// A Callout rule's body may hold Botões, which textBodyProjection resolves.
+// A rule's body may hold Botões, which textBodyProjection resolves.
 export const ruleProjection = `{
   _type,
   _key,
