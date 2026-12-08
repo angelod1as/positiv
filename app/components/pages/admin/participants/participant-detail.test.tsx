@@ -245,6 +245,27 @@ describe("ParticipantDetail", () => {
       active: null,
     }
 
+    it("lets the approval and payment controls wrap on a narrow screen", () => {
+      const router = createTestRouter(
+        <ParticipantDetail
+          profile={mockProfile as never}
+          fullHistory={[]}
+          currentEvent={{
+            data: mockCurrentEventData as never,
+            eventId: "event-1",
+          }}
+          payments={payments as never}
+          showPayments
+        />,
+      )
+      render(<RouterProvider router={router} />)
+
+      const paymentButton = screen.getByRole("button", {
+        name: paymentsCopy.manage.trigger,
+      })
+      expect(paymentButton.parentElement).toHaveClass("flex-wrap")
+    })
+
     it("should open the payment modal from the event mode button", async () => {
       const router = createTestRouter(
         <ParticipantDetail

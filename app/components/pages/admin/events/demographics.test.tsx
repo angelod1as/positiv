@@ -122,4 +122,13 @@ describe("DemographicsData", () => {
       }),
     ).not.toBeInTheDocument()
   })
+
+  it("lets its button drop under the title on a narrow screen", () => {
+    render(<DemographicsData demographics={demographics} eventId="event-1" />)
+
+    const button = screen.getByRole("button", {
+      name: adminEventsCopy.demographics.update,
+    })
+    expect(button.parentElement).toHaveClass("flex-wrap")
+  })
 })

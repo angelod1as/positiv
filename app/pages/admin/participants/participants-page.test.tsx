@@ -40,6 +40,15 @@ describe("ParticipantsPage", () => {
     ).toBeInTheDocument()
   })
 
+  it("should let the veterans sync button drop under the heading on a narrow screen", () => {
+    mockUseLoaderData.mockReturnValue({ profiles: [], canManageNewsletter: true })
+
+    renderWithDataRouter(<ParticipantsPage />)
+
+    const heading = screen.getByRole("heading", { level: 1 })
+    expect(heading.parentElement).toHaveClass("flex-wrap")
+  })
+
   it("should hide the veterans sync button from an admin who does not manage the newsletter", () => {
     mockUseLoaderData.mockReturnValue({ profiles: [], canManageNewsletter: false })
 

@@ -369,7 +369,7 @@ export function AGDataTable<TData>({
         />
       </div>
       {(fetcher || showToolbar) && (
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-2">
           {fetcher && <SaveStatusIndicator status={saveStatus} />}
           {showToolbar && (
             <div className="mt-2 flex justify-end">
