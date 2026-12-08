@@ -1,0 +1,119 @@
+import { execFile } from "node:child_process"
+import { parseArgs } from "node:util"
+
+// The Positiv application in Coolify, as in production.yml. Not a secret.
+const COOLIFY_APP_UUID = "v4oo4owsw4wgsks40484w4wo"
+
+export type LiveAppDeps = {
+  env: Record<string, string | undefined>
+  fetch: (
+    url: string,
+    init: { headers: Record<string, string> },
+  ) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>
+  git: (args: string[]) => Promise<{ code: number; stdout: string }>
+}
+
+type Deployment = { status?: unknown; commit?: unknown; finished_at?: unknown }
+
+const short = (sha: string) => sha.slice(0, 7)
+
+// A green deploy-app job only asks Coolify to build, and a newer merge can
+// replace that build. On 2026-12-08 a migration ran against production while
+// the previous app was still serving, and that app rejected the migrated
+// content. So a write to production first asks Coolify which commit finished
+// deploying last, and goes ahead only when that commit contains the
+// migration's own last commit. A failed deployment leaves the previous
+// container serving, so the last *finished* one is the live app.
+export async function requireLiveApp(
+  args: string[],
+  migrationDir: string,
+  { env, fetch, git }: LiveAppDeps,
+): Promise<void> {
+  const { values } = parseArgs({
+    args,
+    strict: false,
+    options: {
+      dataset: { type: "string" },
+      "no-dry-run": { type: "boolean", default: false },
+    },
+  })
+  if (values.dataset !== "production" || values["no-dry-run"] !== true) return
+
+  const changes = await git(["status", "--porcelain", "--", migrationDir])
+  if (changes.stdout.trim() !== "") {
+    throw new Error(
+      `${migrationDir} has uncommitted changes, which the live app cannot contain. Merge them first.`,
+    )
+  }
+
+  const migration = (
+    await git(["log", "-1", "--format=%H", "--", migrationDir])
+  ).stdout.trim()
+  if (migration === "") {
+    throw new Error(`${migrationDir} is not committed. Merge it first.`)
+  }
+
+  const { COOLIFY_URL, COOLIFY_READ_TOKEN } = env
+  if (!COOLIFY_URL || !COOLIFY_READ_TOKEN) {
+    throw new Error(
+      "Set COOLIFY_URL and COOLIFY_READ_TOKEN (a Coolify token with the read ability) to check which commit is live before writing to production.",
+    )
+  }
+
+  const response = await fetch(
+    `${COOLIFY_URL.replace(/\/+$/, "")}/api/v1/deployments/applications/${COOLIFY_APP_UUID}?take=20`,
+    { headers: { Authorization: `Bearer ${COOLIFY_READ_TOKEN}` } },
+  )
+  if (!response.ok) {
+    throw new Error(
+      `Coolify answered ${response.status} when asked for the deployments. Check COOLIFY_URL and COOLIFY_READ_TOKEN.`,
+    )
+  }
+  const body = (await response.json()) as { deployments?: Deployment[] }
+  const finished = (body.deployments ?? [])
+    .filter(
+      (deployment): deployment is Deployment & { commit: string } =>
+        deployment.status === "finished" && typeof deployment.commit === "string",
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(String(b.finished_at)) - Date.parse(String(a.finished_at)),
+    )
+  const live = finished[0]?.commit
+  if (live === undefined) {
+    throw new Error("No finished deployment in Coolify: nothing tells which commit is live.")
+  }
+
+  if ((await git(["cat-file", "-e", `${live}^{commit}`])).code !== 0) {
+    if ((await git(["fetch", "origin", live])).code !== 0) {
+      throw new Error(`Could not fetch the live commit ${live} from origin.`)
+    }
+  }
+
+  const contains = await git(["merge-base", "--is-ancestor", migration, live])
+  if (contains.code === 0) return
+  if (contains.code === 1) {
+    throw new Error(
+      `The live app runs ${short(live)}, which does not contain this migration (${short(migration)}). Wait for the deployment of a commit that does, then run it again.`,
+    )
+  }
+  throw new Error(`git could not compare ${short(migration)} with ${short(live)}.`)
+}
+
+export function liveAppDeps(cwd: string): LiveAppDeps {
+  return {
+    env: process.env,
+    fetch: (url, init) => globalThis.fetch(url, init),
+    git: (args) =>
+      new Promise((resolve) => {
+        execFile("git", args, { cwd }, (error, stdout) => {
+          const code = error
+            ? typeof error.code === "number"
+              ? error.code
+              : 1
+            : 0
+          resolve({ code, stdout })
+        })
+      }),
+  }
+}
