@@ -1,4 +1,4 @@
-import type { ComponentProps, FC } from "react"
+import type { ComponentProps, FC, ReactNode } from "react"
 import { DataPair } from "~/components/atoms/data-pair/data-pair"
 import {
   Card,
@@ -25,6 +25,8 @@ type EventCardProps = {
   appliesAsStaff?: boolean
   cardPaymentsEnabled?: boolean
   text?: ComponentProps<typeof EventCardFooter>["text"]
+  /** Extra content under the status, such as the admin dashboard's numbers. */
+  children?: ReactNode
 }
 export const EventCard: FC<EventCardProps> = ({
   event,
@@ -34,6 +36,7 @@ export const EventCard: FC<EventCardProps> = ({
   appliesAsStaff,
   cardPaymentsEnabled,
   text,
+  children,
 }) => {
   const googleLink = generateGoogleCalendarLink(event)
 
@@ -88,6 +91,7 @@ export const EventCard: FC<EventCardProps> = ({
               )}
             </div>
           </div>
+          {children}
         </div>
       </CardContent>
       <CardFooter>

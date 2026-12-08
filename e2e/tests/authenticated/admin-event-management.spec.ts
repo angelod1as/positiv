@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import path from 'path'
-import { AdminDashboardPage } from '../../pages/admin/AdminDashboardPage'
+import { AdminEventsPage } from '../../pages/admin/AdminEventsPage'
 import { EventManagementPage } from '../../pages/admin/EventManagementPage'
 import { adminInvitesCopy } from '../../../app/copy/admin/invites'
 import { runEventTitle } from '../../utils/run-context'
@@ -13,17 +13,17 @@ test.describe('Admin Event Management', () => {
   // Note: Test events are cleaned up in global teardown to avoid
   // interfering with other tests that may need them
 
-  test('admin creates an event from the dashboard', async ({ page }) => {
-    const adminDashboard = new AdminDashboardPage(page)
+  test('admin creates an event from the Eventos page', async ({ page }) => {
+    const adminEvents = new AdminEventsPage(page)
     const eventManagement = new EventManagementPage(page)
     const eventTitle = runEventTitle(`Event ${Date.now()}`)
 
-    await adminDashboard.navigate()
-    await expect(page).toHaveURL('/admin')
-    await adminDashboard.verifyAdminAccess()
-    await expect(adminDashboard.eventsTable).toBeVisible({ timeout: 10000 })
+    await adminEvents.navigate()
+    await expect(page).toHaveURL('/admin/eventos')
+    await adminEvents.verifyAdminAccess()
+    await expect(adminEvents.eventsTable).toBeVisible({ timeout: 10000 })
 
-    await adminDashboard.clickCreateEvent()
+    await adminEvents.clickCreateEvent()
     await expect(page).toHaveURL('/admin/eventos/novo')
 
     await eventManagement.fillBasicEventInfo({
@@ -57,37 +57,38 @@ test.describe('Admin Event Management', () => {
     expect(allDatesFilled).toBeTruthy()
   })
 
-  test('an event opens from the dashboard', async ({ page }) => {
-    const adminDashboard = new AdminDashboardPage(page)
+  test('an event opens from the table of every event', async ({ page }) => {
+    const adminEvents = new AdminEventsPage(page)
     const eventManagement = new EventManagementPage(page)
     const event = await createEventAsAdmin(`Listed ${Date.now()}`)
 
-    await adminDashboard.navigate()
-    await adminDashboard.eventsTable.waitFor({ state: 'visible' })
-    await adminDashboard.waitForEventInList(event.title)
-    await adminDashboard.clickViewEvent(event.title)
+    await adminEvents.navigate()
+    await adminEvents.eventsTable.waitFor({ state: 'visible' })
+    await adminEvents.waitForEventInList(event.title)
+    await adminEvents.clickViewEvent(event.title)
 
     await expect(page).toHaveURL(`/admin/eventos/${event.id}`)
     await expect(eventManagement.eventHeading).toContainText(event.title)
   })
 
-  // The Eventos page shows the same table as the dashboard, so the dashboard's
-  // page object reads it too
+  // The menu is how the dashboard reaches the table of every event, which
+  // no longer sits on the dashboard itself
   test('an event opens from the Eventos page of the menu', async ({ page }) => {
-    const adminDashboard = new AdminDashboardPage(page)
+    const adminEvents = new AdminEventsPage(page)
     const eventManagement = new EventManagementPage(page)
     const event = await createEventAsAdmin(`Menu ${Date.now()}`)
 
-    await adminDashboard.navigate()
+    await page.goto('/admin')
+    await adminEvents.waitForHydration()
     await page
       .getByRole('navigation', { name: 'Menu do admin' })
       .getByRole('link', { name: 'Eventos', exact: true })
       .click()
 
     await expect(page).toHaveURL('/admin/eventos')
-    await expect(adminDashboard.createEventButton).toBeVisible()
-    await adminDashboard.waitForEventInList(event.title)
-    await adminDashboard.clickViewEvent(event.title)
+    await expect(adminEvents.createEventButton).toBeVisible()
+    await adminEvents.waitForEventInList(event.title)
+    await adminEvents.clickViewEvent(event.title)
 
     await expect(page).toHaveURL(`/admin/eventos/${event.id}`)
     await expect(eventManagement.eventHeading).toContainText(event.title)

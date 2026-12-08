@@ -56,25 +56,18 @@ export const adminMenuCopy = {
 
 export const adminDashboardCopy = {
   title: "Visão geral",
-  activeEventsTitle: "Eventos com candidaturas abertas",
-  recentProfiles: {
-    title: "Perfis recentes",
-    cta: "Ver todos os perfis",
-    hint: "Veja a tabela completa para editar os dados",
+  inProgress: {
+    title: "Eventos em andamento",
+    empty: "Nenhum evento com candidaturas abertas ou encerradas agora.",
+    numbersLabel: "Números do evento",
+    applications: "Candidaturas",
+    accepted: "Aceites",
+    paid: "Pagos",
   },
   recentFeedbacks: {
     title: "Feedbacks recentes",
     cta: "Ver todos os feedbacks",
-  },
-  settings: {
-    title: "Configurações",
-    cta: "Abrir configurações",
-    hint: "Pagamentos online e diagnóstico de email",
-  },
-  numbers: {
-    title: "Números e métricas",
-    cta: "Ver números",
-    hint: "Festas, pessoas e dinheiro, sempre atualizados",
+    empty: "Nenhum feedback recente.",
   },
 } as const
 

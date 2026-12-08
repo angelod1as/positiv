@@ -1,14 +1,11 @@
 import { Link } from "react-router"
-import { getEventsForDashboard } from "~/business/event/event.server"
-import { getRecentProfiles } from "~/business/profile/profiles.server"
+import { getEventsInProgress } from "~/business/event/event.server"
 import { getRecentFeedbacks } from "~/business/feedback/feedback.server"
 import { countLikertRespondents } from "~/business/profile/likert-submissions.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { LikertProgress } from "~/components/pages/admin/likert-progress"
 import { EventCard } from "~/components/organisms/event-card/event-card"
-import { AdminDashboardEventsTable } from "~/components/organisms/tables/admin/events-table"
 import { RecentFeedbacksTable } from "~/components/organisms/tables/admin/recent-feedbacks-table"
-import { RecentProfilesTable } from "~/components/organisms/tables/admin/recent-profiles-table"
 import { Button } from "~/components/ui/button"
 import { Separator } from "~/components/ui/separator"
 import { adminDashboardCopy } from "~/copy/admin"
@@ -21,7 +18,7 @@ import paths from "~/lib/paths"
 import type { Route } from "./+types/dashboard-page"
 
 const {
-  admin: { ADMIN_PARTICIPANTS, ADMIN_FEEDBACKS, ADMIN_SETTINGS, ADMIN_DATAVIZ },
+  admin: { ADMIN_FEEDBACKS },
 } = paths
 
 export const handle: AdminHandle = {
@@ -34,66 +31,80 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader() {
   const [
-    events,
-    recentProfiles,
+    eventsInProgress,
     feedbacksResult,
     cardPaymentsEnabled,
     likertRespondents,
   ] = await Promise.all([
-    getEventsForDashboard(),
-    getRecentProfiles(),
+    getEventsInProgress(),
     getRecentFeedbacks(10),
     isCardPaymentsEnabled(),
     countLikertRespondents(),
   ])
   return {
-    events,
-    recentProfiles,
+    eventsInProgress,
     recentFeedbacks: feedbacksResult.success ? feedbacksResult.data : [],
     cardPaymentsEnabled,
     likertRespondents,
   }
 }
 
+const { inProgress, recentFeedbacks: feedbacksCopy } = adminDashboardCopy
+
+// What needs the admin now. The full events table lives on Eventos, and
+// settings and numbers are in the menu.
 const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
   const {
-    events,
-    recentProfiles,
+    eventsInProgress,
     recentFeedbacks,
     cardPaymentsEnabled,
     likertRespondents,
   } = loaderData
 
-  const activeEvents = events
-    .filter(
-      (event) =>
-        event.event_status === "Registration Open" ||
-        event.event_status === "Registration Closed",
-    )
-    .slice(0, 3)
-
   return (
     <>
       <h1>{adminDashboardCopy.title}</h1>
 
-      {activeEvents.length > 0 && (
-        <div className="flex flex-col gap-8">
-          <h2>{adminDashboardCopy.activeEventsTitle}</h2>
+      <section className="flex flex-col gap-4">
+        <h2>{inProgress.title}</h2>
+        {eventsInProgress.length > 0 ? (
           <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
-            {activeEvents.map((event) => (
+            {eventsInProgress.map((event) => (
               <EventCard
                 key={event.id}
                 event={event}
                 isAdmin={true}
                 data-testid="admin-event-card"
                 cardPaymentsEnabled={cardPaymentsEnabled}
-              />
+              >
+                <ul
+                  aria-label={inProgress.numbersLabel}
+                  className="flex flex-wrap gap-x-8 gap-y-2"
+                >
+                  {(
+                    [
+                      [inProgress.applications, event.applications],
+                      [inProgress.accepted, event.accepted],
+                      [inProgress.paid, event.paid],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <li key={label} className="flex flex-col">
+                      <span className="text-sm text-muted-foreground">
+                        {label}
+                      </span>
+                      <span className="text-2xl font-bold tabular-nums">
+                        {value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </EventCard>
             ))}
           </div>
-        </div>
-      )}
-
-      {events && <AdminDashboardEventsTable events={events} />}
+        ) : (
+          <p className="text-muted-foreground">{inProgress.empty}</p>
+        )}
+      </section>
 
       <Separator />
 
@@ -101,66 +112,20 @@ const AdminDashboard = ({ loaderData }: Route.ComponentProps) => {
 
       <Separator />
 
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2>{adminDashboardCopy.recentProfiles.title}</h2>
-          <div className="grid grid-cols-1">
-            <Button asChild>
-              <Link to={ADMIN_PARTICIPANTS}>
-                {adminDashboardCopy.recentProfiles.cta}
-              </Link>
-            </Button>
-            <p className="text-xs">{adminDashboardCopy.recentProfiles.hint}</p>
-          </div>
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2>{feedbacksCopy.title}</h2>
+          <Button asChild>
+            <Link to={ADMIN_FEEDBACKS}>{feedbacksCopy.cta}</Link>
+          </Button>
         </div>
 
-        <RecentProfilesTable profiles={recentProfiles} />
-      </div>
-
-      <Separator />
-
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2>{adminDashboardCopy.recentFeedbacks.title}</h2>
-          <div className="grid grid-cols-1">
-            <Button asChild>
-              <Link to={ADMIN_FEEDBACKS}>
-                {adminDashboardCopy.recentFeedbacks.cta}
-              </Link>
-            </Button>
-          </div>
-        </div>
-
-        <RecentFeedbacksTable feedbacks={recentFeedbacks} />
-      </div>
-
-      <Separator />
-
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2>{adminDashboardCopy.settings.title}</h2>
-          <div className="grid grid-cols-1">
-            <Button asChild>
-              <Link to={ADMIN_SETTINGS}>{adminDashboardCopy.settings.cta}</Link>
-            </Button>
-            <p className="text-xs">{adminDashboardCopy.settings.hint}</p>
-          </div>
-        </div>
-      </div>
-
-      <Separator />
-
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2>{adminDashboardCopy.numbers.title}</h2>
-          <div className="grid grid-cols-1">
-            <Button asChild>
-              <Link to={ADMIN_DATAVIZ}>{adminDashboardCopy.numbers.cta}</Link>
-            </Button>
-            <p className="text-xs">{adminDashboardCopy.numbers.hint}</p>
-          </div>
-        </div>
-      </div>
+        {recentFeedbacks.length > 0 ? (
+          <RecentFeedbacksTable feedbacks={recentFeedbacks} />
+        ) : (
+          <p className="text-muted-foreground">{feedbacksCopy.empty}</p>
+        )}
+      </section>
     </>
   )
 }
