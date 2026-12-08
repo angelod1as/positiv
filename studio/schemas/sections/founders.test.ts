@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { pathsOf } from "../../test/errors"
 import { validateValueOf } from "../../test/validate"
+import { founders as foundersType } from "./founders"
 
 function personReference(key: string, ref: string) {
   return { _type: "reference", _key: key, _ref: ref }
@@ -23,7 +24,7 @@ describe("founders", () => {
     expect(await validateValueOf("founders", founders)).toEqual([])
   })
 
-  it.each(["title", "people", "videoUrl", "videoTitle"])(
+  it.each(["title", "people"])(
     "requires the %s",
     async (field) => {
       const errors = await validateValueOf("founders", {
@@ -34,6 +35,50 @@ describe("founders", () => {
       expect(pathsOf(errors)).toContain(`founders.${field}`)
     },
   )
+
+  // The video moves to its own Vídeo Section: a migrated Quem faz a Positiv
+  // has none, and must still publish.
+  it("accepts no video at all", async () => {
+    expect(
+      await validateValueOf("founders", {
+        ...founders,
+        videoUrl: undefined,
+        videoTitle: undefined,
+      }),
+    ).toEqual([])
+  })
+
+  it("still requires the description of a video it holds", async () => {
+    const errors = await validateValueOf("founders", {
+      ...founders,
+      videoTitle: undefined,
+    })
+
+    expect(pathsOf(errors)).toContain("founders.videoTitle")
+  })
+
+  describe("the old video fields", () => {
+    const field = (name: string) =>
+      foundersType.fields.find((candidate) => candidate.name === name) as {
+        hidden: (context: { value: unknown }) => boolean
+        deprecated?: { reason: string }
+      }
+
+    it.each(["videoUrl", "videoTitle"])(
+      "hides %s once it is empty, so no new video goes there",
+      (name) => {
+        expect(field(name).hidden({ value: undefined })).toBe(true)
+        expect(field(name).hidden({ value: "something" })).toBe(false)
+      },
+    )
+
+    it.each(["videoUrl", "videoTitle"])(
+      "points %s at the Vídeo block",
+      (name) => {
+        expect(field(name).deprecated?.reason).toMatch(/bloco Vídeo/)
+      },
+    )
+  })
 
   it("rejects an empty list of people", async () => {
     const errors = await validateValueOf("founders", {

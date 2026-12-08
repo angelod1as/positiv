@@ -4,6 +4,12 @@ import { defineArrayMember, defineField, defineType } from "sanity"
 const youtubeLink =
   /^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|embed\/)|youtu\.be\/)[\w-]+/
 
+// The video now lives in its own Vídeo Section; a migration moves the one
+// already here. These fields only show while they still hold that video, and
+// go away once the migration has run in production.
+const movedToVideoBlock =
+  "O vídeo agora fica no bloco Vídeo, logo abaixo deste bloco"
+
 export const founders = defineType({
   name: "founders",
   title: "Quem faz a Positiv",
@@ -29,9 +35,10 @@ export const founders = defineType({
       description:
         "Cole o link do vídeo no YouTube, como aparece na barra do navegador ou no botão Compartilhar",
       type: "url",
+      deprecated: { reason: movedToVideoBlock },
+      hidden: ({ value }) => !value,
       validation: (rule) =>
         rule
-          .required()
           .uri({ scheme: ["https"] })
           .custom<string>((url) =>
             url === undefined || youtubeLink.test(url)
@@ -44,7 +51,14 @@ export const founders = defineType({
       title: "Descrição do vídeo",
       description: "Lida por leitores de tela no lugar do vídeo",
       type: "string",
-      validation: (rule) => rule.required(),
+      deprecated: { reason: movedToVideoBlock },
+      hidden: ({ value }) => !value,
+      validation: (rule) =>
+        rule.custom<string>((videoTitle, context) =>
+          videoTitle || !(context.parent as { videoUrl?: string })?.videoUrl
+            ? true
+            : "Descreva o vídeo para leitores de tela",
+        ),
     }),
   ],
 })
