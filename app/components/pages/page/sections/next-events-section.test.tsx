@@ -129,4 +129,21 @@ describe("NextEventsSection", () => {
       screen.queryByText(homepageCopy.nextEvents.empty),
     ).not.toBeInTheDocument()
   })
+
+  it("should lay the cards three per row from tablet up, centring the rest", () => {
+    renderWithRouter(
+      <NextEventsSection content={content} events={[baseEvent]} />,
+    )
+
+    const card = screen.getByText("Test Event").closest(".max-w-md")
+
+    expect(card).toHaveClass("md:flex-none", "md:w-[calc((100%-2rem)/3)]")
+    expect(card?.parentElement).toHaveClass(
+      "flex-col",
+      "md:flex-row",
+      "md:flex-wrap",
+      "md:w-full",
+      "justify-center",
+    )
+  })
 })

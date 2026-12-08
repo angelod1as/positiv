@@ -47,7 +47,7 @@ export const NextEventsSection: FC<NextEventsSectionProps> = ({
             </p>
           ) : (
             <>
-              <div className="flex lg:flex-row flex-col gap-8 items-stretch justify-center">
+              <div className="flex flex-col md:flex-row md:flex-wrap md:w-full gap-8 md:gap-4 lg:gap-8 items-stretch justify-center">
                 {events.map(
                   ({
                     id,
@@ -70,7 +70,7 @@ export const NextEventsSection: FC<NextEventsSectionProps> = ({
 
                     return (
                       <Card
-                        className="flex flex-col text-center flex-1 max-w-md"
+                        className="flex flex-col text-center flex-1 max-w-md md:flex-none md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/3)]"
                         key={id}
                       >
                         <CardHeader>
