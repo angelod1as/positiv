@@ -146,6 +146,7 @@ test.describe('Admin Event Management', () => {
     const invitee = await readSetupUser()
 
     await page.goto(`/admin/eventos/${event.id}`)
+    await new EventManagementPage(page).openTab('Adicionar e convidar')
 
     await page.getByRole('button', { name: adminInvitesCopy.trigger }).click()
     await page.getByLabel(modal.searchLabel).fill(invitee.email)

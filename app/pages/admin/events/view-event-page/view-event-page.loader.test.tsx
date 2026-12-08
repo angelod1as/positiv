@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getAdminEventById } from "~/business/event/event.server"
+import { getAdminEventById, getEventNumbers } from "~/business/event/event.server"
 import { getProfilesWithExtraDataById, getRejectedEventParticipants } from "~/business/application/event-participants.server"
 import { listInvitesForEvent } from "~/business/event/event-invites.server"
 import { getPaymentsForEvent } from "~/business/payment/payment-totals.server"
@@ -26,6 +26,7 @@ vi.mock("~/business/application/event-participants.server", () => ({
 vi.mock("~/business/event/event.server", () => ({
   getAdminEventById: vi.fn(),
   getEventDemographicsById: vi.fn(),
+  getEventNumbers: vi.fn(),
 }))
 
 vi.mock("~/business/settings/app-settings.server", () => ({
@@ -80,6 +81,11 @@ describe("view event page loader", () => {
     } as unknown as Awaited<ReturnType<typeof getProfilesWithExtraDataById>>)
     vi.mocked(getPaymentsForEvent).mockResolvedValue({})
     vi.mocked(listInvitesForEvent).mockResolvedValue([])
+    vi.mocked(getEventNumbers).mockResolvedValue({
+      applications: 42,
+      accepted: 23,
+      paid: 12,
+    })
     vi.mocked(getAdminContext).mockResolvedValue({
       currentProfile: { permissions: [PERMISSIONS.PAYMENTS_MANAGE] },
     } as unknown as Awaited<ReturnType<typeof getAdminContext>>)
@@ -217,5 +223,27 @@ describe("view event page loader", () => {
     expect(whatsappMessageByParticipant["ep-1"]).toContain("/pagamento/t/tok-1")
     // No active charge: no message to copy.
     expect(whatsappMessageByParticipant["ep-2"]).toBeNull()
+  })
+
+  it("hands the page the event's numbers, paid included, to a person with payments.manage", async () => {
+    vi.mocked(getRejectedEventParticipants).mockResolvedValue([])
+
+    const data = await runLoader()
+
+    expect(getEventNumbers).toHaveBeenCalledWith(
+      "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c",
+    )
+    expect(data.numbers).toEqual({ applications: 42, accepted: 23, paid: 12 })
+  })
+
+  it("leaves the paid count out for a person without payments.manage", async () => {
+    vi.mocked(getAdminContext).mockResolvedValue({
+      currentProfile: { permissions: [PERMISSIONS.ADMIN_PANEL] },
+    } as unknown as Awaited<ReturnType<typeof getAdminContext>>)
+    vi.mocked(getRejectedEventParticipants).mockResolvedValue([])
+
+    const data = await runLoader()
+
+    expect(data.numbers).toEqual({ applications: 42, accepted: 23, paid: null })
   })
 })

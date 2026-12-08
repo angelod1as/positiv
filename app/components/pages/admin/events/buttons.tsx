@@ -1,8 +1,15 @@
-import { type FC } from "react"
+import { AlertTriangleIcon, ChevronDownIcon, DownloadIcon } from "lucide-react"
+import { useState, type FC } from "react"
 import type { FetcherWithComponents } from "react-router"
 
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
 import { Button } from "~/components/atoms/button/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu"
 import { adminEventsCopy } from "~/copy/admin/events"
 import { sharedCopy } from "~/copy/shared"
 import { buildCsv, downloadCSV } from "~/lib/helpers/download-csv"
@@ -10,7 +17,8 @@ import { mapParticipantsToDownloadFormat } from "./download-helpers"
 import { getWillGoToEventParticipants } from "./get-filtered-participants"
 import paths from "~/lib/paths"
 import type { ComposableFetcherData, Event } from "~types/database/entities.types"
-import { ListmonkSyncButton } from "./listmonk-sync-button"
+import { ListmonkFilterModal } from "./listmonk-filter-modal"
+import { ListmonkSyncItem } from "./listmonk-sync-item"
 
 const {
   admin: {
@@ -31,6 +39,8 @@ export const Buttons: FC<ButtonProps> = ({
   fetcher,
 }) => {
   const { id, event_status, listmonk_list_id } = event
+  const [isListmonkModalOpen, setIsListmonkModalOpen] = useState(false)
+  const offersListmonk = event_status !== "Draft"
 
   const handleDownload = () => {
     const filteredParticipants =
@@ -39,16 +49,46 @@ export const Buttons: FC<ButtonProps> = ({
   }
 
   return (
-    <div className="flex gap-2 mb-4 items-center">
-      <Button to={ADMIN_EDIT_EVENT(id)}>{sharedCopy.actions.edit}</Button>
-      <Button onClick={handleDownload}>
-        {adminEventsCopy.buttons.download}
+    <div className="flex gap-2 items-center">
+      <Button variant="outline" to={ADMIN_EDIT_EVENT(id)}>
+        {sharedCopy.actions.edit}
       </Button>
-      {event_status !== "Draft" && (
-        <ListmonkSyncButton
-          listmonkListId={listmonk_list_id}
-          isStale={isListStale}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" className="flex items-center gap-2">
+            {/* The menu hides the newsletter entry, so the warning that the
+                list is out of date sits on the button that opens it. */}
+            {offersListmonk && isListStale && (
+              <AlertTriangleIcon
+                className="h-4 w-4 text-amber-500"
+                data-testid="stale-warning"
+              />
+            )}
+            {adminEventsCopy.buttons.moreActions}
+            <ChevronDownIcon className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={handleDownload}>
+            <DownloadIcon />
+            {adminEventsCopy.buttons.download}
+          </DropdownMenuItem>
+          {offersListmonk && (
+            <ListmonkSyncItem
+              listmonkListId={listmonk_list_id}
+              fetcher={fetcher}
+              onSelect={() => setIsListmonkModalOpen(true)}
+            />
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {offersListmonk && (
+        <ListmonkFilterModal
+          isOpen={isListmonkModalOpen}
+          onClose={() => setIsListmonkModalOpen(false)}
           fetcher={fetcher}
+          hasExistingList={listmonk_list_id !== null}
         />
       )}
     </div>

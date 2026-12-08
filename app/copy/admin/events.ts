@@ -33,7 +33,26 @@ export const adminEventsCopy = {
   },
   viewEvent: {
     loadParticipantsFailed: "Falha ao carregar participantes",
-    date: (date: string | undefined) => `Data: ${date ?? ""}`,
+    factsLabel: "Sobre o evento",
+    numbers: {
+      label: "Números do evento",
+      applications: "Candidaturas",
+      accepted: "Aceites",
+      paid: "Pagos",
+      capacity: "Lotação",
+      noCapacity: "—",
+    },
+    tabs: {
+      label: "Seções do evento",
+      applications: (count: number) => `Candidaturas (${count})`,
+      addAndInvite: "Adicionar e convidar",
+      audience: "Perfil do público",
+      details: "Dados e datas",
+    },
+    addAndInviteUnavailable:
+      "Não é possível adicionar nem convidar pessoas neste evento agora.",
+    audienceAfterCompleted:
+      "O perfil do público aparece quando o evento for concluído.",
   },
   viewParticipant: {
     participantNotFound: "Participante não encontrade",
@@ -42,6 +61,7 @@ export const adminEventsCopy = {
   },
   buttons: {
     download: "Baixar dados",
+    moreActions: "Mais ações",
   },
   downloadData: {
     staff: "Staff",
