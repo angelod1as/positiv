@@ -25,7 +25,7 @@ function deps({
   git?: Git
 } = {}) {
   const answers: Git = {
-    [`status --porcelain -- ${DIR}`]: { code: 0, stdout: "" },
+    [`status --porcelain`]: { code: 0, stdout: "" },
     [`rev-parse HEAD`]: { code: 0, stdout: `${MIGRATION}\n` },
     [`cat-file -e ${LIVE}^{commit}`]: { code: 0 },
     [`merge-base --is-ancestor ${MIGRATION} ${LIVE}`]: { code: 0 },
@@ -164,9 +164,9 @@ describe("requireLiveApp", () => {
     )
   })
 
-  it("refuses a migration with uncommitted changes", async () => {
+  it("refuses a working tree with uncommitted changes anywhere", async () => {
     const fake = deps({
-      git: { [`status --porcelain -- ${DIR}`]: { code: 0, stdout: " M run.ts\n" } },
+      git: { [`status --porcelain`]: { code: 0, stdout: " M app/root.tsx\n" } },
     })
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
       "has uncommitted changes",
@@ -190,6 +190,15 @@ describe("requireLiveApp", () => {
     })
     await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
       "Coolify answered 401",
+    )
+  })
+
+  it("refuses when Coolify answers without a list of deployments", async () => {
+    const fake = deps({
+      response: { ok: true, status: 200, json: async () => ({ deployments: "nope" }) },
+    })
+    await expect(requireLiveApp(PRODUCTION, DIR, fake)).rejects.toThrow(
+      "No finished deployment",
     )
   })
 

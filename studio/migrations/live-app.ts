@@ -50,10 +50,12 @@ export async function requireLiveApp(
   })
   if (values.dataset !== "production" || values["no-dry-run"] !== true) return
 
-  const changes = await git(["status", "--porcelain", "--", migrationDir])
+  // The whole tree, not only the migration: what runs is the checked-out
+  // commit plus any local change, and the live app holds no local change.
+  const changes = await git(["status", "--porcelain"])
   if (changes.stdout.trim() !== "") {
     throw new Error(
-      `${migrationDir} has uncommitted changes, which the live app cannot contain. Merge them first.`,
+      `The working tree at ${migrationDir} has uncommitted changes, which the live app cannot contain. Run the migration from a clean checkout of main.`,
     )
   }
 
@@ -80,9 +82,12 @@ export async function requireLiveApp(
       `Coolify answered ${response.status} when asked for the deployments. Check COOLIFY_URL and COOLIFY_READ_TOKEN.`,
     )
   }
-  const body = (await response.json()) as { deployments?: Deployment[] }
+  const body = (await response.json()) as { deployments?: unknown }
+  const deployments: Deployment[] = Array.isArray(body.deployments)
+    ? body.deployments
+    : []
   // Pull request previews run elsewhere; only main's deployments are live.
-  const finished = (body.deployments ?? [])
+  const finished = deployments
     .map((deployment) => ({
       ...deployment,
       finishedAt: Date.parse(String(deployment.finished_at)),
