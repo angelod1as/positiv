@@ -1,6 +1,7 @@
 import type { Rule, Rules } from "~/business/cms/rules.schema"
 
 const rule = (key: string, title: string, text: string): Rule => ({
+  _type: "callout",
   _key: key,
   title,
   body: [
@@ -12,7 +13,7 @@ const rule = (key: string, title: string, text: string): Rule => ({
       children: [{ _type: "span", _key: `${key}-s`, text, marks: [] }],
     },
   ],
-  highlight: null,
+  color: "neutral",
 })
 
 export const rulesFixture: Rules = {

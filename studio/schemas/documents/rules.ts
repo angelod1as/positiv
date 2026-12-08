@@ -20,10 +20,7 @@ function rulesList(
     title,
     description,
     type: "array",
-    of: [
-      defineArrayMember({ type: "callout" }),
-      defineArrayMember({ type: "rule" }),
-    ],
+    of: [defineArrayMember({ type: "callout" })],
     validation: (rule) => (optional ? rule : rule.required().min(1)),
   })
 }

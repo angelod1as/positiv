@@ -12,41 +12,29 @@ const paragraph = (text: string) => [
   },
 ]
 
-const rule = (key: string) => ({
+const callout = (key: string, fields: Record<string, unknown> = {}) => ({
+  _type: "callout",
   _key: key,
-  title: "👍 Apenas SIM é SIM 👍",
+  emoji: "👍",
+  title: "Apenas SIM é SIM",
   body: paragraph("Essa é nossa regra de ouro do rolê."),
-  highlight: null,
+  color: "neutral",
+  ...fields,
 })
 
 const valid = {
-  generalRules: [rule("g1")],
-  agreements: [rule("a1")],
-  privateRules: [
-    {
-      ...rule("p1"),
-      highlight: {
-        title: "👀 Olhar tira pedaço, sim! 👀",
-        body: paragraph("Ser encarade pode ser muito ruim."),
-      },
-    },
-  ],
+  generalRules: [callout("g1")],
+  agreements: [callout("a1", { emoji: null, title: null })],
+  privateRules: [callout("p1", { color: "red" })],
 }
 
 describe("rulesSchema", () => {
-  it("accepts the three parts, a rule with a highlight among them", () => {
+  it("accepts the three parts of Callouts", () => {
     expect(rulesSchema.parse(valid)).toEqual(valid)
   })
 
   it("accepts the e2e fixture generated from the seed", () => {
     expect(rulesSchema.parse(rulesFixture)).toEqual(rulesFixture)
-  })
-
-  it("accepts a highlight without a title", () => {
-    const highlight = { title: null, body: paragraph("Só o texto.") }
-    const rules = { ...valid, agreements: [{ ...rule("a1"), highlight }] }
-
-    expect(rulesSchema.parse(rules)).toEqual(rules)
   })
 
   // The Studio asks for at least one rule in each part; a part emptied while
@@ -66,24 +54,16 @@ describe("rulesSchema", () => {
     })
   })
 
-  const callout = (key: string, fields: Record<string, unknown> = {}) => ({
-    _type: "callout",
-    _key: key,
-    emoji: "👍",
-    title: "Apenas SIM é SIM",
-    body: paragraph("Essa é nossa regra de ouro do rolê."),
-    color: "neutral",
-    ...fields,
-  })
-
-  it("accepts Callouts beside the rules not yet converted", () => {
-    const rules = {
-      ...valid,
-      generalRules: [callout("g1"), rule("g2")],
-      agreements: [callout("a1", { emoji: null, title: null })],
+  it("rejects a rule in the old shape, a title and a text", () => {
+    const rule = {
+      _key: "g1",
+      title: "👍 Apenas SIM é SIM 👍",
+      body: paragraph("Essa é nossa regra de ouro do rolê."),
     }
 
-    expect(rulesSchema.parse(rules)).toEqual(rules)
+    expect(
+      rulesSchema.safeParse({ ...valid, generalRules: [rule] }).success,
+    ).toBe(false)
   })
 
   it("rejects a Callout without a text", () => {
@@ -101,18 +81,6 @@ describe("rulesSchema", () => {
   it("rejects a Callout whose text holds a heading", () => {
     const body = [{ ...paragraph("Título")[0], style: "h3" }]
     const rules = { ...valid, agreements: [callout("a1", { body })] }
-
-    expect(rulesSchema.safeParse(rules).success).toBe(false)
-  })
-
-  it("rejects a rule without a title", () => {
-    const rules = { ...valid, generalRules: [{ ...rule("g1"), title: null }] }
-
-    expect(rulesSchema.safeParse(rules).success).toBe(false)
-  })
-
-  it("rejects a rule without a text", () => {
-    const rules = { ...valid, generalRules: [{ ...rule("g1"), body: null }] }
 
     expect(rulesSchema.safeParse(rules).success).toBe(false)
   })

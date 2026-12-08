@@ -9,20 +9,22 @@ import { codeRulesQuiz } from "../../../app/business/cms/rules-quiz"
 import { rulesQuizItems } from "../../../app/business/cms/rules-quiz-items"
 import { rules as rulesType } from "./rules"
 
-const rule = (key: string, fields: Record<string, unknown> = {}) => ({
-  _type: "rule",
+const callout = (key: string, fields: Record<string, unknown> = {}) => ({
+  _type: "callout",
   _key: key,
-  title: "👍 Apenas SIM é SIM 👍",
+  emoji: "👍",
+  title: "Apenas SIM é SIM",
   body: paragraphs("Essa é nossa regra de ouro do rolê."),
+  color: "neutral",
   ...fields,
 })
 
 const valid = {
   ...rulesSystemCopy,
   rulesIntro: markdownToLongPortableText(rulesSystemCopy.rulesIntro),
-  generalRules: [rule("g1")],
-  agreements: [rule("a1")],
-  privateRules: [rule("p1")],
+  generalRules: [callout("g1")],
+  agreements: [callout("a1")],
+  privateRules: [callout("p1")],
   quiz: rulesQuizItems(codeRulesQuiz()),
 }
 
@@ -70,33 +72,22 @@ describe("rules", () => {
     },
   )
 
-  it("accepts Callouts in every part, beside the rules not yet converted", async () => {
-    const callout = (key: string, fields: Record<string, unknown> = {}) => ({
-      _type: "callout",
-      _key: key,
-      emoji: "👍",
-      title: "Apenas SIM é SIM",
-      body: paragraphs("Essa é nossa regra de ouro do rolê."),
-      color: "neutral",
-      ...fields,
-    })
-
+  it("accepts Callouts of any colour, with or without emoji and title", async () => {
     expect(
       await validate({
-        generalRules: [callout("g1"), rule("g2")],
         agreements: [callout("a1", { emoji: undefined, title: undefined })],
         privateRules: [callout("p1", { color: "red" })],
       }),
     ).toEqual([])
   })
 
-  it("offers the Callout first when adding to a part", () => {
+  it("offers only the Callout when adding to a part", () => {
     const parts = rulesType.fields.slice(0, 3) as unknown as {
       of: { type: string }[]
     }[]
 
     for (const part of parts) {
-      expect(part.of.map(({ type }) => type)).toEqual(["callout", "rule"])
+      expect(part.of.map(({ type }) => type)).toEqual(["callout"])
     }
   })
 
@@ -113,37 +104,6 @@ describe("rules", () => {
 
     expect(paths).toContain("generalRules.g1.emoji")
     expect(paths).toContain("generalRules.g1.body")
-  })
-
-  it("requires a rule's title", async () => {
-    expect(
-      pathsOf(await validate({ generalRules: [rule("g1", { title: undefined })] })),
-    ).toContain("generalRules.g1.title")
-  })
-
-  it("requires a rule's text", async () => {
-    expect(
-      pathsOf(await validate({ agreements: [rule("a1", { body: undefined })] })),
-    ).toContain("agreements.a1.body")
-  })
-
-  it("accepts a highlight with a title and a text", async () => {
-    const highlight = {
-      title: "👀 Olhar tira pedaço, sim! 👀",
-      body: paragraphs("A experiência de ser encarade pode ser muito ruim."),
-    }
-
-    expect(
-      await validate({ privateRules: [rule("p1", { highlight })] }),
-    ).toEqual([])
-  })
-
-  it("requires the highlight's text when there is a highlight", async () => {
-    const highlight = { title: "👀 Olhar tira pedaço, sim! 👀" }
-
-    expect(
-      pathsOf(await validate({ privateRules: [rule("p1", { highlight })] })),
-    ).toContain("privateRules.p1.highlight.body")
   })
 })
 

@@ -186,13 +186,12 @@ export const sections = {
     part: "generalRules",
     rules: [
       {
+        _type: "callout",
         _key: "sim",
-        title: "👍 Apenas SIM é SIM 👍",
+        emoji: "👍",
+        title: "Apenas SIM é SIM",
         body: paragraph("Essa é nossa regra de ouro do rolê."),
-        highlight: {
-          title: "👀 Olhar tira pedaço, sim! 👀",
-          body: paragraph("Ser encarade pode ser muito ruim."),
-        },
+        color: "neutral",
       },
     ],
   },

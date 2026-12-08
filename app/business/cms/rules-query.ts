@@ -1,10 +1,10 @@
 export const ruleProjection = `{
   _type,
   _key,
+  emoji,
   title,
   body,
-  _type == "callout" => { emoji, color },
-  _type != "callout" => { highlight{ title, body } }
+  color
 }`
 
 export const rulesQuery = `*[_id == "rules"][0]{

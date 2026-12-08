@@ -11,7 +11,6 @@ import { systemCopyTypes } from "./documents/system-copy"
 import { calloutText } from "./objects/callout-text"
 import { longRichText } from "./objects/long-rich-text"
 import { richText } from "./objects/rich-text"
-import { rule } from "./objects/rule"
 import { seo } from "./objects/seo"
 import { siteLink } from "./objects/site-link"
 import { homepageHero } from "./page-header/homepage-hero"
@@ -39,7 +38,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   calloutText,
   seo,
   siteLink,
-  rule,
   person,
   about,
   nextEvents,

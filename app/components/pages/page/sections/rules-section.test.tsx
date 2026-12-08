@@ -8,10 +8,11 @@ import { RulesSection } from "./rules-section"
 type Content = Extract<PageSection, { _type: "rulesSection" }>
 
 const rule = (title: string): Rule => ({
+  _type: "callout",
   _key: title,
   title,
   body: paragraph("Texto.") as Rule["body"],
-  highlight: null,
+  color: "neutral",
 })
 
 const content = (fields: Partial<Content>): Content => ({
