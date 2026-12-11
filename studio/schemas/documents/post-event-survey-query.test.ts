@@ -16,7 +16,13 @@ const surveyWith = (question: Record<string, unknown>) => [
     _id: "postEventSurvey",
     _type: "postEventSurvey",
     questions: [
-      { _type: "surveyQuestion", _key: "q", key: "q", text: "Pergunta?", ...question },
+      {
+        _type: "surveyQuestion",
+        _key: "q",
+        key: "q",
+        text: "Pergunta?",
+        ...question,
+      },
     ],
   },
 ]
@@ -35,9 +41,7 @@ describe("postEventSurveyQuery", () => {
       answerType: "text",
       required: true,
     })
-    expect(
-      survey?.questions.find(({ key }) => key === "valor-justo"),
-    ).toEqual({
+    expect(survey?.questions.find(({ key }) => key === "valor-justo")).toEqual({
       key: "valor-justo",
       text: "Você achou que o valor pago pela festa foi justo?",
       answerType: "single",

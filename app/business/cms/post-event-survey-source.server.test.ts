@@ -7,7 +7,12 @@ vi.mock("~/lib/logger/logger.server", () => ({ logger: { error: vi.fn() } }))
 
 const survey = {
   questions: [
-    { key: "sugestao", text: "Alguma sugestão?", answerType: "text", required: false },
+    {
+      key: "sugestao",
+      text: "Alguma sugestão?",
+      answerType: "text",
+      required: false,
+    },
   ],
 }
 

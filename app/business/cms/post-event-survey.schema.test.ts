@@ -10,11 +10,43 @@ const comment = { hasComment: true, commentRequired: false }
 
 const survey = {
   questions: [
-    { key: "festa", text: "Como foi a festa?", answerType: "rating", required: true, ...comment },
-    { key: "ciume", text: "Senti ciúme.", answerType: "likert", required: false, ...comment },
-    { key: "valor", text: "O valor foi justo?", answerType: "single", required: true, options, ...comment },
-    { key: "comida", text: "O que você comeu?", answerType: "multiple", required: false, options, hasComment: false, commentRequired: false },
-    { key: "sugestao", text: "Alguma sugestão?", answerType: "text", required: false },
+    {
+      key: "festa",
+      text: "Como foi a festa?",
+      answerType: "rating",
+      required: true,
+      ...comment,
+    },
+    {
+      key: "ciume",
+      text: "Senti ciúme.",
+      answerType: "likert",
+      required: false,
+      ...comment,
+    },
+    {
+      key: "valor",
+      text: "O valor foi justo?",
+      answerType: "single",
+      required: true,
+      options,
+      ...comment,
+    },
+    {
+      key: "comida",
+      text: "O que você comeu?",
+      answerType: "multiple",
+      required: false,
+      options,
+      hasComment: false,
+      commentRequired: false,
+    },
+    {
+      key: "sugestao",
+      text: "Alguma sugestão?",
+      answerType: "text",
+      required: false,
+    },
   ],
 }
 
@@ -28,25 +60,34 @@ describe("postEventSurveySchema", () => {
   })
 
   it("refuses a survey without questions", () => {
-    expect(postEventSurveySchema.safeParse({ questions: [] }).success).toBe(false)
+    expect(postEventSurveySchema.safeParse({ questions: [] }).success).toBe(
+      false,
+    )
   })
 
   it("refuses a kind of answer it does not know", () => {
     expect(
-      postEventSurveySchema.safeParse(withQuestion({ answerType: "slider" })).success,
+      postEventSurveySchema.safeParse(withQuestion({ answerType: "slider" }))
+        .success,
     ).toBe(false)
   })
 
   it("refuses a blank question", () => {
     expect(
-      postEventSurveySchema.safeParse(withQuestion({ answerType: "text", text: "  " })).success,
+      postEventSurveySchema.safeParse(
+        withQuestion({ answerType: "text", text: "  " }),
+      ).success,
     ).toBe(false)
   })
 
   it("refuses a choice with fewer than two options", () => {
     expect(
       postEventSurveySchema.safeParse(
-        withQuestion({ answerType: "single", options: [options[0]], ...comment }),
+        withQuestion({
+          answerType: "single",
+          options: [options[0]],
+          ...comment,
+        }),
       ).success,
     ).toBe(false)
   })
@@ -82,7 +123,8 @@ describe("postEventSurveySchema", () => {
 
   it("refuses a scale without its comment settings", () => {
     expect(
-      postEventSurveySchema.safeParse(withQuestion({ answerType: "rating" })).success,
+      postEventSurveySchema.safeParse(withQuestion({ answerType: "rating" }))
+        .success,
     ).toBe(false)
   })
 })

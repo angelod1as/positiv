@@ -31,7 +31,10 @@ const notBlank = (message: string) => (value: string | undefined) =>
 // long list the editor can see which one to delete.
 const uniqueKeyAmong =
   (siblings: (context: { document?: unknown; parent?: unknown }) => unknown) =>
-  (entry: Keyed | undefined, context: { document?: unknown; parent?: unknown }) => {
+  (
+    entry: Keyed | undefined,
+    context: { document?: unknown; parent?: unknown },
+  ) => {
     const keys = ((siblings(context) as Keyed[] | undefined) ?? [])
       .map((other) => other.key)
       .filter((key): key is string => key !== undefined)
@@ -97,7 +100,9 @@ const options = defineField({
           title: "Texto",
           type: "string",
           validation: (rule) =>
-            rule.required().custom(notBlank("A opção não pode ficar em branco.")),
+            rule
+              .required()
+              .custom(notBlank("A opção não pode ficar em branco.")),
         }),
         keyField,
       ],
@@ -162,17 +167,25 @@ const questions = defineField({
         defineField({
           name: "commentRequired",
           title: "Comentário obrigatório",
+          description:
+            "Vale mesmo com a resposta opcional: a pessoa pode deixar a resposta em branco, mas só segue depois de comentar.",
           type: "boolean",
           initialValue: false,
           hidden: ({ parent }) => {
             const question = parent as QuestionFields | undefined
-            return question?.answerType === "text" || question?.hasComment !== true
+            return (
+              question?.answerType === "text" || question?.hasComment !== true
+            )
           },
         }),
         keyField,
       ],
       preview: {
-        select: { title: "text", answerType: "answerType", required: "required" },
+        select: {
+          title: "text",
+          answerType: "answerType",
+          required: "required",
+        },
         prepare: ({ title, answerType, required }) => ({
           title,
           subtitle: [

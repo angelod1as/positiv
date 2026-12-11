@@ -12,8 +12,7 @@ const textSchema = zod
   .refine((value) => value.trim().length > 0, { error: "cannot be blank" })
 
 const uniqueKeys =
-  (what: string) =>
-  (entries: { key: string }[], context: z.RefinementCtx) => {
+  (what: string) => (entries: { key: string }[], context: z.RefinementCtx) => {
     const repeated = duplicateKeys(entries.map(({ key }) => key))
     if (repeated.length > 0) {
       context.addIssue({
@@ -31,6 +30,10 @@ const base = {
   required: zod.boolean(),
 }
 
+// The runtime reads these as a CommentMode: no comment is "none" (a Likert
+// or rating left without one would draw an optional box), a comment is
+// "optional" or, with commentRequired, "required" — even when the answer
+// itself may be skipped. A text question has neither.
 const commentSettings = {
   hasComment: zod.boolean(),
   commentRequired: zod.boolean(),

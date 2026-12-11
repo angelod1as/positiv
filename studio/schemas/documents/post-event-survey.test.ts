@@ -100,7 +100,10 @@ describe("postEventSurvey", () => {
   it("offers the five kinds of answer, named in Portuguese", () => {
     expect(fieldOf("answerType").options?.list).toEqual([
       { value: "rating", title: "Avaliação (1 a 5)" },
-      { value: "likert", title: "Likert (Discordo totalmente a Concordo totalmente)" },
+      {
+        value: "likert",
+        title: "Likert (Discordo totalmente a Concordo totalmente)",
+      },
       { value: "single", title: "Escolha única" },
       { value: "multiple", title: "Escolhas múltiplas" },
       { value: "text", title: "Texto" },
@@ -224,6 +227,13 @@ describe("postEventSurvey", () => {
     expect(
       hiddenFor("commentRequired", { answerType: "text", hasComment: true }),
     ).toBe(true)
+  })
+
+  it("says a required comment holds even when the answer may be skipped", () => {
+    expect(
+      (fieldOf("commentRequired") as unknown as { description: string })
+        .description,
+    ).toContain("mesmo com a resposta opcional")
   })
 
   it("warns the editor to make a new question when the meaning changes", () => {
