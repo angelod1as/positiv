@@ -12,11 +12,13 @@ import {
   isLikertEnabled,
   isLikertRequired,
   isOnlinePaymentsSwitchedOn,
+  isSurveyEnabled,
   setCardPaymentsEnabled,
   setLikertEnabled,
   setLikertRequired,
   setOnlinePaymentsEnabled,
   setRegistrationLimit,
+  setSurveyEnabled,
 } from "./app-settings.server"
 
 const uniqueEmail = () =>
@@ -424,5 +426,70 @@ describe("Likert scale required switch", () => {
     await setLikertRequired({ enabled: true, profileId: admin.id })
 
     expect(await isLikertRequired()).toBe(true)
+  })
+})
+
+describe("post-event survey switch", () => {
+  const { tracker, kysely } = setupIntegrationTest()
+
+  const resetSettings = () =>
+    kysely
+      .insertInto("app_settings")
+      .values({ id: true, survey_enabled: false, updated_by: null })
+      .onConflict((oc) =>
+        oc.column("id").doUpdateSet({ survey_enabled: false, updated_by: null }),
+      )
+      .execute()
+
+  const createAdmin = () =>
+    createTestProfile(tracker, kysely, { user_id: null, email: uniqueEmail() })
+
+  beforeEach(async () => {
+    tracker.clear()
+    await resetSettings()
+  })
+
+  afterEach(async () => {
+    await resetSettings()
+    await cleanupAfterTest(tracker, kysely)
+  })
+
+  it("starts off", async () => {
+    await kysely
+      .updateTable("app_settings")
+      .set({ survey_enabled: sql`DEFAULT` })
+      .execute()
+
+    expect(await isSurveyEnabled()).toBe(false)
+  })
+
+  it("is on once an admin switches it on, and off again", async () => {
+    const admin = await createAdmin()
+
+    await setSurveyEnabled({ enabled: true, profileId: admin.id })
+    expect(await isSurveyEnabled()).toBe(true)
+
+    await setSurveyEnabled({ enabled: false, profileId: admin.id })
+    expect(await isSurveyEnabled()).toBe(false)
+  })
+
+  it("leaves the Likert switch alone", async () => {
+    const admin = await createAdmin()
+    await setLikertEnabled({ enabled: false, profileId: admin.id })
+
+    await setSurveyEnabled({ enabled: true, profileId: admin.id })
+
+    expect(await isLikertEnabled()).toBe(false)
+  })
+
+  it("reads a missing row as switched off, and switching brings it back", async () => {
+    const admin = await createAdmin()
+    await kysely.deleteFrom("app_settings").execute()
+
+    expect(await isSurveyEnabled()).toBe(false)
+
+    await setSurveyEnabled({ enabled: true, profileId: admin.id })
+
+    expect(await isSurveyEnabled()).toBe(true)
   })
 })

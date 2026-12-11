@@ -124,6 +124,13 @@ export const likertSettingCopy = {
     "Ligada, a escala aparece em Minha conta para todo mundo, mesmo com o acesso por link desligado, e quem nunca respondeu precisa responder antes de se inscrever em um evento.",
 } as const
 
+export const surveySettingCopy = {
+  title: "Pesquisa pós-festa",
+  enabledLabel: "Enviar para participantes",
+  enabledHelp:
+    "Ligada, a pesquisa vai para quem compareceu à festa. Desligada, só a equipe admin recebe a pesquisa, como teste.",
+} as const
+
 export const adminFeedbacksCopy = {
   title: "Feedbacks",
   loadFailed: "Erro ao carregar feedbacks. Tente novamente.",

@@ -16,11 +16,14 @@ import {
   setLikertRequired,
   setOnlinePaymentsEnabled,
   setRegistrationLimit,
+  setSurveyEnabled,
+  isSurveyEnabled,
 } from "~/business/settings/app-settings.server"
 import { LikertSection } from "~/components/pages/admin/likert-section"
 import { ListmonkDiagnosticSection } from "~/components/pages/admin/listmonk-diagnostic-section"
 import { OnlinePaymentsSection } from "~/components/pages/admin/online-payments-section"
 import { RegistrationLimitSection } from "~/components/pages/admin/registration-limit-section"
+import { SurveySection } from "~/components/pages/admin/survey-section"
 import { CenteredLayout } from "~/components/layouts/centered-layout"
 import { Separator } from "~/components/ui/separator"
 import { adminSettingsCopy, registrationLimitSettingCopy } from "~/copy/admin"
@@ -101,6 +104,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     return { intent }
   }
 
+  if (intent === "set-survey") {
+    await setSurveyEnabled({
+      enabled: formData.get("enabled") === "true",
+      profileId: currentProfile?.id,
+    })
+    return { intent }
+  }
+
   if (intent === "set-registration-limit") {
     const limit = zod.coerce
       .number()
@@ -142,6 +153,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     registrationLimit: await getRegistrationLimit(),
     likertEnabled: await isLikertEnabled(),
     likertRequired: await isLikertRequired(),
+    surveyEnabled: await isSurveyEnabled(),
   }
 }
 
@@ -169,6 +181,10 @@ const SettingsPage = ({ loaderData }: Route.ComponentProps) => {
         enabled={loaderData.likertEnabled}
         required={loaderData.likertRequired}
       />
+
+      <Separator />
+
+      <SurveySection enabled={loaderData.surveyEnabled} />
 
       <Separator />
 
