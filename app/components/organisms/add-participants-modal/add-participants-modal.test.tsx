@@ -65,6 +65,30 @@ describe("the add participants modal", () => {
     expect(screen.getByText(modal.searchHelp)).toBeVisible()
   })
 
+  it("shows the social name with the full name to tell people apart", async () => {
+    const user = userEvent.setup()
+    fetchSpy.mockResolvedValue(
+      found([
+        person({ id: "p1", full_name: "Tiago Alves", social_name: "Tiago" }),
+        person({ id: "p2", full_name: "Tiago Souza", social_name: null }),
+      ]),
+    )
+    renderModal()
+
+    await search(user, "Tiago")
+
+    expect(await screen.findByText("Tiago (Tiago Alves)")).toBeVisible()
+    expect(screen.getByText("Tiago Souza")).toBeVisible()
+
+    await user.click(screen.getAllByRole("button", { name: modal.select })[0])
+
+    expect(
+      screen.getByRole("combobox", {
+        name: modal.spotTypeLabel("Tiago (Tiago Alves)"),
+      }),
+    ).toBeVisible()
+  })
+
   it("will not select someone already registered", async () => {
     const user = userEvent.setup()
     fetchSpy.mockResolvedValue(
