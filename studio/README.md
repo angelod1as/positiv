@@ -163,6 +163,29 @@ The rules quiz is the **Teste** field of the Rules;
 read it. A change to a rule that a question asks about needs the question
 changed too.
 
+### Pesquisa pós-festa
+
+The **Pesquisa pós-festa** (`postEventSurvey`) holds the questions of the
+Post-event Survey, the same for every event. Each question has its text, the
+kind of answer — **Avaliação** (1 to 5, from "Muito ruim" to "Excelente"),
+**Likert** (the five labels of the Escala de Likert), **Escolha única**,
+**Escolhas múltiplas** or **Texto** — the options of a choice, whether the
+answer is required and, unless it is a text, whether it has a comment and
+whether the comment is required. Any combination holds.
+
+Questions and options carry a hidden key generated on creation, like the
+Likert statements: answers are stored against it, so rewording the text keeps
+them attached. A change of meaning is a new question, as the list warns.
+Hidden fields keep their values, so the app's `postEventSurveyQuery` reads
+only what each kind uses.
+
+The app reads the published document through `postEventSurveyCache`, with no
+copy in code; `pnpm test:contract` checks it once production has one. No site
+page shows it yet, so it has no Presentation preview. The seed carries the
+survey Positiv sent on Google Forms before the site had its own; production
+starts empty, written by the partners. The admin switch **Pesquisa
+pós-festa** (`app_settings.survey_enabled`) starts off.
+
 ### Sistema (system copy)
 
 The **Sistema** section holds the sentences a participant reads on Platform
