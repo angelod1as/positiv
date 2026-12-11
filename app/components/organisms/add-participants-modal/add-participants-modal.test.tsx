@@ -89,6 +89,9 @@ describe("the add participants modal", () => {
         name: modal.spotTypeLabel("Tiago (Tiago Alves)"),
       }),
     ).toBeVisible()
+    expect(
+      screen.getByRole("button", { name: modal.remove("Tiago (Tiago Alves)") }),
+    ).toBeVisible()
   })
 
   it("will not select someone already registered", async () => {
