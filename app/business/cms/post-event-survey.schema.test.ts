@@ -121,6 +121,18 @@ describe("postEventSurveySchema", () => {
     ).toBe(false)
   })
 
+  it("refuses a required comment on a question without one", () => {
+    expect(
+      postEventSurveySchema.safeParse(
+        withQuestion({
+          answerType: "likert",
+          hasComment: false,
+          commentRequired: true,
+        }),
+      ).success,
+    ).toBe(false)
+  })
+
   it("refuses a scale without its comment settings", () => {
     expect(
       postEventSurveySchema.safeParse(withQuestion({ answerType: "rating" }))

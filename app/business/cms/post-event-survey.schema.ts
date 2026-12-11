@@ -52,7 +52,13 @@ const questionSchema = zod.discriminatedUnion("answerType", [
     options: zod.array(optionSchema).min(2).superRefine(uniqueKeys("options")),
   }),
   zod.object({ ...base, answerType: zod.literal("text") }),
-])
+]).refine(
+  (question) =>
+    question.answerType === "text" ||
+    !question.commentRequired ||
+    question.hasComment,
+  { error: "a required comment needs hasComment" },
+)
 
 export const postEventSurveySchema = zod.object({
   questions: zod
