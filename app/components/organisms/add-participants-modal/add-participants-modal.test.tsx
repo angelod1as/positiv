@@ -71,6 +71,7 @@ describe("the add participants modal", () => {
       found([
         person({ id: "p1", full_name: "Tiago Alves", social_name: "Tiago" }),
         person({ id: "p2", full_name: "Tiago Souza", social_name: null }),
+        person({ id: "p3", full_name: "Ana", social_name: "Ana" }),
       ]),
     )
     renderModal()
@@ -79,6 +80,7 @@ describe("the add participants modal", () => {
 
     expect(await screen.findByText("Tiago (Tiago Alves)")).toBeVisible()
     expect(screen.getByText("Tiago Souza")).toBeVisible()
+    expect(screen.getByText("Ana")).toBeVisible()
 
     await user.click(screen.getAllByRole("button", { name: modal.select })[0])
 

@@ -47,7 +47,9 @@ const displayName = (person: {
   full_name: string | null
   social_name: string | null
 }) =>
-  person.social_name && person.full_name
+  person.social_name &&
+  person.full_name &&
+  person.social_name !== person.full_name
     ? `${person.social_name} (${person.full_name})`
     : person.social_name || person.full_name || ""
 
