@@ -64,6 +64,12 @@ describe("the Studio sidebar", () => {
     expect(read(likert.child).documentId).toBe("likertScale")
   })
 
+  it("lists the Pesquisa pós-festa at the top, as one document", () => {
+    const survey = open(root, "Pesquisa pós-festa")
+
+    expect(read(survey.child).documentId).toBe("postEventSurvey")
+  })
+
   it("lists the Regras once, at the top, with their screens' texts inside", () => {
     expect(titlesIn(root).filter((title) => title === "Regras")).toHaveLength(1)
     expect(titlesIn(open(root, "Sistema"))).not.toContain("Regras")

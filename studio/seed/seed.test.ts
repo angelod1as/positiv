@@ -5,6 +5,7 @@ import { CODE_OF_CONDUCT_PAGE_ID } from "./code-of-conduct-page"
 import { HOMEPAGE_PAGE_ID } from "../schemas/documents/page"
 import {
   LIKERT_SCALE_ID,
+  POST_EVENT_SURVEY_ID,
   RULES_ID,
   PAYMENT_MESSAGES_ID,
   SITE_SETTINGS_ID,
@@ -383,6 +384,46 @@ describe("seedDocuments", () => {
           (_, index) => `exemplo-${String(index + 1).padStart(2, "0")}`,
         ),
       )
+    })
+  })
+
+  describe("Pesquisa pós-festa", () => {
+    type SeededQuestion = {
+      key: string
+      text: string
+      answerType: string
+      required: boolean
+      options?: { key: string; label: string }[]
+    }
+
+    const survey = documents.find(
+      (document) => document._id === POST_EVENT_SURVEY_ID,
+    ) as { _type: string; questions?: SeededQuestion[] } | undefined
+
+    const questions = survey?.questions ?? []
+
+    // The survey Positiv sends today on Google Forms, minus what the site
+    // asks or says on its own: who answered, and the 30-day group notice.
+    it("seeds the singleton with the questions of the current survey", () => {
+      expect(survey?._type).toBe("postEventSurvey")
+      expect(questions[0].text).toBe("Qual foi sua visão geral sobre a festa?")
+      expect(questions.map(({ text }) => text)).not.toContain(
+        "Nome (ou nome social) & sobrenome",
+      )
+    })
+
+    it("keeps the single choices with their options", () => {
+      const fair = questions.find(({ key }) => key === "valor-justo")
+
+      expect(fair?.answerType).toBe("single")
+      expect(fair?.options?.map(({ label }) => label)).toEqual(["Sim", "Não"])
+    })
+
+    it("gives every question a fixed key of its own", () => {
+      const keys = questions.map(({ key }) => key)
+
+      expect(new Set(keys).size).toBe(keys.length)
+      for (const key of keys) expect(key).toMatch(/^[a-z0-9][a-z0-9-]*$/)
     })
   })
 })

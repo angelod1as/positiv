@@ -1,6 +1,7 @@
 import { BillIcon } from "@sanity/icons/Bill"
 import { BookIcon } from "@sanity/icons/Book"
 import { CogIcon } from "@sanity/icons/Cog"
+import { CommentIcon } from "@sanity/icons/Comment"
 import { DocumentsIcon } from "@sanity/icons/Documents"
 import { EnvelopeIcon } from "@sanity/icons/Envelope"
 import { HomeIcon } from "@sanity/icons/Home"
@@ -12,6 +13,7 @@ import { HOMEPAGE_PAGE_ID } from "./schemas/documents/page"
 import {
   EMAIL_TEMPLATES_ID,
   PAYMENT_MESSAGES_ID,
+  POST_EVENT_SURVEY_ID,
   RULES_ID,
   SITE_SETTINGS_ID,
 } from "./singletons"
@@ -71,6 +73,16 @@ export const structure: StructureResolver = (S) =>
             .schemaType("rules")
             .documentId(RULES_ID)
             .title("Regras"),
+        ),
+      S.listItem()
+        .title("Pesquisa pós-festa")
+        .id(POST_EVENT_SURVEY_ID)
+        .icon(CommentIcon)
+        .child(
+          S.document()
+            .schemaType("postEventSurvey")
+            .documentId(POST_EVENT_SURVEY_ID)
+            .title("Pesquisa pós-festa"),
         ),
       S.listItem()
         .title("Sistema")

@@ -5,6 +5,7 @@ import { likertScale } from "./documents/likert-scale"
 import { page } from "./documents/page"
 import { paymentMessages } from "./documents/payment-messages"
 import { person } from "./documents/person"
+import { postEventSurvey } from "./documents/post-event-survey"
 import { rules } from "./documents/rules"
 import { siteSettings } from "./documents/site-settings"
 import { systemCopyTypes } from "./documents/system-copy"
@@ -66,5 +67,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   emailTemplates,
   likertScale,
   rules,
+  postEventSurvey,
   ...systemCopyTypes,
 ]

@@ -12,12 +12,15 @@ export const LIKERT_SCALE_ID = "likertScale"
 
 export const RULES_ID = "rules"
 
+export const POST_EVENT_SURVEY_ID = "postEventSurvey"
+
 const singletonTypes = [
   "siteSettings",
   "paymentMessages",
   "emailTemplates",
   "likertScale",
   "rules",
+  "postEventSurvey",
   ...SYSTEM_COPY_PAGES.map((page) => page.documentId),
 ]
 
