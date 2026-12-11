@@ -22,6 +22,18 @@ export const formRuntimeCopy = {
   progressOf: (index: number, total: number) => `${index}/${total}`,
 } as const
 
+export const commentCopy = {
+  optionalLabel: "Comentário (opcional)",
+  requiredLabel: "Comentário",
+  required: "Escreva um comentário",
+  tooLong: "O comentário pode ter até 5000 caracteres",
+} as const
+
+export const ratingCopy = {
+  lowest: "Muito ruim",
+  highest: "Excelente",
+} as const
+
 export const likertCopy = {
   choices: {
     strongly_disagree: "Discordo totalmente",
@@ -30,7 +42,6 @@ export const likertCopy = {
     agree: "Concordo",
     strongly_agree: "Concordo totalmente",
   },
-  commentLabel: "Comentário (opcional)",
   review: {
     title: "Revise suas respostas",
     intro:

@@ -347,7 +347,151 @@ describe("renderQuestion", () => {
     expect(screen.getByLabelText("Pergunta")).not.toHaveAttribute("placeholder")
   })
 
+  describe("rating", () => {
+    it("draws the five scores as one labelled group, named at the ends", () => {
+      draw({ kind: "rating" })
+
+      expect(
+        screen.getByRole("radiogroup", { name: "Pergunta" }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent),
+      ).toEqual(["1Muito ruim", "2", "3", "4", "5Excelente"])
+    })
+
+    it("reports the score picked as a number", async () => {
+      const user = userEvent.setup()
+      const onChange = draw({ kind: "rating", comment: "none" })
+
+      await user.click(screen.getAllByRole("radio")[3])
+
+      expect(onChange).toHaveBeenCalledWith({ score: 4 })
+    })
+
+    it("marks the score it was given", () => {
+      draw({ kind: "rating" }, { score: 2 })
+
+      expect(screen.getAllByRole("radio")[1]).toBeChecked()
+    })
+
+    it("keeps the comment already written when the score changes", async () => {
+      const user = userEvent.setup()
+      const onChange = draw({ kind: "rating" }, { score: 2, comment: "Frio" })
+
+      await user.click(screen.getAllByRole("radio")[4])
+
+      expect(onChange).toHaveBeenCalledWith({ score: 5, comment: "Frio" })
+    })
+
+    it("draws an optional comment box unless told otherwise", () => {
+      draw({ kind: "rating" })
+
+      expect(
+        screen.getByRole("textbox", { name: "Comentário (opcional)" }),
+      ).toBeInTheDocument()
+    })
+
+    it("draws no comment box when the question takes none", () => {
+      draw({ kind: "rating", comment: "none" })
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    })
+
+    it("labels a required comment without the optional mark", () => {
+      draw({ kind: "rating", comment: "required" })
+
+      expect(
+        screen.getByRole("textbox", { name: "Comentário" }),
+      ).toBeInTheDocument()
+    })
+  })
+
+  describe("a choice with a comment", () => {
+    it("answers a single choice with the choice and the comment", async () => {
+      const user = userEvent.setup()
+      const onChange = draw(
+        { kind: "radio", options, comment: "optional" },
+        { comment: "Depende" },
+      )
+
+      await user.click(screen.getByRole("radio", { name: "Talvez" }))
+
+      expect(onChange).toHaveBeenCalledWith({
+        choice: "talvez",
+        comment: "Depende",
+      })
+    })
+
+    it("marks the single choice kept beside the comment", () => {
+      draw({ kind: "radio", options, comment: "optional" }, { choice: "nao" })
+
+      expect(screen.getByRole("radio", { name: "Não" })).toBeChecked()
+    })
+
+    it("keeps the single choice when a comment is written", () => {
+      const onChange = draw(
+        { kind: "radio", options, comment: "required" },
+        { choice: "sim" },
+      )
+
+      fireEvent.change(screen.getByRole("textbox", { name: "Comentário" }), {
+        target: { value: "Valeu" },
+      })
+
+      expect(onChange).toHaveBeenCalledWith({ choice: "sim", comment: "Valeu" })
+    })
+
+    it("answers multiple choices with the list and the comment", async () => {
+      const user = userEvent.setup()
+      const onChange = draw(
+        { kind: "checkbox", options, comment: "optional" },
+        { choices: ["sim"], comment: "Ambos" },
+      )
+
+      await user.click(screen.getByRole("checkbox", { name: "Não" }))
+
+      expect(onChange).toHaveBeenCalledWith({
+        choices: ["sim", "nao"],
+        comment: "Ambos",
+      })
+    })
+
+    it("drops the comment once it is erased, keeping the choices", () => {
+      const onChange = draw(
+        { kind: "checkbox", options, comment: "optional" },
+        { choices: ["sim"], comment: "Ambos" },
+      )
+
+      fireEvent.change(
+        screen.getByRole("textbox", { name: "Comentário (opcional)" }),
+        { target: { value: "" } },
+      )
+
+      expect(onChange.mock.calls[0][0]).toStrictEqual({ choices: ["sim"] })
+    })
+
+    it("draws no comment box on a plain choice", () => {
+      draw({ kind: "radio", options })
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    })
+  })
+
   describe("likert", () => {
+    it("draws no comment box when the statement takes none", () => {
+      draw({ kind: "likert", comment: "none" })
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    })
+
+    it("labels a required comment without the optional mark", () => {
+      draw({ kind: "likert", comment: "required" })
+
+      expect(
+        screen.getByRole("textbox", { name: "Comentário" }),
+      ).toBeInTheDocument()
+    })
+
     it("draws the five points of the scale as one labelled group", () => {
       draw({ kind: "likert" })
 

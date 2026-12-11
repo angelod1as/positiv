@@ -1,4 +1,5 @@
 import type { ZodType } from "zod"
+import type { CommentMode } from "./commented-answer"
 
 export type Option = {
   label: string
@@ -37,12 +38,22 @@ export type InputSpec =
    */
   | { kind: "datetime" }
   | { kind: "select"; options: Option[] }
-  | { kind: "radio"; options: Option[] }
+  /**
+   * Answered with the option's value. With a `comment` other than "none" the
+   * answer is `{ choice, comment }` instead, the comment box under the options.
+   */
+  | { kind: "radio"; options: Option[]; comment?: CommentMode }
   /**
    * `exclusive` names the option that rules the others out — "none of these".
-   * Ticking it clears the rest, and ticking any other clears it.
+   * Ticking it clears the rest, and ticking any other clears it. Answered
+   * `string[]`; with a `comment` other than "none", `{ choices, comment }`.
    */
-  | { kind: "checkbox"; options: Option[]; exclusive?: string }
+  | {
+      kind: "checkbox"
+      options: Option[]
+      exclusive?: string
+      comment?: CommentMode
+    }
   /**
    * A list answered with `string[]`, drawn as pills. With `allowOther` the
    * answer may also be something the list never offered, which arrives in the
@@ -64,9 +75,15 @@ export type InputSpec =
    * A statement rated on the fixed five-point scale, answered `LikertAnswer`:
    * the point picked and an optional comment, absent when left empty. `theme`
    * names the group the statement belongs to, drawn above it by the
-   * presentation.
+   * presentation. The comment box is optional unless `comment` says otherwise.
    */
-  | { kind: "likert"; theme?: string }
+  | { kind: "likert"; theme?: string; comment?: CommentMode }
+  /**
+   * Avaliação: a score from 1 (Muito ruim) to 5 (Excelente), answered
+   * `RatingAnswer`. Like the Likert, the comment box is optional unless
+   * `comment` says otherwise.
+   */
+  | { kind: "rating"; comment?: CommentMode }
   /**
    * A year, answered `YearAnswer`. With `optOut` the person may tick a box
    * saying the question does not apply, answered `{ none: true }`.
