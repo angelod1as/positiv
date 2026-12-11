@@ -11,13 +11,13 @@ import {
   isCardPaymentsEnabled,
   isLikertEnabled,
   isLikertRequired,
+  isSurveyEnabled,
   setCardPaymentsEnabled,
   setLikertEnabled,
   setLikertRequired,
   setOnlinePaymentsEnabled,
   setRegistrationLimit,
   setSurveyEnabled,
-  isSurveyEnabled,
 } from "~/business/settings/app-settings.server"
 import { LikertSection } from "~/components/pages/admin/likert-section"
 import { ListmonkDiagnosticSection } from "~/components/pages/admin/listmonk-diagnostic-section"
