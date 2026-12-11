@@ -81,6 +81,19 @@ describe("commentedAnswerSchema", () => {
     })
   })
 
+  it("reads multiple choices with nothing ticked as unanswered", () => {
+    const choices = zod.array(zod.string())
+    const required = commentedAnswerSchema("choices", choices, {
+      required: true,
+      comment: "optional",
+    })
+
+    expect(messageOf(required.safeParse({ choices: [] }))).toBe(
+      "Escolha uma opção",
+    )
+    expect(required.safeParse({ choices: ["sim"] }).success).toBe(true)
+  })
+
   it("refuses a comment past 5000 characters", () => {
     const result = schemaFor(true, "optional").safeParse({
       score: 5,

@@ -47,7 +47,13 @@ export function commentedAnswerSchema<Key extends string>(
     // Checked on the whole answer, so a missing part says what is missing
     // rather than the generic "required" a missing key gets.
     .superRefine((value: Record<string, unknown>, context) => {
-      if (required && value[key] === undefined) {
+      // Choices unticked one by one leave an empty list, not an answer.
+      const answered = value[key]
+      if (
+        required &&
+        (answered === undefined ||
+          (Array.isArray(answered) && answered.length === 0))
+      ) {
         context.addIssue({
           code: "custom",
           message: likertCopy.choiceRequired,
