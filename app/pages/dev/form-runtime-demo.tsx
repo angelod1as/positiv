@@ -390,6 +390,8 @@ const steppedFlow: Flow = {
     pronomes: { kind: "question", id: "pronomes" },
     notas: { kind: "question", id: "notas" },
     ciume: { kind: "question", id: "ciume" },
+    festa: { kind: "question", id: "festa" },
+    valor: { kind: "question", id: "valor" },
     desde: { kind: "question", id: "desde" },
     email: { kind: "question", id: "email" },
     salvar: commitStep,
@@ -406,7 +408,9 @@ const steppedFlow: Flow = {
     if (current === "identidade") return "pronomes"
     if (current === "pronomes") return "notas"
     if (current === "notas") return "ciume"
-    if (current === "ciume") return "desde"
+    if (current === "ciume") return "festa"
+    if (current === "festa") return "valor"
+    if (current === "valor") return "desde"
     if (current === "desde") return "email"
     if (current === "email") return "salvar"
     return "done"
@@ -431,6 +435,8 @@ const singleScreenFlow: Flow = {
         "identidade",
         "pronomes",
         "notas",
+        "festa",
+        "valor",
         "email",
       ],
     },
