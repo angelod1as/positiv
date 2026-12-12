@@ -184,12 +184,21 @@ async function sendTo({
   })
   // Not sent, so not received: the next send tries this person again. A test
   // keeps its stamp, as it is sent again on every click anyway.
+  // A release that fails must not stop the send for everyone after this person.
   if (!test) {
-    await db
-      .updateTable("survey_invites")
-      .set({ sent_at: null, expires_at: null })
-      .where("id", "=", invite.id)
-      .execute()
+    try {
+      await db
+        .updateTable("survey_invites")
+        .set({ sent_at: null, expires_at: null })
+        .where("id", "=", invite.id)
+        .execute()
+    } catch (error) {
+      logger.error("Could not release an unsent survey link", {
+        eventId,
+        profileId: recipient.profileId,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
   }
   return "failed"
 }
