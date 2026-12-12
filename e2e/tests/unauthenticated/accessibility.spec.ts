@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, errors } from '@playwright/test'
 
 import { accessibilityKnownExceptions } from '../../fixtures/accessibility-known-exceptions'
 import { testPageContent } from '../../fixtures/test-page-content'
@@ -46,7 +46,11 @@ for (const [viewport, size] of Object.entries(VIEWPORTS) as [Viewport, (typeof V
           await page.goto(route)
           // Some pages never let the network go idle (/registrar, /feedback),
           // so idle is a short wait that may not come, never a condition.
-          await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
+          await page
+            .waitForLoadState('networkidle', { timeout: 5000 })
+            .catch((error: unknown) => {
+              if (!(error instanceof errors.TimeoutError)) throw error
+            })
 
           const violations = await findViolations(page)
           const { newViolations, fixedExceptions } = compareWithKnownExceptions({
