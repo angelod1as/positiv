@@ -144,6 +144,17 @@ describe.each([
       },
     )
 
+    // A label drawn inside a slot, like the proportion bar's, is small text:
+    // WCAG 2.2 AA asks 4.5:1 against the slot it sits on.
+    it.each([...SLOTS, "chart-highlight"])(
+      "keeps --%s-foreground at 4.5:1 against --%s",
+      (name) => {
+        expect(
+          contrast(tokenRgb(`${name}-foreground`), tokenRgb(name)),
+        ).toBeGreaterThanOrEqual(4.5)
+      },
+    )
+
     it.each(neighbours)(
       "tells --$name from its next slot with full color vision",
       ({ a, b }) => {
