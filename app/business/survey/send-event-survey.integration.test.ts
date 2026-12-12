@@ -171,6 +171,18 @@ describe("sending the post-event survey", () => {
       expect(recipients()).toHaveLength(1)
     })
 
+    it("sends once when two clicks arrive together", async () => {
+      await person("Bia", { attendance_status: "attended" })
+
+      const results = await Promise.all([
+        sendEventSurvey({ eventId, requestedBy: adminId }),
+        sendEventSurvey({ eventId, requestedBy: adminId }),
+      ])
+
+      expect(results.map(({ sent }) => sent).sort()).toEqual([0, 1])
+      expect(recipients()).toHaveLength(1)
+    })
+
     it("reaches on the next click someone whose attendance was marked later", async () => {
       const early = await person("Bia", { attendance_status: "attended" })
       await sendEventSurvey({ eventId, requestedBy: adminId })

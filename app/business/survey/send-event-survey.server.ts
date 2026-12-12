@@ -30,7 +30,8 @@ type Recipient = {
  * never counts as their real survey, and a second call sends the test again.
  *
  * Nothing here knows who called it, so an automatic send after the event can
- * call it the same way the admin's button does.
+ * call it the same way the admin's button does. That also means nothing here
+ * checks that `requestedBy` is an admin: the caller authorises.
  */
 export async function sendEventSurvey({
   eventId,
@@ -141,6 +142,8 @@ async function sendTo({
 
   // The real survey is claimed before the e-mail goes out, so two clicks close
   // together cannot both send it; a test is meant to go again on every click.
+  // The price: a process killed between the claim and the send leaves the
+  // person marked as sent without an e-mail, and no later click reaches them.
   let claim = db
     .updateTable("survey_invites")
     .set({ sent_at: sentAt.toISOString(), expires_at: expiresAt.toISOString() })
