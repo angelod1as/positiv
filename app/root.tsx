@@ -253,21 +253,26 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       logger.error("Root loader error", { error: serializeError(error) })
     }
     const draft = await draftQuery
-    return {
-      currentUser: null,
-      currentProfile: null,
-      toast: null,
-      isProdInDev: null,
-      isThereAnyNews: null,
-      needsProfileUpdate: false,
-      needsEmailConfirmation: false,
-      cpfExemptionLink: null,
-      noticeCopy: null,
-      draftMode,
-      liveSnapshot: liveSnapshotFrom(draft),
-      newDesign,
-      ...(await siteSettingsFor(draft)),
-    }
+    const headers = new Headers()
+    if (newDesignCookie) headers.append("Set-Cookie", newDesignCookie)
+    return data(
+      {
+        currentUser: null,
+        currentProfile: null,
+        toast: null,
+        isProdInDev: null,
+        isThereAnyNews: null,
+        needsProfileUpdate: false,
+        needsEmailConfirmation: false,
+        cpfExemptionLink: null,
+        noticeCopy: null,
+        draftMode,
+        liveSnapshot: liveSnapshotFrom(draft),
+        newDesign,
+        ...(await siteSettingsFor(draft)),
+      },
+      { headers },
+    )
   }
 }
 

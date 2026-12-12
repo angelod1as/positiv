@@ -185,6 +185,7 @@ describe("Layout", () => {
       expect(document.querySelector("script[data-website-id]")).not.toBeNull()
     })
   })
+
   describe("New design key", () => {
     it("marks the page for the new design when the key is on", { timeout: 15000 }, async () => {
       const document = await renderLayout("/eventos", { newDesign: true })

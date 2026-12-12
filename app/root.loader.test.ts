@@ -616,12 +616,11 @@ describe("root loader", () => {
       const request = new Request("http://localhost:5173/")
 
       const result = (await loader({ request, params: {} } as never)) as {
-        siteSettings: unknown
-        editorialSystemUnavailable: unknown
+        data: { siteSettings: unknown; editorialSystemUnavailable: unknown }
       }
 
-      expect(result.siteSettings).toEqual(siteSettings)
-      expect(result.editorialSystemUnavailable).toBe(false)
+      expect(result.data.siteSettings).toEqual(siteSettings)
+      expect(result.data.editorialSystemUnavailable).toBe(false)
     })
   })
 
@@ -672,6 +671,21 @@ describe("root loader", () => {
       expect(setCookies.find((c) => c.startsWith("new-design="))).toContain(
         "Max-Age=0",
       )
+    })
+
+    it("still stores the choice when the session cannot be read", async () => {
+      mockGetContext.mockRejectedValue(new Error("Supabase is down"))
+      const request = new Request("http://localhost:5173/?new_design=true")
+
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { newDesign: boolean }
+        init: { headers: Headers }
+      }
+
+      expect(result.data.newDesign).toBe(true)
+      expect(
+        new Headers(result.init.headers).get("Set-Cookie"),
+      ).toContain("new-design=")
     })
   })
 })
