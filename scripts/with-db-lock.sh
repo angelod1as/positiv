@@ -114,6 +114,8 @@ describe_holder() {
 # mkdir alone does not settle who won: the one in Ubuntu 26.04 (uutils) checks
 # first and creates second, so two racing runs can both succeed. Creating the
 # owner file with noclobber is done by the shell itself and only ever works once
+# The file is written in place: renaming one over it would overwrite another
+# run's claim, so a reader may find it empty, which lock_is_abandoned allows for
 claim_lock() {
   mkdir "$LOCK_DIR" 2>/dev/null || return 1
   (
