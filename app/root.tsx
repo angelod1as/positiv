@@ -17,6 +17,7 @@ import {
   Scripts,
   ScrollRestoration,
   useLocation,
+  useRouteLoaderData,
 } from "react-router"
 import { getToast } from "remix-toast"
 import { toast as notify, Toaster } from "sonner"
@@ -57,6 +58,7 @@ import {
 } from "./business/cms/site-settings.server"
 import { siteSettingsFromDraft } from "./business/cms/site-settings-from-draft.server"
 import { newsCookie } from "./lib/request/cookies.server"
+import { resolveNewDesign } from "./lib/request/new-design.server"
 import { Footer } from "./components/organisms/footer/footer"
 import { Header } from "./components/organisms/header/header"
 import { NEWS_VERSION } from "./components/organisms/news-dialog/news-utils"
@@ -173,6 +175,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         return null
       })
     : Promise.resolve(null)
+  const { newDesign, setCookie: newDesignCookie } =
+    await resolveNewDesign(request)
 
   try {
     const [{ currentProfile, currentUser, isProdInDev, supabaseHeaders }, draft] =
@@ -184,6 +188,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     supabaseHeaders.forEach((value, key) => {
       headers.append(key, value)
     })
+    if (newDesignCookie) headers.append("Set-Cookie", newDesignCookie)
 
     const cookieHeader = request.headers.get("Cookie")
     const cookie = (await newsCookie.parse(cookieHeader)) || {}
@@ -238,6 +243,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         noticeCopy,
         draftMode,
         liveSnapshot,
+        newDesign,
         ...(await siteSettings),
       },
       { headers },
@@ -247,20 +253,26 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       logger.error("Root loader error", { error: serializeError(error) })
     }
     const draft = await draftQuery
-    return {
-      currentUser: null,
-      currentProfile: null,
-      toast: null,
-      isProdInDev: null,
-      isThereAnyNews: null,
-      needsProfileUpdate: false,
-      needsEmailConfirmation: false,
-      cpfExemptionLink: null,
-      noticeCopy: null,
-      draftMode,
-      liveSnapshot: liveSnapshotFrom(draft),
-      ...(await siteSettingsFor(draft)),
-    }
+    const headers = new Headers()
+    if (newDesignCookie) headers.append("Set-Cookie", newDesignCookie)
+    return data(
+      {
+        currentUser: null,
+        currentProfile: null,
+        toast: null,
+        isProdInDev: null,
+        isThereAnyNews: null,
+        needsProfileUpdate: false,
+        needsEmailConfirmation: false,
+        cpfExemptionLink: null,
+        noticeCopy: null,
+        draftMode,
+        liveSnapshot: liveSnapshotFrom(draft),
+        newDesign,
+        ...(await siteSettingsFor(draft)),
+      },
+      { headers },
+    )
   }
 }
 
@@ -293,9 +305,17 @@ export async function action({ request }: Route.ActionArgs) {
 
 export function Layout(props: { children: ReactNode }) {
   const { pathname } = useLocation()
+  // The new design's tokens only apply under this attribute. The admin keeps
+  // the current look until it joins the design system in its own ticket.
+  const rootData = useRouteLoaderData<typeof loader>("root")
+  const newDesign = Boolean(rootData?.newDesign) && !isAdminPath(pathname)
 
   return (
-    <html lang="pt-BR" data-theme="light">
+    <html
+      lang="pt-BR"
+      data-theme="light"
+      data-design={newDesign ? "new" : undefined}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
