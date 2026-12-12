@@ -64,6 +64,12 @@ describe("resolveEmailTemplates", () => {
     expect(templates?.paymentConfirmed).toBeDefined()
   })
 
+  it("reads the survey-invite email", () => {
+    expect(resolveEmailTemplates(baselineEmailTemplates)?.surveyInvite?.cta).toBe(
+      baselineEmailTemplates.surveyInvite.cta,
+    )
+  })
+
   it("degrades to null, never throwing, when the singleton is not an object", () => {
     expect(resolveEmailTemplates("not a document")).toBeNull()
   })

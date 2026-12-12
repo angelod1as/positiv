@@ -10,6 +10,7 @@ import { APPLICATION_MAIL_VARIABLES } from "../../../app/business/cms/applicatio
 import { PAYMENT_CONFIRMED_MAIL_VARIABLES } from "../../../app/business/cms/payment-confirmed-mail.variables"
 import { PAYMENT_LINK_MAIL_VARIABLES } from "../../../app/business/cms/payment-link-mail.variables"
 import { PAYMENT_REFUND_MAIL_VARIABLES } from "../../../app/business/cms/payment-refund-mail.variables"
+import { SURVEY_INVITE_MAIL_VARIABLES } from "../../../app/business/cms/survey-invite-mail.variables"
 import {
   renderInlineBlocks,
   unknownBlockVariables,
@@ -239,6 +240,28 @@ export const emailTemplates = defineType({
           )} (nome da pessoa, nome do evento).`,
           empty: "O corpo precisa de pelo menos um parágrafo com texto.",
           variables: PAYMENT_REFUND_MAIL_VARIABLES.body,
+        }),
+        ctaField,
+      ],
+    }),
+    defineField({
+      name: "surveyInvite",
+      title: "E-mail da pesquisa pós-festa",
+      type: "object",
+      description:
+        "O texto editável do e-mail com o link pessoal da pesquisa, enviado depois da festa a quem compareceu. O layout, o link e o rodapé ficam no código — aqui vai só a redação.",
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        subjectField(SURVEY_INVITE_MAIL_VARIABLES.subject, "nome do evento"),
+        headingField,
+        proseField({
+          name: "body",
+          title: "Corpo",
+          description: `Os parágrafos antes do botão. Negrito e itálico; sem links. Variáveis: ${tokenList(
+            SURVEY_INVITE_MAIL_VARIABLES.body,
+          )} (nome da pessoa, nome do evento, último dia em que o link vale).`,
+          empty: "O corpo precisa de pelo menos um parágrafo com texto.",
+          variables: SURVEY_INVITE_MAIL_VARIABLES.body,
         }),
         ctaField,
       ],

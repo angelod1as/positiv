@@ -7,6 +7,7 @@ import { APPLICATION_MAIL_VARIABLES } from "./application-mail.variables"
 import { PAYMENT_CONFIRMED_MAIL_VARIABLES } from "./payment-confirmed-mail.variables"
 import { PAYMENT_LINK_MAIL_VARIABLES } from "./payment-link-mail.variables"
 import { PAYMENT_REFUND_MAIL_VARIABLES } from "./payment-refund-mail.variables"
+import { SURVEY_INVITE_MAIL_VARIABLES } from "./survey-invite-mail.variables"
 import { zod } from "~/lib/helpers/zod"
 import { portableTextSchema } from "./content.schema"
 import { unknownVariables } from "./placeholders"
@@ -87,12 +88,24 @@ export const paymentRefundEmailSchema = zod.object({
   cta: lineSchema(PAYMENT_REFUND_MAIL_VARIABLES.cta),
 })
 
+export const surveyInviteEmailSchema = zod.object({
+  subject: subjectSchema(SURVEY_INVITE_MAIL_VARIABLES.subject),
+  heading: lineSchema(SURVEY_INVITE_MAIL_VARIABLES.heading),
+  body: proseSchema("body", SURVEY_INVITE_MAIL_VARIABLES.body),
+  cta: lineSchema(SURVEY_INVITE_MAIL_VARIABLES.cta),
+})
+
 export const emailTemplatesSchema = zod.object({
   application: applicationEmailSchema,
   paymentConfirmed: paymentConfirmedEmailSchema,
   paymentLink: paymentLinkEmailSchema,
   paymentRefund: paymentRefundEmailSchema,
+  // Optional while production's singleton does not have it: the contract
+  // reads production, which gets this email from the survey-invite-email-copy
+  // migration.
+  surveyInvite: surveyInviteEmailSchema.optional(),
 })
 
 export type EmailTemplates = z.output<typeof emailTemplatesSchema>
 export type PaymentLinkEmailContent = z.output<typeof paymentLinkEmailSchema>
+export type SurveyInviteEmailContent = z.output<typeof surveyInviteEmailSchema>

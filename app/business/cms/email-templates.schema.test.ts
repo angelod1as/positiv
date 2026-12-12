@@ -284,3 +284,38 @@ describe("the payment-refund email in emailTemplatesSchema", () => {
     expect(parse({ cta: "" })).toBe(false)
   })
 })
+
+describe("the survey-invite email in emailTemplatesSchema", () => {
+  const parse = (surveyInvite: Record<string, unknown>) =>
+    emailTemplatesSchema.safeParse({
+      ...baselineEmailTemplates,
+      surveyInvite: { ...baselineEmailTemplates.surveyInvite, ...surveyInvite },
+    }).success
+
+  it("accepts the baseline copy", () => {
+    expect(parse({})).toBe(true)
+  })
+
+  it("accepts a singleton that does not have it yet", () => {
+    const { surveyInvite: _, ...withoutSurvey } = baselineEmailTemplates
+
+    expect(emailTemplatesSchema.safeParse(withoutSurvey).success).toBe(true)
+  })
+
+  it("lets the body say until when the link works", () => {
+    expect(parse({ body: body({ text: "{{nome}}, vale até {{prazo}}." }) })).toBe(true)
+  })
+
+  it("rejects a variable the subject does not allow", () => {
+    expect(parse({ subject: "Oi {{nome}}" })).toBe(false)
+  })
+
+  it("rejects an unknown variable in the body", () => {
+    expect(parse({ body: body({ text: "{{boleto}}" }) })).toBe(false)
+  })
+
+  it("rejects a variable or a blank in the button", () => {
+    expect(parse({ cta: "{{nome}}" })).toBe(false)
+    expect(parse({ cta: "" })).toBe(false)
+  })
+})
