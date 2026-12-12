@@ -210,7 +210,8 @@ describe("Database Indexes - Integration Tests", () => {
     it.each([
       ["event_invites_profile_id_idx", "event_invites", "profile_id"],
       ["payments_created_by_idx", "payments", "created_by"],
-      ["app_settings_updated_by_idx", "app_settings", "updated_by"]
+      ["app_settings_updated_by_idx", "app_settings", "updated_by"],
+      ["survey_invites_profile_id_idx", "survey_invites", "profile_id"]
     ])("%s covers %s.%s", async (indexname, tablename, column) => {
       const result = await sql<{
         indexname: string

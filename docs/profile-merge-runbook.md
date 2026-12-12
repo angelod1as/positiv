@@ -10,8 +10,9 @@ into the one the person uses (the *target*). It was added for WEB-98.
 All of it runs in one transaction:
 
 - It moves the source's participations to the target. Their payments go with
-  them. It also moves invites, Likert submissions, and the payments and
-  settings the source registered (`created_by`, `updated_by`).
+  them. It also moves invites, post-event survey links, Likert submissions,
+  and the payments and settings the source registered (`created_by`,
+  `updated_by`).
 - It drops a source invite to an event the target is already invited to.
 - On profile fields, the target wins. The source only fills fields that are
   empty on the target. The exception is the veteran date: the earliest one is
@@ -132,6 +133,10 @@ INSERT INTO public.event_invites
 SELECT b.* FROM public.profile_merges m,
        jsonb_populate_recordset(NULL::public.event_invites, m.backup -> 'dropped_event_invites') b
  WHERE m.id = :'merge';
+UPDATE public.survey_invites SET profile_id = m.source_profile_id
+  FROM public.profile_merges m
+ WHERE m.id = :'merge'
+   AND survey_invites.id IN (SELECT jsonb_array_elements_text(m.backup -> 'survey_invite_ids')::uuid);
 UPDATE public.likert_submissions SET profile_id = m.source_profile_id
   FROM public.profile_merges m
  WHERE m.id = :'merge'
