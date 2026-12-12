@@ -70,24 +70,37 @@ const { ENV } = vi.hoisted(() => ({ ENV: {} as Record<string, unknown> }))
 vi.mock("varlock/env", () => ({ ENV }))
 
 describe("Layout", () => {
-  describe("Umami Analytics Script", () => {
-    async function renderLayout(path: string) {
-      vi.resetModules()
-      const { MemoryRouter } = await import("react-router")
-      const { Layout } = await import("./root")
-
-      return new DOMParser().parseFromString(
-        renderToStaticMarkup(
-          <MemoryRouter initialEntries={[path]}>
+  async function renderLayout(path: string, rootData?: unknown) {
+    vi.resetModules()
+    const { createMemoryRouter, RouterProvider } = await import(
+      "react-router"
+    )
+    const { Layout } = await import("./root")
+    const router = createMemoryRouter(
+      [
+        {
+          id: "root",
+          path: "*",
+          element: (
             <Layout>
               <div>Test Content</div>
             </Layout>
-          </MemoryRouter>,
-        ),
-        "text/html",
-      )
-    }
+          ),
+        },
+      ],
+      {
+        initialEntries: [path],
+        hydrationData: { loaderData: { root: rootData } },
+      },
+    )
 
+    return new DOMParser().parseFromString(
+      renderToStaticMarkup(<RouterProvider router={router} />),
+      "text/html",
+    )
+  }
+
+  describe("Umami Analytics Script", () => {
     it("should render Umami script when VITE_UMAMI_WEBSITE_ID is set", { timeout: 30000 }, async () => {
       ENV.VITE_UMAMI_WEBSITE_ID = "test-website-id-123"
       ENV.VITE_UMAMI_URL = "https://umami.example.com"
@@ -171,6 +184,35 @@ describe("Layout", () => {
 
       expect(document.querySelector("script[data-website-id]")).not.toBeNull()
     })
+  })
+  describe("New design key", () => {
+    it("marks the page for the new design when the key is on", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", { newDesign: true })
+
+      expect(document.documentElement.getAttribute("data-design")).toBe("new")
+    })
+
+    it("leaves the page as it is today when the key is off", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", { newDesign: false })
+
+      expect(document.documentElement.hasAttribute("data-design")).toBe(false)
+    })
+
+    it("leaves the page as it is today without loader data", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos")
+
+      expect(document.documentElement.hasAttribute("data-design")).toBe(false)
+    })
+
+    it.each(["/admin", "/admin/eventos/123"])(
+      "never marks the admin page %s, even with the key on",
+      { timeout: 15000 },
+      async (path) => {
+        const document = await renderLayout(path, { newDesign: true })
+
+        expect(document.documentElement.hasAttribute("data-design")).toBe(false)
+      },
+    )
   })
 })
 

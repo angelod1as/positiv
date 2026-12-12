@@ -624,4 +624,54 @@ describe("root loader", () => {
       expect(result.editorialSystemUnavailable).toBe(false)
     })
   })
+
+  describe("new design key", () => {
+    async function load(url: string, cookie?: string) {
+      mockGetContext.mockResolvedValue({
+        currentProfile: null,
+        currentUser: null,
+        isProdInDev: false,
+        supabaseHeaders: new Headers(),
+        supabase: {},
+        host: "localhost",
+      })
+      const headers = new Headers()
+      mockGetToast.mockResolvedValue({ toast: null, headers })
+
+      const request = new Request(url, {
+        headers: cookie ? { Cookie: cookie } : {},
+      })
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { newDesign: boolean }
+      }
+      return { newDesign: result.data.newDesign, setCookies: headers.getSetCookie() }
+    }
+
+    it("keeps the current design for a visitor without the key", async () => {
+      const { newDesign, setCookies } = await load("http://localhost:5173/")
+
+      expect(newDesign).toBe(false)
+      expect(setCookies.join()).not.toContain("new-design=")
+    })
+
+    it("turns the new design on from the link and stores the choice", async () => {
+      const { newDesign, setCookies } = await load(
+        "http://localhost:5173/eventos?new_design=true",
+      )
+
+      expect(newDesign).toBe(true)
+      expect(setCookies.join()).toContain("new-design=")
+    })
+
+    it("turns the new design off from the link and clears the choice", async () => {
+      const { newDesign, setCookies } = await load(
+        "http://localhost:5173/?new_design=false",
+      )
+
+      expect(newDesign).toBe(false)
+      expect(setCookies.find((c) => c.startsWith("new-design="))).toContain(
+        "Max-Age=0",
+      )
+    })
+  })
 })
