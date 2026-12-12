@@ -12,7 +12,8 @@ labels the Platform owns there: buttons, registration statuses, alt text.
 
 The transactional emails under `emails/` are a second, narrower case: each
 `*MailContent` export (`paymentLinkMailContent`, `applicationMailContent`,
-`paymentConfirmedMailContent`, `paymentRefundMailContent`) holds that email's
+`paymentConfirmedMailContent`, `paymentRefundMailContent`,
+`surveyInviteMailContent`) holds that email's
 Sanity-editable copy as the code fallback, with prose as Portable Text objects
 rather than a Markdown string. The `*MailCopy` export beside it keeps the
 labels that stay in code.

@@ -75,7 +75,7 @@ heading, the body and, where the email has them, the button label and closing â€
 with the data filled in by the Platform, like an Embedded Section. The HTML
 layout, the footer and every value stay in code; Editors change only the text.
 The payment-link, application, payment-confirmed, payment-refund and
-registration-limit emails all have one.
+survey-invite emails all have one.
 _Avoid_: mail template (as the HTML), transactional template, email layout
 
 **Person**:
@@ -130,3 +130,10 @@ question has a fixed key, so rewording it keeps its answers; a change of
 meaning is a new question. Not the site feedback form at `/feedback`, which
 is about the site.
 _Avoid_: Feedback form, Google Form, questionnaire
+
+**Survey Invite**:
+The personal link that takes one person to the Post-event Survey of one
+event, without signing in, sent by e-mail once per person and event and good
+for five days. While the survey switch is off, an Admin can send one to
+themselves as a test, which never counts as the real one.
+_Avoid_: Survey token, survey link (as the record)

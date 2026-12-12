@@ -375,6 +375,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"survey_invites": {
+                  Row: {
+                    "created_at": string,"event_id": string,"expires_at": string | null,"id": string,"is_test": boolean,"profile_id": string,"sent_at": string | null,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_id": string,"expires_at"?: string | null,"id"?: string,"is_test"?: boolean,"profile_id": string,"sent_at"?: string | null,"token": string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_id"?: string,"expires_at"?: string | null,"id"?: string,"is_test"?: boolean,"profile_id"?: string,"sent_at"?: string | null,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "survey_invites_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "survey_invites_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_roles": {
                   Row: {
                     "created_at": string,"role_name": Database["public"]['Enums']["user_role"],"user_id": string

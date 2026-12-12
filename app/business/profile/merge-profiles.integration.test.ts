@@ -20,6 +20,7 @@ interface MergeReport {
     event_participants: number
     event_invites: number
     event_invites_dropped: number
+    survey_invites: number
     likert_submissions: number
     payments_created_by: number
     app_settings_updated_by: number
@@ -82,7 +83,7 @@ describe("merge_profiles - Integration Tests", () => {
     })
   }
 
-  it("moves the source's participations, payments, invites and Likert answers to the target and deletes the source", async () => {
+  it("moves the source's participations, payments, invites, survey links and Likert answers to the target and deletes the source", async () => {
     const { source, target } = await createPair("moves")
     const oldEvent = await createEvent("Old event")
     const newEvent = await createEvent("New event")
@@ -107,14 +108,25 @@ describe("merge_profiles - Integration Tests", () => {
       .insertInto("likert_submissions")
       .values({ profile_id: source.id, been_to: [] })
       .execute()
+    await kysely
+      .insertInto("survey_invites")
+      .values({ profile_id: source.id, event_id: oldEvent.id, token: randomUUID() })
+      .execute()
 
     const report = await merge(source.id, target.id)
 
     expect(report.moved).toMatchObject({
       event_participants: 1,
       event_invites: 1,
+      survey_invites: 1,
       likert_submissions: 1,
     })
+    const surveyInvite = await kysely
+      .selectFrom("survey_invites")
+      .select("profile_id")
+      .where("event_id", "=", oldEvent.id)
+      .executeTakeFirstOrThrow()
+    expect(surveyInvite.profile_id).toBe(target.id)
     const participations = await kysely
       .selectFrom("event_participants")
       .select("event_id")
@@ -406,6 +418,7 @@ describe("merge_profiles - Integration Tests", () => {
       "likert_submissions.profile_id",
       "newsletter_subscriptions.profile_id",
       "payments.created_by",
+      "survey_invites.profile_id",
     ])
   })
 
@@ -426,6 +439,10 @@ describe("merge_profiles - Integration Tests", () => {
     const event = await createEvent("Undo")
     const sharedInviteEvent = await createEvent("Undo shared invite")
     await createTestEventParticipant(tracker, kysely, { profile_id: source.id, event_id: event.id })
+    await kysely
+      .insertInto("survey_invites")
+      .values({ profile_id: source.id, event_id: event.id, token: randomUUID() })
+      .execute()
     await createTestEventInvite(tracker, kysely, {
       profile_id: source.id,
       event_id: sharedInviteEvent.id,
@@ -450,6 +467,7 @@ describe("merge_profiles - Integration Tests", () => {
         profiles: await kysely.selectFrom("profiles").selectAll().where("id", "in", ids).orderBy("id").execute(),
         participants: await kysely.selectFrom("event_participants").select(["id", "profile_id"]).where("profile_id", "in", ids).orderBy("id").execute(),
         invites: await kysely.selectFrom("event_invites").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
+        surveyInvites: await kysely.selectFrom("survey_invites").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
         subscriptions: await kysely.selectFrom("newsletter_subscriptions").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
         consents: await kysely.selectFrom("email_consents").selectAll().where("profile_id", "in", ids).orderBy("profile_id").execute(),
       }

@@ -11,6 +11,7 @@ const LOGON_CALLBACK = "/auth/confirm"
 const LOGON_CONFIRM = `${LOGON}/confirm`
 const CODE_OF_CONDUCT = `/codigo-de-conduta`
 const INVITE = (token: string) => `/convite/${token}`
+const SURVEY = (token: string) => `/pesquisa/${token}`
 const FEEDBACK = `/feedback`
 const FEEDBACK_COMMIT = "/api/feedback"
 const EMAILS = "/emails"
@@ -102,6 +103,7 @@ const paths = {
     HOME,
     CODE_OF_CONDUCT,
     INVITE,
+    SURVEY,
     FEEDBACK,
     FEEDBACK_COMMIT,
     EMAILS,

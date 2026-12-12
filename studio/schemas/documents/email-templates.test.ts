@@ -6,6 +6,7 @@ import { validateDocumentOf } from "../../test/validate"
 import { applicationMailContent } from "../../../app/copy/emails/application-mail"
 import { paymentConfirmedMailContent } from "../../../app/copy/emails/payment-confirmed"
 import { paymentRefundMailContent } from "../../../app/copy/emails/payment-refund"
+import { surveyInviteMailContent } from "../../../app/copy/emails/survey-invite"
 import { emailTemplates as emailTemplatesType } from "./email-templates"
 
 const body = (...texts: { text: string; strong?: boolean }[]) =>
@@ -242,6 +243,46 @@ describe("the payment-refund email in emailTemplates", () => {
     )
     for (const field of ["subject", "heading", "body", "cta"]) {
       expect(paths).toContain(`paymentRefund.${field}`)
+    }
+  })
+})
+
+describe("the survey-invite email in emailTemplates", () => {
+  const validateSurvey = (surveyInvite: Record<string, unknown>) =>
+    validateDocumentOf("emailTemplates", {
+      paymentLink: valid.paymentLink,
+      surveyInvite: { ...surveyInviteMailContent, ...surveyInvite },
+    })
+
+  it("accepts the baseline copy", async () => {
+    expect(await validateSurvey({})).toEqual([])
+  })
+
+  it("lets the body say until when the link works", async () => {
+    expect(
+      await validateSurvey({ body: body({ text: "Vale até {{prazo}}." }) }),
+    ).toEqual([])
+  })
+
+  it("rejects a variable the subject or button does not allow", async () => {
+    const paths = pathsOf(
+      await validateSurvey({ subject: "Oi {{nome}}", cta: "{{evento}}" }),
+    )
+    expect(paths).toContain("surveyInvite.subject")
+    expect(paths).toContain("surveyInvite.cta")
+  })
+
+  it("requires every field", async () => {
+    const paths = pathsOf(
+      await validateSurvey({
+        subject: undefined,
+        heading: undefined,
+        body: undefined,
+        cta: undefined,
+      }),
+    )
+    for (const field of ["subject", "heading", "body", "cta"]) {
+      expect(paths).toContain(`surveyInvite.${field}`)
     }
   })
 })
