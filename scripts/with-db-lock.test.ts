@@ -64,9 +64,14 @@ describe('with-db-lock', () => {
     const trace = join(workDir, 'trace')
     const command = `echo start >> ${trace}; sleep 0.4; echo end >> ${trace}`
 
-    await Promise.all([runLocked(command), runLocked(command)])
+    const runs = await Promise.all([runLocked(command), runLocked(command)])
 
-    expect(readFileSync(trace, 'utf8')).toBe('start\nend\nstart\nend\n')
+    // This fails now and then in CI and never locally; what each run said is
+    // what will tell why.
+    expect(
+      readFileSync(trace, 'utf8'),
+      JSON.stringify(runs.map(({ code, stderr }) => ({ code, stderr }))),
+    ).toBe('start\nend\nstart\nend\n')
   })
 
   it('releases the lock when the command fails', async () => {
