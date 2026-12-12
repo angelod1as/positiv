@@ -300,6 +300,9 @@ describe("the survey-invite email in emailTemplatesSchema", () => {
     const { surveyInvite: _, ...withoutSurvey } = baselineEmailTemplates
 
     expect(emailTemplatesSchema.safeParse(withoutSurvey).success).toBe(true)
+    expect(
+      emailTemplatesSchema.safeParse({ ...withoutSurvey, surveyInvite: null }).success,
+    ).toBe(true)
   })
 
   it("lets the body say until when the link works", () => {

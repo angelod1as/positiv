@@ -6,7 +6,9 @@ import {
 } from "./survey-invite-mail-copy"
 import { renderInlineBlocks } from "~/business/cms/render-inline-portable-text"
 
-function toCopy(content: SurveyInviteEmailContent | undefined): SurveyInviteCopy {
+function toCopy(
+  content: SurveyInviteEmailContent | null | undefined,
+): SurveyInviteCopy {
   // The E-mails singleton has this email only once an Editor or the migration
   // wrote it; until then the code copy stands.
   if (!content) return surveyInviteCopyFallback

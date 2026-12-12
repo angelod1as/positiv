@@ -100,10 +100,10 @@ export const emailTemplatesSchema = zod.object({
   paymentConfirmed: paymentConfirmedEmailSchema,
   paymentLink: paymentLinkEmailSchema,
   paymentRefund: paymentRefundEmailSchema,
-  // Optional while production's singleton does not have it: the contract
-  // reads production, which gets this email from the survey-invite-email-copy
-  // migration.
-  surveyInvite: surveyInviteEmailSchema.optional(),
+  // Nullable while production's singleton does not have it (the query answers
+  // null for a missing object): the contract reads production, which gets this
+  // email from the survey-invite-email-copy migration.
+  surveyInvite: surveyInviteEmailSchema.nullish(),
 })
 
 export type EmailTemplates = z.output<typeof emailTemplatesSchema>
