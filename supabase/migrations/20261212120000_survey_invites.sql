@@ -44,10 +44,11 @@ COMMENT ON TABLE public.survey_invites IS
 test. sent_at is null until the e-mail went out, which is what lets a second
 click send only to the people who have not received it.';
 
--- merge_profiles moves the survey links with the rest. Two profiles cannot
--- both have attended one event (the merge refuses that), and a test link
--- belongs to an admin, who has a login and so is never the source, so the
--- source's links never collide with the target's.
+-- merge_profiles moves the survey links with the rest. The source's real link
+-- and the target's can only meet on an event both took part in, which the
+-- merge already refuses, and a test link belongs to an admin, who has a login
+-- and so is never the source. Should a participation have been deleted after
+-- its link was sent, the unique index stops the merge and it rolls back whole.
 CREATE OR REPLACE FUNCTION public.merge_profiles(
   p_source uuid,
   p_target uuid,

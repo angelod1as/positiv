@@ -129,6 +129,19 @@ describe("sending the post-event survey", () => {
       expect(new Date(second.expires_at ?? 0).getTime()).toBeGreaterThan(Date.now())
     })
 
+    it("keeps the test's stamp when its e-mail did not go out", async () => {
+      vi.mocked(sendEmail).mockResolvedValueOnce({
+        success: false,
+        errors: [new Error("transport.sendMail error")],
+      })
+
+      const result = await sendEventSurvey({ eventId, requestedBy: adminId })
+
+      expect(result).toEqual({ test: true, sent: 0, failed: 1 })
+      const [invite] = await invitesOf(adminId)
+      expect(invite.sent_at).not.toBeNull()
+    })
+
     it("e-mails the link to the person's own survey", async () => {
       await sendEventSurvey({ eventId, requestedBy: adminId })
 
@@ -242,6 +255,18 @@ describe("sending the post-event survey", () => {
       const [sent] = await invitesOf(guest.id)
       expect(sent.token).toBe(unsent.token)
       expect(sent.sent_at).not.toBeNull()
+    })
+
+    it("releases the person for the next click when sending throws", async () => {
+      const guest = await person("Bia", { attendance_status: "attended" })
+      vi.mocked(sendEmail).mockRejectedValueOnce(new Error("boom"))
+
+      const result = await sendEventSurvey({ eventId, requestedBy: adminId })
+
+      expect(result).toEqual({ test: false, sent: 0, failed: 1 })
+      const [invite] = await invitesOf(guest.id)
+      expect(invite.sent_at).toBeNull()
+      expect(invite.expires_at).toBeNull()
     })
   })
 })
