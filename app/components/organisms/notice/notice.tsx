@@ -87,7 +87,7 @@ function NoticeFrame({ children, onDismiss }: NoticeFrameProps) {
         className="rounded-none border-0 bg-transparent text-red-700 py-3 px-4"
       >
         <AlertDescription className="flex items-center justify-between gap-4 col-span-2">
-          <div className="font-medium text-sm sm:text-base [&_a]:underline [&_a:hover]:text-red-800">
+          <div className="font-medium text-sm text-red-800 sm:text-base [&_a]:underline [&_a:hover]:text-red-900">
             {children}
           </div>
           {onDismiss && (

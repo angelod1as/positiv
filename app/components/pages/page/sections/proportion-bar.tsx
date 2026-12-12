@@ -1,4 +1,9 @@
-import { chartColor, chartHighlight } from "./chart-color"
+import {
+  chartColor,
+  chartForeground,
+  chartHighlight,
+  chartHighlightForeground,
+} from "./chart-color"
 
 export type ProportionPart = {
   key: string
@@ -25,6 +30,9 @@ export const ProportionBar = ({ parts, format }: ProportionBarProps) => {
     ...part,
     share: total > 0 ? Math.max(part.value, 0) / total : 0,
     color: part.highlight ? chartHighlight : chartColor(index),
+    foreground: part.highlight
+      ? chartHighlightForeground
+      : chartForeground(index),
   }))
   const outside = drawn.filter((part) => part.share < LABEL_INSIDE_FROM)
 
@@ -36,10 +44,11 @@ export const ProportionBar = ({ parts, format }: ProportionBarProps) => {
             key={part.key}
             data-part
             title={`${part.label}: ${format(part.value)}`}
-            className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-0.5 p-1 text-center text-sm leading-tight text-white"
+            className="flex min-h-0 min-w-0 flex-col items-center justify-center gap-0.5 p-1 text-center text-sm leading-tight"
             style={{
               flexBasis: `${Math.round(part.share * 1000) / 10}%`,
               backgroundColor: part.color,
+              color: part.foreground,
             }}
           >
             {part.share >= LABEL_INSIDE_FROM && (

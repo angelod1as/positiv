@@ -35,6 +35,16 @@ describe("ProportionBar", () => {
     ).toEqual(["var(--chart-1)", "var(--chart-highlight)", "var(--chart-3)"])
   })
 
+  it("writes each segment's label in the text colour paired with its colour", () => {
+    const { container } = render(<ProportionBar parts={parts} format={format} />)
+
+    expect(segments(container).map((part) => part.style.color)).toEqual([
+      "var(--chart-1-foreground)",
+      "var(--chart-highlight-foreground)",
+      "var(--chart-3-foreground)",
+    ])
+  })
+
   it("names each part and its value on hover", () => {
     const { container } = render(<ProportionBar parts={parts} format={format} />)
 
