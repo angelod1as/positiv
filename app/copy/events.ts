@@ -91,3 +91,8 @@ export const applicationConfirmationCopy = {
 export const inviteCopy = {
   backToDashboard: "Voltar para o painel",
 } as const
+
+export const surveyCopy = {
+  heading: "Pesquisa pós-festa",
+  backToDashboard: "Voltar para o painel",
+} as const

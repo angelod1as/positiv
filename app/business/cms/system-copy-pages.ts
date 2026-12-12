@@ -10,7 +10,7 @@ import { sharedSystemCopy } from "../../copy/system/shared"
 import paths from "../../lib/paths"
 
 const {
-  root: { HOME, INVITE, EMAILS, FEEDBACK },
+  root: { HOME, INVITE, SURVEY, EMAILS, FEEDBACK },
   auth: {
     LOGIN,
     FORGOT_PASSWORD,
@@ -471,6 +471,7 @@ export const dashboardSystemCopyPage = {
       path: EVENT_APPLICATION_SENT(ANY_EVENT),
     },
     invite: { title: "Convite", path: INVITE("[código]") },
+    survey: { title: "Pesquisa pós-festa", path: SURVEY(ANY_EVENT) },
   },
   fallback: dashboardSystemCopy,
   fields: {
@@ -620,6 +621,56 @@ export const dashboardSystemCopyPage = {
       "invite",
       "Convite de outra pessoa",
       "Embaixo do título de convite de outra pessoa.",
+    ),
+    surveyTest: plain(
+      "survey",
+      "Pesquisa de teste",
+      "No topo da pesquisa, só para admins, enquanto a pesquisa está desligada nas configurações.",
+    ),
+    surveySoon: plain(
+      "survey",
+      "Perguntas em breve",
+      "No lugar das perguntas, enquanto elas ainda não estão no site.",
+    ),
+    surveyNotFoundTitle: plain(
+      "survey",
+      "Título de pesquisa não encontrada",
+      "No topo da página, quando o link não leva a nenhuma festa.",
+    ),
+    surveyNotFound: rich(
+      "survey",
+      "Pesquisa não encontrada",
+      "Embaixo do título de pesquisa não encontrada.",
+    ),
+    surveyNotOpenTitle: plain(
+      "survey",
+      "Título de pesquisa não aberta",
+      "No topo da página, antes do fim da festa ou com a pesquisa desligada nas configurações.",
+    ),
+    surveyNotOpen: rich(
+      "survey",
+      "Pesquisa não aberta",
+      "Embaixo do título de pesquisa não aberta.",
+    ),
+    surveyClosedTitle: plain(
+      "survey",
+      "Título de pesquisa encerrada",
+      "No topo da página, 5 dias depois do fim da festa.",
+    ),
+    surveyClosed: rich(
+      "survey",
+      "Pesquisa encerrada",
+      "Embaixo do título de pesquisa encerrada.",
+    ),
+    surveyNotAttendedTitle: plain(
+      "survey",
+      "Título de quem não foi à festa",
+      "No topo da página, para quem não está com a presença \"compareceu\" na festa.",
+    ),
+    surveyNotAttended: rich(
+      "survey",
+      "Quem não foi à festa",
+      "Embaixo do título de quem não foi à festa.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof dashboardSystemCopy>

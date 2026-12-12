@@ -74,6 +74,7 @@ export default [
   index("pages/page/page.tsx", { id: "homepage" }),
   route("/auth/confirm", "pages/auth/confirm.tsx"),
   route("/convite/:token", "pages/invite/invite-page.tsx"),
+  route("/pesquisa/:eventId", "pages/survey/survey-page.tsx"),
   layout("pages/payment/layout.tsx", { id: "payment-token-layout" }, [
     route("/pagamento/t/:token", "pages/payment/payment-token-page.tsx"),
     route(

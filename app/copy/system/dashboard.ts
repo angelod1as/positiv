@@ -47,4 +47,20 @@ Se você acha que é engano, fale com a organização.`,
   inviteWrongPerson: `Esse convite foi feito para outra pessoa e só funciona na conta dela.
 
 Se ele era para você, entre com a conta que recebeu o convite.`,
+  surveyTest:
+    "Pesquisa de teste. Enquanto a pesquisa está desligada nas configurações, só admins entram, e as respostas ficam marcadas como teste.",
+  surveySoon: "As perguntas aparecem aqui em breve.",
+  surveyNotFoundTitle: "Pesquisa não encontrada",
+  surveyNotFound:
+    "Esse link não leva a nenhuma festa. Confira se ele foi copiado inteiro.",
+  surveyNotOpenTitle: "A pesquisa ainda não abriu",
+  surveyNotOpen:
+    "A pesquisa abre quando a festa termina. Volte por este mesmo link depois.",
+  surveyClosedTitle: "Pesquisa encerrada",
+  surveyClosed:
+    "A pesquisa desta festa ficou aberta por 5 dias depois do fim dela e já fechou.",
+  surveyNotAttendedTitle: "Esta pesquisa é para quem foi à festa",
+  surveyNotAttended: `Só responde quem está com a presença marcada na festa.
+
+Se você foi, confira se entrou com a conta da sua candidatura. Se mesmo assim achar que é engano, fale com a organização.`,
 } as const

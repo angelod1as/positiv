@@ -129,4 +129,9 @@ one list for every event, written by the partners in the Studio. Each
 question has a fixed key, so rewording it keeps its answers; a change of
 meaning is a new question. Not the site feedback form at `/feedback`, which
 is about the site.
+Each event has one survey link, `/pesquisa/<event id>`, the same for everyone
+and pasted in the event's WhatsApp group; it is never e-mailed. The person
+signs in, and only those whose attendance is attended answer, until five days
+after the event ends. While the survey is switched off, only admins get in, as
+a test.
 _Avoid_: Feedback form, Google Form, questionnaire
