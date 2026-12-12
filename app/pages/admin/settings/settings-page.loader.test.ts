@@ -6,6 +6,7 @@ import {
   isCardPaymentsEnabled,
   isLikertEnabled,
   isLikertRequired,
+  isSurveyEnabled,
 } from "~/business/settings/app-settings.server"
 import { getOnlinePaymentsSetting } from "~/business/payment/online-payments.server"
 import { defaultOnlinePaymentsSetting } from "~/test/online-payments-setting"
@@ -26,6 +27,7 @@ vi.mock("~/business/settings/app-settings.server", () => ({
   isCardPaymentsEnabled: vi.fn(),
   isLikertEnabled: vi.fn(),
   isLikertRequired: vi.fn(),
+  isSurveyEnabled: vi.fn(),
 }))
 
 vi.mock("~/business/payment/online-payments.server", () => ({
@@ -49,6 +51,7 @@ describe("SettingsPage loader", () => {
     vi.mocked(getRegistrationLimit).mockResolvedValue(120)
     vi.mocked(isLikertEnabled).mockResolvedValue(true)
     vi.mocked(isLikertRequired).mockResolvedValue(false)
+    vi.mocked(isSurveyEnabled).mockResolvedValue(false)
 
     const result = await runLoader()
 
@@ -60,10 +63,11 @@ describe("SettingsPage loader", () => {
       registrationLimit: 120,
       likertEnabled: true,
       likertRequired: false,
+      surveyEnabled: false,
     })
   })
 
-  it("hands the page the payments settings, the registration limit and the Likert switches", async () => {
+  it("hands the page the payments settings, the registration limit, the Likert switches and the survey switch", async () => {
     const onlinePayments = {
       ...defaultOnlinePaymentsSetting,
       switchedOn: true,
@@ -76,6 +80,7 @@ describe("SettingsPage loader", () => {
     vi.mocked(getRegistrationLimit).mockResolvedValue(120)
     vi.mocked(isLikertEnabled).mockResolvedValue(true)
     vi.mocked(isLikertRequired).mockResolvedValue(false)
+    vi.mocked(isSurveyEnabled).mockResolvedValue(false)
 
     const result = await runLoader()
 
@@ -85,6 +90,7 @@ describe("SettingsPage loader", () => {
       registrationLimit: 120,
       likertEnabled: true,
       likertRequired: false,
+      surveyEnabled: false,
     })
   })
 })

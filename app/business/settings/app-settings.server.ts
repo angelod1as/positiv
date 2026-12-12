@@ -165,3 +165,32 @@ export const setLikertRequired = async ({
     .onConflict((oc) => oc.column("id").doUpdateSet(values))
     .execute()
 }
+
+export const isSurveyEnabled = async () => {
+  const row = await db
+    .selectFrom("app_settings")
+    .select("survey_enabled")
+    .executeTakeFirst()
+
+  return row?.survey_enabled ?? false
+}
+
+export const setSurveyEnabled = async ({
+  enabled,
+  profileId,
+}: {
+  enabled: boolean
+  profileId: string | undefined
+}) => {
+  const values = {
+    survey_enabled: enabled,
+    updated_at: new Date().toISOString(),
+    updated_by: profileId ?? null,
+  }
+
+  await db
+    .insertInto("app_settings")
+    .values({ id: true, ...values })
+    .onConflict((oc) => oc.column("id").doUpdateSet(values))
+    .execute()
+}

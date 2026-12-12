@@ -5,8 +5,15 @@ import { TextArea } from "~/components/ui/textarea"
 import { ChipSelect } from "~/components/forms/base/chip-select"
 import { Radio } from "~/components/forms/base/radio"
 import { Select } from "~/components/forms/base/select"
-import { formRuntimeCopy, likertCopy, yearCopy } from "~/copy/forms"
+import {
+  formRuntimeCopy,
+  likertCopy,
+  ratingCopy,
+  yearCopy,
+} from "~/copy/forms"
+import { CommentField } from "./comment-field"
 import { LIKERT_CHOICES, type LikertAnswer } from "./likert"
+import { RATING_SCORES, type RatingAnswer } from "./rating"
 import { FIRST_YEAR, type YearAnswer } from "./year"
 import type { RenderQuestion } from "./presentations/presentation.types"
 
@@ -25,6 +32,14 @@ const asLikert = (value: unknown): Partial<LikertAnswer> =>
   typeof value === "object" && value !== null
     ? (value as Partial<LikertAnswer>)
     : {}
+
+const asCommented = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+
+const asRating = (value: unknown): Partial<RatingAnswer> =>
+  asCommented(value) as Partial<RatingAnswer>
 
 const asYear = (value: unknown): Partial<{ none: true; year: number }> =>
   typeof value === "object" && value !== null ? (value as YearAnswer) : {}
@@ -155,8 +170,12 @@ export const renderQuestion: RenderQuestion = ({
         </Select>
       )
 
-    case "radio":
-      return (
+    case "radio": {
+      const commented = (input.comment ?? "none") !== "none"
+      const answer = asCommented(value)
+      const chosen = commented ? answer.choice : value
+
+      const group = (
         <div
           role="radiogroup"
           aria-labelledby={labelledBy}
@@ -167,8 +186,14 @@ export const renderQuestion: RenderQuestion = ({
               <Radio
                 name={question.id}
                 value={option.value}
-                checked={value === option.value}
-                onChange={() => onChange(option.value)}
+                checked={chosen === option.value}
+                onChange={() =>
+                  onChange(
+                    commented
+                      ? { ...answer, choice: option.value }
+                      : option.value,
+                  )
+                }
               />
               <span>{option.label}</span>
             </Label>
@@ -176,10 +201,29 @@ export const renderQuestion: RenderQuestion = ({
         </div>
       )
 
-    case "checkbox": {
-      const selected = asList(value)
+      if (!commented) return group
 
       return (
+        <div className="flex flex-col gap-4">
+          {group}
+          <CommentField
+            id={`${question.id}-comment`}
+            mode={input.comment ?? "none"}
+            answer={answer}
+            onChange={onChange}
+          />
+        </div>
+      )
+    }
+
+    case "checkbox": {
+      const commented = (input.comment ?? "none") !== "none"
+      const answer = asCommented(value)
+      const selected = asList(commented ? answer.choices : value)
+      const choose = (choices: string[]) =>
+        onChange(commented ? { ...answer, choices } : choices)
+
+      const group = (
         <div
           role="group"
           aria-labelledby={labelledBy}
@@ -194,11 +238,11 @@ export const renderQuestion: RenderQuestion = ({
                   checked={checked}
                   onChange={() => {
                     if (checked) {
-                      onChange(selected.filter((item) => item !== option.value))
+                      choose(selected.filter((item) => item !== option.value))
                     } else if (option.value === input.exclusive) {
-                      onChange([option.value])
+                      choose([option.value])
                     } else {
-                      onChange([
+                      choose([
                         ...selected.filter((item) => item !== input.exclusive),
                         option.value,
                       ])
@@ -209,6 +253,20 @@ export const renderQuestion: RenderQuestion = ({
               </Label>
             )
           })}
+        </div>
+      )
+
+      if (!commented) return group
+
+      return (
+        <div className="flex flex-col gap-4">
+          {group}
+          <CommentField
+            id={`${question.id}-comment`}
+            mode={input.comment ?? "none"}
+            answer={answer}
+            onChange={onChange}
+          />
         </div>
       )
     }
@@ -282,20 +340,60 @@ export const renderQuestion: RenderQuestion = ({
             ))}
           </div>
 
-          <div className="flex flex-col gap-1">
-            <Label htmlFor={commentId} className="mb-0 text-muted-foreground">
-              {likertCopy.commentLabel}
-            </Label>
-            <TextArea
-              id={commentId}
-              value={answer.comment ?? ""}
-              onChange={(event) => {
-                const { comment: _erased, ...rest } = answer
-                const comment = event.target.value
-                onChange(comment === "" ? rest : { ...rest, comment })
-              }}
+          <CommentField
+            id={commentId}
+            mode={input.comment ?? "optional"}
+            answer={answer}
+            onChange={onChange}
+          />
+        </div>
+      )
+    }
+
+    case "rating": {
+      const answer = asRating(value)
+
+      return (
+        <div className="flex flex-col gap-4">
+          {/* The Likert's horizontal scale, numbered, the two ends named. */}
+          <div
+            role="radiogroup"
+            aria-labelledby={labelledBy}
+            className="relative grid grid-cols-5"
+          >
+            <div
+              aria-hidden="true"
+              className="absolute top-3 right-[10%] left-[10%] h-px bg-muted-foreground/40"
             />
+            {RATING_SCORES.map((score) => (
+              <Label
+                key={score}
+                className="relative mb-0 flex cursor-pointer flex-col items-center gap-2 px-0.5 text-center text-[11px] leading-tight wrap-normal sm:text-sm"
+              >
+                <Radio
+                  className="mt-0 size-6 bg-background"
+                  name={question.id}
+                  value={String(score)}
+                  checked={answer.score === score}
+                  onChange={() => onChange({ ...answer, score })}
+                />
+                <span className="font-medium">{score}</span>
+                {score === RATING_SCORES[0] ? (
+                  <span>{ratingCopy.lowest}</span>
+                ) : null}
+                {score === RATING_SCORES[RATING_SCORES.length - 1] ? (
+                  <span>{ratingCopy.highest}</span>
+                ) : null}
+              </Label>
+            ))}
           </div>
+
+          <CommentField
+            id={`${question.id}-comment`}
+            mode={input.comment ?? "optional"}
+            answer={answer}
+            onChange={onChange}
+          />
         </div>
       )
     }

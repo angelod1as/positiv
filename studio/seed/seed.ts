@@ -16,6 +16,7 @@ import {
   EMAIL_TEMPLATES_ID,
   LIKERT_SCALE_ID,
   PAYMENT_MESSAGES_ID,
+  POST_EVENT_SURVEY_ID,
   RULES_ID,
   SITE_SETTINGS_ID,
 } from "../singletons"
@@ -163,6 +164,132 @@ function likertScale() {
         text: `[Exemplo] Afirmação ${number}.`,
       }
     }),
+  }
+}
+
+// The survey Positiv sent on Google Forms before the site had its own
+// (Pátria Mamada, 14/11), so development shows the questions Julia starts
+// from. Left out: the name, e-mail and WhatsApp, which the site already knows,
+// and the 30-day group notice, which the survey page shows on its own.
+const SURVEY_TEXT_QUESTIONS: [key: string, text: string, required: boolean][] = [
+  ["visao-geral", "Qual foi sua visão geral sobre a festa?", true],
+  ["local", "O que achou do local?", true],
+  ["quebra-gelo", "O que achou do quebra-gelo (jogo dos dedinhos)?", false],
+  [
+    "atividades",
+    "Participou de alguma atividade ou workshop? De qual? O que achou dele?",
+    true,
+  ],
+  [
+    "sem-atividade",
+    "Se você não participou de nenhuma atividade, por quê?",
+    true,
+  ],
+  [
+    "interacao",
+    "Como foi para você a interação com outras pessoas? Se você for novate, chegou a falar com alguma fadinha? Se for veterane, achou que se abriu mais para interagir com es novates?",
+    true,
+  ],
+  ["fadinha", "Se você foi fadinha, o que achou dessa função?", false],
+  [
+    "alimentos",
+    "O que achou da organização, disponibilização e rotulagem de alimentos?",
+    true,
+  ],
+  [
+    "experiencia-melhor",
+    "O que acha que poderíamos ter feito para a experiência ser melhor?",
+    true,
+  ],
+  ["seguranca", "Você se sentiu segure na festa?", true],
+  [
+    "situacao",
+    "Houve alguma situação com você ou que você presenciou que não te agradou?",
+    true,
+  ],
+  [
+    "feedback-geral",
+    "Existe algum feedback que você queira nos dar — positivo ou negativo — sobre a experiência toda? Há algo que precise mudar ou melhorar?",
+    true,
+  ],
+  [
+    "incomodo",
+    'Existiu alguma coisa que te incomodou minimamente que você pensou em falar sobre mas "é coisa da minha cabeça" ou "provavelmente eu to viajando"? Se sim, conta pra gente?',
+    true,
+  ],
+  [
+    "sugestao",
+    "Você tem alguma sugestão para a organização da festa? (coisas que podemos levar ou organizar diferente)",
+    true,
+  ],
+]
+
+function postEventSurvey() {
+  const option = (key: string, label: string) => ({
+    _type: "surveyOption",
+    _key: key,
+    key,
+    label,
+  })
+  const question = (
+    key: string,
+    text: string,
+    answerType: string,
+    required: boolean,
+    extra: Record<string, unknown> = {},
+  ) => ({
+    _type: "surveyQuestion",
+    _key: key,
+    key,
+    text,
+    answerType,
+    required,
+    ...(answerType === "text"
+      ? {}
+      : { hasComment: false, commentRequired: false }),
+    ...extra,
+  })
+
+  return {
+    _id: POST_EVENT_SURVEY_ID,
+    _type: "postEventSurvey",
+    questions: [
+      ...SURVEY_TEXT_QUESTIONS.map(([key, text, required]) =>
+        question(key, text, "text", required),
+      ),
+      question(
+        "valor-justo",
+        "Você achou que o valor pago pela festa foi justo?",
+        "single",
+        true,
+        { options: [option("sim", "Sim"), option("nao", "Não")] },
+      ),
+      question(
+        "voltar",
+        "Você pretende voltar a uma próxima Positiv? Por quê?",
+        "text",
+        true,
+      ),
+      question(
+        "voltar-nao",
+        'Se a resposta da pergunta anterior foi "não", você poderia por favor nos falar mais? Assim podemos mitigar questões futuras.',
+        "text",
+        false,
+      ),
+      question(
+        "convidar",
+        "Você pretende convidar pessoas para próximas Positivs?",
+        "single",
+        true,
+        {
+          options: [
+            option("sim", "Sim"),
+            option("nao", "Não"),
+            option("talvez", "Talvez"),
+          ],
+        },
+      ),
+    ],
   }
 }
 
@@ -873,6 +1000,7 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
     },
     likertScale(),
     rules(),
+    postEventSurvey(),
   ]
 }
 

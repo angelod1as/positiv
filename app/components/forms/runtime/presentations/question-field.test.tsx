@@ -88,6 +88,19 @@ describe("QuestionField", () => {
     ).toBeTruthy()
   })
 
+  it("names a rating's scale with the question", () => {
+    field({
+      id: "festa",
+      prompt: "Como foi a festa?",
+      input: { kind: "rating" },
+      schema: zod.unknown(),
+    })
+
+    expect(
+      screen.getByRole("radiogroup", { name: "Como foi a festa?" }),
+    ).toBeInTheDocument()
+  })
+
   it("names a year with the question", () => {
     field({
       id: "desde",

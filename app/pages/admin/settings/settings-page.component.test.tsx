@@ -11,6 +11,9 @@ vi.mock("~/components/pages/admin/registration-limit-section", () => ({
 vi.mock("~/components/pages/admin/likert-section", () => ({
   LikertSection: () => <section aria-label="likert" />,
 }))
+vi.mock("~/components/pages/admin/survey-section", () => ({
+  SurveySection: () => <section aria-label="survey" />,
+}))
 vi.mock("~/components/pages/admin/listmonk-diagnostic-section", () => ({
   ListmonkDiagnosticSection: () => <section aria-label="listmonk" />,
 }))
@@ -32,6 +35,7 @@ const base = {
   registrationLimit: 120,
   likertEnabled: true,
   likertRequired: false,
+  surveyEnabled: false,
 }
 
 describe("SettingsPage", () => {
@@ -49,7 +53,7 @@ describe("SettingsPage", () => {
     expect(
       screen.queryByRole("region", { name: "online payments" }),
     ).not.toBeInTheDocument()
-    for (const name of ["registration limit", "likert", "listmonk"]) {
+    for (const name of ["registration limit", "likert", "survey", "listmonk"]) {
       expect(screen.getByRole("region", { name })).toBeInTheDocument()
     }
   })

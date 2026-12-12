@@ -41,6 +41,12 @@ describe("singletonActions", () => {
     ).toEqual(["publish", "discardChanges", "restore"])
   })
 
+  it("keeps the Pesquisa pós-festa from being deleted, duplicated or unpublished", () => {
+    expect(
+      names(singletonActions(allActions, { schemaType: "postEventSurvey" })),
+    ).toEqual(["publish", "discardChanges", "restore"])
+  })
+
   it("keeps the Rules from being deleted, duplicated or unpublished", () => {
     expect(
       names(singletonActions(allActions, { schemaType: "rules" })),
@@ -70,6 +76,7 @@ describe("withoutSingletons", () => {
       { templateId: "paymentMessages" },
       { templateId: "likertScale" },
       { templateId: "rules" },
+      { templateId: "postEventSurvey" },
       { templateId: "page" },
     ]
 

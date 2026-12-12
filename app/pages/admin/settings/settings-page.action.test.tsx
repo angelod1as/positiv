@@ -11,6 +11,7 @@ import {
   setLikertRequired,
   setOnlinePaymentsEnabled,
   setRegistrationLimit,
+  setSurveyEnabled,
 } from "~/business/settings/app-settings.server"
 import { action } from "./settings-page"
 
@@ -29,6 +30,7 @@ vi.mock("~/business/settings/app-settings.server", () => ({
   setLikertRequired: vi.fn(),
   setOnlinePaymentsEnabled: vi.fn(),
   setRegistrationLimit: vi.fn(),
+  setSurveyEnabled: vi.fn(),
 }))
 
 const buildRequest = (fields: Record<string, string>) =>
@@ -74,6 +76,11 @@ const INTENTS = [
     intent: "set-likert-required",
     fields: { enabled: "false" },
     mutation: setLikertRequired,
+  },
+  {
+    intent: "set-survey",
+    fields: { enabled: "false" },
+    mutation: setSurveyEnabled,
   },
 ] as const
 
@@ -174,6 +181,21 @@ describe("SettingsPage action", () => {
         profileId: "admin-1",
       })
       expect(setLikertEnabled).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ["true", true],
+    ["false", false],
+  ])(
+    "should switch the post-event survey to %s on behalf of the admin",
+    async (enabled, expected) => {
+      await runAction({ intent: "set-survey", enabled })
+
+      expect(setSurveyEnabled).toHaveBeenCalledWith({
+        enabled: expected,
+        profileId: "admin-1",
+      })
     },
   )
 

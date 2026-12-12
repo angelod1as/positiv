@@ -13,7 +13,9 @@ import type {
   Answers,
   Question,
 } from "~/components/forms/runtime/question.types"
+import { commentedAnswerSchema } from "~/components/forms/runtime/commented-answer"
 import { likertSchema } from "~/components/forms/runtime/likert"
+import { ratingSchema } from "~/components/forms/runtime/rating"
 import { yearSchema } from "~/components/forms/runtime/year"
 import { Button } from "~/components/atoms/button/button"
 import { zod } from "~/lib/helpers/zod"
@@ -135,6 +137,30 @@ const questions: Question[] = [
     prompt: "Sinto ciúme quando minha pessoa parceira sai com outra pessoa.",
     input: { kind: "likert", theme: "Ciúme" },
     schema: likertSchema,
+  },
+  {
+    id: "festa",
+    prompt: "Qual foi sua visão geral sobre a festa?",
+    help: "Avaliação de 1 a 5, nota obrigatória e comentário opcional.",
+    input: { kind: "rating", comment: "optional" },
+    schema: ratingSchema({ required: true, comment: "optional" }),
+  },
+  {
+    id: "valor",
+    prompt: "Você achou que o valor pago pela festa foi justo?",
+    help: "Escolha única que pode ser pulada, mas pede um comentário.",
+    input: {
+      kind: "radio",
+      options: [
+        { label: "Sim", value: "sim" },
+        { label: "Não", value: "nao" },
+      ],
+      comment: "required",
+    },
+    schema: commentedAnswerSchema("choice", zod.enum(["sim", "nao"]), {
+      required: false,
+      comment: "required",
+    }),
   },
   {
     id: "desde",
@@ -364,6 +390,8 @@ const steppedFlow: Flow = {
     pronomes: { kind: "question", id: "pronomes" },
     notas: { kind: "question", id: "notas" },
     ciume: { kind: "question", id: "ciume" },
+    festa: { kind: "question", id: "festa" },
+    valor: { kind: "question", id: "valor" },
     desde: { kind: "question", id: "desde" },
     email: { kind: "question", id: "email" },
     salvar: commitStep,
@@ -380,7 +408,9 @@ const steppedFlow: Flow = {
     if (current === "identidade") return "pronomes"
     if (current === "pronomes") return "notas"
     if (current === "notas") return "ciume"
-    if (current === "ciume") return "desde"
+    if (current === "ciume") return "festa"
+    if (current === "festa") return "valor"
+    if (current === "valor") return "desde"
     if (current === "desde") return "email"
     if (current === "email") return "salvar"
     return "done"
@@ -405,6 +435,8 @@ const singleScreenFlow: Flow = {
         "identidade",
         "pronomes",
         "notas",
+        "festa",
+        "valor",
         "email",
       ],
     },

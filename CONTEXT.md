@@ -122,3 +122,11 @@ or by an Admin by hand. Only an Admin takes it away. The date someone became a
 Veteran follows the mark — the start of the event they attended, the moment an
 Admin marked them, and none once unmarked.
 _Avoid_: Returning participant, regular
+
+**Post-event Survey**:
+The questions a person who attended an event answers about it afterwards —
+one list for every event, written by the partners in the Studio. Each
+question has a fixed key, so rewording it keeps its answers; a change of
+meaning is a new question. Not the site feedback form at `/feedback`, which
+is about the site.
+_Avoid_: Feedback form, Google Form, questionnaire
