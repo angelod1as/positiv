@@ -253,6 +253,21 @@ pnpm test:e2e --ui
    await resetUserToDefaultState(testUser.email)
    ```
 
+## Accessibility Check
+
+`tests/unauthenticated/accessibility.spec.ts` runs axe against the main public
+routes, on desktop and on a phone, for WCAG 2.2 AA (WEB-139). Any violation
+fails the build, and the failure lists the rule, the element and why.
+
+- A new public route that matters goes in `PUBLIC_ROUTES`.
+- Once the new design key is on main, add `?new_design=true` to
+  `DESIGN_KEY_QUERIES` and every route is checked in both designs.
+- `fixtures/accessibility-known-exceptions.ts` holds violations that existed
+  before the check, by route, viewport and rule. It only shrinks: an entry that
+  stops happening fails the build until it is deleted. Fix the page, never add
+  an entry to make a build pass.
+- What runs inside a YouTube embed is excluded; it is YouTube's page.
+
 ## Authentication Strategy
 
 - **Setup Phase**: `auth/setup.ts` runs first to generate auth states
