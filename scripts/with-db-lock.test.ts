@@ -23,6 +23,24 @@ function runLocked(command: string, extraEnv: Record<string, string> = {}) {
   })
 }
 
+const GIVE_UP_SOON = { DB_LOCK_WAIT_TIMEOUT: '2', DB_LOCK_POLL_INTERVAL: '1' }
+
+function writeOwner(pid: number) {
+  mkdirSync(lockDir, { recursive: true })
+  const now = Math.floor(Date.now() / 1000)
+  writeFileSync(join(lockDir, 'owner'), `pid=${pid}\nworktree=/elsewhere\nstarted=${now}\n`)
+}
+
+// Stands in for a system command, to force an interleaving that otherwise takes luck
+function shim(name: string, body: string) {
+  mkdirSync(join(workDir, 'bin'), { recursive: true })
+  writeFileSync(join(workDir, 'bin', name), `#!/bin/sh\n${body}\n`, { mode: 0o755 })
+}
+
+function shimmedPath() {
+  return { PATH: `${join(workDir, 'bin')}:${process.env.PATH}` }
+}
+
 beforeEach(() => {
   workDir = mkdtempSync(join(tmpdir(), 'db-lock-'))
   lockDir = join(workDir, 'lock')
@@ -67,6 +85,60 @@ describe('with-db-lock', () => {
     await Promise.all([runLocked(command), runLocked(command)])
 
     expect(readFileSync(trace, 'utf8')).toBe('start\nend\nstart\nend\n')
+  })
+
+  it('never lets two runs take the lock when mkdir succeeds for both', async () => {
+    // Ubuntu 26.04 ships a mkdir that checks first and creates second, so two
+    // racing runs can both be told they made the directory
+    shim('mkdir', 'exec /bin/mkdir -p "$@"')
+    writeOwner(process.pid)
+
+    const result = await runLocked('echo SHOULD_NOT_RUN', { ...shimmedPath(), ...GIVE_UP_SOON })
+
+    expect(result.code).not.toBe(0)
+    expect(result.stdout).not.toContain('SHOULD_NOT_RUN')
+  })
+
+  it('does not clear a lock that changed hands while it was being judged', async () => {
+    // The first read of the owner sees a finished run; by the time it has been
+    // judged, a live run holds the lock
+    writeOwner(999999)
+    const owner = join(lockDir, 'owner')
+    shim(
+      'sed',
+      `out="$(/usr/bin/sed "$@")"
+if [ ! -e "${workDir}/swapped" ]; then
+  : > "${workDir}/swapped"
+  printf 'pid=${process.pid}\\nstarted=%s\\n' "$(date +%s)" > "${owner}"
+fi
+echo "$out"`
+    )
+
+    const result = await runLocked('echo SHOULD_NOT_RUN', { ...shimmedPath(), ...GIVE_UP_SOON })
+
+    expect(result.code).not.toBe(0)
+    expect(result.stdout).not.toContain('SHOULD_NOT_RUN')
+  })
+
+  it('leaves an abandoned lock to the run already clearing it', async () => {
+    writeOwner(999999)
+    writeFileSync(`${lockDir}.clearing`, '')
+
+    const result = await runLocked('echo SHOULD_NOT_RUN', GIVE_UP_SOON)
+
+    expect(result.code).not.toBe(0)
+    expect(result.stdout).not.toContain('SHOULD_NOT_RUN')
+  })
+
+  it('takes over when the run clearing a lock died halfway', async () => {
+    writeOwner(999999)
+    writeFileSync(`${lockDir}.clearing`, '')
+    const longAgo = new Date(Date.now() - 60_000)
+    utimesSync(`${lockDir}.clearing`, longAgo, longAgo)
+
+    const result = await runLocked('echo took-over', { DB_LOCK_CLAIM_GRACE: '5', ...GIVE_UP_SOON })
+
+    expect(result.stdout).toContain('took-over')
   })
 
   it('releases the lock when the command fails', async () => {

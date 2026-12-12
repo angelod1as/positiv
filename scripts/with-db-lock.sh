@@ -40,6 +40,7 @@ else
 fi
 
 OWNER_FILE="$LOCK_DIR/owner"
+CLEARING_FILE="$LOCK_DIR.clearing"
 holds_lock=0
 
 release_lock() {
@@ -59,9 +60,9 @@ owner_field() {
   echo "$value"
 }
 
-lock_dir_age() {
+age_of() {
   local mtime
-  mtime="$(stat -c %Y "$LOCK_DIR" 2>/dev/null || stat -f %m "$LOCK_DIR" 2>/dev/null || true)"
+  mtime="$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || true)"
   is_whole_number "$mtime" || return 1
   echo $(( $(date +%s) - mtime ))
 }
@@ -76,19 +77,22 @@ lock_is_abandoned() {
   started="$(owner_field started || true)"
 
   if [ -z "$pid" ]; then
-    dir_age="$(lock_dir_age)" || return 1
+    dir_age="$(age_of "$LOCK_DIR")" || return 1
     [ "$dir_age" -gt "$CLAIM_GRACE" ]
     return
   fi
 
   if ! kill -0 "$pid" 2>/dev/null; then
-    return 0
+    # A run that finished since the read has removed its record, and whoever
+    # holds the lock now is not the process that was just found gone
+    [ "$(owner_field pid || true)" = "$pid" ]
+    return
   fi
 
   if [ -n "$started" ]; then
     age=$(( $(date +%s) - started ))
   else
-    age="$(lock_dir_age)" || return 1
+    age="$(age_of "$LOCK_DIR")" || return 1
   fi
   [ "$age" -gt "$STALE_AFTER" ]
 }
@@ -107,13 +111,40 @@ describe_holder() {
   echo "pid $pid in ${worktree:-an unknown worktree}, running for $(( $(date +%s) - ${started:-0} ))s"
 }
 
+# mkdir alone does not settle who won: the one in Ubuntu 26.04 (uutils) checks
+# first and creates second, so two racing runs can both succeed. Creating the
+# owner file with noclobber is done by the shell itself and only ever works once
+claim_lock() {
+  mkdir "$LOCK_DIR" 2>/dev/null || return 1
+  (
+    set -o noclobber
+    printf 'pid=%s\nworktree=%s\nstarted=%s\n' "$$" "$(pwd)" "$(date +%s)" > "$OWNER_FILE"
+  ) 2>/dev/null
+}
+
+# One run at a time may clear, and it judges the lock again once it has the turn:
+# otherwise it could remove the lock that the previous clearer has just taken
+clear_abandoned_lock() {
+  local age
+
+  if ! (set -o noclobber; : > "$CLEARING_FILE") 2>/dev/null; then
+    age="$(age_of "$CLEARING_FILE")" || return 1
+    [ "$age" -gt "$CLAIM_GRACE" ] && rm -f "$CLEARING_FILE"
+    return 1
+  fi
+
+  if lock_is_abandoned; then
+    echo "🔓 Clearing an abandoned database lock ($(describe_holder))" >&2
+    rm -rf "$LOCK_DIR"
+  fi
+  rm -f "$CLEARING_FILE"
+}
+
 acquire_lock() {
   local waited=0
 
-  while ! mkdir "$LOCK_DIR" 2>/dev/null; do
-    if lock_is_abandoned; then
-      echo "🔓 Clearing an abandoned database lock ($(describe_holder))" >&2
-      rm -rf "$LOCK_DIR"
+  while ! claim_lock; do
+    if lock_is_abandoned && clear_abandoned_lock; then
       continue
     fi
 
@@ -132,8 +163,6 @@ acquire_lock() {
   done
 
   holds_lock=1
-  printf 'pid=%s\nworktree=%s\nstarted=%s\n' "$$" "$(pwd)" "$(date +%s)" > "$OWNER_FILE.$$"
-  mv "$OWNER_FILE.$$" "$OWNER_FILE"
 }
 
 port_is_free() {
