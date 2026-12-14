@@ -21,6 +21,8 @@ const TABLES = [
   "email_consents",             // one row per profile; the profiles TRUNCATE cascade empties it
   "likert_submissions",         // references profiles; the profiles TRUNCATE cascade empties it
   "likert_answers",             // references likert_submissions
+  "survey_submissions",         // references events and profiles; their TRUNCATE cascades empty it
+  "survey_answers",             // references survey_submissions
 ]
 
 // auth.users is intentionally excluded from the backup/restore cycle: TRUNCATE on

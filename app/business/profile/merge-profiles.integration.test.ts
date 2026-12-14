@@ -21,6 +21,7 @@ interface MergeReport {
     event_invites: number
     event_invites_dropped: number
     likert_submissions: number
+    survey_submissions: number
     payments_created_by: number
     app_settings_updated_by: number
     newsletter_subscription: "moved" | "kept_target" | "none"
@@ -107,6 +108,10 @@ describe("merge_profiles - Integration Tests", () => {
       .insertInto("likert_submissions")
       .values({ profile_id: source.id, been_to: [] })
       .execute()
+    await kysely
+      .insertInto("survey_submissions")
+      .values({ profile_id: source.id, event_id: oldEvent.id })
+      .execute()
 
     const report = await merge(source.id, target.id)
 
@@ -114,6 +119,7 @@ describe("merge_profiles - Integration Tests", () => {
       event_participants: 1,
       event_invites: 1,
       likert_submissions: 1,
+      survey_submissions: 1,
     })
     const participations = await kysely
       .selectFrom("event_participants")
@@ -142,6 +148,12 @@ describe("merge_profiles - Integration Tests", () => {
       .where("profile_id", "in", [source.id, target.id])
       .execute()
     expect(likert).toEqual([{ profile_id: target.id }])
+    const surveys = await kysely
+      .selectFrom("survey_submissions")
+      .select("profile_id")
+      .where("event_id", "=", oldEvent.id)
+      .execute()
+    expect(surveys).toEqual([{ profile_id: target.id }])
     const remaining = await kysely
       .selectFrom("profiles")
       .select("id")
@@ -406,6 +418,7 @@ describe("merge_profiles - Integration Tests", () => {
       "likert_submissions.profile_id",
       "newsletter_subscriptions.profile_id",
       "payments.created_by",
+      "survey_submissions.profile_id",
     ])
   })
 
@@ -426,6 +439,10 @@ describe("merge_profiles - Integration Tests", () => {
     const event = await createEvent("Undo")
     const sharedInviteEvent = await createEvent("Undo shared invite")
     await createTestEventParticipant(tracker, kysely, { profile_id: source.id, event_id: event.id })
+    await kysely
+      .insertInto("survey_submissions")
+      .values({ profile_id: source.id, event_id: event.id })
+      .execute()
     await createTestEventInvite(tracker, kysely, {
       profile_id: source.id,
       event_id: sharedInviteEvent.id,
@@ -452,6 +469,7 @@ describe("merge_profiles - Integration Tests", () => {
         invites: await kysely.selectFrom("event_invites").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
         subscriptions: await kysely.selectFrom("newsletter_subscriptions").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
         consents: await kysely.selectFrom("email_consents").selectAll().where("profile_id", "in", ids).orderBy("profile_id").execute(),
+        surveys: await kysely.selectFrom("survey_submissions").selectAll().where("profile_id", "in", ids).orderBy("id").execute(),
       }
     }
     const before = await snapshot()

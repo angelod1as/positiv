@@ -590,10 +590,15 @@ describe("RLS Security - Integration Tests", () => {
     })
   })
 
-  describe.each(["likert_submissions", "likert_answers"])(
+  describe.each([
+    "likert_submissions",
+    "likert_answers",
+    "survey_submissions",
+    "survey_answers",
+  ])(
     "%s stays out of the API",
     (table) => {
-      // Self-assessment answers are sensitive data (LGPD art. 5, II). Only the
+      // Self-assessment and survey answers are personal (LGPD). Only the
       // server reads them, through Kysely, which checks who may.
       it("should grant anon, authenticated and service_role nothing on it", async () => {
         const privileges = ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]
