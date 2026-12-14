@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import type { PostEventSurvey } from "~/business/cms/post-event-survey.schema"
-import { setSurveyEnabled } from "~/business/settings/app-settings.server"
+import {
+  isSurveyEnabled,
+  setSurveyEnabled,
+} from "~/business/settings/app-settings.server"
 import {
   createTestEvent,
   createTestEventParticipant,
@@ -55,6 +58,7 @@ describe("saving a person's answers to an event's survey", () => {
 
   let eventId: string
   let profileId: string
+  let surveyWasEnabled: boolean
 
   const save = (
     input: unknown = answers,
@@ -96,11 +100,12 @@ describe("saving a person's answers to an event's survey", () => {
     })
     profileId = profile.id
 
+    surveyWasEnabled = await isSurveyEnabled()
     await setSurveyEnabled({ enabled: true, profileId: undefined })
   })
 
   afterEach(async () => {
-    await setSurveyEnabled({ enabled: false, profileId: undefined })
+    await setSurveyEnabled({ enabled: surveyWasEnabled, profileId: undefined })
     await cleanupAfterTest(tracker, kysely)
   })
 
@@ -231,6 +236,17 @@ describe("saving a person's answers to an event's survey", () => {
     await attend()
 
     const result = await save(answers, { loadSurvey: async () => null })
+
+    expect(result).toEqual({ ok: false, reason: "no-survey" })
+    expect(await storedSubmissions()).toEqual([])
+  })
+
+  it("stores nothing when the survey cannot be loaded from Sanity", async () => {
+    await attend()
+
+    const result = await save(answers, {
+      loadSurvey: () => Promise.reject(new Error("Sanity is down")),
+    })
 
     expect(result).toEqual({ ok: false, reason: "no-survey" })
     expect(await storedSubmissions()).toEqual([])
