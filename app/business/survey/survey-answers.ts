@@ -102,7 +102,8 @@ function readValue(
 /**
  * Checks what a person sent against the survey as it is now in Sanity and
  * turns it into the rows to store. A question left without answer and
- * comment gets no row.
+ * comment gets no row. A required comment is required even when the answer
+ * may be skipped, as the Studio's question settings say.
  */
 export function checkSurveyAnswers(
   questions: readonly SurveyQuestion[],
