@@ -11,7 +11,7 @@ vi.mock("react-router", async (importOriginal) => ({
 }))
 
 const surveySwitch = () =>
-  screen.getByRole("switch", { name: "Enviar para participantes" })
+  screen.getByRole("switch", { name: "Aberta para quem compareceu" })
 
 describe("SurveySection", () => {
   beforeEach(() => {
