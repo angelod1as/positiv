@@ -236,6 +236,26 @@ describe("saving a person's answers to an event's survey", () => {
     expect(await storedSubmissions()).toEqual([])
   })
 
+  it("refuses an answer whose option labels do not match its options", async () => {
+    await attend()
+    const result = await save()
+
+    await expect(
+      kysely
+        .insertInto("survey_answers")
+        .values({
+          submission_id: result.ok ? result.id : "",
+          position: 9,
+          question_key: "outra",
+          question_text: "Outra?",
+          answer_type: "multiple",
+          choice_keys: ["a", "b"],
+          choice_labels: ["A"],
+        })
+        .execute(),
+    ).rejects.toThrow(/survey_answers_choice_labels_match/)
+  })
+
   it("loses the answers with the profile they belong to", async () => {
     await attend()
     const result = await save()

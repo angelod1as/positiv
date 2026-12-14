@@ -2,17 +2,22 @@ import type { z } from "zod"
 import type { SurveyQuestion } from "~/business/cms/post-event-survey.schema"
 import { zod } from "~/lib/helpers/zod"
 
+// Postgres text cannot hold a NUL character.
+const storableText = zod
+  .string()
+  .refine((text) => !text.includes("\u0000"))
+
 // What the page sends: one entry per question the person touched, keyed by
 // the question's key. Which fields count depends on the question's type.
 const answerInputSchema = zod.object({
-  questionKey: zod.string().min(1),
+  questionKey: zod.string().min(1).max(200),
   rating: zod.number().optional(),
-  choiceKeys: zod.array(zod.string()).optional(),
-  text: zod.string().optional(),
-  comment: zod.string().optional(),
+  choiceKeys: zod.array(zod.string().max(200)).max(50).optional(),
+  text: storableText.max(5000).optional(),
+  comment: storableText.max(5000).optional(),
 })
 
-const answersInputSchema = zod.array(answerInputSchema)
+const answersInputSchema = zod.array(answerInputSchema).max(200)
 
 export type SurveyAnswerInput = z.infer<typeof answerInputSchema>
 

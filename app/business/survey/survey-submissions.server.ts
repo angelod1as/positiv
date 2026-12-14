@@ -59,7 +59,10 @@ export async function saveSurveySubmission(
     return { ok: false, reason: "already-answered" }
   }
 
-  const survey = await loadSurvey().catch(() => null)
+  const survey = await loadSurvey().catch((error: unknown) => {
+    logger.error("Could not load the post-event survey", { error })
+    return null
+  })
   if (!survey) return { ok: false, reason: "no-survey" }
 
   const checked = checkSurveyAnswers(survey.questions, answers)

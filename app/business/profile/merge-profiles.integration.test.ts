@@ -326,6 +326,27 @@ describe("merge_profiles - Integration Tests", () => {
     expect(stillThere?.id).toBe(source.id)
   })
 
+  it("refuses when both profiles answered the same event's survey, and changes nothing", async () => {
+    const { source, target } = await createPair("same-survey")
+    const event = await createEvent("Same survey")
+    await kysely
+      .insertInto("survey_submissions")
+      .values([
+        { profile_id: source.id, event_id: event.id },
+        { profile_id: target.id, event_id: event.id },
+      ])
+      .execute()
+
+    await expect(merge(source.id, target.id)).rejects.toThrow(/same event's survey/)
+
+    const stillThere = await kysely
+      .selectFrom("profiles")
+      .select("id")
+      .where("id", "=", source.id)
+      .executeTakeFirst()
+    expect(stillThere?.id).toBe(source.id)
+  })
+
   it("refuses to merge away a profile that has a login", async () => {
     const email = `test-merge-login-${testId}@example.com`
     const userId = await createTestAuthUser(email, "test1234", tracker)

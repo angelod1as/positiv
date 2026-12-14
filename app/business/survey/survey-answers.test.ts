@@ -225,6 +225,26 @@ describe("checking survey answers against the current questions", () => {
     ])
   })
 
+  it("refuses texts and comments too long or that the database cannot store", () => {
+    const long = "a".repeat(5001)
+
+    expect(
+      problemsOf([valid[0], valid[3], { questionKey: "algo-mais", text: long }]),
+    ).toEqual(["answers are malformed"])
+    expect(
+      problemsOf([{ questionKey: "nota-geral", rating: 4, comment: long }, valid[3]]),
+    ).toEqual(["answers are malformed"])
+    expect(
+      problemsOf([valid[0], valid[3], { questionKey: "algo-mais", text: "a\u0000b" }]),
+    ).toEqual(["answers are malformed"])
+  })
+
+  it("takes a text of up to 5000 characters", () => {
+    expect(
+      problemsOf([valid[0], valid[3], { questionKey: "algo-mais", text: "a".repeat(5000) }]),
+    ).toEqual([])
+  })
+
   it("refuses answers that are not shaped like answers", () => {
     expect(problemsOf("nope")).not.toEqual([])
     expect(problemsOf([{ rating: 3 }])).not.toEqual([])

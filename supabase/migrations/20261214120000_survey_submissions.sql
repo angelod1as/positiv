@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS public.survey_answers (
     rating IS NOT NULL OR choice_keys IS NOT NULL
     OR text_answer IS NOT NULL OR comment IS NOT NULL
   ),
+  CONSTRAINT survey_answers_choice_labels_match CHECK (
+    cardinality(choice_keys) IS NOT DISTINCT FROM cardinality(choice_labels)
+  ),
   UNIQUE (submission_id, question_key),
   UNIQUE (submission_id, position)
 );
@@ -61,7 +64,9 @@ REVOKE ALL ON public.survey_answers FROM anon, authenticated, service_role;
 
 -- A merged profile takes its survey submissions along, like its Likert ones;
 -- otherwise deleting the source profile would delete them. The function is
--- the one from 20261201120000_merge_profiles.sql with that one move added.
+-- the one from 20261201120000_merge_profiles.sql with that move added, and a
+-- refusal when both profiles answered the same event's survey, which only
+-- happens if a participation was removed after its answers were sent.
 
 CREATE OR REPLACE FUNCTION public.merge_profiles(
   p_source uuid,
@@ -120,6 +125,16 @@ BEGIN
     RAISE EXCEPTION 'merge_profiles: both profiles took part in the same event';
   END IF;
 
+  IF EXISTS (
+    SELECT 1
+      FROM public.survey_submissions s
+      JOIN public.survey_submissions t
+        ON t.event_id = s.event_id AND t.profile_id = p_target
+     WHERE s.profile_id = p_source
+  ) THEN
+    RAISE EXCEPTION 'merge_profiles: both profiles answered the same event''s survey';
+  END IF;
+
   SELECT * INTO v_source_subscription
     FROM public.newsletter_subscriptions WHERE profile_id = p_source;
   SELECT * INTO v_source_consents
@@ -158,8 +173,6 @@ BEGIN
     )
     SELECT coalesce(array_agg(id ORDER BY id), '{}') INTO v_likert_ids FROM moved;
 
-    -- Both profiles never took part in the same event (refused above), and a
-    -- survey is only answered by who took part, so these never collide.
     WITH moved AS (
       UPDATE public.survey_submissions SET profile_id = p_target
        WHERE profile_id = p_source
