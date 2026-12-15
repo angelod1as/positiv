@@ -15,6 +15,7 @@ const FEEDBACK = `/feedback`
 const FEEDBACK_COMMIT = "/api/feedback"
 const EMAILS = "/emails"
 const EMAILS_COMMIT = "/api/emails"
+const AGE_CONFIRM_COMMIT = "/api/maior-de-18"
 
 ////////
 // PRIVATE
@@ -106,6 +107,7 @@ const paths = {
     FEEDBACK_COMMIT,
     EMAILS,
     EMAILS_COMMIT,
+    AGE_CONFIRM_COMMIT,
   },
   admin: {
     ADMIN_DASHBOARD,
