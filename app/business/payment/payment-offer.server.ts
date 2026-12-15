@@ -123,152 +123,166 @@ async function deleteReplacedCharges(
  */
 export const createPaymentOffer = applySchema(createPaymentOfferSchema)(
   async (values) => {
-    const participant = await db
-      .selectFrom("event_participants as ep")
-      .innerJoin("events as e", "e.id", "ep.event_id")
-      .select(["ep.id", "ep.spot_type", "e.ticket_price", "e.time_payment_end"])
-      .where("ep.id", "=", values.eventParticipantId)
-      .executeTakeFirst()
-
-    if (!participant) {
-      throw new Error(paymentsCopy.errors.participantNotFound)
-    }
-
-    if (!(await isOnlinePaymentsEnabled())) {
-      // No emailSent here on purpose: nothing was created, so there is no
-      // charge for the modal to warn about not having announced.
-      return { created: false as const, reason: "disabled" }
-    }
-
-    // A social or staff spot pays what was agreed with that person, so the
-    // ticket price is never its default.
-    if (values.baseAmount === null && participant.spot_type !== "regular") {
-      throw new Error(paymentsCopy.errors.amountRequiredForSpot)
-    }
-
-    // Two different failures, and the admin gets to know which. Telling
-    // someone who typed a zero that the event has no price is simply false,
-    // and the modal shows this sentence verbatim.
-    if (values.baseAmount === null && !participant.ticket_price) {
-      throw new Error(paymentsCopy.errors.noAmount)
-    }
-
-    const baseAmount = values.baseAmount ?? participant.ticket_price
-    if (!baseAmount || !Number.isFinite(baseAmount) || baseAmount <= 0) {
-      throw new Error(paymentsCopy.errors.amountTooLow)
-    }
-
-    const now = Date.now()
-    const dayMs = 24 * 60 * 60 * 1000
-    const dueAt = new Date(
-      participant.time_payment_end
-        ? Math.max(
-            new Date(participant.time_payment_end).getTime(),
-            now + MIN_OFFER_DAYS * dayMs,
-          )
-        : now + OFFER_VALID_DAYS * dayMs,
-    ).toISOString()
-
-    const { replaced, payment, emailId } = await db
-      .transaction()
-      .execute(async (trx) => {
-        // The same lock registerManualPayment takes, for the same reason: a
-        // manual payment landing between the settled check and the insert
-        // would leave a participant who has just paid holding an open charge
-        // and a link in their inbox. Locks only serialise the callers that
-        // ask for them, and the unique index does not cover `paid`.
-        await trx
-          .selectFrom("event_participants")
-          .select("id")
-          .where("id", "=", values.eventParticipantId)
-          .forUpdate()
-          .executeTakeFirst()
-
-        // An exempt profile has no CPF, and the provider will not take a
-        // customer without one: its payments are taken by hand. Read under a
-        // lock, so an exemption granted alongside cannot slip past -- granting
-        // checks for an open charge with the profile row locked.
-        const profile = await trx
-          .selectFrom("profiles")
-          .select("cpf_exempt")
-          .where(
-            "id",
-            "=",
-            trx
-              .selectFrom("event_participants")
-              .select("profile_id")
-              .where("id", "=", values.eventParticipantId),
-          )
-          .forShare()
-          .executeTakeFirst()
-
-        if (profile?.cpf_exempt) {
-          throw new Error(paymentsCopy.errors.cpfExemptManualOnly)
-        }
-
-        const settled = await trx
-          .selectFrom("payments")
-          .select("status")
-          .where("event_participant_id", "=", values.eventParticipantId)
-          .where("status", "in", [...SETTLED_PAYMENT_STATUSES])
-          .execute()
-
-        if (settled.some((row) => row.status === "paid")) {
-          throw new Error(paymentsCopy.errors.alreadyPaid)
-        }
-
-        if (settled.length && !values.confirmAfterRefund) {
-          throw new Error(paymentsCopy.errors.confirmChargeAfterRefund)
-        }
-
-        const replaced = await trx
-          .updateTable("payments")
-          .set({ status: "cancelled" })
-          .where("event_participant_id", "=", values.eventParticipantId)
-          .where("status", "in", [...ACTIVE_PAYMENT_STATUSES])
-          .returning(["id", "provider_charge_id"])
-          .execute()
-
-        const payment = await trx
-          .insertInto("payments")
-          .values({
-            event_participant_id: values.eventParticipantId,
-            kind: "online",
-            status: "pending",
-            base_amount: baseAmount,
-            due_at: dueAt,
-            created_by: values.createdBy ?? null,
-          })
-          .returningAll()
-          .executeTakeFirstOrThrow()
-
-        // The WHERE is the whole "never backwards" rule.
-        await trx
-          .updateTable("event_participants")
-          .set({ application_status: "sent_payment_data" })
-          .where("id", "=", values.eventParticipantId)
-          .where("application_status", "not in", [...POST_PAYMENT_STATUSES])
-          .execute()
-
-        // Queued with the charge it belongs to: a link that never leaves is
-        // then a row the sweep can send, not an effect lost with the request.
-        const emailId = await queuePaymentEmail(trx, {
-          paymentId: payment.id,
-          kind: "link",
-        })
-
-        return { replaced, payment, emailId }
-      })
-
-    await deleteReplacedCharges(replaced)
+    const opened = await openPaymentOffer(values)
+    if (!opened.created) return opened
 
     return {
       created: true as const,
-      paymentId: payment.id,
-      emailSent: await deliverQueuedLink(emailId),
+      paymentId: opened.paymentId,
+      emailSent: await deliverQueuedLink(opened.emailId),
     }
   },
 )
+
+/**
+ * Everything createPaymentOffer does short of delivering the link: the charge
+ * is committed and its email queued. The bulk send stops here and leaves the
+ * deliveries to run once the admin has their answer.
+ */
+export async function openPaymentOffer(
+  values: zod.output<typeof createPaymentOfferSchema>,
+) {
+  const participant = await db
+    .selectFrom("event_participants as ep")
+    .innerJoin("events as e", "e.id", "ep.event_id")
+    .select(["ep.id", "ep.spot_type", "e.ticket_price", "e.time_payment_end"])
+    .where("ep.id", "=", values.eventParticipantId)
+    .executeTakeFirst()
+
+  if (!participant) {
+    throw new Error(paymentsCopy.errors.participantNotFound)
+  }
+
+  if (!(await isOnlinePaymentsEnabled())) {
+    // No emailSent here on purpose: nothing was created, so there is no
+    // charge for the modal to warn about not having announced.
+    return { created: false as const, reason: "disabled" }
+  }
+
+  // A social or staff spot pays what was agreed with that person, so the
+  // ticket price is never its default.
+  if (values.baseAmount === null && participant.spot_type !== "regular") {
+    throw new Error(paymentsCopy.errors.amountRequiredForSpot)
+  }
+
+  // Two different failures, and the admin gets to know which. Telling
+  // someone who typed a zero that the event has no price is simply false,
+  // and the modal shows this sentence verbatim.
+  if (values.baseAmount === null && !participant.ticket_price) {
+    throw new Error(paymentsCopy.errors.noAmount)
+  }
+
+  const baseAmount = values.baseAmount ?? participant.ticket_price
+  if (!baseAmount || !Number.isFinite(baseAmount) || baseAmount <= 0) {
+    throw new Error(paymentsCopy.errors.amountTooLow)
+  }
+
+  const now = Date.now()
+  const dayMs = 24 * 60 * 60 * 1000
+  const dueAt = new Date(
+    participant.time_payment_end
+      ? Math.max(
+          new Date(participant.time_payment_end).getTime(),
+          now + MIN_OFFER_DAYS * dayMs,
+        )
+      : now + OFFER_VALID_DAYS * dayMs,
+  ).toISOString()
+
+  const { replaced, payment, emailId } = await db
+    .transaction()
+    .execute(async (trx) => {
+      // The same lock registerManualPayment takes, for the same reason: a
+      // manual payment landing between the settled check and the insert
+      // would leave a participant who has just paid holding an open charge
+      // and a link in their inbox. Locks only serialise the callers that
+      // ask for them, and the unique index does not cover `paid`.
+      await trx
+        .selectFrom("event_participants")
+        .select("id")
+        .where("id", "=", values.eventParticipantId)
+        .forUpdate()
+        .executeTakeFirst()
+
+      // An exempt profile has no CPF, and the provider will not take a
+      // customer without one: its payments are taken by hand. Read under a
+      // lock, so an exemption granted alongside cannot slip past -- granting
+      // checks for an open charge with the profile row locked.
+      const profile = await trx
+        .selectFrom("profiles")
+        .select("cpf_exempt")
+        .where(
+          "id",
+          "=",
+          trx
+            .selectFrom("event_participants")
+            .select("profile_id")
+            .where("id", "=", values.eventParticipantId),
+        )
+        .forShare()
+        .executeTakeFirst()
+
+      if (profile?.cpf_exempt) {
+        throw new Error(paymentsCopy.errors.cpfExemptManualOnly)
+      }
+
+      const settled = await trx
+        .selectFrom("payments")
+        .select("status")
+        .where("event_participant_id", "=", values.eventParticipantId)
+        .where("status", "in", [...SETTLED_PAYMENT_STATUSES])
+        .execute()
+
+      if (settled.some((row) => row.status === "paid")) {
+        throw new Error(paymentsCopy.errors.alreadyPaid)
+      }
+
+      if (settled.length && !values.confirmAfterRefund) {
+        throw new Error(paymentsCopy.errors.confirmChargeAfterRefund)
+      }
+
+      const replaced = await trx
+        .updateTable("payments")
+        .set({ status: "cancelled" })
+        .where("event_participant_id", "=", values.eventParticipantId)
+        .where("status", "in", [...ACTIVE_PAYMENT_STATUSES])
+        .returning(["id", "provider_charge_id"])
+        .execute()
+
+      const payment = await trx
+        .insertInto("payments")
+        .values({
+          event_participant_id: values.eventParticipantId,
+          kind: "online",
+          status: "pending",
+          base_amount: baseAmount,
+          due_at: dueAt,
+          created_by: values.createdBy ?? null,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow()
+
+      // The WHERE is the whole "never backwards" rule.
+      await trx
+        .updateTable("event_participants")
+        .set({ application_status: "sent_payment_data" })
+        .where("id", "=", values.eventParticipantId)
+        .where("application_status", "not in", [...POST_PAYMENT_STATUSES])
+        .execute()
+
+      // Queued with the charge it belongs to: a link that never leaves is
+      // then a row the sweep can send, not an effect lost with the request.
+      const emailId = await queuePaymentEmail(trx, {
+        paymentId: payment.id,
+        kind: "link",
+      })
+
+      return { replaced, payment, emailId }
+    })
+
+  await deleteReplacedCharges(replaced)
+
+  return { created: true as const, paymentId: payment.id, emailId }
+}
 
 export const resendPaymentOfferSchema = zod.object({
   paymentId: zod.string().uuid(),

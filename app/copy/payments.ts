@@ -205,6 +205,53 @@ export const paymentsCopy = {
     syncRefused: (provider: string, description: string) =>
       `O ${provider} não deixou atualizar este pagamento: ${description}`,
   },
+  // "Enviar dados de pagamento" for many participants at once, from the
+  // event's applications table.
+  bulk: {
+    button: (count: number) => `Enviar dados de pagamento (${count})`,
+    noTicketPrice: "Cadastre o preço do ingresso do evento primeiro.",
+    title: (count: number) =>
+      count === 1
+        ? "Enviar dados de pagamento para 1 pessoa?"
+        : `Enviar dados de pagamento para ${count} pessoas?`,
+    nobodyEligible: "Ninguém da seleção pode receber pelo envio em massa.",
+    description:
+      "Cada pessoa recebe por e-mail o seu link de pagamento, pelo preço do ingresso, e passa para Dados de pagto enviados.",
+    byStatusLabel: "Por status",
+    rookiesAndVeterans: (rookies: number, veterans: number) =>
+      `${rookies} ${rookies === 1 ? "novate" : "novates"}, ${veterans} ${veterans === 1 ? "veterane" : "veteranes"}`,
+    statusCount: (label: string, count: number) => `${count} ${label}`,
+    skippedLabel: (count: number) => `Não vão receber (${count})`,
+    skippedReason: {
+      not_approved: "não aprovade",
+      withdrew: "desistiu",
+      special_spot: "vaga social ou staff (use o modal individual)",
+      cpf_exempt: "isente de CPF (só pagamento manual)",
+      open_link: "já tem link aberto (reenvie pelo modal individual)",
+      paid: "já pagou",
+      refunded: "teve reembolso (use o modal individual)",
+    },
+    skippedGroup: (count: number, reason: string) => `${count} ${reason}`,
+    overLimit: (limit: number) =>
+      `Máximo de ${limit} pessoas por envio. Desmarque algumas e envie em partes.`,
+    cancel: "Cancelar",
+    confirm: (count: number) =>
+      count === 1 ? "Enviar para 1 pessoa" : `Enviar para ${count} pessoas`,
+    sending: "Gerando cobranças…",
+    resultTitle: "Dados de pagamento enviados",
+    resultSent: (count: number) =>
+      count === 1
+        ? "1 pessoa recebeu os dados de pagamento. O e-mail sai em instantes."
+        : `${count} pessoas receberam os dados de pagamento. Os e-mails saem em instantes.`,
+    failedLabel: (count: number) => `Não deu certo (${count})`,
+    failedPerson: (name: string, message: string) => `${name}: ${message}`,
+    close: "Fechar",
+    errors: {
+      nobodySelected: "Marque ao menos uma pessoa.",
+      disabled: "Os pagamentos online estão desligados.",
+      noTicketPrice: "Cadastre o preço do ingresso do evento primeiro.",
+    },
+  },
   errors: {
     participantNotFound: "Participante não encontrade.",
     amountRequiredForSpot:
