@@ -58,7 +58,9 @@ import {
 } from "./business/cms/site-settings.server"
 import { siteSettingsFromDraft } from "./business/cms/site-settings-from-draft.server"
 import { newsCookie } from "./lib/request/cookies.server"
+import { isAgeConfirmed } from "./lib/request/age-gate.server"
 import { resolveNewDesign } from "./lib/request/new-design.server"
+import { AgeGate } from "./components/organisms/age-gate/age-gate"
 import { Footer } from "./components/organisms/footer/footer"
 import { Header } from "./components/organisms/header/header"
 import { NEWS_VERSION } from "./components/organisms/news-dialog/news-utils"
@@ -84,7 +86,10 @@ import "@fontsource/nunito/latin-ext-700-italic.css"
 import "@fontsource/nunito/latin-700.css"
 import "@fontsource/nunito/latin-ext-700.css"
 import { sharedSystemCopyPage } from "./business/cms/system-copy-pages"
-import { loadPublishedSystemCopy } from "./business/cms/system-copy.server"
+import {
+  loadPublishedSystemCopy,
+  loadSystemCopy,
+} from "./business/cms/system-copy.server"
 
 // Lazy so the live-mode runtime and its deps never reach a visitor's bundle.
 const VisualEditing = lazy(() =>
@@ -177,6 +182,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     : Promise.resolve(null)
   const { newDesign, setCookie: newDesignCookie } =
     await resolveNewDesign(request)
+  const ageConfirmed = isAgeConfirmed(request)
 
   try {
     const [{ currentProfile, currentUser, isProdInDev, supabaseHeaders }, draft] =
@@ -229,6 +235,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       needsProfileUpdate || needsEmailCheck
         ? await loadPublishedSystemCopy(sharedSystemCopyPage)
         : null
+    // The age question's texts, for a visitor it may still cover; the draft in
+    // the Studio's preview, so an Editor sees an edit as they make it.
+    const ageGateCopy =
+      !currentUser && !ageConfirmed
+        ? await loadSystemCopy(sharedSystemCopyPage, request)
+        : null
 
     return data(
       {
@@ -241,6 +253,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         needsEmailConfirmation: needsEmailCheck,
         cpfExemptionLink,
         noticeCopy,
+        ageConfirmed,
+        ageGateCopy,
         draftMode,
         liveSnapshot,
         newDesign,
@@ -266,6 +280,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         needsEmailConfirmation: false,
         cpfExemptionLink: null,
         noticeCopy: null,
+        ageConfirmed,
+        ageGateCopy: null,
         draftMode,
         liveSnapshot: liveSnapshotFrom(draft),
         newDesign,
@@ -443,6 +459,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
     needsEmailConfirmation = false,
     cpfExemptionLink = null,
     noticeCopy = null,
+    ageConfirmed = false,
+    ageGateCopy = null,
     siteSettings,
     editorialSystemUnavailable = false,
     draftMode = false,
@@ -491,6 +509,11 @@ export default function App({ loaderData }: Route.ComponentProps) {
         currentPath={location.pathname}
         siteSettings={activeSiteSettings}
         editorialSystemUnavailable={editorialSystemUnavailable}
+      />
+      <AgeGate
+        signedIn={Boolean(currentUser)}
+        confirmed={ageConfirmed}
+        copy={ageGateCopy}
       />
       {draftMode && liveSnapshot && (
         <Suspense fallback={null}>

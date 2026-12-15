@@ -12,6 +12,7 @@ vi.mock("~/lib/logger/logger.server", async (importOriginal) => ({
 
 vi.mock("./business/cms/system-copy.server", () => ({
   loadPublishedSystemCopy: vi.fn(),
+  loadSystemCopy: vi.fn(),
 }))
 
 vi.mock("./business/cms/site-snapshot-cache.server", () => ({
@@ -543,6 +544,88 @@ describe("root loader", () => {
     it("asks nothing of a visitor with no profile", async () => {
       expect(await load(null)).toBe(false)
       expect(needsEmailConfirmation).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("age gate", () => {
+    const loadAgeGate = async (
+      user: { id: string } | null,
+      cookie?: string,
+    ) => {
+      mockGetContext.mockResolvedValue({
+        currentProfile: null,
+        currentUser: user,
+        isProdInDev: false,
+        supabaseHeaders: new Headers(),
+        supabase: {},
+        host: "localhost",
+      })
+      mockGetToast.mockResolvedValue({ toast: null, headers: new Headers() })
+
+      const request = new Request("http://localhost:5173/sobre", {
+        headers: cookie ? { Cookie: cookie } : {},
+      })
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { ageConfirmed: boolean; ageGateCopy: unknown }
+      }
+      return result.data
+    }
+
+    it("reads the question's texts, draft included, for a visitor who has not answered", async () => {
+      const { loadSystemCopy } = await import(
+        "./business/cms/system-copy.server"
+      )
+      const { sharedSystemCopyPage } = await import(
+        "./business/cms/system-copy-pages"
+      )
+      const loaded = { copy: { ageGateTitle: "x" }, live: null }
+      vi.mocked(loadSystemCopy).mockResolvedValue(loaded as never)
+
+      const data = await loadAgeGate(null)
+
+      expect(data.ageConfirmed).toBe(false)
+      expect(data.ageGateCopy).toBe(loaded)
+      expect(loadSystemCopy).toHaveBeenCalledWith(
+        sharedSystemCopyPage,
+        expect.any(Request),
+      )
+    })
+
+    it("remembers a yes given earlier in the session, and reads no texts", async () => {
+      const { loadSystemCopy } = await import(
+        "./business/cms/system-copy.server"
+      )
+
+      const data = await loadAgeGate(null, "maior-de-18=sim")
+
+      expect(data.ageConfirmed).toBe(true)
+      expect(data.ageGateCopy).toBeNull()
+      expect(loadSystemCopy).not.toHaveBeenCalled()
+    })
+
+    it("reads no texts for someone signed in", async () => {
+      const { loadSystemCopy } = await import(
+        "./business/cms/system-copy.server"
+      )
+
+      const data = await loadAgeGate({ id: "user-1" })
+
+      expect(data.ageGateCopy).toBeNull()
+      expect(loadSystemCopy).not.toHaveBeenCalled()
+    })
+
+    it("still knows the answer when the session cannot be read", async () => {
+      mockGetContext.mockRejectedValue(new Error("boom"))
+      const request = new Request("http://localhost:5173/", {
+        headers: { Cookie: "maior-de-18=sim" },
+      })
+
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { ageConfirmed: boolean; ageGateCopy: unknown }
+      }
+
+      expect(result.data.ageConfirmed).toBe(true)
+      expect(result.data.ageGateCopy).toBeNull()
     })
   })
 
