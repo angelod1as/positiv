@@ -1,7 +1,27 @@
 import { describe, expect, it } from "vitest"
 import { createProductionReadClient } from "./production-read-client.server"
 import { systemCopyContract, systemCopyQuery } from "./system-copy"
-import { SYSTEM_COPY_PAGES } from "./system-copy-pages"
+import { SYSTEM_COPY_PAGES, type SystemCopyPage } from "./system-copy-pages"
+
+// Texts whose migration runs in production only after this code is live:
+// until then production may lack them, and the site shows their code copy.
+// Once present they are held to the contract like any other. Delete each entry
+// with the migration that writes it (studio/migrations/age-gate-copy).
+const AWAITING_MIGRATION: Readonly<Record<string, readonly string[]>> = {
+  systemCopyShared: ["ageGateTitle", "ageGateQuestion"],
+}
+
+function withoutAwaited(page: SystemCopyPage, document: unknown): SystemCopyPage {
+  const awaited = AWAITING_MIGRATION[page.documentId] ?? []
+  const texts = (document ?? {}) as Record<string, unknown>
+  const missing = awaited.filter((key) => texts[key] == null)
+  return {
+    ...page,
+    fields: Object.fromEntries(
+      Object.entries(page.fields).filter(([key]) => !missing.includes(key)),
+    ),
+  }
+}
 
 describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
   "the published %s system copy in production",
@@ -11,7 +31,9 @@ describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
         systemCopyQuery(page),
       )
 
-      const result = systemCopyContract(page).safeParse(document)
+      const result = systemCopyContract(withoutAwaited(page, document)).safeParse(
+        document,
+      )
       expect(result.error?.issues ?? []).toEqual([])
     })
   },
