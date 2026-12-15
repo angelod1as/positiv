@@ -158,9 +158,9 @@ describe("survey page loader", () => {
     expect(hasAnsweredSurvey).not.toHaveBeenCalled()
   })
 
-  it("says the event is not found for an address that is no id, without a query", async () => {
-    expect(await runLoader("festa-de-verao")).toMatchObject({
-      state: "not-found",
+  it("answers 404 for an address that is no event id, without a query", async () => {
+    await expect(runLoader("festa-de-verao")).rejects.toMatchObject({
+      status: 404,
     })
     expect(findSurveyAccess).not.toHaveBeenCalled()
   })

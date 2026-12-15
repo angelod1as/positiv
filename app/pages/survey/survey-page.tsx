@@ -15,6 +15,7 @@ import {
   type SurveyState,
 } from "~/components/pages/survey/survey-answer"
 import { metaCopy } from "~/copy/meta"
+import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
 import { createMetaArray } from "~/lib/helpers/meta"
 import { logger } from "~/lib/logger/logger.server"
 import paths from "~/lib/paths"
@@ -24,9 +25,6 @@ const {
   root: { SURVEY_COMMIT },
 } = paths
 
-const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 export function meta({}: Route.MetaArgs) {
   return createMetaArray(metaCopy.survey.title)
 }
@@ -35,9 +33,6 @@ async function decideState(
   eventId: string,
   profileId: string | null,
 ): Promise<{ state: SurveyState; eventTitle: string | null }> {
-  // Postgres throws on an id it cannot read as a uuid: no event has it.
-  if (!UUID.test(eventId)) return { state: "not-found", eventTitle: null }
-
   // Signed in without a profile, nobody could have attended.
   if (!profileId) return { state: "not-attended", eventTitle: null }
 
@@ -53,6 +48,8 @@ async function decideState(
 }
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+  // A link that is no event id at all is a 404, before any query.
+  assertUuidParams(params.festa)
   const { currentProfile } = await getUserContext(request, params)
   const eventId = params.festa
   const profileId = currentProfile?.id ?? null
