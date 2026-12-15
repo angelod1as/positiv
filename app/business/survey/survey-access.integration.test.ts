@@ -9,7 +9,11 @@ import {
   cleanupAfterTest,
   setupIntegrationTest,
 } from "~/test/integration-setup"
-import { findSurveyEvent } from "./survey-access.server"
+import {
+  isSurveyEnabled,
+  setSurveyEnabled,
+} from "~/business/settings/app-settings.server"
+import { findSurveyAccess, findSurveyEvent } from "./survey-access.server"
 
 describe("reading what decides who answers an event's survey", () => {
   const { tracker, kysely } = setupIntegrationTest()
@@ -100,5 +104,43 @@ describe("reading what decides who answers an event's survey", () => {
     const found = await findSurveyEvent(randomUUID(), profileId)
 
     expect(found).toEqual({ event: null, attendance: null })
+  })
+
+  describe("for the survey page", () => {
+    let surveyWasEnabled: boolean
+
+    beforeEach(async () => {
+      surveyWasEnabled = await isSurveyEnabled()
+      await setSurveyEnabled({ enabled: true, profileId: undefined })
+    })
+
+    afterEach(async () => {
+      await setSurveyEnabled({ enabled: surveyWasEnabled, profileId: undefined })
+    })
+
+    it("gives the access with the event's title", async () => {
+      await createTestEventParticipant(tracker, kysely, {
+        event_id: eventId,
+        profile_id: profileId,
+        attendance_status: "attended",
+      })
+
+      const found = await findSurveyAccess(
+        eventId,
+        profileId,
+        new Date("2026-12-11T12:00:00.000Z"),
+      )
+
+      expect(found).toEqual({
+        access: "allowed",
+        eventTitle: "Survey access event",
+      })
+    })
+
+    it("gives no title for an event nobody has", async () => {
+      const found = await findSurveyAccess(randomUUID(), profileId)
+
+      expect(found).toEqual({ access: "not-found", eventTitle: null })
+    })
   })
 })

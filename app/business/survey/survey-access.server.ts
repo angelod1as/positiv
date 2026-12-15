@@ -44,16 +44,31 @@ export async function findSurveyEvent(
   }
 }
 
+/**
+ * Whether the person may answer the event's survey now, and if not, why,
+ * with the event's title for the page to show.
+ */
+export async function findSurveyAccess(
+  eventId: string,
+  profileId: string,
+  now: Date = new Date(),
+): Promise<{ access: SurveyAccess; eventTitle: string | null }> {
+  const [surveyEnabled, { event, attendance }] = await Promise.all([
+    isSurveyEnabled(),
+    findSurveyEvent(eventId, profileId),
+  ])
+
+  return {
+    access: decideSurveyAccess({ surveyEnabled, event, attendance, now }),
+    eventTitle: event?.title ?? null,
+  }
+}
+
 /** Whether the person may answer the event's survey now, and if not, why. */
 export async function getSurveyAccess(
   eventId: string,
   profileId: string,
   now: Date = new Date(),
 ): Promise<SurveyAccess> {
-  const [surveyEnabled, { event, attendance }] = await Promise.all([
-    isSurveyEnabled(),
-    findSurveyEvent(eventId, profileId),
-  ])
-
-  return decideSurveyAccess({ surveyEnabled, event, attendance, now })
+  return (await findSurveyAccess(eventId, profileId, now)).access
 }
