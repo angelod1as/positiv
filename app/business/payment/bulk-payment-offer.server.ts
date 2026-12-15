@@ -98,7 +98,7 @@ export async function sendBulkPaymentOffers({
       "p.approved_to_attend",
       "p.cpf_exempt",
       "p.is_veteran",
-      "epp.payment_status",
+      "epp.current_status as payment_status",
       "epp.active_payment_id",
     ])
     .where("ep.event_id", "=", eventId)

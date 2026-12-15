@@ -1,4 +1,5 @@
 import { applySchema } from "composable-functions"
+import type { z } from "zod"
 import { isOnlinePaymentsEnabled } from "./online-payments.server"
 import { paymentsCopy } from "~/copy/payments"
 import { db } from "~/lib/supabase/db.server"
@@ -124,7 +125,9 @@ async function deleteReplacedCharges(
 export const createPaymentOffer = applySchema(createPaymentOfferSchema)(
   async (values) => {
     const opened = await openPaymentOffer(values)
-    if (!opened.created) return opened
+    if (!opened.created) {
+      return { created: false as const, reason: opened.reason }
+    }
 
     return {
       created: true as const,
@@ -140,7 +143,7 @@ export const createPaymentOffer = applySchema(createPaymentOfferSchema)(
  * deliveries to run once the admin has their answer.
  */
 export async function openPaymentOffer(
-  values: zod.output<typeof createPaymentOfferSchema>,
+  values: z.output<typeof createPaymentOfferSchema>,
 ) {
   const participant = await db
     .selectFrom("event_participants as ep")

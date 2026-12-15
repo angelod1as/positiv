@@ -52,6 +52,7 @@ import {
 } from "~/components/ui/tabs"
 import { adminEventsCopy } from "~/copy/admin/events"
 import { errorsCopy } from "~/copy/errors"
+import { paymentsCopy } from "~/copy/payments"
 import { checkEventStatus } from "~/lib/helpers/check-event-status"
 import { appOrigin } from "~/lib/helpers/app-origin"
 import { logger } from "~/lib/logger/logger.server"
@@ -87,7 +88,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   )
   if (paymentResult) return paymentResult
 
-  if (intent === "payment-offer-bulk") {
+  if (intent === "payment-offer-bulk" && params.id) {
     if (!can(context.currentProfile, PERMISSIONS.PAYMENTS_MANAGE)) {
       return {
         success: false,
@@ -370,6 +371,15 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
             showPayments={canManagePayments}
             onParticipantSaved={() => setIsListStale(true)}
             onManagePayment={setManagedParticipantId}
+            bulkPaymentOffer={
+              canManagePayments && paymentsEnabled
+                ? {
+                    disabledReason: event.ticket_price
+                      ? null
+                      : paymentsCopy.bulk.noTicketPrice,
+                  }
+                : undefined
+            }
           />
           <RejectedParticipantsSection participants={rejectedParticipants} />
         </TabsContent>
