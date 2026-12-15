@@ -4,9 +4,9 @@ import { useFetcher, useLocation } from "react-router"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { sharedSystemCopyPage } from "~/business/cms/system-copy-pages"
 import type { LoadedSystemCopy } from "~/business/cms/system-copy.server"
+import { Button } from "~/components/atoms/button/button"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
-import { Button } from "~/components/atoms/button/button"
 import { buttonVariants } from "~/components/ui/button-variants"
 import { ageGateCopy } from "~/copy/layout"
 import paths from "~/lib/paths"
@@ -71,6 +71,7 @@ function AgeGateDialog({ loaded }: { loaded: Copy }) {
           <input type="hidden" name="redirectTo" value={`${pathname}${search}`} />
           <a
             href={AGE_GATE_EXIT_URL}
+            rel="noreferrer"
             className={buttonVariants({ variant: "outline" })}
           >
             {ageGateCopy.no}

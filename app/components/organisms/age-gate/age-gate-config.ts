@@ -9,5 +9,7 @@ export const AGE_GATE_EXIT_URL = "https://www.google.com"
 const EXEMPT_PATHS = ["/newsletter/unsubscribe", paths.root.EMAILS]
 
 export function isAgeGateExempt(path: string): boolean {
-  return isAdminPath(path) || EXEMPT_PATHS.includes(path)
+  // React Router serves /emails/ as /emails, so the slash makes no difference.
+  const page = path.length > 1 ? path.replace(/\/+$/, "") : path
+  return isAdminPath(page) || EXEMPT_PATHS.includes(page)
 }

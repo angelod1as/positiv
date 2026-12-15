@@ -52,13 +52,12 @@ describe("AgeGate", () => {
     expect(screen.getByRole("button", { name: ageGateCopy.yes })).toBeInTheDocument()
   })
 
-  it("sends whoever answers no out of the site", () => {
+  it("sends whoever answers no out of the site, without telling it where from", () => {
     renderAt("/")
 
-    expect(screen.getByRole("link", { name: ageGateCopy.no })).toHaveAttribute(
-      "href",
-      "https://www.google.com",
-    )
+    const no = screen.getByRole("link", { name: ageGateCopy.no })
+    expect(no).toHaveAttribute("href", "https://www.google.com")
+    expect(no).toHaveAttribute("rel", "noreferrer")
   })
 
   it("is in the server's first response, so the page never shows without it", () => {
@@ -121,7 +120,9 @@ describe("AgeGate", () => {
     "/admin",
     "/admin/eventos",
     "/newsletter/unsubscribe",
+    "/newsletter/unsubscribe/",
     "/emails",
+    "/emails/",
   ])("stays off %s", (path) => {
     renderAt(path)
 
