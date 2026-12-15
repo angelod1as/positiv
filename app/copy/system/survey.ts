@@ -9,7 +9,7 @@ Se você sair no meio, o que já respondeu fica guardado neste navegador até vo
   unavailable:
     "A pesquisa não está disponível agora. Tente de novo mais tarde.",
   surveyChanged:
-    "A pesquisa mudou enquanto você respondia. Recarregue a página para responder à versão atual.",
+    "Não foi possível enviar: a pesquisa mudou enquanto você respondia ou alguma resposta não foi aceita. Recarregue a página e confira suas respostas.",
   notFound:
     "Não encontramos esta festa. Confira o link que você recebeu no grupo.",
   notOpen: "A pesquisa desta festa ainda não está aberta.",

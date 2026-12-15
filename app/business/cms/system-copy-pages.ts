@@ -948,8 +948,8 @@ export const surveySystemCopyPage = {
     ),
     surveyChanged: plain(
       "answer",
-      "Pesquisa mudou",
-      "Erro ao enviar, quando as perguntas mudaram enquanto a pessoa respondia.",
+      "Respostas recusadas",
+      "Erro ao enviar, quando as perguntas mudaram enquanto a pessoa respondia ou alguma resposta não foi aceita.",
     ),
     notFound: plain(
       "refusals",

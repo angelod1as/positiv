@@ -19,7 +19,7 @@ const MESSAGE_OF: Record<Refusal, keyof typeof surveySystemCopyPage.fields> = {
   "not-found": "notFound",
   "no-survey": "unavailable",
   // The page checks the answers against the survey it was given; refused
-  // here, the survey changed in between.
+  // here, the survey most likely changed in between.
   invalid: "surveyChanged",
 }
 
