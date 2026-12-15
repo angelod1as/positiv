@@ -10,7 +10,7 @@ into the one the person uses (the *target*). It was added for WEB-98.
 All of it runs in one transaction:
 
 - It moves the source's participations to the target. Their payments go with
-  them. It also moves invites, Likert submissions, and the payments and
+  them. It also moves invites, Likert and survey submissions, and the payments and
   settings the source registered (`created_by`, `updated_by`).
 - It drops a source invite to an event the target is already invited to.
 - On profile fields, the target wins. The source only fills fields that are
@@ -136,6 +136,10 @@ UPDATE public.likert_submissions SET profile_id = m.source_profile_id
   FROM public.profile_merges m
  WHERE m.id = :'merge'
    AND likert_submissions.id IN (SELECT jsonb_array_elements_text(m.backup -> 'likert_submission_ids')::uuid);
+UPDATE public.survey_submissions SET profile_id = m.source_profile_id
+  FROM public.profile_merges m
+ WHERE m.id = :'merge'
+   AND survey_submissions.id IN (SELECT jsonb_array_elements_text(coalesce(m.backup -> 'survey_submission_ids', '[]'))::uuid);
 UPDATE public.payments SET created_by = m.source_profile_id
   FROM public.profile_merges m
  WHERE m.id = :'merge'

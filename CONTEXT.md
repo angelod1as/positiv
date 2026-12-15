@@ -127,6 +127,9 @@ _Avoid_: Returning participant, regular
 The questions a person who attended an event answers about it afterwards —
 one list for every event, written by the partners in the Studio. Each
 question has a fixed key, so rewording it keeps its answers; a change of
-meaning is a new question. Not the site feedback form at `/feedback`, which
-is about the site.
+meaning is a new question. One link per event goes to its WhatsApp group;
+the signed-in person answers once, and only if marked as attended, from the
+end of the event until five days after it, while the survey is switched on.
+Each answer keeps a copy of the question text the person saw. Not the site
+feedback form at `/feedback`, which is about the site.
 _Avoid_: Feedback form, Google Form, questionnaire

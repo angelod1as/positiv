@@ -126,9 +126,9 @@ export const likertSettingCopy = {
 
 export const surveySettingCopy = {
   title: "Pesquisa pós-festa",
-  enabledLabel: "Enviar para participantes",
+  enabledLabel: "Aberta para quem compareceu",
   enabledHelp:
-    "Ligada, a pesquisa vai para quem compareceu à festa. Desligada, só a equipe admin recebe a pesquisa, como teste.",
+    "Ligada, quem compareceu à festa responde a pesquisa pelo link da festa, até 5 dias depois do fim dela. Desligada, ninguém responde.",
 } as const
 
 export const adminFeedbacksCopy = {

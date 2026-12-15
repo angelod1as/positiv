@@ -375,6 +375,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"survey_answers": {
+                  Row: {
+                    "answer_type": string,"choice_keys": (string)[] | null,"choice_labels": (string)[] | null,"comment": string | null,"discuss": boolean,"id": string,"position": number,"question_key": string,"question_text": string,"rating": number | null,"submission_id": string,"text_answer": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer_type": string,"choice_keys"?: (string)[] | null,"choice_labels"?: (string)[] | null,"comment"?: string | null,"discuss"?: boolean,"id"?: string,"position": number,"question_key": string,"question_text": string,"rating"?: number | null,"submission_id": string,"text_answer"?: string | null
+                  }
+                  Update: {
+                    "answer_type"?: string,"choice_keys"?: (string)[] | null,"choice_labels"?: (string)[] | null,"comment"?: string | null,"discuss"?: boolean,"id"?: string,"position"?: number,"question_key"?: string,"question_text"?: string,"rating"?: number | null,"submission_id"?: string,"text_answer"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "survey_answers_submission_id_fkey"
+      columns: ["submission_id"]
+isOneToOne: false
+      referencedRelation: "survey_submissions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"survey_submissions": {
+                  Row: {
+                    "event_id": string,"id": string,"profile_id": string,"submitted_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"id"?: string,"profile_id": string,"submitted_at"?: string
+                  }
+                  Update: {
+                    "event_id"?: string,"id"?: string,"profile_id"?: string,"submitted_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "survey_submissions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "survey_submissions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_roles": {
                   Row: {
                     "created_at": string,"role_name": Database["public"]['Enums']["user_role"],"user_id": string
