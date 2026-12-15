@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { likertSystemCopy } from '../../../app/copy/system/likert'
+import { ageConfirmedState } from '../../fixtures/age-gate'
 import { performUILogin } from '../../fixtures/auth'
 import { EventApplicationPage } from '../../pages/EventApplicationPage'
 import { LikertAnswerPage } from '../../pages/LikertAnswerPage'
@@ -14,7 +15,7 @@ import {
 test.describe('WEB-67: the Likert scale comes before the first application', () => {
   // The shared participant may have answered already; whoever never did has to
   // be someone new.
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: ageConfirmedState() })
 
   test('someone who never answered is taken to the scale, then back to the application', async ({
     page,

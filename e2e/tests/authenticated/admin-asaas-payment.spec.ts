@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import path from 'path'
+import { ageConfirmedState } from '../../fixtures/age-gate'
 import { waitForAGGridReady } from '../../helpers/ag-grid'
 import { PaymentPage } from '../../pages/PaymentPage'
 import { createSoonOpenEvent } from '../../utils/direct-application-helpers'
@@ -23,7 +24,7 @@ import { readSetupUser } from '../../utils/setup-user'
 import { uniqueValidCpf } from '../../utils/unique-cpf'
 
 const PARTICIPANT_STATE = path.resolve(import.meta.dirname, '../../.auth/user.json')
-const SIGNED_OUT = { cookies: [], origins: [] }
+const SIGNED_OUT = ageConfirmedState()
 
 async function openPaymentModal(page: Page, eventId: string, name: string) {
   await page.goto(`/admin/eventos/${eventId}`)
