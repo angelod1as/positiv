@@ -20,6 +20,13 @@ export const footerCopy = {
   instagram: "Siga nosso instagram",
 } as const
 
+// The age question's buttons. Its title and question are edited in the Studio
+// (Sistema → Textos compartilhados → Aviso +18).
+export const ageGateCopy = {
+  yes: "Sim",
+  no: "Não",
+} as const
+
 export const newsDialogCopy = {
   title: "News",
   heading: "O que há de novo",
