@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { textHrefSchema } from "./content.schema"
 import {
   likertSystemCopyPage,
+  surveySystemCopyPage,
   SYSTEM_COPY_PAGES,
   type SystemCopyPage,
 } from "./system-copy-pages"
@@ -134,5 +135,47 @@ describe("the system copy texts in code", () => {
     )
 
     expect(refused).toEqual([])
+  })
+})
+
+describe("the Pesquisa pós-festa texts", () => {
+  const sections: SystemCopyPage["sections"] = surveySystemCopyPage.sections
+  const sectionOf = (key: keyof typeof surveySystemCopyPage.fields) =>
+    sections[surveySystemCopyPage.fields[key].section]
+
+  it("live in a document of their own under Sistema", () => {
+    expect(surveySystemCopyPage.documentId).toBe("systemCopyPostEventSurvey")
+    expect(surveySystemCopyPage.title).toBe("Pesquisa pós-festa")
+    expect(SYSTEM_COPY_PAGES).toContain(surveySystemCopyPage)
+  })
+
+  it("place the questions screen's texts on the survey address", () => {
+    for (const key of ["groupNotice", "intro", "unavailable"] as const) {
+      expect(sectionOf(key)).toEqual({
+        title: "Perguntas",
+        path: "/pesquisa/[evento]",
+      })
+    }
+  })
+
+  it("give every refusal its own notice", () => {
+    for (const key of [
+      "notFound",
+      "notOpen",
+      "closed",
+      "notAttended",
+    ] as const) {
+      expect(sectionOf(key)?.title).toBe("Avisos")
+    }
+  })
+
+  it("say the survey is answered in a section of its own", () => {
+    for (const key of ["answered", "sent"] as const) {
+      expect(sectionOf(key)?.title).toBe("Pesquisa respondida")
+    }
+  })
+
+  it("tell the person not to leave the group for 30 days", () => {
+    expect(surveySystemCopyPage.fallback.groupNotice).toContain("30 dias")
   })
 })

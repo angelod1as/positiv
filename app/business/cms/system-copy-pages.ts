@@ -7,10 +7,11 @@ import { likertSystemCopy } from "../../copy/system/likert"
 import { paymentSystemCopy } from "../../copy/system/payment"
 import { rulesSystemCopy } from "../../copy/system/rules"
 import { sharedSystemCopy } from "../../copy/system/shared"
+import { surveySystemCopy } from "../../copy/system/survey"
 import paths from "../../lib/paths"
 
 const {
-  root: { HOME, INVITE, EMAILS, FEEDBACK },
+  root: { HOME, INVITE, EMAILS, FEEDBACK, SURVEY },
   auth: {
     LOGIN,
     FORGOT_PASSWORD,
@@ -918,6 +919,71 @@ export const sharedSystemCopyPage = {
   },
 } as const satisfies SystemCopyPage<keyof typeof sharedSystemCopy>
 
+const surveyScreen = SURVEY(ANY_EVENT)
+
+export const surveySystemCopyPage = {
+  documentId: "systemCopyPostEventSurvey",
+  title: "Pesquisa pós-festa",
+  sections: {
+    answer: { title: "Perguntas", path: surveyScreen },
+    refusals: { title: "Avisos", path: surveyScreen },
+    done: { title: "Pesquisa respondida", path: surveyScreen },
+  },
+  fallback: surveySystemCopy,
+  fields: {
+    groupNotice: plain(
+      "answer",
+      "Aviso do grupo",
+      "No topo da pesquisa, embaixo do nome da festa, em todas as telas.",
+    ),
+    intro: rich(
+      "answer",
+      "Texto antes das perguntas",
+      "Embaixo do aviso do grupo, antes da primeira pergunta.",
+    ),
+    unavailable: plain(
+      "answer",
+      "Pesquisa indisponível",
+      "No lugar das perguntas, quando a pesquisa não está publicada ou não pôde ser lida. Também aparece como erro ao enviar.",
+    ),
+    surveyChanged: plain(
+      "answer",
+      "Pesquisa mudou",
+      "Erro ao enviar, quando as perguntas mudaram enquanto a pessoa respondia.",
+    ),
+    notFound: plain(
+      "refusals",
+      "Festa não encontrada",
+      "No lugar das perguntas, quando o link não é de nenhuma festa.",
+    ),
+    notOpen: plain(
+      "refusals",
+      "Pesquisa ainda não aberta",
+      "No lugar das perguntas, antes do fim da festa ou com a pesquisa desligada nas configurações.",
+    ),
+    closed: plain(
+      "refusals",
+      "Pesquisa encerrada",
+      "No lugar das perguntas, depois dos 5 dias que a pesquisa fica aberta.",
+    ),
+    notAttended: plain(
+      "refusals",
+      "Não compareceu",
+      "No lugar das perguntas, para quem não esteve na festa.",
+    ),
+    answered: plain(
+      "done",
+      "Pesquisa já respondida",
+      "No lugar das perguntas, quando a pessoa volta ao link depois de enviar.",
+    ),
+    sent: plain(
+      "done",
+      "Respostas enviadas",
+      "Aviso no canto da tela logo depois de enviar.",
+    ),
+  },
+} as const satisfies SystemCopyPage<keyof typeof surveySystemCopy>
+
 export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   likertSystemCopyPage,
   authSystemCopyPage,
@@ -926,4 +992,5 @@ export const SYSTEM_COPY_PAGES: readonly SystemCopyPage[] = [
   rulesSystemCopyPage,
   paymentSystemCopyPage,
   sharedSystemCopyPage,
+  surveySystemCopyPage,
 ]

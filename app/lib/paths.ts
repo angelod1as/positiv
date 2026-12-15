@@ -15,6 +15,8 @@ const FEEDBACK = `/feedback`
 const FEEDBACK_COMMIT = "/api/feedback"
 const EMAILS = "/emails"
 const EMAILS_COMMIT = "/api/emails"
+const SURVEY = (eventId: string) => `/pesquisa/${eventId}`
+const SURVEY_COMMIT = (eventId: string) => `/api/pesquisa/${eventId}`
 
 ////////
 // PRIVATE
@@ -106,6 +108,8 @@ const paths = {
     FEEDBACK_COMMIT,
     EMAILS,
     EMAILS_COMMIT,
+    SURVEY,
+    SURVEY_COMMIT,
   },
   admin: {
     ADMIN_DASHBOARD,
