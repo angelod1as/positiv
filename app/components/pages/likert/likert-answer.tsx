@@ -14,6 +14,7 @@ import {
   writeLikertOrder,
 } from "~/components/forms/custom/likert/likert-order"
 import { likertSchema } from "~/components/forms/runtime/likert"
+import { fingerprint } from "~/components/forms/runtime/fingerprint"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import {
   readRuntimeState,
@@ -33,14 +34,6 @@ type LikertAnswerProps = {
   text: SystemCopyValue<keyof typeof likertSystemCopyPage.fallback>
   commit: (answers: Answers) => Promise<CommitResult>
   onSent: () => void
-}
-
-function fingerprint(statements: Statement[]): string {
-  let hash = 5381
-  for (const char of JSON.stringify(statements)) {
-    hash = ((hash << 5) + hash + char.charCodeAt(0)) | 0
-  }
-  return (hash >>> 0).toString(36)
 }
 
 const FORM_ID = "likert"

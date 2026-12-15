@@ -37,6 +37,9 @@ export const metaCopy = {
   likert: {
     title: "Escala de Likert",
   },
+  survey: {
+    title: "Pesquisa pós-festa",
+  },
   basicData: {
     title: "Dados Básicos",
   },

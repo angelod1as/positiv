@@ -979,7 +979,7 @@ export const surveySystemCopyPage = {
     sent: plain(
       "done",
       "Respostas enviadas",
-      "Aviso no canto da tela logo depois de enviar.",
+      "No lugar das perguntas, logo depois de enviar.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof surveySystemCopy>
