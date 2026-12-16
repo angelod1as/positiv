@@ -64,7 +64,12 @@ export function bulkPaymentSkipReason(row: BulkPaymentRow): BulkSkipReason | nul
   return null
 }
 
-/** The order skipped groups are listed in, in the dialog and the outcome. */
+/**
+ * The order skipped groups are listed in, in the dialog and the outcome. It is
+ * not the order bulkPaymentSkipReason checks in: that one picks the strongest
+ * reason for one person, this one reads well as a list, the people the admin
+ * is likely to have ticked by mistake first and the money cases last.
+ */
 export const SKIP_ORDER: BulkSkipReason[] = [
   "not_approved",
   "withdrew",
