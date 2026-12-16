@@ -292,7 +292,7 @@ describe("sendBulkPaymentOffers", () => {
     expect(result.failed).toEqual([
       {
         id: stranger,
-        name: "",
+        name: paymentsCopy.bulk.unknownPerson,
         message: paymentsCopy.errors.participantNotFound,
       },
     ])
@@ -313,7 +313,7 @@ describe("sendBulkPaymentOffers", () => {
     expect(result.failed).toEqual([
       {
         id: "not-a-uuid",
-        name: "",
+        name: paymentsCopy.bulk.unknownPerson,
         message: paymentsCopy.errors.participantNotFound,
       },
     ])

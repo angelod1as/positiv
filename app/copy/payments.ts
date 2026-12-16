@@ -245,6 +245,8 @@ export const paymentsCopy = {
         : `${count} pessoas receberam os dados de pagamento. Os e-mails saem em instantes.`,
     failedLabel: (count: number) => `Não deu certo (${count})`,
     failedPerson: (name: string, message: string) => `${name}: ${message}`,
+    // A ticked id the server could not find for this event has no name to show.
+    unknownPerson: "Pessoa fora deste evento",
     close: "Fechar",
     errors: {
       nobodySelected: "Marque ao menos uma pessoa.",

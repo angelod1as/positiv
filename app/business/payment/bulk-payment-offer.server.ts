@@ -160,7 +160,7 @@ export async function sendBulkPaymentOffers({
     if (!found.has(id)) {
       failed.push({
         id,
-        name: "",
+        name: paymentsCopy.bulk.unknownPerson,
         message: paymentsCopy.errors.participantNotFound,
       })
     }
