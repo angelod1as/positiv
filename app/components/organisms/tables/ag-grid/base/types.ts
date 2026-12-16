@@ -80,6 +80,12 @@ export interface AGDataTableProps<TData> {
   isExternalFilterPresent?: () => boolean
   /** External filter: returns true if row passes the filter */
   doesExternalFilterPass?: (node: IRowNode<TData>) => boolean
+
+  /** Rows kept under the others, such as a line of totals */
+  pinnedBottomRowData?: TData[]
+  rowHeight?: number
+  /** Off when the columns set their own widths */
+  autoSizeColumns?: boolean
 }
 
 export interface UseGridStateOptions {

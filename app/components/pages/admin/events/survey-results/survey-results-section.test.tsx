@@ -287,8 +287,10 @@ describe("SurveyResultsSection", () => {
         expect(within(table).getByRole("button", { name: "Bia" })).toBeInTheDocument(),
       )
       expect(
-        within(table).getByText("Que nota você dá para a festa? (média 3,5)"),
+        within(table).getByText("Que nota você dá para a festa?"),
       ).toBeInTheDocument()
+      expect(within(table).getByText("Média")).toBeInTheDocument()
+      expect(within(table).getByText("3,5")).toBeInTheDocument()
     })
   })
 })

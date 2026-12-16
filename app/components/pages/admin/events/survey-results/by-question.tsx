@@ -3,10 +3,11 @@ import type {
   SurveyResults,
 } from "~/business/survey/survey-results.server"
 import { adminSurveyCopy } from "~/copy/admin/survey"
+import type { ReactNode } from "react"
 import { cn } from "~/lib/utils"
 import { AnswerCard } from "./discuss"
 import { ScoreChip } from "./score"
-import { scoreBars } from "./tones"
+import { scoreBars, scoreTones } from "./tones"
 import {
   isScore,
   scoreLabel,
@@ -32,47 +33,58 @@ function NameButton({ person, onOpen }: { person: Person; onOpen: OpenPerson }) 
   )
 }
 
+// The rows share one grid: the label column is as wide as the widest label,
+// and the names sit under the bar, so every row lines up whatever it holds.
+const ROWS =
+  "grid list-none grid-cols-[max-content_minmax(0,1fr)_2rem] gap-x-4 divide-y divide-border pl-0"
+const ROW = "col-span-3 grid grid-cols-subgrid items-center"
+
 function Bar({
   label,
+  name,
   people,
   total,
   tone,
   onOpen,
 }: {
-  label: string
+  label: ReactNode
+  /** The label in words, for whoever cannot see it */
+  name: string
   people: Person[]
   total: number
   tone: string
   onOpen: OpenPerson
 }) {
   const width = total ? Math.round((people.length / total) * 100) : 0
+  const empty = people.length === 0
   return (
-    <div className="grid grid-cols-1 gap-1 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-3">
+    <li className={cn(ROW, "gap-y-1.5 py-2", empty && "opacity-50")}>
       <span className="text-sm">{label}</span>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <div className={cn("h-full rounded-full", tone)} style={{ width: `${width}%` }} />
-          </div>
-          <span className="w-6 text-right text-sm font-semibold">{people.length}</span>
-        </div>
-        {people.length > 0 && (
-          <ul aria-label={copy.people(label)} className="flex flex-wrap gap-1">
-            {people.map((person) => (
-              <li key={person.profileId}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(person.profileId)}
-                  className="rounded-full border border-border bg-background px-2 py-0.5 text-xs hover:border-primary"
-                >
-                  {person.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
+        <div className={cn("h-full rounded-full", tone)} style={{ width: `${width}%` }} />
       </div>
-    </div>
+      <span className="text-right text-sm font-semibold tabular-nums">
+        {people.length}
+      </span>
+      {!empty && (
+        <ul
+          aria-label={copy.people(name)}
+          className="col-start-2 col-end-4 flex flex-wrap gap-1.5"
+        >
+          {people.map((person) => (
+            <li key={person.profileId}>
+              <button
+                type="button"
+                onClick={() => onOpen(person.profileId)}
+                className="rounded-full bg-muted px-2.5 py-0.5 text-xs hover:bg-accent"
+              >
+                {person.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   )
 }
 
@@ -122,43 +134,55 @@ function QuestionResults({
       </div>
 
       {!onlyDiscuss && scored && (
-        <div className="flex flex-wrap gap-6">
+        <div className="flex flex-wrap items-start gap-6">
           {summary.average !== null && (
-            <div className="flex flex-col">
-              <span className="text-4xl font-bold leading-none">
+            <div
+              className={cn(
+                "flex w-36 flex-col gap-1 rounded-xl p-4",
+                scoreTones[Math.round(summary.average)],
+              )}
+            >
+              <span className="text-xs font-semibold uppercase tracking-wide">
+                {copy.averageLabel}
+              </span>
+              <span className="text-4xl font-bold leading-none tabular-nums">
                 {copy.average(summary.average)}
               </span>
-              <span className="text-sm text-muted-foreground">{copy.averageOf}</span>
+              <span className="text-sm">{copy.averageOf}</span>
             </div>
           )}
-          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-2">
+          <ol className={cn(ROWS, "min-w-0 flex-[1_1_22rem]")}>
             {summary.bars.map(({ value, people }) => (
               <Bar
                 key={value}
-                label={scoreLabel(question.answerType, value)}
+                label={
+                  <ScoreChip answerType={question.answerType} score={value} />
+                }
+                name={scoreLabel(question.answerType, value)}
                 people={people}
                 total={summary.answered}
                 tone={scoreBars[value] ?? ""}
                 onOpen={onOpen}
               />
             ))}
-          </div>
+          </ol>
         </div>
       )}
 
       {!onlyDiscuss && summary.options.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <ol className={ROWS}>
           {summary.options.map(({ label, people }) => (
             <Bar
               key={label}
               label={label}
+              name={label}
               people={people}
               total={summary.answered}
               tone="bg-foreground/60"
               onOpen={onOpen}
             />
           ))}
-        </div>
+        </ol>
       )}
 
       {entries.length > 0 && (

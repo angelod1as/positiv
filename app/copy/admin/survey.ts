@@ -39,8 +39,9 @@ export const adminSurveyCopy = {
     },
     answered: (count: number, total: number) =>
       `${count} de ${total} responderam`,
+    averageLabel: "Média",
     average: (value: number) => decimal(value),
-    averageOf: "média de 5",
+    averageOf: "de 5",
     people: (label: string) => `Quem marcou ${label}`,
     comments: (count: number) =>
       `Comentários, notas mais baixas primeiro (${count})`,
@@ -59,9 +60,9 @@ export const adminSurveyCopy = {
   },
   table: {
     person: "Pessoa",
-    hint: "Notas coloridas da mais baixa à mais alta; ordene uma coluna para achar quem destoou. Borda âmbar: marcado para discutir. Clique num nome para ver tudo o que a pessoa respondeu.",
-    headerAverage: (question: string, value: number) =>
-      `${question} (média ${decimal(value)})`,
+    hint: "Notas coloridas da mais baixa à mais alta; ordene uma coluna para achar quem destoou. Passe o mouse para ler um comentário ou um texto inteiro. Borda âmbar: marcado para discutir. Clique num nome para ver tudo o que a pessoa respondeu.",
+    average: "Média",
+    averageValue: (value: number) => decimal(value),
   },
   discuss: {
     action: "Discutir",

@@ -12,6 +12,7 @@ import {
   LargeTextEditorModule,
   LocaleModule,
   PaginationModule,
+  PinnedRowModule,
   QuickFilterModule,
   RenderApiModule,
   RowApiModule,
@@ -63,6 +64,7 @@ function ensureModulesRegistered() {
       LargeTextEditorModule,
       LocaleModule,
       PaginationModule,
+      PinnedRowModule,
       QuickFilterModule,
       RenderApiModule,
       RowApiModule,
@@ -123,6 +125,9 @@ export function AGDataTable<TData>({
   headerContent,
   isExternalFilterPresent,
   doesExternalFilterPass,
+  pinnedBottomRowData,
+  rowHeight,
+  autoSizeColumns = true,
 }: AGDataTableProps<TData>) {
   ensureModulesRegistered()
 
@@ -358,8 +363,10 @@ export function AGDataTable<TData>({
           suppressColumnVirtualisation={suppressColumnVirtualisation}
           tooltipShowDelay={0}
           tooltipInteraction={true}
+          pinnedBottomRowData={pinnedBottomRowData}
+          rowHeight={rowHeight}
           autoSizeStrategy={
-            hasSavedState
+            hasSavedState || !autoSizeColumns
               ? undefined
               : {
                   type: "fitCellContents",

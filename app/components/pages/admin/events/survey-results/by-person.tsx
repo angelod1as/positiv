@@ -78,14 +78,25 @@ export function ByPerson({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="survey-person">{copy.select}</Label>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-border p-3">
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => step(-1)}
+            aria-label={copy.previous}
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+          <Label htmlFor="survey-person" className="sr-only">
+            {copy.select}
+          </Label>
           <select
             id="survey-person"
             value={person.profileId}
             onChange={(event) => onOpenPerson(event.target.value)}
-            className="h-10 min-w-56 rounded-md border border-input bg-background px-3"
+            className="h-9 w-56 rounded-md border border-input bg-background px-3 text-sm shadow-xs"
           >
             {people.map(({ profileId: id, name }) => (
               <option key={id} value={id}>
@@ -93,16 +104,20 @@ export function ByPerson({
               </option>
             ))}
           </select>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => step(1)}
+            aria-label={copy.next}
+          >
+            <ChevronRight aria-hidden />
+          </Button>
         </div>
-        <Button type="button" variant="outline" onClick={() => step(-1)} className="gap-1">
-          <ChevronLeft className="size-4" aria-hidden />
-          {copy.previous}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => step(1)} className="gap-1">
-          {copy.next}
-          <ChevronRight className="size-4" aria-hidden />
-        </Button>
-        <span aria-live="polite" className="text-sm text-muted-foreground">
+        <span
+          aria-live="polite"
+          className="text-sm tabular-nums text-muted-foreground"
+        >
           {copy.position(index + 1, people.length)}
         </span>
       </div>
