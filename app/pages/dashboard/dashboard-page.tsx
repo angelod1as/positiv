@@ -32,6 +32,8 @@ import { createMetaArray } from "~/lib/helpers/meta"
 import paths from "~/lib/paths"
 import type { Event } from "~types/database/entities.types"
 import { getNextEvents } from "~/business/event/get-next-events.server"
+import { listOpenSurveys } from "~/business/survey/survey-access.server"
+import { OpenSurveys } from "~/components/organisms/open-surveys/open-surveys"
 import type { Route } from "./+types/dashboard-page"
 import { splitEvents } from "./utils/split-events"
 import { readFormData } from "~/lib/request/read-form-data.server"
@@ -83,11 +85,20 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // rather than one after the other
   const events = loadEvents(currentProfile.id)
 
-  const [everApplied, cardPaymentsEnabled, systemCopy] = await Promise.all([
-    hasEverApplied(currentProfile.id),
-    isCardPaymentsEnabled(),
-    loadSystemCopy(dashboardSystemCopyPage, request),
-  ])
+  const [everApplied, cardPaymentsEnabled, systemCopy, openSurveys] =
+    await Promise.all([
+      hasEverApplied(currentProfile.id),
+      isCardPaymentsEnabled(),
+      loadSystemCopy(dashboardSystemCopyPage, request),
+      // A way into the survey, not the dashboard itself: failing leaves it out.
+      listOpenSurveys(currentProfile.id).catch((error: unknown) => {
+        logger.error("Could not list the open surveys", {
+          profileId: currentProfile.id,
+          error: error instanceof Error ? error.message : String(error),
+        })
+        return []
+      }),
+    ])
 
   // Return object with unawaited promise for streaming
   // No defer() wrapper needed in React Router 7
@@ -98,6 +109,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     appliesAsStaff: can(currentProfile, PERMISSIONS.EVENTS_APPLY_AS_STAFF),
     cardPaymentsEnabled,
     systemCopy,
+    openSurveys,
   }
 }
 
@@ -277,6 +289,7 @@ const DashboardPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <Suspense fallback={<EventListSkeleton text={text} />}>
       {live}
+      <OpenSurveys surveys={loaderData.openSurveys} />
       <Await resolve={loaderData.events}>
         {(events) => (
           <EventsContent

@@ -25,6 +25,10 @@ vi.mock("~/business/event/get-next-events.server", () => ({
   getNextEvents: vi.fn(),
 }))
 
+vi.mock("~/business/survey/survey-access.server", () => ({
+  listOpenSurveys: vi.fn(),
+}))
+
 vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn() },
 }))
@@ -46,6 +50,7 @@ import { cancelApplicationToEvent } from "~/business/application/cancel-applicat
 import { hasEverApplied } from "~/business/application/has-ever-applied.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { getNextEvents } from "~/business/event/get-next-events.server"
+import { listOpenSurveys } from "~/business/survey/survey-access.server"
 import { logger } from "~/lib/logger/logger.server"
 import { action, clientAction, loader } from "./dashboard-page"
 import { PERMISSIONS } from "~/business/auth/permissions"
@@ -295,6 +300,7 @@ describe("dashboard loader", () => {
     } as unknown as Awaited<ReturnType<typeof getNextEvents>>)
     mockHasEverApplied.mockResolvedValue(true)
     mockIsCardPaymentsEnabled.mockResolvedValue(false)
+    vi.mocked(listOpenSurveys).mockResolvedValue([])
   })
 
   const load = (permissions: string[]) => {
@@ -320,6 +326,26 @@ describe("dashboard loader", () => {
     const [profileId, limit] = mockGetNextEvents.mock.calls[0]
     expect(profileId).toBe("profile-123")
     expect(limit).toBeUndefined()
+  })
+
+  it("hands the page the surveys the person may answer now", async () => {
+    const openSurveys = [
+      { eventId: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c", title: "Festa" },
+    ]
+    vi.mocked(listOpenSurveys).mockResolvedValue(openSurveys)
+
+    await expect(load(USER)).resolves.toMatchObject({ openSurveys })
+    expect(listOpenSurveys).toHaveBeenCalledWith("profile-123")
+  })
+
+  it("still opens the dashboard when the surveys cannot be read", async () => {
+    vi.mocked(listOpenSurveys).mockRejectedValue(new Error("down"))
+
+    await expect(load(USER)).resolves.toMatchObject({ openSurveys: [] })
+    expect(logger.error).toHaveBeenCalledWith(
+      "Could not list the open surveys",
+      expect.objectContaining({ profileId: "profile-123" }),
+    )
   })
 
   it("tells the page that an admin may apply directly", async () => {
