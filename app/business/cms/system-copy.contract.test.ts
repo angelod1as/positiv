@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createProductionReadClient } from "./production-read-client.server"
 import { systemCopyContract, systemCopyQuery } from "./system-copy"
-import {
-  SYSTEM_COPY_PAGES,
-  type SystemCopyPage,
-  surveySystemCopyPage,
-} from "./system-copy-pages"
-
-// Whole documents a migration creates in production once the app that reads
-// them is live. Until then the site shows the code copy; the commit that
-// deletes the migration takes the document out of this list
-// (studio/migrations/post-event-survey-copy).
-const AWAITING_DOCUMENT: readonly string[] = [surveySystemCopyPage.documentId]
+import { SYSTEM_COPY_PAGES, type SystemCopyPage } from "./system-copy-pages"
 
 // Texts whose migration runs in production only after this code is live:
 // until then production may lack them, and the site shows their code copy.
@@ -40,13 +30,6 @@ describe.each(SYSTEM_COPY_PAGES.map((page) => [page.title, page] as const))(
       const document = await createProductionReadClient().fetch(
         systemCopyQuery(page),
       )
-
-      if (
-        AWAITING_DOCUMENT.includes(page.documentId) &&
-        (document === null || document === undefined)
-      ) {
-        return
-      }
 
       const result = systemCopyContract(withoutAwaited(page, document)).safeParse(
         document,
