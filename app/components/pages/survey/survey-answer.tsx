@@ -10,6 +10,7 @@ import type { Flow, Step } from "~/components/forms/runtime/flow.types"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { OneAtATime } from "~/components/forms/runtime/presentations/one-at-a-time"
 import { surveyCopy } from "~/copy/survey"
+import { cn } from "~/lib/utils"
 
 // A colon never appears in a question key, so the save cannot be mistaken
 // for a question, in the flow or in a draft restored after a refresh.
@@ -46,6 +47,12 @@ const REFUSAL_TEXT = {
   answered: "answered",
   unavailable: "unavailable",
 } as const satisfies Record<Exclude<SurveyState, "answer">, keyof Text>
+
+// Drawn like the Studio's Callout section. An answered survey is good news;
+// every other refusal asks the person to wait or look elsewhere.
+const REFUSAL_CALLOUT = "rounded-xl border-2 p-5"
+const ANSWERED_COLOR = "border-green bg-green/10"
+const REFUSAL_COLOR = "border-yellow bg-yellow/10"
 
 function buildSurveyFlow(ids: string[], commit: CommitFn): Flow {
   const steps: Record<string, Step> = Object.fromEntries(
@@ -126,9 +133,19 @@ export const SurveyAnswer = ({
           />
         </>
       ) : (
-        <SystemCopy
-          value={text[REFUSAL_TEXT[state === "answer" ? "unavailable" : state]]}
-        />
+        <div
+          role="note"
+          className={cn(
+            REFUSAL_CALLOUT,
+            state === "answered" ? ANSWERED_COLOR : REFUSAL_COLOR,
+          )}
+        >
+          <SystemCopy
+            value={
+              text[REFUSAL_TEXT[state === "answer" ? "unavailable" : state]]
+            }
+          />
+        </div>
       )}
     </>
   )

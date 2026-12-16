@@ -209,7 +209,7 @@ describe("survey page", () => {
   ] as const)("shows %s in place of the questions", (state, message) => {
     renderPage({ state, questions: null })
 
-    expect(screen.getByText(message)).toBeInTheDocument()
+    expect(screen.getByRole("note")).toHaveTextContent(message)
     expect(screen.getByText(surveySystemCopy.groupNotice)).toBeInTheDocument()
     expect(screen.queryByText("Como foi a festa?")).not.toBeInTheDocument()
   })
@@ -217,7 +217,9 @@ describe("survey page", () => {
   it("shows only the not-found notice for a link that leads nowhere", () => {
     renderPage({ state: "not-found", eventTitle: null, questions: null })
 
-    expect(screen.getByText(surveySystemCopy.notFound)).toBeInTheDocument()
+    expect(screen.getByRole("note")).toHaveTextContent(
+      surveySystemCopy.notFound,
+    )
     expect(
       screen.queryByText(surveySystemCopy.groupNotice),
     ).not.toBeInTheDocument()
