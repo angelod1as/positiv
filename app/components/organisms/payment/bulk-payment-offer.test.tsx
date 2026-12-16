@@ -175,6 +175,16 @@ describe("BulkPaymentOffer", () => {
       within(dialog).getByText(copy.failedPerson("Eva", "Esta pessoa já pagou.")),
     ).toBeInTheDocument()
     expect(onSent).toHaveBeenCalledTimes(1)
+
+    // The table clears its ticks: the outcome stays, the button goes.
+    view.rerender(
+      <BulkPaymentOffer rows={[]} disabledReason={null} onSent={onSent} />,
+    )
+    expect(screen.getByText(copy.resultTitle)).toBeInTheDocument()
+    expect(
+      // hidden: the open dialog hides the page behind it from the role query.
+      screen.queryByRole("button", { name: copy.button(0), hidden: true }),
+    ).not.toBeInTheDocument()
   })
 
   it("shows a refusal from the server", async () => {

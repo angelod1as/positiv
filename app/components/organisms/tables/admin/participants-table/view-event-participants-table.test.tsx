@@ -455,6 +455,19 @@ describe("AdminViewEventParticipantsTable", () => {
       expect(rowCheckboxes(container)).toHaveLength(0)
     })
 
+    it("puts the tick ahead of the pinned name", async () => {
+      const { container } = renderBulk({ disabledReason: null })
+
+      await screen.findByText("Bia")
+      await waitFor(() =>
+        expect(
+          container.querySelector(
+            ".ag-pinned-left-cols-container .ag-selection-checkbox",
+          ),
+        ).toBeInTheDocument(),
+      )
+    })
+
     it("lets rows be ticked and offers the send for them", async () => {
       const { container } = renderBulk({ disabledReason: null })
 

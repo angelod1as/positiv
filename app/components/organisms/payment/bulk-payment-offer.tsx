@@ -132,18 +132,22 @@ export const BulkPaymentOffer: FC<BulkPaymentOfferProps> = ({
 
   return (
     <>
-      <div className="flex items-center gap-2">
-        <Button
-          size="sm"
-          disabled={disabledReason !== null}
-          onClick={() => changeOpen(true)}
-        >
-          {copy.button(rows.length)}
-        </Button>
-        {disabledReason && (
-          <span className="text-muted-foreground text-sm">{disabledReason}</span>
-        )}
-      </div>
+      {rows.length > 0 && (
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            disabled={disabledReason !== null}
+            onClick={() => changeOpen(true)}
+          >
+            {copy.button(rows.length)}
+          </Button>
+          {disabledReason && (
+            <span className="text-muted-foreground text-sm">
+              {disabledReason}
+            </span>
+          )}
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={changeOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
