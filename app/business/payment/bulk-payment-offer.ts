@@ -4,8 +4,18 @@ import type {
   Profile,
 } from "~types/database/entities.types"
 
-/** The most people one press of "Enviar dados de pagamento" reaches. */
+/**
+ * The most people one press of "Enviar dados de pagamento" reaches. Each one
+ * is a transaction made before the admin gets an answer, so the cap keeps that
+ * wait to seconds; an event rarely approves more than a few dozen at once.
+ */
 export const BULK_PAYMENT_OFFER_LIMIT = 100
+
+/**
+ * The most ticked rows the server reads at all, skipped ones included. Above
+ * any event's size: past it the request is not a real selection.
+ */
+export const BULK_PAYMENT_OFFER_MAX_SELECTION = 1000
 
 export type BulkSkipReason =
   | "paid"

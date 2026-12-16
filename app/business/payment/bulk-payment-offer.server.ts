@@ -1,4 +1,5 @@
 import { db } from "~/lib/supabase/db.server"
+import { zod } from "~/lib/helpers/zod"
 import { paymentsCopy } from "~/copy/payments"
 import { isOnlinePaymentsEnabled } from "./online-payments.server"
 import { deliverPaymentEmail } from "./payment-email-outbox.server"
@@ -6,12 +7,15 @@ import { paymentLogger as logger } from "./payment-logger.server"
 import { openPaymentOffer } from "./payment-offer.server"
 import {
   BULK_PAYMENT_OFFER_LIMIT,
+  BULK_PAYMENT_OFFER_MAX_SELECTION,
   SKIP_ORDER,
   bulkPaymentSkipReason,
   type BulkSkipReason,
 } from "./bulk-payment-offer"
 
 type Person = { id: string; name: string }
+
+const UUID = zod.string().uuid()
 
 export type BulkPaymentOfferResult =
   | { success: false; error: string }
@@ -63,9 +67,17 @@ export async function sendBulkPaymentOffers({
   eventParticipantIds: string[]
   createdBy: string | null
 }): Promise<BulkPaymentOfferResult> {
-  const ids = [...new Set(eventParticipantIds)]
+  const unique = [...new Set(eventParticipantIds)]
 
-  if (ids.length === 0) {
+  if (unique.length > BULK_PAYMENT_OFFER_MAX_SELECTION) {
+    return { success: false, error: paymentsCopy.bulk.errors.selectionTooLarge }
+  }
+
+  // A malformed id would make Postgres refuse the whole query; it is reported
+  // as not found with the rest instead.
+  const ids = unique.filter((id) => UUID.safeParse(id).success)
+
+  if (unique.length === 0) {
     return { success: false, error: paymentsCopy.bulk.errors.nobodySelected }
   }
 
@@ -83,30 +95,34 @@ export async function sendBulkPaymentOffers({
     return { success: false, error: paymentsCopy.bulk.errors.noTicketPrice }
   }
 
-  const rows = await db
-    .selectFrom("event_participants as ep")
-    .innerJoin("profiles as p", "p.id", "ep.profile_id")
-    .leftJoin(
-      "event_participant_payments as epp",
-      "epp.event_participant_id",
-      "ep.id",
-    )
-    .select([
-      "ep.id",
-      "ep.attendance_status",
-      "ep.application_status",
-      "ep.spot_type",
-      "p.full_name",
-      "p.social_name",
-      "p.approved_to_attend",
-      "p.cpf_exempt",
-      "p.is_veteran",
-      "epp.current_status as payment_status",
-      "epp.active_payment_id",
-    ])
-    .where("ep.event_id", "=", eventId)
-    .where("ep.id", "in", ids)
-    .execute()
+  // An empty IN list is not SQL; with no valid id there is nothing to read.
+  const rows =
+    ids.length === 0
+      ? []
+      : await db
+        .selectFrom("event_participants as ep")
+        .innerJoin("profiles as p", "p.id", "ep.profile_id")
+        .leftJoin(
+          "event_participant_payments as epp",
+          "epp.event_participant_id",
+          "ep.id",
+        )
+        .select([
+          "ep.id",
+          "ep.attendance_status",
+          "ep.application_status",
+          "ep.spot_type",
+          "p.full_name",
+          "p.social_name",
+          "p.approved_to_attend",
+          "p.cpf_exempt",
+          "p.is_veteran",
+          "epp.current_status as payment_status",
+          "epp.active_payment_id",
+        ])
+        .where("ep.event_id", "=", eventId)
+        .where("ep.id", "in", ids)
+        .execute()
 
   const people = rows.map((row) => ({
     row,
@@ -140,7 +156,7 @@ export async function sendBulkPaymentOffers({
   // A stale selection -- someone removed in another tab -- or an id from
   // another event: nothing is done for them, and the admin is told so.
   const found = new Set(rows.map((row) => row.id))
-  for (const id of ids) {
+  for (const id of unique) {
     if (!found.has(id)) {
       failed.push({
         id,

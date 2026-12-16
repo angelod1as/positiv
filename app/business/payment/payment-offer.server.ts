@@ -169,7 +169,7 @@ export async function openPaymentOffer(
   if (!(await isOnlinePaymentsEnabled())) {
     // No emailSent here on purpose: nothing was created, so there is no
     // charge for the modal to warn about not having announced.
-    return { created: false as const, reason: "disabled" }
+    return { created: false as const, reason: "disabled" as const }
   }
 
   // A social or staff spot pays what was agreed with that person, so the
@@ -302,7 +302,9 @@ export async function openPaymentOffer(
       return { replaced, payment, emailId }
     })
 
-  if (!opened) return { created: false as const, reason: "open_link" }
+  if (!opened) {
+    return { created: false as const, reason: "open_link" as const }
+  }
 
   await deleteReplacedCharges(opened.replaced)
 

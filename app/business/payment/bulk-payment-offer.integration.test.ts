@@ -33,7 +33,10 @@ vi.mock("~/business/payment/online-payments.server", async (importOriginal) => (
 }))
 
 import { paymentsCopy } from "~/copy/payments"
-import { BULK_PAYMENT_OFFER_LIMIT } from "./bulk-payment-offer"
+import {
+  BULK_PAYMENT_OFFER_LIMIT,
+  BULK_PAYMENT_OFFER_MAX_SELECTION,
+} from "./bulk-payment-offer"
 import { sendBulkPaymentOffers } from "./bulk-payment-offer.server"
 import { openPaymentOffer } from "./payment-offer.server"
 
@@ -155,10 +158,26 @@ describe("sendBulkPaymentOffers", () => {
     const withdrew = await makeParticipant({ attendance_status: "withdrew" })
     const paid = await makeParticipant({ application_status: "paid" })
     await createTestPayment(tracker, kysely, { event_participant_id: paid })
+    const refunded = await makeParticipant()
+    await createTestPayment(tracker, kysely, {
+      event_participant_id: refunded,
+      status: "refunded",
+      amount: 22000,
+      refund_amount: 22000,
+      refunded_at: new Date().toISOString(),
+    })
 
     const result = await sendBulkPaymentOffers({
       eventId,
-      eventParticipantIds: [eligible, staff, notApproved, exempt, withdrew, paid],
+      eventParticipantIds: [
+        eligible,
+        staff,
+        notApproved,
+        exempt,
+        withdrew,
+        paid,
+        refunded,
+      ],
       createdBy: adminId,
     })
 
@@ -177,6 +196,7 @@ describe("sendBulkPaymentOffers", () => {
       "special_spot",
       "cpf_exempt",
       "paid",
+      "refunded",
     ])
     expect(skippedIds).toEqual({
       special_spot: [staff],
@@ -184,6 +204,7 @@ describe("sendBulkPaymentOffers", () => {
       cpf_exempt: [exempt],
       withdrew: [withdrew],
       paid: [paid],
+      refunded: [refunded],
     })
 
     for (const id of [staff, notApproved, exempt, withdrew]) {
@@ -191,6 +212,7 @@ describe("sendBulkPaymentOffers", () => {
       expect(await statusOf(id)).toBe("talking")
     }
     expect(await paymentsFor(paid)).toHaveLength(1)
+    expect(await paymentsFor(refunded)).toHaveLength(1)
     await result.delivery
   })
 
@@ -274,6 +296,46 @@ describe("sendBulkPaymentOffers", () => {
         message: paymentsCopy.errors.participantNotFound,
       },
     ])
+  })
+
+  // A tampered or stale form must not reach Postgres as a malformed uuid.
+  it("names an id that is not a participant id as failed", async () => {
+    const id = await makeParticipant()
+
+    const result = await sendBulkPaymentOffers({
+      eventId,
+      eventParticipantIds: ["not-a-uuid", id],
+      createdBy: adminId,
+    })
+
+    if (!result.success) throw new Error(result.error)
+    expect(result.sent.map((person) => person.id)).toEqual([id])
+    expect(result.failed).toEqual([
+      {
+        id: "not-a-uuid",
+        name: "",
+        message: paymentsCopy.errors.participantNotFound,
+      },
+    ])
+    await result.delivery
+  })
+
+  it("refuses a selection larger than any event", async () => {
+    const ids = Array.from(
+      { length: BULK_PAYMENT_OFFER_MAX_SELECTION + 1 },
+      () => crypto.randomUUID(),
+    )
+
+    const result = await sendBulkPaymentOffers({
+      eventId,
+      eventParticipantIds: ids,
+      createdBy: adminId,
+    })
+
+    expect(result).toEqual({
+      success: false,
+      error: paymentsCopy.bulk.errors.selectionTooLarge,
+    })
   })
 
   it("ignores participants of another event", async () => {

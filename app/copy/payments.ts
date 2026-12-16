@@ -250,6 +250,7 @@ export const paymentsCopy = {
       nobodySelected: "Marque ao menos uma pessoa.",
       disabled: "Os pagamentos online estão desligados.",
       noTicketPrice: "Cadastre o preço do ingresso do evento primeiro.",
+      selectionTooLarge: "Seleção grande demais para um envio.",
     },
   },
   errors: {
