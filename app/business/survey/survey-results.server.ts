@@ -57,6 +57,8 @@ export async function getSurveyOverview(
       .where("event_id", "=", eventId)
       .where("attendance_status", "=", "attended")
       .executeTakeFirstOrThrow(),
+    // Everyone who answered, even if their attendance was changed after:
+    // only attendees can answer, and an answer is never hidden.
     db
       .selectFrom("survey_submissions as s")
       .innerJoin("profiles as p", "p.id", "s.profile_id")
