@@ -119,7 +119,10 @@ export async function listOpenSurveys(
         ),
       ),
     )
-    .orderBy((eb) => eb.fn.coalesce("e.time_event_end", "e.time_event_start"), "desc")
+    .orderBy(
+      (eb) => eb.fn.coalesce("e.time_event_end", "e.time_event_start"),
+      "desc",
+    )
     .execute()
 
   // The query narrows; the rule the survey page follows has the last word.

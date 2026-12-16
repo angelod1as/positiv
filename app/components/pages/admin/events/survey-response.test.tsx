@@ -1,9 +1,12 @@
 import userEvent from "@testing-library/user-event"
 import { createRoutesStub } from "react-router"
+import { toast } from "sonner"
 import { describe, expect, it, vi } from "vitest"
 import type { SurveyResponse as SurveyResponseData } from "~/business/survey/survey-results.server"
 import { render, screen, waitFor, within } from "~/test/test-utils"
 import { SurveyResponse } from "./survey-response"
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const eventId = "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c"
 
@@ -156,5 +159,23 @@ describe("SurveyResponse", () => {
       answerId: "a-likert",
       discuss: "false",
     })
+  })
+
+  it("says so when the mark could not be saved", async () => {
+    const user = userEvent.setup()
+    renderPage(vi.fn(async (_formData: FormData) => ({ ok: false })))
+
+    const card = await answerCard("Alguma sugestão?")
+    await user.click(card.getByRole("button", { name: "Discutir" }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Não foi possível salvar a marcação. Tente de novo.",
+      ),
+    )
+    expect(card.getByRole("button", { name: "Discutir" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    )
   })
 })
