@@ -136,6 +136,9 @@ export const BulkPaymentOffer: FC<BulkPaymentOfferProps> = ({
         <div className="flex items-center gap-2">
           <Button
             size="sm"
+            // As tall as the header's text line, so ticking a row does not
+            // push the table down.
+            className="h-6 px-2 text-xs"
             disabled={disabledReason !== null}
             onClick={() => changeOpen(true)}
           >
