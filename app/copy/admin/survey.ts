@@ -56,7 +56,6 @@ export const adminSurveyCopy = {
     position: (current: number, total: number) => `${current} de ${total}`,
     submittedAt: (date: string) => `Respondeu em ${date}`,
     noAnswer: "Não respondeu",
-    comment: "Comentário",
   },
   table: {
     person: "Pessoa",

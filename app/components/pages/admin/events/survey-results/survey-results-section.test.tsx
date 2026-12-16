@@ -211,6 +211,19 @@ describe("SurveyResultsSection", () => {
       expect(screen.getByText("Não respondeu")).toBeInTheDocument()
     })
 
+    it("shows a score as its number and a comment without a label", async () => {
+      const user = userEvent.setup()
+      renderSection()
+
+      await user.click(await screen.findByRole("tab", { name: "Por pessoa" }))
+      const score = (screen.getByText("Que nota você dá para a festa?").closest("li") as HTMLElement)
+
+      expect(within(score).getByText("5")).toBeInTheDocument()
+      expect(within(score).queryByText(/Excelente/)).not.toBeInTheDocument()
+      expect(within(score).getByText("Linda do começo ao fim.")).toBeInTheDocument()
+      expect(within(score).queryByText("Comentário")).not.toBeInTheDocument()
+    })
+
     it("steps from one person to the next, and picks one by name", async () => {
       const user = userEvent.setup()
       renderSection()

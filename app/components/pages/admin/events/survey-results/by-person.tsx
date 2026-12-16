@@ -26,7 +26,11 @@ function AnswerValue({
   if (answer.rating !== null) {
     return (
       <div>
-        <ScoreChip answerType={question.answerType} score={answer.rating} />
+        <ScoreChip
+          answerType={question.answerType}
+          score={answer.rating}
+          short={question.answerType === "rating"}
+        />
       </div>
     )
   }
@@ -144,10 +148,7 @@ export function ByPerson({
             >
               <AnswerValue question={question} answer={answer} />
               {answer.comment && (
-                <div className="flex flex-col text-sm">
-                  <span className="text-muted-foreground">{copy.comment}</span>
-                  <p className="whitespace-pre-wrap">{answer.comment}</p>
-                </div>
+                <p className="whitespace-pre-wrap">{answer.comment}</p>
               )}
             </AnswerCard>
           ) : (
