@@ -345,6 +345,8 @@ export function AGDataTable<TData>({
           paginationPageSizeSelector={paginationPageSizeSelector}
           paginationAutoPageSize={paginationAutoPageSize}
           rowSelection={rowSelectionConfig}
+          // Ahead of any pinned column, so the tick sits before the name.
+          selectionColumnDef={rowSelectionConfig ? { pinned: "left" } : undefined}
           onSelectionChanged={handleSelectionChanged}
           quickFilterText={effectiveQuickFilterText}
           onCellValueChanged={handleCellValueChanged}

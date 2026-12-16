@@ -15,6 +15,7 @@ import {
   updateEventListmonkList,
 } from "~/business/newsletter/event-listmonk-sync.server"
 import { handlePaymentIntent } from "~/business/payment/payment-intents.server"
+import { sendBulkPaymentOffers } from "~/business/payment/bulk-payment-offer.server"
 import {
   canSeePayments,
   paymentsVisibleTo,
@@ -50,6 +51,8 @@ import {
   TabsTrigger,
 } from "~/components/ui/tabs"
 import { adminEventsCopy } from "~/copy/admin/events"
+import { errorsCopy } from "~/copy/errors"
+import { paymentsCopy } from "~/copy/payments"
 import { checkEventStatus } from "~/lib/helpers/check-event-status"
 import { appOrigin } from "~/lib/helpers/app-origin"
 import { logger } from "~/lib/logger/logger.server"
@@ -84,6 +87,31 @@ export async function action({ request, params }: Route.ActionArgs) {
     context.currentProfile,
   )
   if (paymentResult) return paymentResult
+
+  if (intent === "payment-offer-bulk" && params.id) {
+    if (!can(context.currentProfile, PERMISSIONS.PAYMENTS_MANAGE)) {
+      return {
+        success: false,
+        intent,
+        errors: [{ message: errorsCopy.auth.paymentsPermissionRequired }],
+      }
+    }
+
+    const result = await sendBulkPaymentOffers({
+      eventId: params.id,
+      eventParticipantIds: formData
+        .getAll("eventParticipantIds")
+        .map(String),
+      createdBy: context.currentProfile?.id ?? null,
+    })
+    if (!result.success) {
+      return { success: false, intent, errors: [{ message: result.error }] }
+    }
+
+    // The deliveries carry on after the answer; only the outcome goes back.
+    const { sent, skipped, failed } = result
+    return { success: true, intent, bulk: { sent, skipped, failed } }
+  }
 
   if (intent === "sync-listmonk-list") {
     const eventId = params.id
@@ -343,6 +371,15 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
             showPayments={canManagePayments}
             onParticipantSaved={() => setIsListStale(true)}
             onManagePayment={setManagedParticipantId}
+            bulkPaymentOffer={
+              canManagePayments && paymentsEnabled
+                ? {
+                    disabledReason: event.ticket_price
+                      ? null
+                      : paymentsCopy.bulk.noTicketPrice,
+                  }
+                : undefined
+            }
           />
           <RejectedParticipantsSection participants={rejectedParticipants} />
         </TabsContent>
