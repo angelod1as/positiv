@@ -118,7 +118,7 @@ export async function getSurveyResults(
       submittedAt: new Date(row.submitted_at),
     })),
     questions: [...questions.values()]
-      .sort((a, b) => a.position - b.position)
+      .sort((a, b) => a.position - b.position || a.key.localeCompare(b.key))
       .map(({ key, text, answerType }) => ({ key, text, answerType })),
     answers: answers.map((row) => ({
       id: row.id,

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useId } from "react"
 import type {
   SurveyRespondent,
   SurveyResultAnswer,
@@ -60,6 +61,7 @@ export function ByPerson({
   onlyDiscuss,
   onOpenPerson,
 }: ByPersonProps) {
+  const selectId = useId()
   const index = Math.max(
     0,
     people.findIndex((person) => person.profileId === profileId),
@@ -89,11 +91,11 @@ export function ByPerson({
           >
             <ChevronLeft aria-hidden />
           </Button>
-          <Label htmlFor="survey-person" className="sr-only">
+          <Label htmlFor={selectId} className="sr-only">
             {copy.select}
           </Label>
           <select
-            id="survey-person"
+            id={selectId}
             value={person.profileId}
             onChange={(event) => onOpenPerson(event.target.value)}
             className="h-9 w-56 rounded-md border border-input bg-background px-3 text-sm shadow-xs"
