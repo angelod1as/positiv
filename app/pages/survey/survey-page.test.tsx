@@ -153,9 +153,10 @@ describe("survey page loader", () => {
       access: "not-found",
       eventTitle: null,
     })
+    vi.mocked(hasAnsweredSurvey).mockResolvedValue(true)
 
+    // Both lookups run together; an answer can't make a missing event exist.
     expect(await runLoader()).toMatchObject({ state: "not-found" })
-    expect(hasAnsweredSurvey).not.toHaveBeenCalled()
   })
 
   it("answers 404 for an address that is no event id, without a query", async () => {

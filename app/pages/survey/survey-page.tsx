@@ -36,11 +36,14 @@ async function decideState(
   // Signed in without a profile, nobody could have attended.
   if (!profileId) return { state: "not-attended", eventTitle: null }
 
-  const { access, eventTitle } = await findSurveyAccess(eventId, profileId)
+  const [{ access, eventTitle }, answered] = await Promise.all([
+    findSurveyAccess(eventId, profileId),
+    hasAnsweredSurvey(eventId, profileId),
+  ])
   if (access === "not-found") return { state: access, eventTitle }
 
   // Coming back to the link after sending says so, whatever the date.
-  if (await hasAnsweredSurvey(eventId, profileId)) {
+  if (answered) {
     return { state: "answered", eventTitle }
   }
 

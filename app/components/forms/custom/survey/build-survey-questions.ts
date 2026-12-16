@@ -7,7 +7,6 @@ import {
 import { LIKERT_CHOICES } from "~/components/forms/runtime/likert"
 import type { Question } from "~/components/forms/runtime/question.types"
 import { ratingSchema } from "~/components/forms/runtime/rating"
-import { likertCopy } from "~/copy/forms"
 import { surveyCopy } from "~/copy/survey"
 import { zod } from "~/lib/helpers/zod"
 
@@ -35,7 +34,7 @@ function choiceSchemas(
     string,
     ...string[],
   ]
-  const choice = zod.enum(keys, { message: likertCopy.choiceRequired })
+  const choice = zod.enum(keys, { message: surveyCopy.choiceRequired })
 
   if (question.answerType === "single") {
     if (rules.comment !== "none") {
@@ -49,7 +48,7 @@ function choiceSchemas(
     return commentedAnswerSchema("choices", choices, rules)
   }
   return rules.required
-    ? choices.min(1, likertCopy.choiceRequired)
+    ? choices.min(1, surveyCopy.choiceRequired)
     : choices.optional()
 }
 
