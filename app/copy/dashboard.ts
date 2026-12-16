@@ -8,6 +8,11 @@ export const dashboardCopy = {
     failed: "Sua candidatura teve um erro, tente novamente.",
   },
   rulesLink: "Ler regras e acordos",
+  openSurveys: {
+    label: "Pesquisas abertas",
+    eyebrow: "Pesquisa pós-festa",
+    answer: "Responder pesquisa",
+  },
 } as const
 
 export const agreeToTermsValidation = {

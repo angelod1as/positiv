@@ -59,6 +59,9 @@ payments section).
   admin action and API route. It also decides whether the header shows the
   admin link, whether the news dialog treats the person as an admin, and
   where login and the basic-data form send the person afterwards.
+- App, data: reading an event's post-event survey answers and marking them
+  to discuss (`app/business/survey/survey-results.server.ts`). Nobody else
+  reads them, the person who sent them included.
 - Database: no policy.
 
 ### `events.manage`

@@ -31,7 +31,14 @@ test.describe('WEB-133: the post-event survey page', () => {
     try {
       await setSurveyEnabled(true)
 
-      await survey.navigate(event.id)
+      // WEB-134: the dashboard points the person to the survey.
+      const openSurveys = page.getByRole('list', { name: 'Pesquisas abertas' })
+      const openSurvey = openSurveys.getByRole('listitem').filter({ hasText: event.title })
+      await survey.navigateTo('/dashboard')
+      await openSurvey.getByRole('link', { name: 'Responder pesquisa' }).click()
+      await expect(page).toHaveURL(new RegExp(`/pesquisa/${event.id}$`))
+      await survey.waitForPageLoad()
+      await survey.waitForHydration()
       await expect(page.getByRole('heading', { level: 1, name: event.title })).toBeVisible()
       await expect(page.getByText(surveySystemCopy.groupNotice)).toBeVisible()
 
@@ -57,6 +64,11 @@ test.describe('WEB-133: the post-event survey page', () => {
 
       await survey.reload()
       await expect(page.getByText(surveySystemCopy.answered)).toBeVisible()
+
+      // Answered, the survey leaves the dashboard.
+      await survey.navigateTo('/dashboard')
+      await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+      await expect(openSurvey).toHaveCount(0)
     } finally {
       await setSurveyEnabled(false)
     }

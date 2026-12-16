@@ -102,6 +102,9 @@ describe("AGDataTable module registration", () => {
         quickFilterText="Ana"
         persistState
         showToolbar
+        pinnedBottomRowData={[
+          { id: "total", name: "Total", status: "", notes: "", attended: false },
+        ]}
         onRowClicked={() => {}}
         isExternalFilterPresent={() => false}
         doesExternalFilterPass={() => true}
@@ -142,6 +145,7 @@ describe("AGDataTable module registration", () => {
       await waitFor(() => expect(grid.getEditingCells()).toHaveLength(0))
     }
 
+    expect(grid.getPinnedBottomRowCount()).toBe(1)
     expect(screen.getByRole("grid")).toBeInTheDocument()
     expect([...agGridMessages(errorSpy), ...agGridMessages(warnSpy)]).toEqual(
       [],

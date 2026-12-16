@@ -25,7 +25,11 @@ import {
   getPaymentsForEvent,
   type PaymentRow,
 } from "~/business/payment/payment-totals.server"
-import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
+import {
+  isCardPaymentsEnabled,
+  isSurveyEnabled,
+} from "~/business/settings/app-settings.server"
+import { getSurveyResults } from "~/business/survey/survey-results.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
 import { AddParticipantsSection } from "~/components/organisms/add-participants-modal/add-participants-section"
 import { InviteParticipantSection } from "~/components/organisms/event-invite-modal/invite-participant-section"
@@ -40,6 +44,7 @@ import { EventNumbers } from "~/components/pages/admin/events/event-numbers"
 import { EventStatusForm } from "~/components/pages/admin/events/event-status-form"
 import { GeneralData } from "~/components/pages/admin/events/general-data"
 import { RejectedParticipantsSection } from "~/components/pages/admin/events/rejected-participants-section"
+import { SurveyResultsSection } from "~/components/pages/admin/events/survey-results/survey-results-section"
 import {
   buildWhatsappPaymentMessage,
   loadWhatsappPaymentMessage,
@@ -51,6 +56,7 @@ import {
   TabsTrigger,
 } from "~/components/ui/tabs"
 import { adminEventsCopy } from "~/copy/admin/events"
+import { adminSurveyCopy } from "~/copy/admin/survey"
 import { errorsCopy } from "~/copy/errors"
 import { paymentsCopy } from "~/copy/payments"
 import { checkEventStatus } from "~/lib/helpers/check-event-status"
@@ -70,6 +76,7 @@ import { readFormData } from "~/lib/request/read-form-data.server"
 
 const {
   admin: { ADMIN_DASHBOARD },
+  root: { SURVEY },
 } = paths
 
 /** ACTION */
@@ -215,6 +222,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     invites,
     whatsappMessageTemplate,
     paidCount,
+    surveyEnabled,
+    surveyResults,
   ] =
     await Promise.all([
       loadParticipants(eventId),
@@ -228,6 +237,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       loadWhatsappPaymentMessage(),
       // A count of paid people is payment data as well.
       canManagePayments ? countPaidApplications(eventId) : null,
+      isSurveyEnabled(),
+      getSurveyResults(eventId, currentProfile),
     ])
 
   // The same origin the link email builds from, so the two channels cannot
@@ -265,6 +276,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     providerName: paymentProvider().name,
     invites,
     paidCount,
+    surveyEnabled,
+    surveyResults,
+    surveyUrl: `${origin}${SURVEY(eventId)}`,
     demographics: demographics?.success ? demographics.data : undefined,
     canManagePayments,
     canAddParticipantsDirectly: can(
@@ -306,6 +320,9 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
     canAddParticipantsDirectly,
     canManagePayments,
     paidCount,
+    surveyEnabled,
+    surveyResults,
+    surveyUrl,
   } = loaderData
 
   // Counted the way the applications table counts them, so the numbers on
@@ -356,6 +373,9 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
           </TabsTrigger>
           <TabsTrigger value="audience">{tabsCopy.audience}</TabsTrigger>
           <TabsTrigger value="details">{tabsCopy.details}</TabsTrigger>
+          <TabsTrigger value="survey">
+            {adminSurveyCopy.results.tab}
+          </TabsTrigger>
         </TabsList>
 
         {/* Kept mounted while another tab is open, so the table's search,
@@ -426,6 +446,17 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
         <TabsContent value="details">
           <GeneralData {...event} />
           <DatesAndTimes {...event} />
+        </TabsContent>
+
+        <TabsContent value="survey">
+          {surveyResults && (
+            <SurveyResultsSection
+              eventId={event.id}
+              surveyUrl={surveyUrl}
+              surveyEnabled={surveyEnabled}
+              results={surveyResults}
+            />
+          )}
         </TabsContent>
       </Tabs>
 

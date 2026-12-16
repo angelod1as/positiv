@@ -13,7 +13,11 @@ import {
   isSurveyEnabled,
   setSurveyEnabled,
 } from "~/business/settings/app-settings.server"
-import { findSurveyAccess, findSurveyEvent } from "./survey-access.server"
+import {
+  findSurveyAccess,
+  findSurveyEvent,
+  listOpenSurveys,
+} from "./survey-access.server"
 
 describe("reading what decides who answers an event's survey", () => {
   const { tracker, kysely } = setupIntegrationTest()
@@ -141,6 +145,104 @@ describe("reading what decides who answers an event's survey", () => {
       const found = await findSurveyAccess(randomUUID(), profileId)
 
       expect(found).toEqual({ access: "not-found", eventTitle: null })
+    })
+  })
+
+  describe("for the dashboard", () => {
+    const now = new Date("2026-12-11T12:00:00.000Z")
+    let surveyWasEnabled: boolean
+
+    const attend = (
+      attendance_status: "attended" | "not-attended" = "attended",
+      event_id = eventId,
+    ) =>
+      createTestEventParticipant(tracker, kysely, {
+        event_id,
+        profile_id: profileId,
+        attendance_status,
+      })
+
+    const anEventEnding = (time_event_end: string, title: string) =>
+      createTestEvent(tracker, kysely, {
+        title,
+        event_status: "Completed",
+        time_event_start: "2026-11-01T22:00:00.000Z",
+        time_event_end,
+      })
+
+    beforeEach(async () => {
+      surveyWasEnabled = await isSurveyEnabled()
+      await setSurveyEnabled({ enabled: true, profileId: undefined })
+    })
+
+    afterEach(async () => {
+      await setSurveyEnabled({ enabled: surveyWasEnabled, profileId: undefined })
+    })
+
+    it("lists the survey of an event the person attended, while it is open", async () => {
+      await attend()
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([
+        { eventId, title: "Survey access event" },
+      ])
+    })
+
+    it("lists nothing with the survey switched off", async () => {
+      await attend()
+      await setSurveyEnabled({ enabled: false, profileId: undefined })
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([])
+    })
+
+    it("leaves out an event the person did not attend", async () => {
+      await attend("not-attended")
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([])
+    })
+
+    it("leaves out an event whose survey the person already answered", async () => {
+      await attend()
+      await kysely
+        .insertInto("survey_submissions")
+        .values({ event_id: eventId, profile_id: profileId })
+        .execute()
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([])
+    })
+
+    it("leaves out an event that has not ended or whose survey closed", async () => {
+      const running = await anEventEnding("2026-12-11T13:00:00.000Z", "Running")
+      const closed = await anEventEnding("2026-12-06T11:00:00.000Z", "Closed")
+      await attend("attended", running.id)
+      await attend("attended", closed.id)
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([])
+    })
+
+    it("does not take another person's attendance", async () => {
+      const other = await createTestProfile(tracker, kysely, {
+        user_id: null,
+        email: `other-${randomUUID()}@test.com`,
+        full_name: "Other Person",
+      })
+      await createTestEventParticipant(tracker, kysely, {
+        event_id: eventId,
+        profile_id: other.id,
+        attendance_status: "attended",
+      })
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([])
+    })
+
+    it("lists the most recent event first", async () => {
+      const earlier = await anEventEnding("2026-12-08T05:00:00.000Z", "Earlier")
+      await attend("attended", earlier.id)
+      await attend()
+
+      expect(await listOpenSurveys(profileId, now)).toEqual([
+        { eventId, title: "Survey access event" },
+        { eventId: earlier.id, title: "Earlier" },
+      ])
     })
   })
 })

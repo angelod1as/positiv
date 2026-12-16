@@ -2,6 +2,7 @@ import { isSurveyEnabled } from "~/business/settings/app-settings.server"
 import { db } from "~/lib/supabase/db.server"
 import {
   decideSurveyAccess,
+  SURVEY_OPEN_DAYS,
   type SurveyAccess,
   type SurveyAccessFacts,
 } from "./survey-access"
@@ -71,4 +72,72 @@ export async function getSurveyAccess(
   now: Date = new Date(),
 ): Promise<SurveyAccess> {
   return (await findSurveyAccess(eventId, profileId, now)).access
+}
+
+/**
+ * The events whose survey the person may answer now and has not answered,
+ * most recent first, for the dashboard to point at.
+ */
+export async function listOpenSurveys(
+  profileId: string,
+  now: Date = new Date(),
+): Promise<{ eventId: string; title: string | null }[]> {
+  if (!(await isSurveyEnabled())) return []
+
+  const opensSince = new Date(
+    now.getTime() - SURVEY_OPEN_DAYS * 24 * 60 * 60 * 1000,
+  )
+
+  const rows = await db
+    .selectFrom("events as e")
+    .innerJoin("event_participants as p", (join) =>
+      join.onRef("p.event_id", "=", "e.id").on("p.profile_id", "=", profileId),
+    )
+    .select([
+      "e.id",
+      "e.title",
+      "e.time_event_start",
+      "e.time_event_end",
+      "p.attendance_status",
+    ])
+    .where("p.attendance_status", "=", "attended")
+    .where((eb) =>
+      eb.between(
+        eb.fn.coalesce("e.time_event_end", "e.time_event_start"),
+        opensSince.toISOString(),
+        now.toISOString(),
+      ),
+    )
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom("survey_submissions as s")
+            .select("s.id")
+            .whereRef("s.event_id", "=", "e.id")
+            .where("s.profile_id", "=", profileId),
+        ),
+      ),
+    )
+    .orderBy(
+      (eb) => eb.fn.coalesce("e.time_event_end", "e.time_event_start"),
+      "desc",
+    )
+    .execute()
+
+  // The query narrows; the rule the survey page follows has the last word.
+  return rows
+    .filter(
+      (row) =>
+        decideSurveyAccess({
+          surveyEnabled: true,
+          event: {
+            time_event_start: toIso(row.time_event_start),
+            time_event_end: toIso(row.time_event_end),
+          },
+          attendance: row.attendance_status,
+          now,
+        }) === "allowed",
+    )
+    .map((row) => ({ eventId: row.id, title: row.title }))
 }

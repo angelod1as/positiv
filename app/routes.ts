@@ -65,6 +65,7 @@ export default [
     "pages/api/admin/event-demographics.ts",
   ),
   route("/api/admin/feedback-status", "pages/api/admin/feedback-status.ts"),
+  route("/api/admin/survey-discuss/:id", "pages/api/admin/survey-discuss.ts"),
   route("/robots.txt", "pages/robots[.txt].ts"),
   route("/sitemap.xml", "pages/sitemap[.xml].ts"),
 
