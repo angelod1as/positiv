@@ -43,34 +43,35 @@ export function AnswerCard({ eventId, answer, heading, children }: AnswerCardPro
   return (
     <li
       className={cn(
-        "flex flex-col gap-2 rounded-lg border border-transparent bg-muted/50 p-3",
+        "flex items-start gap-2 rounded-md border border-transparent bg-muted/50 px-3 py-1.5 text-sm",
         discuss && discussTone,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">{heading}</div>
-        <Button
-          type="button"
-          size="sm"
-          variant={discuss ? "default" : "outline"}
-          aria-pressed={discuss}
-          className="gap-2"
-          onClick={() =>
-            fetcher.submit(
-              {
-                profileId: answer.profileId,
-                answerId: answer.id,
-                discuss: String(!discuss),
-              },
-              { method: "POST", action: ADMIN_EVENT_SURVEY_DISCUSS_COMMIT(eventId) },
-            )
-          }
-        >
-          <MessageSquareWarning className="size-4" aria-hidden />
-          {discuss ? copy.marked : copy.action}
-        </Button>
+        {children}
       </div>
-      {children}
+      <Button
+        type="button"
+        size="icon"
+        variant={discuss ? "default" : "ghost"}
+        aria-pressed={discuss}
+        aria-label={discuss ? copy.marked : copy.action}
+        title={discuss ? copy.marked : copy.action}
+        className="size-7 shrink-0"
+        onClick={() =>
+          fetcher.submit(
+            {
+              profileId: answer.profileId,
+              answerId: answer.id,
+              discuss: String(!discuss),
+            },
+            { method: "POST", action: ADMIN_EVENT_SURVEY_DISCUSS_COMMIT(eventId) },
+          )
+        }
+      >
+        <MessageSquareWarning className="size-4" aria-hidden />
+      </Button>
     </li>
   )
 }

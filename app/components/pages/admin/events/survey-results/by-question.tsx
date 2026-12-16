@@ -11,6 +11,7 @@ import { scoreBars, scoreTones } from "./tones"
 import {
   isScore,
   scoreLabel,
+  scoreLegend,
   summarizeQuestion,
   type Person,
 } from "./summarize"
@@ -26,7 +27,7 @@ function NameButton({ person, onOpen }: { person: Person; onOpen: OpenPerson }) 
     <button
       type="button"
       onClick={() => onOpen(person.profileId)}
-      className="font-semibold underline underline-offset-2 hover:text-primary"
+      className="underline underline-offset-2 hover:text-primary"
     >
       {person.name}
     </button>
@@ -151,12 +152,16 @@ function QuestionResults({
               <span className="text-sm">{copy.averageOf}</span>
             </div>
           )}
-          <ol className={cn(ROWS, "min-w-0 flex-[1_1_22rem]")}>
+          <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1">
+            <p className="text-xs text-muted-foreground">
+              {scoreLegend(question.answerType)}
+            </p>
+            <ol className={ROWS}>
             {summary.bars.map(({ value, people }) => (
               <Bar
                 key={value}
                 label={
-                  <ScoreChip answerType={question.answerType} score={value} />
+                  <ScoreChip answerType={question.answerType} score={value} short />
                 }
                 name={scoreLabel(question.answerType, value)}
                 people={people}
@@ -165,7 +170,8 @@ function QuestionResults({
                 onOpen={onOpen}
               />
             ))}
-          </ol>
+            </ol>
+          </div>
         </div>
       )}
 
@@ -188,7 +194,7 @@ function QuestionResults({
       {entries.length > 0 && (
         <div className="flex flex-col gap-2">
           <h4 className="text-sm font-semibold">{entriesLabel}</h4>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1">
             {entries.map((entry) => (
               <AnswerCard
                 key={entry.answer.id}
@@ -201,6 +207,7 @@ function QuestionResults({
                       <ScoreChip
                         answerType={question.answerType}
                         score={entry.answer.rating}
+                        short
                       />
                     )}
                   </>

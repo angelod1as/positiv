@@ -7,6 +7,7 @@ import {
   answersOf,
   averageScore,
   scoreLabel,
+  scoreLegend,
   summarizeQuestion,
 } from "./summarize"
 
@@ -66,6 +67,18 @@ describe("scoreLabel", () => {
   it("names every point of a likert scale", () => {
     expect(scoreLabel("likert", 1)).toBe("Discordo totalmente")
     expect(scoreLabel("likert", 5)).toBe("Concordo totalmente")
+  })
+})
+
+describe("scoreLegend", () => {
+  it("names a rating's ends", () => {
+    expect(scoreLegend("rating")).toBe("1 = Muito ruim · 5 = Excelente")
+  })
+
+  it("names every point of a likert scale", () => {
+    expect(scoreLegend("likert")).toBe(
+      "1 = Discordo totalmente · 2 = Discordo · 3 = Depende · 4 = Concordo · 5 = Concordo totalmente",
+    )
   })
 })
 

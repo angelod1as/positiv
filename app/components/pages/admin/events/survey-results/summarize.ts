@@ -23,6 +23,18 @@ export function scoreLabel(
   return String(score)
 }
 
+/** What the numbers mean, for a key above the bars. */
+export function scoreLegend(answerType: SurveyResultQuestion["answerType"]) {
+  const points =
+    answerType === "likert"
+      ? LIKERT_LABELS.map((label, index) => [index + 1, label] as const)
+      : ([
+          [1, ratingCopy.lowest],
+          [5, ratingCopy.highest],
+        ] as const)
+  return points.map(([score, label]) => `${score} = ${label}`).join(" · ")
+}
+
 export type Person = { profileId: string; name: string }
 
 export type QuestionEntry = Person & {

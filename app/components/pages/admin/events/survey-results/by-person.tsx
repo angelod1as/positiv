@@ -133,7 +133,7 @@ export function ByPerson({
         </span>
       </div>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-1">
         {answers.map(({ question, answer }) =>
           answer ? (
             <AnswerCard
@@ -151,7 +151,7 @@ export function ByPerson({
               )}
             </AnswerCard>
           ) : (
-            <li key={question.key} className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
+            <li key={question.key} className="flex flex-col gap-0.5 rounded-md bg-muted/50 px-3 py-1.5 text-sm">
               <span className="font-semibold">{question.text}</span>
               <span className="text-sm text-muted-foreground">{copy.noAnswer}</span>
             </li>

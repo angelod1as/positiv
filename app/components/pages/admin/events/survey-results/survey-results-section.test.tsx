@@ -252,7 +252,7 @@ describe("SurveyResultsSection", () => {
         }),
       )
       expect(first).toHaveAttribute("aria-pressed", "true")
-      expect(first).toHaveTextContent("Para discutir")
+      expect(first).toHaveAccessibleName("Para discutir")
       save({ ok: true })
     })
 
