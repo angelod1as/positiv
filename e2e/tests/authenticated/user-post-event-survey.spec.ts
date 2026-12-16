@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { surveySystemCopy } from '../../../app/copy/system/survey'
+import { ageConfirmedState } from '../../fixtures/age-gate'
 import { performUILogin } from '../../fixtures/auth'
 import { PostEventSurveyPage } from '../../pages/PostEventSurveyPage'
 import { getProfileId } from '../../utils/likert-helpers'
@@ -13,7 +14,7 @@ import {
 test.describe('WEB-133: the post-event survey page', () => {
   // A survey is answered once per person and party: the shared participant
   // would carry the answer into the next run.
-  test.use({ storageState: { cookies: [], origins: [] } })
+  test.use({ storageState: ageConfirmedState() })
 
   test('someone who attended answers the survey, picking up where they left off', async ({
     page,
