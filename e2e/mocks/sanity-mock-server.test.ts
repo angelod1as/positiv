@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { createSanityClient, SANITY_API_VERSION } from "../../app/business/cms/sanity-client.server"
 import { likertScaleQuery } from "../../app/business/cms/likert-scale-query"
+import { postEventSurveyQuery } from "../../app/business/cms/post-event-survey-query"
+import { postEventSurveySchema } from "../../app/business/cms/post-event-survey.schema"
 import { rulesQuery } from "../../app/business/cms/rules-query"
 import { siteSnapshotQuery } from "../../app/business/cms/site-snapshot-query"
 import likertScaleFixture from "../fixtures/likert-scale.json"
+import postEventSurveyFixture from "../fixtures/post-event-survey.json"
 import rulesFixture from "../fixtures/rules.json"
 import pagesFixture from "../fixtures/pages-snapshot.json"
 import siteSettingsFixture from "../fixtures/site-settings.json"
@@ -56,6 +59,15 @@ describe("sanity mock server", () => {
 
     expect(response.status).toBe(200)
     expect((await response.json()).result).toEqual(likertScaleFixture)
+  })
+
+  it("answers the post-event survey query with a fixture the site accepts", async () => {
+    const response = await fetch(queryUrl(postEventSurveyQuery))
+
+    expect(response.status).toBe(200)
+    const { result } = await response.json()
+    expect(result).toEqual(postEventSurveyFixture)
+    expect(postEventSurveySchema.parse(result)).toEqual(result)
   })
 
   it("leaves the query out of the envelope when asked to, as the client does", async () => {

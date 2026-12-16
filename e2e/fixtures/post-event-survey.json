@@ -1,0 +1,30 @@
+{
+  "questions": [
+    {
+      "key": "e2e-geral",
+      "text": "Como foi a festa, de modo geral?",
+      "answerType": "rating",
+      "required": true,
+      "hasComment": true,
+      "commentRequired": false
+    },
+    {
+      "key": "e2e-voltaria",
+      "text": "Você voltaria numa próxima festa?",
+      "answerType": "single",
+      "required": true,
+      "options": [
+        { "key": "e2e-sim", "label": "Sim" },
+        { "key": "e2e-nao", "label": "Não" }
+      ],
+      "hasComment": false,
+      "commentRequired": false
+    },
+    {
+      "key": "e2e-recado",
+      "text": "Quer deixar um recado para a equipe?",
+      "answerType": "text",
+      "required": false
+    }
+  ]
+}

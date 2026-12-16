@@ -13,7 +13,9 @@ test.describe('Authentication Required Routes', () => {
       '/conta',
       // An invite arrives by message and is opened signed out more often than
       // not. Losing it at the door is the failure this guards against.
-      '/convite/whatever-token'
+      '/convite/whatever-token',
+      // The post-event survey link is shared in the party's WhatsApp group.
+      '/pesquisa/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c',
     ]
     
     for (const route of protectedRoutes) {

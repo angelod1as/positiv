@@ -14,6 +14,7 @@ export const reservedAddresses: readonly string[] = [
   "feedback",
   "newsletter",
   "pagamento",
+  "pesquisa",
   "registrar",
   "robots.txt",
   "sitemap.xml",
