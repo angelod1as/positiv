@@ -144,6 +144,16 @@ export const createPaymentOffer = applySchema(createPaymentOfferSchema)(
  */
 export async function openPaymentOffer(
   values: z.output<typeof createPaymentOfferSchema>,
+  {
+    keepOpenLink = false,
+  }: {
+    /**
+     * Leave a participant who already holds an open link alone instead of
+     * replacing their charge. Checked under the lock, so a link sent from the
+     * individual modal a moment earlier is not cancelled by the bulk send.
+     */
+    keepOpenLink?: boolean
+  } = {},
 ) {
   const participant = await db
     .selectFrom("event_participants as ep")
@@ -191,7 +201,7 @@ export async function openPaymentOffer(
       : now + OFFER_VALID_DAYS * dayMs,
   ).toISOString()
 
-  const { replaced, payment, emailId } = await db
+  const opened = await db
     .transaction()
     .execute(async (trx) => {
       // The same lock registerManualPayment takes, for the same reason: a
@@ -243,6 +253,16 @@ export async function openPaymentOffer(
         throw new Error(paymentsCopy.errors.confirmChargeAfterRefund)
       }
 
+      if (keepOpenLink) {
+        const open = await trx
+          .selectFrom("payments")
+          .select("id")
+          .where("event_participant_id", "=", values.eventParticipantId)
+          .where("status", "in", [...ACTIVE_PAYMENT_STATUSES])
+          .executeTakeFirst()
+        if (open) return null
+      }
+
       const replaced = await trx
         .updateTable("payments")
         .set({ status: "cancelled" })
@@ -282,9 +302,15 @@ export async function openPaymentOffer(
       return { replaced, payment, emailId }
     })
 
-  await deleteReplacedCharges(replaced)
+  if (!opened) return { created: false as const, reason: "open_link" }
 
-  return { created: true as const, paymentId: payment.id, emailId }
+  await deleteReplacedCharges(opened.replaced)
+
+  return {
+    created: true as const,
+    paymentId: opened.payment.id,
+    emailId: opened.emailId,
+  }
 }
 
 export const resendPaymentOfferSchema = zod.object({

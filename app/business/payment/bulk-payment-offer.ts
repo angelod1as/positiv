@@ -26,7 +26,10 @@ export type BulkPaymentRow = Pick<
   > &
   Pick<ParticipantPaymentTotals, "payment_status" | "active_payment_id">
 
-const APPROVED = ["approved", "approved_with_reservations"]
+const APPROVED: BulkPaymentRow["approved_to_attend"][] = [
+  "approved",
+  "approved_with_reservations",
+]
 
 /**
  * Why a ticked participant gets no link from the bulk send, or null when they
@@ -51,7 +54,8 @@ export function bulkPaymentSkipReason(row: BulkPaymentRow): BulkSkipReason | nul
   return null
 }
 
-const SKIP_ORDER: BulkSkipReason[] = [
+/** The order skipped groups are listed in, in the dialog and the outcome. */
+export const SKIP_ORDER: BulkSkipReason[] = [
   "not_approved",
   "withdrew",
   "special_spot",

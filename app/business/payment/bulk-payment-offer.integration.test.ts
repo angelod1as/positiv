@@ -35,6 +35,7 @@ vi.mock("~/business/payment/online-payments.server", async (importOriginal) => (
 import { paymentsCopy } from "~/copy/payments"
 import { BULK_PAYMENT_OFFER_LIMIT } from "./bulk-payment-offer"
 import { sendBulkPaymentOffers } from "./bulk-payment-offer.server"
+import { openPaymentOffer } from "./payment-offer.server"
 
 describe("sendBulkPaymentOffers", () => {
   const { tracker, kysely } = setupIntegrationTest()
@@ -169,6 +170,14 @@ describe("sendBulkPaymentOffers", () => {
         people.map((person) => person.id),
       ]),
     )
+    // The same order the confirmation dialog lists them in.
+    expect(result.skipped.map(({ reason }) => reason)).toEqual([
+      "not_approved",
+      "withdrew",
+      "special_spot",
+      "cpf_exempt",
+      "paid",
+    ])
     expect(skippedIds).toEqual({
       special_spot: [staff],
       not_approved: [notApproved],
@@ -213,6 +222,58 @@ describe("sendBulkPaymentOffers", () => {
     expect(payments).toEqual([expect.objectContaining({ id: open.id, status: "pending" })])
     await result.delivery
     expect(sendPaymentLinkEmail).not.toHaveBeenCalled()
+  })
+
+  // The bulk send reads who holds an open link before it opens anything, so a
+  // link sent individually in between has to be caught under the lock.
+  it("keeps an open link that appeared after the read, when asked to", async () => {
+    const holder = await makeParticipant()
+    const open = await createTestPayment(tracker, kysely, {
+      event_participant_id: holder,
+      kind: "online",
+      status: "pending",
+      amount: null,
+      method: null,
+      paid_at: null,
+    })
+
+    const opened = await openPaymentOffer(
+      {
+        eventParticipantId: holder,
+        baseAmount: null,
+        createdBy: adminId,
+        confirmAfterRefund: false,
+      },
+      { keepOpenLink: true },
+    )
+
+    expect(opened).toEqual({ created: false, reason: "open_link" })
+    expect(await paymentsFor(holder)).toEqual([
+      expect.objectContaining({ id: open.id, status: "pending" }),
+    ])
+  })
+
+  it("names a ticked participant it could not find as failed", async () => {
+    const other = await createTestEvent(tracker, kysely, {
+      title: "Elsewhere Event",
+      ticket_price: 22000,
+    })
+    const stranger = await makeParticipant({ event_id: other.id })
+
+    const result = await sendBulkPaymentOffers({
+      eventId,
+      eventParticipantIds: [stranger],
+      createdBy: adminId,
+    })
+
+    if (!result.success) throw new Error(result.error)
+    expect(result.failed).toEqual([
+      {
+        id: stranger,
+        name: "",
+        message: paymentsCopy.errors.participantNotFound,
+      },
+    ])
   })
 
   it("ignores participants of another event", async () => {

@@ -6,6 +6,7 @@ import { paymentLogger as logger } from "./payment-logger.server"
 import { openPaymentOffer } from "./payment-offer.server"
 import {
   BULK_PAYMENT_OFFER_LIMIT,
+  SKIP_ORDER,
   bulkPaymentSkipReason,
   type BulkSkipReason,
 } from "./bulk-payment-offer"
@@ -29,7 +30,9 @@ export type BulkPaymentOfferResult =
 /**
  * The links, sent after the admin has their answer. Sequential, so a hundred
  * of them never open a hundred connections to the mail service at once. A
- * failed send stays queued, and the sweep retries it.
+ * failed send stays queued, and the sweep retries it. This leans on the
+ * server being a long-lived Node process, as it is on Coolify: on a runtime
+ * that stops at the response, the sweep would send them, minutes later.
  */
 async function deliverInBackground(emailIds: string[]) {
   for (const emailId of emailIds) {
@@ -126,42 +129,79 @@ export async function sendBulkPaymentOffers({
   const sent: Person[] = []
   const failed: (Person & { message: string })[] = []
   const emailIds: string[] = []
+  const skipped = new Map<BulkSkipReason, Person[]>()
+  const skip = (reason: BulkSkipReason, person: Person) =>
+    skipped.set(reason, [...(skipped.get(reason) ?? []), person])
 
-  for (const { person } of eligible) {
-    try {
-      const opened = await openPaymentOffer({
-        eventParticipantId: person.id,
-        baseAmount: null,
-        createdBy,
-        confirmAfterRefund: false,
-      })
-      if (!opened.created) {
-        // The switch went off midway: nothing after this can be sent either.
-        failed.push({ ...person, message: paymentsCopy.bulk.errors.disabled })
-        continue
-      }
-      sent.push(person)
-      emailIds.push(opened.emailId)
-    } catch (error) {
+  for (const { person, reason } of people) {
+    if (reason) skip(reason, person)
+  }
+
+  // A stale selection -- someone removed in another tab -- or an id from
+  // another event: nothing is done for them, and the admin is told so.
+  const found = new Set(rows.map((row) => row.id))
+  for (const id of ids) {
+    if (!found.has(id)) {
       failed.push({
-        ...person,
-        message: error instanceof Error ? error.message : String(error),
+        id,
+        name: "",
+        message: paymentsCopy.errors.participantNotFound,
       })
     }
   }
 
-  const skipped = new Map<BulkSkipReason, Person[]>()
-  for (const { person, reason } of people) {
-    if (reason) skipped.set(reason, [...(skipped.get(reason) ?? []), person])
+  const knownMessages = new Set<unknown>(Object.values(paymentsCopy.errors))
+
+  for (const [index, { person }] of eligible.entries()) {
+    try {
+      const opened = await openPaymentOffer(
+        {
+          eventParticipantId: person.id,
+          baseAmount: null,
+          createdBy,
+          confirmAfterRefund: false,
+        },
+        { keepOpenLink: true },
+      )
+      if (!opened.created) {
+        if (opened.reason === "open_link") {
+          skip("open_link", person)
+          continue
+        }
+        // The switch went off midway: nothing after this can be sent either.
+        for (const { person: rest } of eligible.slice(index)) {
+          failed.push({ ...rest, message: paymentsCopy.bulk.errors.disabled })
+        }
+        break
+      }
+      sent.push(person)
+      emailIds.push(opened.emailId)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      // The guards' own sentences are written for the admin; anything else is
+      // the database or a driver talking, and goes to the log instead.
+      if (!knownMessages.has(message)) {
+        logger.error("A bulk payment offer failed", {
+          eventParticipantId: person.id,
+          error: message,
+        })
+      }
+      failed.push({
+        ...person,
+        message: knownMessages.has(message)
+          ? message
+          : paymentsCopy.errors.generic,
+      })
+    }
   }
 
   return {
     success: true,
     sent,
-    skipped: [...skipped].map(([reason, skippedPeople]) => ({
-      reason,
-      people: skippedPeople,
-    })),
+    skipped: SKIP_ORDER.flatMap((reason) => {
+      const skippedPeople = skipped.get(reason)
+      return skippedPeople ? [{ reason, people: skippedPeople }] : []
+    }),
     failed,
     delivery: deliverInBackground(emailIds),
   }
