@@ -2,6 +2,7 @@ import { type Page, expect } from "@playwright/test"
 import { agreeToTermsCopy } from "../../app/copy/dashboard"
 import { emailConsentCopy } from "../../app/copy/emails"
 import { LoginPage } from "../pages/LoginPage"
+import { confirmAge } from "./age-gate"
 import { TEST_USER_PROFILE_DATA } from "./test-data"
 import { uniqueValidCpf } from "../utils/unique-cpf"
 
@@ -224,6 +225,7 @@ export async function logout(page: Page): Promise<void> {
   }
 
   await page.context().clearCookies()
+  await confirmAge(page.context())
   await page.evaluate(() => {
     localStorage.clear()
     sessionStorage.clear()

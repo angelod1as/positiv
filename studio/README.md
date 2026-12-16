@@ -196,7 +196,11 @@ document, which holds the statements too; **Entrar e criar conta**
 rules screens' texts follow the rules in the **Regras** document, and the
 payment screens' follow the WhatsApp message in **Mensagens de pagamento**;
 both keep their own entry at the top of the sidebar rather than a second one
-under Sistema. The feedback page, public, opens in Presentation too. Inside, each section is
+under Sistema. The feedback page, public, opens in Presentation too, and so
+does the **Aviso +18** section, over the homepage: the question every public
+page asks a signed-out visitor once per browser session. In the preview it
+shows until the Editor answers yes in the framed page, then not again until
+the browser closes. Inside, each section is
 titled after its screen and shows its address — the Escala de Likert's are
 **Afirmações** (`/conta/escala/responder`) and **Histórico** (`/conta/escala`). The fields are generated from
 `app/business/cms/system-copy-pages.ts`: each text in code becomes a field with
@@ -218,7 +222,9 @@ open it (see
 The texts were first written by a one-shot migration, deleted once it had run
 against `production` (see git history and `migrations/README.md`). A text added
 in code later is written and published in the Studio: until `production` has
-it, the site shows the code copy and `pnpm test:contract` fails.
+it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
+texts are the exception while `migrations/age-gate-copy` waits to run in
+`production`: the contract test lets them be missing until then.
 
 ### Development mirrors production
 

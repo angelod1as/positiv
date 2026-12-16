@@ -44,6 +44,7 @@ export default [
   route("/api/account/escala", "pages/api/account/likert.ts"),
   route("/api/feedback", "pages/api/feedback.ts"),
   route("/api/pesquisa/:festa", "pages/api/survey/submit-survey.ts"),
+  route("/api/maior-de-18", "pages/api/age-gate.ts"),
   route("/api/payment/cpf", "pages/api/payment/cpf.ts"),
   route("/api/admin/event", "pages/api/admin/event.ts"),
   route(

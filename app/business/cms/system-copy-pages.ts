@@ -838,6 +838,7 @@ export const sharedSystemCopyPage = {
     notices: { title: "Avisos das páginas com login", path: DASHBOARD },
     emails: { title: "Seus e-mails", path: EMAILS },
     feedback: { title: "Feedback", path: FEEDBACK },
+    ageGate: { title: "Aviso +18", path: HOME },
   },
   fallback: sharedSystemCopy,
   fields: {
@@ -915,6 +916,16 @@ export const sharedSystemCopyPage = {
       "feedback",
       "Feedback enviado",
       "Aviso no canto da tela depois de enviar.",
+    ),
+    ageGateTitle: plain(
+      "ageGate",
+      "Título do aviso +18",
+      "Na janela que cobre a primeira página pública que a pessoa abre na sessão, para quem não está logade.",
+    ),
+    ageGateQuestion: rich(
+      "ageGate",
+      "Pergunta do aviso +18",
+      "Embaixo do título, antes dos botões Sim e Não. Quem responde Não sai do site.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof sharedSystemCopy>

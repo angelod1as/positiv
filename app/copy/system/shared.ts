@@ -28,4 +28,6 @@ Estamos pedindo informação de raça ou cor para acompanhar nossos dados demogr
     "Você já enviou um feedback recentemente. Por favor, aguarde antes de enviar outro.",
   feedbackSent:
     "Obrigado pelo seu feedback! Sua opinião é muito importante para nós.",
+  ageGateTitle: "Este site é para adultos",
+  ageGateQuestion: "Você tem 18 anos ou mais?",
 } as const

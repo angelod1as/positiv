@@ -38,6 +38,13 @@ vi.mock(
   "~/components/organisms/profile-update-guard/profile-update-guard",
   () => ({ ProfileUpdateGuard: () => null }),
 )
+const ageGateProps = vi.hoisted(() => ({ last: undefined as unknown }))
+vi.mock("~/components/organisms/age-gate/age-gate", () => ({
+  AgeGate: (props: unknown) => {
+    ageGateProps.last = props
+    return null
+  },
+}))
 vi.mock("~/components/organisms/newsletter-subscription-modal", () => ({
   NewsletterSubscriptionModal: () => null,
 }))
@@ -396,5 +403,44 @@ describe("App chrome on admin pages", () => {
     await renderAt("/administracao")
 
     expect(screen.getByTestId("chrome")).toBeInTheDocument()
+  })
+})
+
+describe("App age gate", () => {
+  async function renderWith(loaderData: Record<string, unknown>) {
+    vi.resetModules()
+    const { MemoryRouter } = await import("react-router")
+    const { default: App } = await import("./root")
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App
+          {...({
+            loaderData: { draftMode: false, siteSettings: null, ...loaderData },
+          } as Route.ComponentProps)}
+        />
+      </MemoryRouter>,
+    )
+  }
+
+  it("hands the age question the visitor's answer and its texts", { timeout: 15000 }, async () => {
+    const ageGateCopy = { copy: {}, live: null }
+
+    await renderWith({ currentUser: null, ageConfirmed: false, ageGateCopy })
+
+    expect(ageGateProps.last).toEqual({
+      signedIn: false,
+      confirmed: false,
+      copy: ageGateCopy,
+    })
+  })
+
+  it("tells the age question someone is signed in", { timeout: 15000 }, async () => {
+    await renderWith({ currentUser: { id: "user-1" }, ageConfirmed: true })
+
+    expect(ageGateProps.last).toEqual({
+      signedIn: true,
+      confirmed: true,
+      copy: null,
+    })
   })
 })

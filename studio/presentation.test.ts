@@ -69,13 +69,14 @@ describe("the Entrar e criar conta texts", () => {
 })
 
 describe("the Textos compartilhados", () => {
-  it("open on the public feedback page", () => {
+  it("open on the public feedback page and on the age question, over the homepage", () => {
     expect(locations.systemCopyShared.locations).toEqual([
       { title: "Feedback", href: "/feedback" },
+      { title: "Aviso +18", href: "/" },
     ])
   })
 
-  it("are the main document of the feedback page, ahead of any Page", () => {
+  it("are the main document of the feedback page, but leave the homepage to its Page", () => {
     const shared = mainDocuments[1]
 
     expect(shared.route).toEqual(["/feedback"])
