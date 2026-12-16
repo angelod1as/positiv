@@ -11,7 +11,7 @@ import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.serv
 import { getAdminContext } from "~/business/auth/admin-context.server"
 import { PERMISSIONS } from "~/business/auth/permissions"
 import { isSurveyEnabled } from "~/business/settings/app-settings.server"
-import { getSurveyOverview } from "~/business/survey/survey-results.server"
+import { getSurveyResults } from "~/business/survey/survey-results.server"
 import { loader } from "./view-event-page"
 
 const { logger } = vi.hoisted(() => ({
@@ -41,7 +41,7 @@ vi.mock("~/business/settings/app-settings.server", () => ({
 }))
 
 vi.mock("~/business/survey/survey-results.server", () => ({
-  getSurveyOverview: vi.fn(),
+  getSurveyResults: vi.fn(),
 }))
 
 vi.mock("~/business/payment/online-payments.server", () => ({
@@ -93,9 +93,11 @@ describe("view event page loader", () => {
     vi.mocked(getPaymentsForEvent).mockResolvedValue({})
     vi.mocked(listInvitesForEvent).mockResolvedValue([])
     vi.mocked(countPaidApplications).mockResolvedValue(12)
-    vi.mocked(getSurveyOverview).mockResolvedValue({
+    vi.mocked(getSurveyResults).mockResolvedValue({
       attended: 0,
       respondents: [],
+      questions: [],
+      answers: [],
     })
     vi.mocked(getAdminContext).mockResolvedValue({
       currentProfile: { permissions: [PERMISSIONS.PAYMENTS_MANAGE] },
@@ -260,32 +262,33 @@ describe("view event page loader", () => {
   })
 
   it.each([true, false])(
-    "hands the survey tab the link, the switch (%s) and the overview",
+    "hands the survey tab the link, the switch (%s) and the results",
     async (enabled) => {
       vi.mocked(isSurveyEnabled).mockResolvedValue(enabled)
       vi.mocked(getRejectedEventParticipants).mockResolvedValue([])
-      const overview = {
+      const results = {
         attended: 3,
         respondents: [
           {
             profileId: "11111111-1111-4111-8111-111111111111",
             name: "Ana",
             submittedAt: new Date("2026-12-11T13:00:00.000Z"),
-            discussCount: 1,
           },
         ],
+        questions: [],
+        answers: [],
       }
-      vi.mocked(getSurveyOverview).mockResolvedValue(overview)
+      vi.mocked(getSurveyResults).mockResolvedValue(results)
 
       const data = await runLoader()
 
-      expect(getSurveyOverview).toHaveBeenCalledWith(
+      expect(getSurveyResults).toHaveBeenCalledWith(
         "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c",
         expect.objectContaining({ permissions: [PERMISSIONS.PAYMENTS_MANAGE] }),
       )
       expect(data).toMatchObject({
         surveyEnabled: enabled,
-        surveyOverview: overview,
+        surveyResults: results,
       })
       expect(data.surveyUrl).toMatch(
         /\/pesquisa\/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c$/,

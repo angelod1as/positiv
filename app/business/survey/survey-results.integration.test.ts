@@ -11,8 +11,7 @@ import {
   setupIntegrationTest,
 } from "~/test/integration-setup"
 import {
-  getSurveyOverview,
-  getSurveyResponse,
+  getSurveyResults,
   setSurveyAnswerDiscuss,
 } from "./survey-results.server"
 
@@ -115,7 +114,7 @@ describe("an event's survey results", () => {
     await cleanupAfterTest(tracker, kysely)
   })
 
-  describe("the overview", () => {
+  describe("the results", () => {
     it("counts who attended and lists who answered, earliest first", async () => {
       const ana = await aPerson("Ana Souza", "Ana")
       const bia = await aPerson("Beatriz Lima")
@@ -128,40 +127,109 @@ describe("an event's survey results", () => {
       await answer(bia.id, "2026-12-11T10:00:00.000Z")
       await answer(ana.id, "2026-12-12T10:00:00.000Z")
 
-      const overview = await getSurveyOverview(eventId, anAdmin)
+      const results = await getSurveyResults(eventId, anAdmin)
 
-      expect(overview).toEqual({
-        attended: 3,
-        respondents: [
-          {
-            profileId: bia.id,
-            name: "Beatriz Lima",
-            submittedAt: new Date("2026-12-11T10:00:00.000Z"),
-            discussCount: 0,
-          },
-          {
-            profileId: ana.id,
-            name: "Ana",
-            submittedAt: new Date("2026-12-12T10:00:00.000Z"),
-            discussCount: 0,
-          },
-        ],
-      })
+      expect(results?.attended).toBe(3)
+      expect(results?.respondents).toEqual([
+        {
+          profileId: bia.id,
+          name: "Beatriz Lima",
+          submittedAt: new Date("2026-12-11T10:00:00.000Z"),
+        },
+        {
+          profileId: ana.id,
+          name: "Ana",
+          submittedAt: new Date("2026-12-12T10:00:00.000Z"),
+        },
+      ])
     })
 
-    it("says how many of a person's answers are marked to discuss", async () => {
+    it("lists the questions in the order people saw them", async () => {
       const ana = await aPerson("Ana Souza")
+      await attend(ana.id)
+      await answer(ana.id, "2026-12-11T10:00:00.000Z")
+
+      const results = await getSurveyResults(eventId, anAdmin)
+
+      expect(results?.questions).toEqual([
+        {
+          key: "nota-geral",
+          text: "Que nota você dá para a festa?",
+          answerType: "rating",
+        },
+        {
+          key: "como-soube",
+          text: "Como você soube da festa?",
+          answerType: "multiple",
+        },
+        { key: "sugestao", text: "Alguma sugestão?", answerType: "text" },
+      ])
+    })
+
+    it("names a question the way the latest answer saw it", async () => {
+      const ana = await aPerson("Ana Souza")
+      const bia = await aPerson("Beatriz Lima")
+      await attend(ana.id)
+      await attend(bia.id)
+      const anaIds = await answer(ana.id, "2026-12-11T10:00:00.000Z")
+      await answer(bia.id, "2026-12-12T10:00:00.000Z")
+      await kysely
+        .updateTable("survey_answers")
+        .set({ question_text: "Uma sugestão antiga?" })
+        .where("id", "=", anaIds.sugestao)
+        .execute()
+
+      const results = await getSurveyResults(eventId, anAdmin)
+
+      expect(
+        results?.questions.find(({ key }) => key === "sugestao")?.text,
+      ).toBe("Alguma sugestão?")
+    })
+
+    it("gives every answer of everyone, with whose it is", async () => {
+      const ana = await aPerson("Ana Souza", "Ana")
       await attend(ana.id)
       const ids = await answer(ana.id, "2026-12-11T10:00:00.000Z")
       await kysely
         .updateTable("survey_answers")
         .set({ discuss: true })
-        .where("id", "in", [ids["nota-geral"], ids.sugestao])
+        .where("id", "=", ids.sugestao)
         .execute()
 
-      const overview = await getSurveyOverview(eventId, anAdmin)
+      const results = await getSurveyResults(eventId, anAdmin)
 
-      expect(overview?.respondents[0]?.discussCount).toBe(2)
+      expect(results?.answers).toEqual([
+        {
+          id: ids["nota-geral"],
+          profileId: ana.id,
+          questionKey: "nota-geral",
+          rating: 5,
+          choiceLabels: null,
+          text: null,
+          comment: "Linda do começo ao fim.",
+          discuss: false,
+        },
+        {
+          id: ids["como-soube"],
+          profileId: ana.id,
+          questionKey: "como-soube",
+          rating: null,
+          choiceLabels: ["Amigos", "Instagram"],
+          text: null,
+          comment: null,
+          discuss: false,
+        },
+        {
+          id: ids.sugestao,
+          profileId: ana.id,
+          questionKey: "sugestao",
+          rating: null,
+          choiceLabels: null,
+          text: "Mais água no bar.",
+          comment: null,
+          discuss: true,
+        },
+      ])
     })
 
     it("leaves out the answers to another event", async () => {
@@ -173,74 +241,12 @@ describe("an event's survey results", () => {
       await attend(ana.id, "attended", other.id)
       await answer(ana.id, "2026-12-11T10:00:00.000Z", other.id)
 
-      expect(await getSurveyOverview(eventId, anAdmin)).toEqual({
+      expect(await getSurveyResults(eventId, anAdmin)).toEqual({
         attended: 0,
         respondents: [],
+        questions: [],
+        answers: [],
       })
-    })
-
-    it("refuses whoever is not an admin", async () => {
-      const ana = await aPerson("Ana Souza")
-      await attend(ana.id)
-      await answer(ana.id, "2026-12-11T10:00:00.000Z")
-
-      expect(await getSurveyOverview(eventId, notAnAdmin)).toBeNull()
-      expect(await getSurveyOverview(eventId, { id: ana.id })).toBeNull()
-      expect(await getSurveyOverview(eventId, null)).toBeNull()
-    })
-  })
-
-  describe("one person's answers", () => {
-    it("gives every answer in the order the person saw the questions", async () => {
-      const ana = await aPerson("Ana Souza", "Ana")
-      await attend(ana.id)
-      const ids = await answer(ana.id, "2026-12-11T10:00:00.000Z")
-
-      const response = await getSurveyResponse(eventId, ana.id, anAdmin)
-
-      expect(response).toEqual({
-        name: "Ana",
-        submittedAt: new Date("2026-12-11T10:00:00.000Z"),
-        answers: [
-          {
-            id: ids["nota-geral"],
-            questionText: "Que nota você dá para a festa?",
-            answerType: "rating",
-            rating: 5,
-            choiceLabels: null,
-            text: null,
-            comment: "Linda do começo ao fim.",
-            discuss: false,
-          },
-          {
-            id: ids["como-soube"],
-            questionText: "Como você soube da festa?",
-            answerType: "multiple",
-            rating: null,
-            choiceLabels: ["Amigos", "Instagram"],
-            text: null,
-            comment: null,
-            discuss: false,
-          },
-          {
-            id: ids.sugestao,
-            questionText: "Alguma sugestão?",
-            answerType: "text",
-            rating: null,
-            choiceLabels: null,
-            text: "Mais água no bar.",
-            comment: null,
-            discuss: false,
-          },
-        ],
-      })
-    })
-
-    it("finds nothing for someone who did not answer", async () => {
-      const ana = await aPerson("Ana Souza")
-      await attend(ana.id)
-
-      expect(await getSurveyResponse(eventId, ana.id, anAdmin)).toBeNull()
     })
 
     it("refuses whoever is not an admin, the person included", async () => {
@@ -248,9 +254,9 @@ describe("an event's survey results", () => {
       await attend(ana.id)
       await answer(ana.id, "2026-12-11T10:00:00.000Z")
 
-      expect(await getSurveyResponse(eventId, ana.id, notAnAdmin)).toBeNull()
-      expect(await getSurveyResponse(eventId, ana.id, { id: ana.id })).toBeNull()
-      expect(await getSurveyResponse(eventId, ana.id, null)).toBeNull()
+      expect(await getSurveyResults(eventId, notAnAdmin)).toBeNull()
+      expect(await getSurveyResults(eventId, { id: ana.id })).toBeNull()
+      expect(await getSurveyResults(eventId, null)).toBeNull()
     })
   })
 
@@ -266,7 +272,7 @@ describe("an event's survey results", () => {
       ).toBe(true)
 
       const otherAdmin = { ...anAdmin, id: randomUUID() }
-      const marked = await getSurveyResponse(eventId, ana.id, otherAdmin)
+      const marked = await getSurveyResults(eventId, otherAdmin)
       expect(
         marked?.answers.map(({ id, discuss }) => ({ id, discuss })),
       ).toEqual([
@@ -279,7 +285,7 @@ describe("an event's survey results", () => {
         await setSurveyAnswerDiscuss({ ...target, discuss: false }, otherAdmin),
       ).toBe(true)
 
-      const unmarked = await getSurveyResponse(eventId, ana.id, anAdmin)
+      const unmarked = await getSurveyResults(eventId, anAdmin)
       expect(unmarked?.answers.every(({ discuss }) => !discuss)).toBe(true)
     })
 
@@ -303,7 +309,7 @@ describe("an event's survey results", () => {
         ),
       ).toBe(false)
 
-      const response = await getSurveyResponse(eventId, bia.id, anAdmin)
+      const response = await getSurveyResults(eventId, anAdmin)
       expect(response?.answers.every(({ discuss }) => !discuss)).toBe(true)
     })
 
@@ -322,7 +328,7 @@ describe("an event's survey results", () => {
       expect(await setSurveyAnswerDiscuss(target, { id: ana.id })).toBe(false)
       expect(await setSurveyAnswerDiscuss(target, null)).toBe(false)
 
-      const response = await getSurveyResponse(eventId, ana.id, anAdmin)
+      const response = await getSurveyResults(eventId, anAdmin)
       expect(response?.answers.every(({ discuss }) => !discuss)).toBe(true)
     })
   })

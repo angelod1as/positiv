@@ -18,18 +18,18 @@ export type SurveyRespondent = {
   profileId: string
   name: string
   submittedAt: Date
-  discussCount: number
 }
 
-export type SurveyOverview = {
-  attended: number
-  respondents: SurveyRespondent[]
-}
-
-export type SurveyResponseAnswer = {
-  id: string
-  questionText: string
+export type SurveyResultQuestion = {
+  key: string
+  text: string
   answerType: SurveyQuestion["answerType"]
+}
+
+export type SurveyResultAnswer = {
+  id: string
+  profileId: string
+  questionKey: string
   rating: number | null
   choiceLabels: string[] | null
   text: string | null
@@ -37,20 +37,25 @@ export type SurveyResponseAnswer = {
   discuss: boolean
 }
 
-export type SurveyResponse = {
-  name: string
-  submittedAt: Date
-  answers: SurveyResponseAnswer[]
+export type SurveyResults = {
+  attended: number
+  respondents: SurveyRespondent[]
+  questions: SurveyResultQuestion[]
+  answers: SurveyResultAnswer[]
 }
 
-/** How many attended the event and who answered its survey, for admins. */
-export async function getSurveyOverview(
+/**
+ * Everything an event's survey gathered, for admins: how many attended, who
+ * answered, the questions and every answer, so the page can lay them out by
+ * question, by person or as a table without asking again.
+ */
+export async function getSurveyResults(
   eventId: string,
   viewer: Viewer | null | undefined,
-): Promise<SurveyOverview | null> {
+): Promise<SurveyResults | null> {
   if (!mayRead(viewer)) return null
 
-  const [attended, respondents] = await Promise.all([
+  const [attended, respondents, answers] = await Promise.all([
     db
       .selectFrom("event_participants")
       .select((eb) => eb.fn.countAll<string>().as("count"))
@@ -62,22 +67,48 @@ export async function getSurveyOverview(
     db
       .selectFrom("survey_submissions as s")
       .innerJoin("profiles as p", "p.id", "s.profile_id")
-      .leftJoin("survey_answers as a", (join) =>
-        join.onRef("a.submission_id", "=", "s.id").on("a.discuss", "=", true),
-      )
-      .select((eb) => [
-        "s.profile_id",
-        "s.submitted_at",
-        "p.social_name",
-        "p.full_name",
-        eb.fn.count<string>("a.id").as("discuss_count"),
-      ])
+      .select(["s.profile_id", "s.submitted_at", "p.social_name", "p.full_name"])
       .where("s.event_id", "=", eventId)
-      .groupBy(["s.id", "p.id"])
       .orderBy("s.submitted_at")
       .orderBy("s.id")
       .execute(),
+    db
+      .selectFrom("survey_answers as a")
+      .innerJoin("survey_submissions as s", "s.id", "a.submission_id")
+      .select([
+        "a.id",
+        "s.profile_id",
+        "a.position",
+        "a.question_key",
+        "a.question_text",
+        "a.answer_type",
+        "a.rating",
+        "a.choice_labels",
+        "a.text_answer",
+        "a.comment",
+        "a.discuss",
+      ])
+      .where("s.event_id", "=", eventId)
+      .orderBy("s.submitted_at")
+      .orderBy("s.id")
+      .orderBy("a.position")
+      .execute(),
   ])
+
+  // A question keeps the place and wording of its latest answer, since the
+  // survey may have been edited while people were answering.
+  const questions = new Map<
+    string,
+    SurveyResultQuestion & { position: number }
+  >()
+  for (const row of answers) {
+    questions.set(row.question_key, {
+      key: row.question_key,
+      text: row.question_text,
+      answerType: row.answer_type as SurveyQuestion["answerType"],
+      position: row.position,
+    })
+  }
 
   return {
     attended: Number(attended.count),
@@ -85,52 +116,14 @@ export async function getSurveyOverview(
       profileId: row.profile_id,
       name: displayName(row),
       submittedAt: new Date(row.submitted_at),
-      discussCount: Number(row.discuss_count),
     })),
-  }
-}
-
-/** Everything one person answered in an event's survey, for admins. */
-export async function getSurveyResponse(
-  eventId: string,
-  profileId: string,
-  viewer: Viewer | null | undefined,
-): Promise<SurveyResponse | null> {
-  if (!mayRead(viewer)) return null
-
-  const submission = await db
-    .selectFrom("survey_submissions as s")
-    .innerJoin("profiles as p", "p.id", "s.profile_id")
-    .select(["s.id", "s.submitted_at", "p.social_name", "p.full_name"])
-    .where("s.event_id", "=", eventId)
-    .where("s.profile_id", "=", profileId)
-    .executeTakeFirst()
-
-  if (!submission) return null
-
-  const answers = await db
-    .selectFrom("survey_answers")
-    .select([
-      "id",
-      "question_text",
-      "answer_type",
-      "rating",
-      "choice_labels",
-      "text_answer",
-      "comment",
-      "discuss",
-    ])
-    .where("submission_id", "=", submission.id)
-    .orderBy("position")
-    .execute()
-
-  return {
-    name: displayName(submission),
-    submittedAt: new Date(submission.submitted_at),
+    questions: [...questions.values()]
+      .sort((a, b) => a.position - b.position)
+      .map(({ key, text, answerType }) => ({ key, text, answerType })),
     answers: answers.map((row) => ({
       id: row.id,
-      questionText: row.question_text,
-      answerType: row.answer_type as SurveyResponseAnswer["answerType"],
+      profileId: row.profile_id,
+      questionKey: row.question_key,
       rating: row.rating,
       choiceLabels: row.choice_labels,
       text: row.text_answer,

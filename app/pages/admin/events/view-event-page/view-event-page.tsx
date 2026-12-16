@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useFetcher, useRevalidator, useSearchParams } from "react-router"
+import { useFetcher, useRevalidator } from "react-router"
 import { redirectWithError } from "remix-toast"
 import { listInvitesForEvent } from "~/business/event/event-invites.server"
 import { getAdminContext } from "~/business/auth/admin-context.server"
@@ -29,7 +29,7 @@ import {
   isCardPaymentsEnabled,
   isSurveyEnabled,
 } from "~/business/settings/app-settings.server"
-import { getSurveyOverview } from "~/business/survey/survey-results.server"
+import { getSurveyResults } from "~/business/survey/survey-results.server"
 import { isOnlinePaymentsEnabled } from "~/business/payment/online-payments.server"
 import { AddParticipantsSection } from "~/components/organisms/add-participants-modal/add-participants-section"
 import { InviteParticipantSection } from "~/components/organisms/event-invite-modal/invite-participant-section"
@@ -44,7 +44,7 @@ import { EventNumbers } from "~/components/pages/admin/events/event-numbers"
 import { EventStatusForm } from "~/components/pages/admin/events/event-status-form"
 import { GeneralData } from "~/components/pages/admin/events/general-data"
 import { RejectedParticipantsSection } from "~/components/pages/admin/events/rejected-participants-section"
-import { SurveyResultsSection } from "~/components/pages/admin/events/survey-results-section"
+import { SurveyResultsSection } from "~/components/pages/admin/events/survey-results/survey-results-section"
 import {
   buildWhatsappPaymentMessage,
   loadWhatsappPaymentMessage,
@@ -223,7 +223,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     whatsappMessageTemplate,
     paidCount,
     surveyEnabled,
-    surveyOverview,
+    surveyResults,
   ] =
     await Promise.all([
       loadParticipants(eventId),
@@ -238,7 +238,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       // A count of paid people is payment data as well.
       canManagePayments ? countPaidApplications(eventId) : null,
       isSurveyEnabled(),
-      getSurveyOverview(eventId, currentProfile),
+      getSurveyResults(eventId, currentProfile),
     ])
 
   // The same origin the link email builds from, so the two channels cannot
@@ -277,7 +277,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     invites,
     paidCount,
     surveyEnabled,
-    surveyOverview,
+    surveyResults,
     surveyUrl: `${origin}${SURVEY(eventId)}`,
     demographics: demographics?.success ? demographics.data : undefined,
     canManagePayments,
@@ -291,8 +291,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
   const fetcher = useFetcher<ComposableFetcherData>()
   const revalidator = useRevalidator()
-  // The answers page links back here with the survey tab open.
-  const [searchParams] = useSearchParams()
   const [isListStale, setIsListStale] = useState(false)
   const [managedParticipantId, setManagedParticipantId] = useState<
     string | null
@@ -323,7 +321,7 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
     canManagePayments,
     paidCount,
     surveyEnabled,
-    surveyOverview,
+    surveyResults,
     surveyUrl,
   } = loaderData
 
@@ -365,11 +363,7 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
         capacity={event.total_spots}
       />
 
-      <Tabs
-        defaultValue={
-          searchParams.get("aba") === "pesquisa" ? "survey" : "applications"
-        }
-      >
+      <Tabs defaultValue="applications">
         <TabsList aria-label={tabsCopy.label}>
           <TabsTrigger value="applications">
             {tabsCopy.applications(applications.total)}
@@ -455,12 +449,12 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
         </TabsContent>
 
         <TabsContent value="survey">
-          {surveyOverview && (
+          {surveyResults && (
             <SurveyResultsSection
               eventId={event.id}
               surveyUrl={surveyUrl}
               surveyEnabled={surveyEnabled}
-              overview={surveyOverview}
+              results={surveyResults}
             />
           )}
         </TabsContent>

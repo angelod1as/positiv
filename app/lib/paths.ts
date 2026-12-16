@@ -91,10 +91,8 @@ const ADMIN_EVENT_DEMOGRAPHICS_COMMIT = (id: string) =>
   `/api/admin/event-demographics/${id}`
 const ADMIN_EVENT_VIEW_PARTICIPANT = (eventId: string, participantId: string) =>
   `${ADMIN_EVENTS}/${eventId}/participantes/${participantId}`
-const ADMIN_EVENT_SURVEY = (eventId: string) =>
-  `${ADMIN_VIEW_EVENT(eventId)}?aba=pesquisa`
-const ADMIN_EVENT_SURVEY_RESPONSE = (eventId: string, profileId: string) =>
-  `${ADMIN_EVENTS}/${eventId}/pesquisa/${profileId}`
+const ADMIN_EVENT_SURVEY_DISCUSS_COMMIT = (eventId: string) =>
+  `/api/admin/survey-discuss/${eventId}`
 
 //// PAYMENT
 const PAYMENT = (paymentId: string) => `/pagamento/${paymentId}`
@@ -138,8 +136,7 @@ const paths = {
       ADMIN_EVENT_ADD_PARTICIPANTS_COMMIT,
       ADMIN_EVENT_DEMOGRAPHICS_COMMIT,
       ADMIN_EVENT_VIEW_PARTICIPANT,
-      ADMIN_EVENT_SURVEY,
-      ADMIN_EVENT_SURVEY_RESPONSE,
+      ADMIN_EVENT_SURVEY_DISCUSS_COMMIT,
     },
   },
   auth: {

@@ -65,6 +65,7 @@ export default [
     "pages/api/admin/event-demographics.ts",
   ),
   route("/api/admin/feedback-status", "pages/api/admin/feedback-status.ts"),
+  route("/api/admin/survey-discuss/:id", "pages/api/admin/survey-discuss.ts"),
   route("/robots.txt", "pages/robots[.txt].ts"),
   route("/sitemap.xml", "pages/sitemap[.xml].ts"),
 
@@ -206,11 +207,6 @@ export default [
           route(
             "/:eventId/participantes/:profileId",
             "pages/admin/events/view-event-participant/view-event-participant.tsx",
-          ),
-          // One person's answers to the event's survey
-          route(
-            "/:eventId/pesquisa/:profileId",
-            "pages/admin/events/survey-response/survey-response-page.tsx",
           ),
         ]),
       ]),

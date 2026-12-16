@@ -7,7 +7,7 @@ const {
   admin: {
     ADMIN_PARTICIPANTS,
     ADMIN_VIEW_PARTICIPANT,
-    events: { ADMIN_EVENTS, ADMIN_VIEW_EVENT, ADMIN_EVENT_SURVEY },
+    events: { ADMIN_EVENTS, ADMIN_VIEW_EVENT },
   },
 } = paths
 const { sections, crumbs } = adminMenuCopy
@@ -36,21 +36,6 @@ describe("adminTrail", () => {
     ).toEqual([
       { label: sections.events, to: ADMIN_EVENTS },
       { label: "Festa", to: ADMIN_VIEW_EVENT("e1") },
-      { label: "Ana" },
-    ])
-  })
-
-  it("leads one person's survey answers back to the event's survey", () => {
-    expect(
-      adminTrail.eventSurveyResponse({
-        eventId: "e1",
-        eventTitle: "Festa",
-        name: "Ana",
-      }),
-    ).toEqual([
-      { label: sections.events, to: ADMIN_EVENTS },
-      { label: "Festa", to: ADMIN_VIEW_EVENT("e1") },
-      { label: crumbs.survey, to: ADMIN_EVENT_SURVEY("e1") },
       { label: "Ana" },
     ])
   })
