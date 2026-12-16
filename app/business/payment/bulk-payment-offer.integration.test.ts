@@ -13,7 +13,8 @@ import {
 const { sendPaymentLinkEmail, logger, paymentsEnabled } = vi.hoisted(() => ({
   sendPaymentLinkEmail: vi.fn(),
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
-  paymentsEnabled: { value: true },
+  // offAfterCalls turns the switch off partway, to reach the mid-send branch.
+  paymentsEnabled: { value: true, calls: 0, offAfterCalls: null as number | null },
 }))
 
 // The outbox imports all three senders, so the mock carries all three even
@@ -29,7 +30,13 @@ vi.mock("~/business/payment/online-payments.server", async (importOriginal) => (
   ...(await importOriginal<
     typeof import("~/business/payment/online-payments.server")
   >()),
-  isOnlinePaymentsEnabled: async () => paymentsEnabled.value,
+  isOnlinePaymentsEnabled: async () => {
+    paymentsEnabled.calls += 1
+    const switchedOff =
+      paymentsEnabled.offAfterCalls !== null &&
+      paymentsEnabled.calls > paymentsEnabled.offAfterCalls
+    return switchedOff ? false : paymentsEnabled.value
+  },
 }))
 
 import { paymentsCopy } from "~/copy/payments"
@@ -90,6 +97,8 @@ describe("sendBulkPaymentOffers", () => {
   beforeEach(async () => {
     tracker.clear()
     paymentsEnabled.value = true
+    paymentsEnabled.calls = 0
+    paymentsEnabled.offAfterCalls = null
     sendPaymentLinkEmail.mockReset()
     sendPaymentLinkEmail.mockResolvedValue({ success: true })
     logger.error.mockClear()
@@ -417,6 +426,34 @@ describe("sendBulkPaymentOffers", () => {
       error: paymentsCopy.bulk.errors.disabled,
     })
     expect(await paymentsFor(id)).toEqual([])
+  })
+
+  it("stops and names everyone left when payments are switched off midway", async () => {
+    const ids = [
+      await makeParticipant(),
+      await makeParticipant(),
+      await makeParticipant(),
+    ]
+    // One read by the send itself, one by the first offer; then off.
+    paymentsEnabled.offAfterCalls = 2
+
+    const result = await sendBulkPaymentOffers({
+      eventId,
+      eventParticipantIds: ids,
+      createdBy: adminId,
+    })
+
+    if (!result.success) throw new Error(result.error)
+    expect(result.sent).toHaveLength(1)
+    expect(result.failed).toHaveLength(2)
+    expect(
+      result.failed.every(
+        ({ message }) => message === paymentsCopy.bulk.errors.disabled,
+      ),
+    ).toBe(true)
+    // Once off, no other offer is even attempted.
+    expect(paymentsEnabled.calls).toBe(3)
+    await result.delivery
   })
 
   it("refuses more eligible people than one send allows", async () => {
