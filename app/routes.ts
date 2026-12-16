@@ -207,6 +207,11 @@ export default [
             "/:eventId/participantes/:profileId",
             "pages/admin/events/view-event-participant/view-event-participant.tsx",
           ),
+          // One person's answers to the event's survey
+          route(
+            "/:eventId/pesquisa/:profileId",
+            "pages/admin/events/survey-response/survey-response-page.tsx",
+          ),
         ]),
       ]),
     ]),

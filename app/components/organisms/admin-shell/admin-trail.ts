@@ -6,7 +6,7 @@ const {
   admin: {
     ADMIN_PARTICIPANTS,
     ADMIN_VIEW_PARTICIPANT,
-    events: { ADMIN_EVENTS, ADMIN_VIEW_EVENT },
+    events: { ADMIN_EVENTS, ADMIN_VIEW_EVENT, ADMIN_EVENT_SURVEY },
   },
 } = paths
 const { sections, crumbs } = adminMenuCopy
@@ -57,6 +57,20 @@ export const adminTrail = {
   }): Crumb[] => [
     eventsCrumb,
     { label: named(eventTitle, crumbs.unnamedEvent), to: ADMIN_VIEW_EVENT(eventId) },
+    { label: named(name, crumbs.unnamedProfile) },
+  ],
+  eventSurveyResponse: ({
+    eventId,
+    eventTitle,
+    name,
+  }: {
+    eventId: string
+    eventTitle?: string | null
+    name?: string | null
+  }): Crumb[] => [
+    eventsCrumb,
+    { label: named(eventTitle, crumbs.unnamedEvent), to: ADMIN_VIEW_EVENT(eventId) },
+    { label: crumbs.survey, to: ADMIN_EVENT_SURVEY(eventId) },
     { label: named(name, crumbs.unnamedProfile) },
   ],
   profile: ({ name }: { name?: string | null }): Crumb[] => [

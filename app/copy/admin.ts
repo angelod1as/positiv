@@ -48,6 +48,7 @@ export const adminMenuCopy = {
     createEvent: "Criar evento",
     editEvent: "Editar",
     likert: "Escala de Likert",
+    survey: "Pesquisa",
     // Stand-ins for a page whose event or person has no name yet.
     unnamedEvent: "Evento",
     unnamedProfile: "Perfil",
