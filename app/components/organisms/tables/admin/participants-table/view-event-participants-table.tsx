@@ -1,6 +1,8 @@
 import type {
   CellValueChangedEvent,
   ColDef,
+  GridApi,
+  GridReadyEvent,
   ICellRendererParams,
   IRowNode,
   ValueSetterParams,
@@ -12,6 +14,7 @@ import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
 import { commitJson } from "~/components/forms/runtime/commit-json"
+import { BulkPaymentOffer } from "~/components/organisms/payment/bulk-payment-offer"
 import { AGDataTable } from "~/components/organisms/tables/ag-grid/base/ag-data-table"
 import { getVeteranColumn } from "~/components/organisms/tables/ag-grid/columns/veteran-column"
 import { BaseMultiSelectFilter } from "~/components/organisms/tables/ag-grid/filters/base-multi-select-filter"
@@ -121,6 +124,11 @@ type AdminViewEventParticipantsTableProps = {
   onParticipantSaved?: () => void
   /** Opens the manage-payment modal on the row's participant. */
   onManagePayment?: (eventParticipantId: string) => void
+  /**
+   * Set to offer "Enviar dados de pagamento" for ticked rows: the grid grows
+   * checkboxes. A reason disables the send without hiding it.
+   */
+  bulkPaymentOffer?: { disabledReason: string | null }
 }
 
 export const AdminViewEventParticipantsTable: FC<
@@ -131,9 +139,22 @@ export const AdminViewEventParticipantsTable: FC<
   showPayments,
   onParticipantSaved,
   onManagePayment,
+  bulkPaymentOffer,
 }) => {
   const navigate = useNavigate()
   const isPhone = useIsPhone()
+
+  const [selectedRows, setSelectedRows] = useState<ProfileWithExtraData[]>([])
+  const gridApiRef = useRef<GridApi | null>(null)
+  const handleGridReady = useCallback((event: GridReadyEvent) => {
+    gridApiRef.current = event.api
+  }, [])
+  // Once the charges are made the ticks have done their job; leaving them
+  // would invite a second send to the same people.
+  const clearSelection = useCallback(() => {
+    gridApiRef.current?.deselectAll()
+    onParticipantSaved?.()
+  }, [onParticipantSaved])
 
   // What the toolbar's indicator used to read off the page's fetcher. Off the
   // fetcher there is no state to read, so the save keeps its own.
@@ -698,6 +719,13 @@ export const AdminViewEventParticipantsTable: FC<
           {tableCopy.header.veterans(acceptedInProcess.veterans)}
         </Copy>
       </p>
+      {bulkPaymentOffer && !isPhone && (
+        <BulkPaymentOffer
+          rows={selectedRows}
+          disabledReason={bulkPaymentOffer.disabledReason}
+          onSent={clearSelection}
+        />
+      )}
     </div>
   )
 
@@ -734,6 +762,9 @@ export const AdminViewEventParticipantsTable: FC<
           onSave={handleSave}
           onCellValueChanged={handleCellValueChanged}
           headerContent={tableHeader}
+          rowSelection={bulkPaymentOffer ? "multiple" : undefined}
+          onRowSelectionChange={setSelectedRows}
+          onGridReady={handleGridReady}
         />
       )}
     </div>

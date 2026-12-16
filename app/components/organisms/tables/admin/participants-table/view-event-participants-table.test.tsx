@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
 import { render, screen, waitFor } from "~/test/test-utils"
 import { adminTablesCopy } from "~/copy/admin/tables"
+import { paymentsCopy } from "~/copy/payments"
 import { AdminViewEventParticipantsTable } from "./view-event-participants-table"
 
 const tableCopy = adminTablesCopy.eventParticipants
@@ -422,6 +423,67 @@ describe("AdminViewEventParticipantsTable", () => {
       expect(
         screen.queryByRole("button", { name: tableCopy.columns.managePayment }),
       ).not.toBeInTheDocument()
+    })
+  })
+
+  describe("bulk payment send", () => {
+    const renderBulk = (
+      bulkPaymentOffer?: { disabledReason: string | null },
+    ) => {
+      const view = render(
+        <MemoryRouter>
+          <AdminViewEventParticipantsTable
+            participants={mockParticipants}
+            eventId="event-123"
+            showPayments
+            bulkPaymentOffer={bulkPaymentOffer}
+          />
+        </MemoryRouter>,
+      )
+      return view
+    }
+
+    const rowCheckboxes = (container: HTMLElement) =>
+      container.querySelectorAll<HTMLInputElement>(
+        ".ag-row .ag-selection-checkbox input",
+      )
+
+    it("offers no row checkboxes when the bulk send is not on offer", async () => {
+      const { container } = renderBulk()
+
+      await screen.findByText("Bia")
+      expect(rowCheckboxes(container)).toHaveLength(0)
+    })
+
+    it("puts the tick ahead of the pinned name", async () => {
+      const { container } = renderBulk({ disabledReason: null })
+
+      await screen.findByText("Bia")
+      await waitFor(() =>
+        expect(
+          container.querySelector(
+            ".ag-pinned-left-cols-container .ag-selection-checkbox",
+          ),
+        ).toBeInTheDocument(),
+      )
+    })
+
+    it("lets rows be ticked and offers the send for them", async () => {
+      const { container } = renderBulk({ disabledReason: null })
+
+      await screen.findByText("Bia")
+      expect(
+        screen.queryByRole("button", { name: paymentsCopy.bulk.button(1) }),
+      ).not.toBeInTheDocument()
+
+      await waitFor(() =>
+        expect(rowCheckboxes(container).length).toBeGreaterThan(0),
+      )
+      await userEvent.click(rowCheckboxes(container)[0])
+
+      expect(
+        await screen.findByRole("button", { name: paymentsCopy.bulk.button(1) }),
+      ).toBeEnabled()
     })
   })
 

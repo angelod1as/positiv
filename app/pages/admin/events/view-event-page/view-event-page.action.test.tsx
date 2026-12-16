@@ -13,6 +13,7 @@ import {
   resendPaymentOffer,
 } from "~/business/payment/payment-offer.server"
 import { markManualRefunded } from "~/business/payment/payment-refund.server"
+import { sendBulkPaymentOffers } from "~/business/payment/bulk-payment-offer.server"
 import { action } from "./view-event-page"
 
 vi.mock("~/business/auth/admin-context.server", () => ({
@@ -53,6 +54,10 @@ vi.mock("~/business/payment/payment-sync.server", () => ({
 vi.mock("~/business/payment/payment-offer.server", () => ({
   createPaymentOffer: vi.fn(),
   resendPaymentOffer: vi.fn(),
+}))
+
+vi.mock("~/business/payment/bulk-payment-offer.server", () => ({
+  sendBulkPaymentOffers: vi.fn(),
 }))
 
 const params = { id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }
@@ -227,6 +232,94 @@ describe("AdminViewEventPage action", () => {
     expect((result as { emailSent?: boolean }).emailSent).toBeUndefined()
   })
 
+})
+
+describe("AdminViewEventPage action - payment-offer-bulk", () => {
+  const runBulk = (ids: string[]) =>
+    action({
+      request: new Request(
+        "http://localhost/admin/eventos/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams([
+            ["intent", "payment-offer-bulk"],
+            ...ids.map((id) => ["eventParticipantIds", id]),
+          ]).toString(),
+        },
+      ),
+      params,
+    } as Parameters<typeof action>[0])
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getAdminContext).mockResolvedValue({
+      currentProfile: {
+        id: "admin-1",
+        permissions: [PERMISSIONS.ADMIN_PANEL, PERMISSIONS.PAYMENTS_MANAGE],
+      },
+    } as Awaited<ReturnType<typeof getAdminContext>>)
+  })
+
+  it("sends for the ticked participants of this event, as the admin", async () => {
+    vi.mocked(sendBulkPaymentOffers).mockResolvedValue({
+      success: true,
+      sent: [{ id: "ep-1", name: "Ana" }],
+      skipped: [{ reason: "paid", people: [{ id: "ep-2", name: "Bia" }] }],
+      failed: [],
+      delivery: Promise.resolve(),
+    })
+
+    const result = await runBulk(["ep-1", "ep-2"])
+
+    expect(sendBulkPaymentOffers).toHaveBeenCalledWith({
+      eventId: params.id,
+      eventParticipantIds: ["ep-1", "ep-2"],
+      createdBy: "admin-1",
+    })
+    // The pending deliveries stay on the server: a promise is not action data.
+    expect(result).toEqual({
+      success: true,
+      intent: "payment-offer-bulk",
+      bulk: {
+        sent: [{ id: "ep-1", name: "Ana" }],
+        skipped: [{ reason: "paid", people: [{ id: "ep-2", name: "Bia" }] }],
+        failed: [],
+      },
+    })
+  })
+
+  it("hands back the refusal as an error", async () => {
+    vi.mocked(sendBulkPaymentOffers).mockResolvedValue({
+      success: false,
+      error: "Os pagamentos online estão desligados.",
+    })
+
+    const result = await runBulk(["ep-1"])
+
+    expect(result).toEqual({
+      success: false,
+      intent: "payment-offer-bulk",
+      errors: [{ message: "Os pagamentos online estão desligados." }],
+    })
+  })
+
+  it("refuses someone in the admin area without payments.manage", async () => {
+    vi.mocked(getAdminContext).mockResolvedValue({
+      currentProfile: {
+        id: "interviewer-1",
+        permissions: [PERMISSIONS.ADMIN_PANEL],
+      },
+    } as unknown as Awaited<ReturnType<typeof getAdminContext>>)
+
+    const result = await runBulk(["ep-1"])
+
+    expect(sendBulkPaymentOffers).not.toHaveBeenCalled()
+    expect(result).toMatchObject({
+      success: false,
+      intent: "payment-offer-bulk",
+    })
+  })
 })
 
 describe("AdminViewEventPage action - non-form body", () => {
