@@ -40,6 +40,9 @@ const authScreens = [
 // The one public screen of the Textos compartilhados; the rest need a login
 // or a link of the person's own.
 const sharedScreens = [sharedSystemCopyPage.sections.feedback]
+// The age question covers every public page, so it is previewed over the
+// homepage, which stays its Page's: the Textos compartilhados only list it.
+const sharedLocations = [...sharedScreens, sharedSystemCopyPage.sections.ageGate]
 
 export const resolve: PresentationPluginOptions["resolve"] = {
   mainDocuments: defineDocuments([
@@ -72,7 +75,10 @@ export const resolve: PresentationPluginOptions["resolve"] = {
       locations: authScreens.map(({ title, path }) => ({ title, href: path })),
     }),
     [sharedSystemCopyPage.documentId]: defineLocations({
-      locations: sharedScreens.map(({ title, path }) => ({ title, href: path })),
+      locations: sharedLocations.map(({ title, path }) => ({
+        title,
+        href: path,
+      })),
     }),
     siteSettings: defineLocations({
       message: "Aparece em todas as páginas do site",

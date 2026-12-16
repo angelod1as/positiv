@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test"
 
 import path from "path"
 
+import { ageConfirmedState } from "./e2e/fixtures/age-gate"
 import { getBaseUrl, getRunId } from "./e2e/utils/run-context"
 
 // E2E_MODE has to be in the environment before varlock resolves it. The guards
@@ -58,6 +59,9 @@ export default defineConfig({
     /* Save info on failure */
     video: "retain-on-failure",
     screenshot: "only-on-failure",
+
+    /* Past the age question; the saved sign-ins carry this too */
+    storageState: ageConfirmedState(),
   },
 
   /* Configure projects for major browsers */
