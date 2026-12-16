@@ -102,7 +102,7 @@ export function ByPerson({
           {copy.next}
           <ChevronRight className="size-4" aria-hidden />
         </Button>
-        <span className="text-sm text-muted-foreground">
+        <span aria-live="polite" className="text-sm text-muted-foreground">
           {copy.position(index + 1, people.length)}
         </span>
       </div>
