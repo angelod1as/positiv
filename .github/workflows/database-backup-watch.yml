@@ -1,0 +1,55 @@
+name: Database Backup Watch
+
+# The failure alert in database-backup.yml cannot see a backup that never runs:
+# a skipped cron, a disabled workflow or a runner outage leave no failed run to
+# alert on. This asks the opposite question once a day: when did a backup last
+# succeed? GitHub starts scheduled runs hours late, so the limit is 36 hours
+# rather than 24.
+#
+# This workflow is scheduled too, so it shares the backup's blind spot: GitHub
+# disables scheduled workflows after 60 days without repository activity, and
+# can drop a cron run. Both going quiet at once would raise no alert. Commits
+# keep the repository active; an external dead-man's switch would be the next
+# step if that ever stops being enough.
+on:
+  schedule:
+    - cron: '0 14 * * *' # daily, 11am in São Paulo, after the nightly backup
+  workflow_dispatch: # manual trigger for testing
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look for a recent successful backup
+        id: health
+        shell: bash # -eo pipefail: a failed `gh api` must fail the step
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/workflows/database-backup.yml
+        run: |
+          message=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/database-backup.yml/runs?status=success&per_page=1" \
+            | scripts/backup-health.sh stale)
+
+          delimiter="EOF_$RANDOM$RANDOM"
+          {
+            echo "message<<$delimiter"
+            echo "$message"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+      # Also sent when the check itself breaks: a watcher that fails quietly
+      # is the same as no watcher.
+      - name: Notify Telegram
+        if: failure() || steps.health.outputs.message != ''
+        uses: appleboy/telegram-action@master
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: "${{ steps.health.outputs.message || format('⚠️ The database backup watcher could not run. Run: https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}"

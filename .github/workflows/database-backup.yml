@@ -5,11 +5,19 @@ on:
     - cron: '0 3 * * *' # daily at 3am UTC
   workflow_dispatch: # manual trigger for testing
 
+# Read-only: the failure step lists this workflow's earlier runs to tell a bad
+# night from a bad streak. The checkout is for the two scripts it calls.
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v7
+
       # apt-get update first: the client is not on the runner image, it is
       # fetched every run, and the shipped package index goes stale as the image
       # ages. Installing against a stale index 404s when the mirror has moved on.
@@ -74,13 +82,17 @@ jobs:
             exit 1
           fi
 
+      # The three steps below reach the VPS through backup-retry.sh. On
+      # 2026-12-12 and 2026-12-17 the connection timed out ("Connection timed
+      # out" after ~2 minutes) and the next night worked, so a few spaced
+      # retries with a short connect timeout absorb it (WEB-152).
       - name: Ensure backup directory exists on VPS
         env:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          ssh "$VPS_USER@$VPS_HOST" "mkdir -p $VPS_BACKUP_PATH"
+          scripts/backup-retry.sh ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS_USER@$VPS_HOST" "mkdir -p $VPS_BACKUP_PATH"
 
       - name: Upload backup via SCP
         env:
@@ -88,7 +100,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          scp "$DUMP_FILE" "$VPS_USER@$VPS_HOST:$VPS_BACKUP_PATH/$DUMP_FILE"
+          scripts/backup-retry.sh scp -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$DUMP_FILE" "$VPS_USER@$VPS_HOST:$VPS_BACKUP_PATH/$DUMP_FILE"
 
       - name: Prune backups older than 30 days
         env:
@@ -96,18 +108,46 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          ssh "$VPS_USER@$VPS_HOST" \
+          scripts/backup-retry.sh ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS_USER@$VPS_HOST" \
             "find $VPS_BACKUP_PATH -name 'backup_*.dump' -mtime +30 -delete"
 
-      - name: Notify Telegram on failure
+      # One failed night is not worth a message: the run goes red and that is
+      # all. The message goes out when the run before this one also failed, so
+      # an error that repeats reaches a person every day it repeats. A backup
+      # that stops running altogether is caught by database-backup-watch.yml.
+      #
+      # If this check itself breaks, the alert goes out anyway: a silent
+      # failure is worse than a noisy one.
+      - name: Check whether this failure is part of a streak
+        id: health
         if: failure()
+        shell: bash # -eo pipefail: a failed `gh api` must fail the step
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          FAILED_STEP=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[] | select(.name == "backup") | .steps[] | select(.conclusion == "failure") | .name][0] // "unknown"')
+          LAST_ERROR=""
+          if [ -f "$RUNNER_TEMP/backup-last-error.txt" ]; then
+            LAST_ERROR=$(grep -v -e '^[[:space:]]*$' -e '^Warning:' "$RUNNER_TEMP/backup-last-error.txt" | tail -n 1 || true)
+          fi
+          export FAILED_STEP LAST_ERROR
+
+          message=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/database-backup.yml/runs?status=completed&per_page=30" \
+            | scripts/backup-health.sh streak)
+
+          delimiter="EOF_$RANDOM$RANDOM"
+          {
+            echo "message<<$delimiter"
+            echo "$message"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Notify Telegram on repeated failure
+        if: failure() && (steps.health.outcome == 'failure' || steps.health.outputs.message != '')
         uses: appleboy/telegram-action@master
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          message: |
-            ❌ *Database backup failed*
-
-            Repo: ${{ github.repository }}
-            Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          format: markdown
+          message: "${{ steps.health.outputs.message || format('❌ Database backup failed and the streak check could not run. Run: https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}"
