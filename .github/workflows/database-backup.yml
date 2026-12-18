@@ -92,7 +92,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          scripts/backup-retry.sh ssh -o ConnectTimeout=20 "$VPS_USER@$VPS_HOST" "mkdir -p $VPS_BACKUP_PATH"
+          scripts/backup-retry.sh ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS_USER@$VPS_HOST" "mkdir -p $VPS_BACKUP_PATH"
 
       - name: Upload backup via SCP
         env:
@@ -100,7 +100,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          scripts/backup-retry.sh scp -o ConnectTimeout=20 "$DUMP_FILE" "$VPS_USER@$VPS_HOST:$VPS_BACKUP_PATH/$DUMP_FILE"
+          scripts/backup-retry.sh scp -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$DUMP_FILE" "$VPS_USER@$VPS_HOST:$VPS_BACKUP_PATH/$DUMP_FILE"
 
       - name: Prune backups older than 30 days
         env:
@@ -108,7 +108,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_BACKUP_PATH: ${{ secrets.VPS_BACKUP_PATH }}
         run: |
-          scripts/backup-retry.sh ssh -o ConnectTimeout=20 "$VPS_USER@$VPS_HOST" \
+          scripts/backup-retry.sh ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$VPS_USER@$VPS_HOST" \
             "find $VPS_BACKUP_PATH -name 'backup_*.dump' -mtime +30 -delete"
 
       # One failed night is not worth a message: the run goes red and that is
@@ -121,6 +121,7 @@ jobs:
       - name: Check whether this failure is part of a streak
         id: health
         if: failure()
+        shell: bash # -eo pipefail: a failed `gh api` must fail the step
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}

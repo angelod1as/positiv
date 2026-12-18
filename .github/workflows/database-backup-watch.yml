@@ -23,6 +23,7 @@ jobs:
 
       - name: Look for a recent successful backup
         id: health
+        shell: bash # -eo pipefail: a failed `gh api` must fail the step
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/workflows/database-backup.yml

@@ -130,6 +130,24 @@ describe("backup-health.sh stale", () => {
 })
 
 describe("backup-health.sh", () => {
+  // `gh api` failing (rate limit, 5xx) leaves this script with empty input. That
+  // must not read as "all is well": the caller treats silence as a healthy
+  // backup, so the script has to fail instead.
+  it.each(["streak", "stale"])("fails on empty input in %s mode", (mode) => {
+    const result = spawnSync("bash", [health, mode], { input: "", encoding: "utf8" })
+
+    expect(result.status).not.toBe(0)
+  })
+
+  it.each(["streak", "stale"])("fails on an API error body in %s mode", (mode) => {
+    const result = spawnSync("bash", [health, mode], {
+      input: JSON.stringify({ message: "API rate limit exceeded" }),
+      encoding: "utf8",
+    })
+
+    expect(result.status).not.toBe(0)
+  })
+
   it("refuses a mode it does not know", () => {
     const result = spawnSync("bash", [health, "nope"], { input: "{}", encoding: "utf8" })
 
@@ -247,6 +265,29 @@ describe("workflow wiring", () => {
 
   it("reads the history with a token that can only read workflow runs", () => {
     expect(code(backup)).toMatch(/permissions:\n\s+actions: read\n\s+contents: read/)
+  })
+
+  it("runs the health steps in bash with pipefail, so a failed gh api is not swallowed", () => {
+    // The default `run:` shell is `bash -e {0}`, without pipefail: the exit
+    // status of `gh api | backup-health.sh` would be the script's, never gh's.
+    const watch = readFileSync(watchPath, "utf8")
+
+    for (const yaml of [backup, watch]) {
+      const step = yaml.slice(yaml.indexOf("id: health"))
+      const run = step.slice(0, step.indexOf("run: |"))
+
+      expect(run).toContain("shell: bash")
+    }
+  })
+
+  it("bounds a stalled transfer, not only the connect", () => {
+    const calls = code(backup)
+      .split("\n")
+      .filter((line) => line.includes("scripts/backup-retry.sh"))
+
+    for (const line of calls) {
+      expect(line).toContain("-o ServerAliveInterval=15 -o ServerAliveCountMax=4")
+    }
   })
 
   it("has a daily watcher for a backup that stops running", () => {

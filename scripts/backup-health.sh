@@ -22,6 +22,14 @@ set -euo pipefail
 mode="${1:-}"
 now="${NOW:-$(date +%s)}"
 
+# Silence means "all is well" to the caller, so a missing or error response
+# from the API must fail loudly instead of printing nothing.
+input=$(cat)
+if ! jq -e '.workflow_runs | type == "array"' <<<"$input" >/dev/null 2>&1; then
+  echo "backup-health.sh: input is not a workflow runs response" >&2
+  exit 1
+fi
+
 case "$mode" in
   streak)
     jq -r \
@@ -41,7 +49,7 @@ case "$mode" in
              else "Last good backup: \(($now - ($runs[$first_success].updated_at | fromdateiso8601)) / 3600 | floor) hours ago\n"
              end)
           + "\nRun: \($url)"
-        end'
+        end' <<<"$input"
     ;;
   stale)
     jq -r \
@@ -58,7 +66,7 @@ case "$mode" in
               + "The nightly backup is failing or has stopped running.\n"
               + "Workflow: \($url)"
             end
-        end'
+        end' <<<"$input"
     ;;
   *)
     echo "usage: backup-health.sh streak|stale < runs.json" >&2
