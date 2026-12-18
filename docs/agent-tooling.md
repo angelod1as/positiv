@@ -24,9 +24,9 @@ ID directly, the `data-website-id` on <https://positivparty.com>.
 ## Local Supabase stack across worktrees
 
 The `kong` container bind-mounts `supabase/templates/*.html` from the worktree
-that ran `supabase start`. If that worktree is removed or its `supabase/templates` is replaced (for
-example by recreating the worktree), `kong` exits
-(code 127) and local login fails with `AuthRetryableFetchError`.
+that ran `supabase start`. If that worktree is removed or its
+`supabase/templates` is replaced (for example by recreating the worktree),
+`kong` exits (code 127) and local login fails with `AuthRetryableFetchError`.
 
 - Start the stack from a stable worktree (`wt/main`), never from a feature
   worktree that will be removed.
@@ -34,5 +34,5 @@ example by recreating the worktree), `kong` exits
   in `package.json`), never the Homebrew `supabase`: older Homebrew versions do
   not read `config.toml`.
 - After removing a worktree, check `docker ps`. If `kong` is down, run
-  `pnpm exec supabase stop` then `pnpm exec supabase start` from `wt/main`. `stop` keeps the data volumes, so
-  no `supabase db reset` is needed.
+  `pnpm exec supabase stop` then `pnpm exec supabase start` from `wt/main`.
+  `stop` keeps the data volumes, so no `supabase db reset` is needed.
