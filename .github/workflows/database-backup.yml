@@ -129,7 +129,7 @@ jobs:
             --jq '[.jobs[] | select(.name == "backup") | .steps[] | select(.conclusion == "failure") | .name][0] // "unknown"')
           LAST_ERROR=""
           if [ -f "$RUNNER_TEMP/backup-last-error.txt" ]; then
-            LAST_ERROR=$(tail -n 1 "$RUNNER_TEMP/backup-last-error.txt")
+            LAST_ERROR=$(grep -v '^[[:space:]]*$' "$RUNNER_TEMP/backup-last-error.txt" | tail -n 1 || true)
           fi
           export FAILED_STEP LAST_ERROR
 
