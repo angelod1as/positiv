@@ -29,7 +29,8 @@ that ran `supabase start`. If that worktree changes or is removed, `kong` exits
 
 - Start the stack from a stable worktree (`wt/main`), never from a feature
   worktree that will be removed.
-- Use `pnpm exec supabase` (the pinned CLI, 3.4.0), never the Homebrew
-  `supabase` (2.109.1 does not read `config.toml`).
+- Use `pnpm exec supabase` for every Supabase command (the CLI version pinned
+  in `package.json`), never the Homebrew `supabase`: older Homebrew versions do
+  not read `config.toml`.
 - After removing a worktree, check `docker ps`. If `kong` is down, run
   `pnpm exec supabase stop` then `pnpm exec supabase start` from `wt/main`.
