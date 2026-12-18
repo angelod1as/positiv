@@ -3,11 +3,14 @@
 --
 --   pnpm demo:survey
 --
+-- It runs in the local Supabase container (supabase_db_positiv), which
+-- `pnpm exec supabase start` names after project_id in supabase/config.toml.
+--
 -- Creates "Festa Demo Pesquisa", which ended one day ago, with 8 attendees
--- (user1..user8@example.com) and answers from 6 of them (one question of each type:
--- rating, likert, single, text, multiple), some marked to
--- discuss. user7 and user8 attended but have not answered, so either can
--- answer live. Also switches the survey on, so participants may answer.
+-- (user1..user8@example.com, the local seed accounts) and answers from 6 of
+-- them, one question of each type (rating, likert, single, text, multiple).
+-- The answers of user4 are marked to discuss. user7 and user8 attended but have
+-- not answered, so either can answer live. Also switches the survey on, so participants may answer.
 
 BEGIN;
 
@@ -35,7 +38,16 @@ WHERE u.email IN (
   'user5@example.com', 'user6@example.com', 'user7@example.com', 'user8@example.com'
 );
 
--- Six people answered, in order, at different times.
+-- The accounts come from the local seeds; stop loudly if they are missing.
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.event_participants
+       WHERE event_id = '00000000-0000-4000-8000-000000000d3e') < 8 THEN
+    RAISE EXCEPTION 'user1..user8@example.com are not seeded: run supabase seeds first';
+  END IF;
+END $$;
+
+-- Six people answered, at different times.
 INSERT INTO public.survey_submissions (id, event_id, profile_id, submitted_at)
 SELECT gen_random_uuid(), '00000000-0000-4000-8000-000000000d3e', p.id,
        now() - (s.hours_ago || ' hours')::interval
@@ -53,13 +65,13 @@ INSERT INTO public.survey_answers (
 SELECT sub.id, a.position, a.question_key, a.question_text, a.answer_type,
        a.rating, a.choice_keys, a.choice_labels, a.text_answer, a.comment, a.discuss
 FROM (VALUES
-  ('user1@example.com', 0, 5, NULL, NULL, 'Tudo muito bem organizado.', FALSE),
-  ('user2@example.com', 0, 4, NULL, NULL, NULL, FALSE),
-  ('user3@example.com', 0, 5, NULL, NULL, 'Melhor festa até agora!', FALSE),
-  ('user4@example.com', 0, 2, NULL, NULL, 'A fila de entrada demorou demais.', TRUE),
-  ('user5@example.com', 0, 4, NULL, NULL, NULL, FALSE),
-  ('user6@example.com', 0, 3, NULL, NULL, 'Gostei, mas estava muito cheio.', FALSE)
-) AS a0 (email, position, rating, x1, x2, comment, discuss)
+  ('user1@example.com', 0, 5, 'Tudo muito bem organizado.', FALSE),
+  ('user2@example.com', 0, 4, NULL, FALSE),
+  ('user3@example.com', 0, 5, 'Melhor festa até agora!', FALSE),
+  ('user4@example.com', 0, 2, 'A fila de entrada demorou demais.', TRUE),
+  ('user5@example.com', 0, 4, NULL, FALSE),
+  ('user6@example.com', 0, 3, 'Gostei, mas estava muito cheio.', FALSE)
+) AS a0 (email, position, rating, comment, discuss)
 JOIN auth.users u ON u.email = a0.email
 JOIN public.profiles p ON p.user_id = u.id
 JOIN public.survey_submissions sub
@@ -77,13 +89,13 @@ INSERT INTO public.survey_answers (
 SELECT sub.id, a.position, a.question_key, a.question_text, a.answer_type,
        a.rating, a.choice_keys, a.choice_labels, a.text_answer, a.comment, a.discuss
 FROM (VALUES
-  ('user1@example.com', 5, NULL, 'Eu me senti seguro(a) durante a festa.'),
-  ('user2@example.com', 4, 'Os monitores estavam sempre por perto.', NULL),
-  ('user3@example.com', 5, NULL, NULL),
-  ('user4@example.com', 1, 'Presenciei uma situação que me deixou desconfortável.', NULL),
-  ('user5@example.com', 4, NULL, NULL),
-  ('user6@example.com', 5, NULL, NULL)
-) AS l (email, rating, comment, unused)
+  ('user1@example.com', 5, NULL),
+  ('user2@example.com', 4, 'Os monitores estavam sempre por perto.'),
+  ('user3@example.com', 5, NULL),
+  ('user4@example.com', 1, 'Presenciei uma situação que me deixou desconfortável.'),
+  ('user5@example.com', 4, NULL),
+  ('user6@example.com', 5, NULL)
+) AS l (email, rating, comment)
 JOIN auth.users u ON u.email = l.email
 JOIN public.profiles p ON p.user_id = u.id
 JOIN public.survey_submissions sub
@@ -141,6 +153,7 @@ JOIN public.profiles p ON p.user_id = u.id
 JOIN public.survey_submissions sub
   ON sub.profile_id = p.id AND sub.event_id = '00000000-0000-4000-8000-000000000d3e';
 
+-- app_settings holds a single row.
 UPDATE public.app_settings SET survey_enabled = true;
 
 COMMIT;

@@ -307,7 +307,10 @@ describe("SurveyResultsSection", () => {
       expect(
         within(table).getByText("Que nota você dá para a festa?"),
       ).toBeInTheDocument()
-      expect(within(table).getByText("Média")).toBeInTheDocument()
+      // Kept above the people, so it stays in view while scrolling them.
+      const top = table.querySelector<HTMLElement>(".ag-floating-top")
+      expect(top).not.toBeNull()
+      expect(within(top as HTMLElement).getByText("Média")).toBeInTheDocument()
       expect(within(table).getByText("3,5")).toBeInTheDocument()
     })
   })
