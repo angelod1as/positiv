@@ -4,7 +4,8 @@
 --   pnpm demo:survey
 --
 -- Creates "Festa Demo Pesquisa", which ended one day ago, with 8 attendees
--- (user1..user8@example.com) and answers from 6 of them, some marked to
+-- (user1..user8@example.com) and answers from 6 of them (one question of each type:
+-- rating, likert, single, text, multiple), some marked to
 -- discuss. user7 and user8 attended but have not answered, so either can
 -- answer live. Also switches the survey on, so participants may answer.
 
@@ -119,6 +120,26 @@ CROSS JOIN LATERAL (VALUES
 ) AS a (position, question_key, question_text, answer_type,
         choice_keys, choice_labels, text_answer)
 WHERE a.answer_type = 'single' OR c.free_text IS NOT NULL;
+
+-- Multiple choice, the fifth type: each person picks one or more options.
+INSERT INTO public.survey_answers (
+  submission_id, position, question_key, question_text, answer_type,
+  choice_keys, choice_labels
+)
+SELECT sub.id, 4, 'atracoes', 'Quais espaços da festa você usou?', 'multiple',
+       m.keys, m.labels
+FROM (VALUES
+  ('user1@example.com', ARRAY['pista', 'bar'], ARRAY['Pista', 'Bar']),
+  ('user2@example.com', ARRAY['bar'], ARRAY['Bar']),
+  ('user3@example.com', ARRAY['pista', 'lounge', 'bar'], ARRAY['Pista', 'Lounge', 'Bar']),
+  ('user4@example.com', ARRAY['lounge'], ARRAY['Lounge']),
+  ('user5@example.com', ARRAY['pista', 'lounge'], ARRAY['Pista', 'Lounge']),
+  ('user6@example.com', ARRAY['pista'], ARRAY['Pista'])
+) AS m (email, keys, labels)
+JOIN auth.users u ON u.email = m.email
+JOIN public.profiles p ON p.user_id = u.id
+JOIN public.survey_submissions sub
+  ON sub.profile_id = p.id AND sub.event_id = '00000000-0000-4000-8000-000000000d3e';
 
 UPDATE public.app_settings SET survey_enabled = true;
 

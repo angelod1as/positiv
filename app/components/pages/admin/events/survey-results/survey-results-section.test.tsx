@@ -7,6 +7,7 @@ import type {
   SurveyResultAnswer,
   SurveyResults,
 } from "~/business/survey/survey-results.server"
+import { TooltipProvider } from "~/components/ui/tooltip"
 import { SurveyResultsSection } from "./survey-results-section"
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -77,7 +78,11 @@ const renderSection = (
       },
     },
   ])
-  return render(<Stub initialEntries={["/"]} />)
+  return render(
+    <TooltipProvider>
+      <Stub initialEntries={["/"]} />
+    </TooltipProvider>,
+  )
 }
 
 const view = (name: string) => screen.getByRole("tab", { name })

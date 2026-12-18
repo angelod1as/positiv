@@ -126,6 +126,7 @@ export function AGDataTable<TData>({
   isExternalFilterPresent,
   doesExternalFilterPass,
   pinnedBottomRowData,
+  pinnedTopRowData,
   rowHeight,
   autoSizeColumns = true,
 }: AGDataTableProps<TData>) {
@@ -364,6 +365,7 @@ export function AGDataTable<TData>({
           tooltipShowDelay={0}
           tooltipInteraction={true}
           pinnedBottomRowData={pinnedBottomRowData}
+          pinnedTopRowData={pinnedTopRowData}
           rowHeight={rowHeight}
           autoSizeStrategy={
             hasSavedState || !autoSizeColumns

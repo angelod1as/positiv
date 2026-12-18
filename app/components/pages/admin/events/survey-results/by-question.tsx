@@ -240,7 +240,7 @@ export function ByQuestion({ eventId, results, onlyDiscuss, onOpenPerson }: ByQu
     <div className="flex flex-wrap items-start gap-6">
       <nav
         aria-label={copy.nav}
-        className="flex-[1_1_14rem] rounded-xl border border-border p-3 text-sm lg:max-w-64"
+        className="flex-[1_1_14rem] rounded-xl border border-border p-3 text-sm lg:sticky lg:top-4 lg:max-w-64"
       >
         <ol className="flex flex-col gap-1">
           {results.questions.map((question) => (

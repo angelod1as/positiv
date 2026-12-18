@@ -83,6 +83,8 @@ export interface AGDataTableProps<TData> {
 
   /** Rows kept under the others, such as a line of totals */
   pinnedBottomRowData?: TData[]
+  /** Rows kept above the others, such as a line of averages */
+  pinnedTopRowData?: TData[]
   rowHeight?: number
   /** Off when the columns set their own widths */
   autoSizeColumns?: boolean
