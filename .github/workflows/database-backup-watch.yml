@@ -5,6 +5,12 @@ name: Database Backup Watch
 # alert on. This asks the opposite question once a day: when did a backup last
 # succeed? GitHub starts scheduled runs hours late, so the limit is 36 hours
 # rather than 24.
+#
+# This workflow is scheduled too, so it shares the backup's blind spot: GitHub
+# disables scheduled workflows after 60 days without repository activity, and
+# can drop a cron run. Both going quiet at once would raise no alert. Commits
+# keep the repository active; an external dead-man's switch would be the next
+# step if that ever stops being enough.
 on:
   schedule:
     - cron: '0 14 * * *' # daily, 11am in São Paulo, after the nightly backup

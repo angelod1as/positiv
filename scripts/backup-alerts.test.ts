@@ -90,6 +90,15 @@ describe("backup-health.sh streak", () => {
     expect(healthCheck("streak", input, env)).toBe("")
   })
 
+  it("ignores a run that has not concluded", () => {
+    const input = runs(
+      { conclusion: null as unknown as string, updated_at: "2026-12-17T09:29:00Z" },
+      success("2026-12-16T14:04:00Z"),
+    )
+
+    expect(healthCheck("streak", input, env)).toBe("")
+  })
+
   it("still alerts when the history holds no good backup to point at", () => {
     const message = healthCheck("streak", runs(failure("2026-12-17T09:29:00Z")), env)
 
@@ -109,6 +118,11 @@ describe("backup-health.sh stale", () => {
   it("tolerates the cron arriving hours late", () => {
     // 35 hours: past one missed night's delay, still inside the limit
     expect(healthCheck("stale", runs(success("2026-12-17T01:00:00Z")), env)).toBe("")
+  })
+
+  it("treats exactly the limit as still fine", () => {
+    // 2026-12-17T00:00Z is exactly 36 hours before NOW
+    expect(healthCheck("stale", runs(success("2026-12-17T00:00:00Z")), env)).toBe("")
   })
 
   it("alerts once the last good backup is older than the limit", () => {

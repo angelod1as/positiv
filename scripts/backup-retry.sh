@@ -18,6 +18,7 @@ attempt=1
 status=0
 
 for delay in $delays ""; do
+  # Overwritten on each attempt: the alert wants the last error, not the first.
   "$@" 2>"$error_file"
   status=$?
   cat "$error_file" >&2
