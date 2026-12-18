@@ -35,6 +35,7 @@
     "test:gen": "E2E_MODE=true pnpm exec playwright test codegen",
     "types": "pnpm db:types",
     "db:types": "varlock run -- ./scripts/db-types.sh",
+    "demo:survey": "docker exec -i supabase_db_positiv psql -U postgres -v ON_ERROR_STOP=1 < scripts/demo/survey-demo.sql",
     "worktree": "./scripts/create-worktree.sh",
     "perf:baseline": "tsx scripts/lighthouse/run-baseline.ts",
     "asaas:register-webhook": "varlock run -- tsx scripts/asaas/register-webhook.ts",

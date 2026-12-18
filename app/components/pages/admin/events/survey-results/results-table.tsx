@@ -20,7 +20,7 @@ type Row = {
   profileId: string
   name: string
   answers: Record<string, SurveyResultAnswer | undefined>
-  /** The averages row kept under the people */
+  /** The averages row kept above the people */
   averages?: Record<string, number | null>
 }
 
@@ -193,11 +193,10 @@ export function ResultsTable({ results, people, onOpenPerson }: ResultsTableProp
         columnDefs={columnDefs}
         context={{ onOpenPerson } satisfies TableContext}
         getRowId={(params) => params.data.profileId}
-        pinnedBottomRowData={averagesRow}
+        pinnedTopRowData={averagesRow}
         rowHeight={ROW_HEIGHT}
         autoSizeColumns={false}
         persistState={false}
-        showToolbar={false}
         suppressColumnVirtualisation
         // Room for the rows there are, up to a screenful.
         height={String(Math.min(680, 205 + (people.length + 1) * ROW_HEIGHT))}
