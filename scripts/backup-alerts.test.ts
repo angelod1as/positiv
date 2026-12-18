@@ -1,8 +1,8 @@
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdtempSync, existsSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import { afterAll, describe, expect, it } from "vitest"
 
 // The nightly backup used to alert on every single failure and on nothing
 // else (WEB-152, WEB-153). Two failures in a month were a connection timeout
@@ -125,6 +125,11 @@ describe("backup-health.sh stale", () => {
     expect(healthCheck("stale", runs(success("2026-12-17T00:00:00Z")), env)).toBe("")
   })
 
+  it("alerts as soon as the last good backup is past the limit, not a whole hour later", () => {
+    // 2026-12-16T23:30Z is 36.5 hours before NOW
+    expect(healthCheck("stale", runs(success("2026-12-16T23:30:00Z")), env)).toContain("36 hours")
+  })
+
   it("alerts once the last good backup is older than the limit", () => {
     const message = healthCheck("stale", runs(success("2026-12-16T14:04:00Z")), env)
 
@@ -171,6 +176,8 @@ describe("backup-health.sh", () => {
 
 describe("backup-retry.sh", () => {
   const dir = mkdtempSync(join(tmpdir(), "backup-retry-"))
+
+  afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
   // A command that fails `failures` times and then succeeds, counting calls.
   function flaky(name: string, failures: number): { command: string[]; counter: string } {

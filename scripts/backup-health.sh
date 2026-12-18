@@ -11,6 +11,7 @@
 #
 #   streak  The run in progress has failed. Input is the completed runs before
 #           it, newest first. Alerts when the one just before also failed.
+#           Cancelled runs are skipped: they say nothing about the backup.
 #           Reads FAILED_STEP, LAST_ERROR and RUN_URL for the message.
 #   stale   Input is the most recent successful run. Alerts when it is older
 #           than STALE_AFTER_HOURS (default 36) or does not exist.
@@ -60,8 +61,9 @@ case "$mode" in
       | if $last == null then
           "⚠️ No successful database backup on record\n\nWorkflow: \($url)"
         else
-          (($now - ($last | fromdateiso8601)) / 3600 | floor) as $hours
-          | if $hours <= $limit then empty else
+          (($now - ($last | fromdateiso8601)) / 3600) as $age
+          | ($age | floor) as $hours
+          | if $age <= $limit then empty else
               "⚠️ No successful database backup for \($hours) hours\n\n"
               + "The nightly backup is failing or has stopped running.\n"
               + "Workflow: \($url)"
