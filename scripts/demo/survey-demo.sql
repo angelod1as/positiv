@@ -1,0 +1,125 @@
+-- Demo of the post-event survey on the LOCAL database only (WEB-132/133/134).
+-- Idempotent: running it again rebuilds the demo event from scratch.
+--
+--   pnpm demo:survey
+--
+-- Creates "Festa Demo Pesquisa", which ended one day ago, with 8 attendees
+-- (user1..user8@example.com) and answers from 6 of them, some marked to
+-- discuss. user7 and user8 attended but have not answered, so either can
+-- answer live. Also switches the survey on, so participants may answer.
+
+BEGIN;
+
+DELETE FROM public.events WHERE id = '00000000-0000-4000-8000-000000000d3e';
+
+INSERT INTO public.events (
+  id, title, location, emoji, event_status, event_type,
+  time_event_start, time_event_end, ticket_price, total_spots
+) VALUES (
+  '00000000-0000-4000-8000-000000000d3e', 'Festa Demo Pesquisa', 'São Paulo', '🎉',
+  'Completed', 'regular',
+  now() - interval '1 day 8 hours', now() - interval '1 day 2 hours', 100, 20
+);
+
+INSERT INTO public.event_participants (
+  profile_id, event_id, is_user_applied, application_status, attendance_status,
+  application_date, spot_type
+)
+SELECT p.id, '00000000-0000-4000-8000-000000000d3e', TRUE, 'finalised', 'attended',
+       now() - interval '1 month', 'regular'
+FROM public.profiles p
+JOIN auth.users u ON u.id = p.user_id
+WHERE u.email IN (
+  'user1@example.com', 'user2@example.com', 'user3@example.com', 'user4@example.com',
+  'user5@example.com', 'user6@example.com', 'user7@example.com', 'user8@example.com'
+);
+
+-- Six people answered, in order, at different times.
+INSERT INTO public.survey_submissions (id, event_id, profile_id, submitted_at)
+SELECT gen_random_uuid(), '00000000-0000-4000-8000-000000000d3e', p.id,
+       now() - (s.hours_ago || ' hours')::interval
+FROM (VALUES
+  ('user1@example.com', 20), ('user2@example.com', 18), ('user3@example.com', 12),
+  ('user4@example.com', 9), ('user5@example.com', 5), ('user6@example.com', 2)
+) AS s (email, hours_ago)
+JOIN auth.users u ON u.email = s.email
+JOIN public.profiles p ON p.user_id = u.id;
+
+INSERT INTO public.survey_answers (
+  submission_id, position, question_key, question_text, answer_type,
+  rating, choice_keys, choice_labels, text_answer, comment, discuss
+)
+SELECT sub.id, a.position, a.question_key, a.question_text, a.answer_type,
+       a.rating, a.choice_keys, a.choice_labels, a.text_answer, a.comment, a.discuss
+FROM (VALUES
+  ('user1@example.com', 0, 5, NULL, NULL, 'Tudo muito bem organizado.', FALSE),
+  ('user2@example.com', 0, 4, NULL, NULL, NULL, FALSE),
+  ('user3@example.com', 0, 5, NULL, NULL, 'Melhor festa até agora!', FALSE),
+  ('user4@example.com', 0, 2, NULL, NULL, 'A fila de entrada demorou demais.', TRUE),
+  ('user5@example.com', 0, 4, NULL, NULL, NULL, FALSE),
+  ('user6@example.com', 0, 3, NULL, NULL, 'Gostei, mas estava muito cheio.', FALSE)
+) AS a0 (email, position, rating, x1, x2, comment, discuss)
+JOIN auth.users u ON u.email = a0.email
+JOIN public.profiles p ON p.user_id = u.id
+JOIN public.survey_submissions sub
+  ON sub.profile_id = p.id AND sub.event_id = '00000000-0000-4000-8000-000000000d3e'
+CROSS JOIN LATERAL (VALUES (
+  a0.position, 'festa', 'Como foi a festa no geral?', 'rating', a0.rating::smallint,
+  NULL::text[], NULL::text[], NULL::text, a0.comment, a0.discuss
+)) AS a (position, question_key, question_text, answer_type, rating,
+         choice_keys, choice_labels, text_answer, comment, discuss);
+
+INSERT INTO public.survey_answers (
+  submission_id, position, question_key, question_text, answer_type,
+  rating, choice_keys, choice_labels, text_answer, comment, discuss
+)
+SELECT sub.id, a.position, a.question_key, a.question_text, a.answer_type,
+       a.rating, a.choice_keys, a.choice_labels, a.text_answer, a.comment, a.discuss
+FROM (VALUES
+  ('user1@example.com', 5, NULL, 'Eu me senti seguro(a) durante a festa.'),
+  ('user2@example.com', 4, 'Os monitores estavam sempre por perto.', NULL),
+  ('user3@example.com', 5, NULL, NULL),
+  ('user4@example.com', 1, 'Presenciei uma situação que me deixou desconfortável.', NULL),
+  ('user5@example.com', 4, NULL, NULL),
+  ('user6@example.com', 5, NULL, NULL)
+) AS l (email, rating, comment, unused)
+JOIN auth.users u ON u.email = l.email
+JOIN public.profiles p ON p.user_id = u.id
+JOIN public.survey_submissions sub
+  ON sub.profile_id = p.id AND sub.event_id = '00000000-0000-4000-8000-000000000d3e'
+CROSS JOIN LATERAL (VALUES (
+  1, 'seguranca', 'Eu me senti seguro(a) durante a festa.', 'likert', l.rating::smallint,
+  NULL::text[], NULL::text[], NULL::text, l.comment, l.rating <= 2
+)) AS a (position, question_key, question_text, answer_type, rating,
+         choice_keys, choice_labels, text_answer, comment, discuss);
+
+INSERT INTO public.survey_answers (
+  submission_id, position, question_key, question_text, answer_type,
+  choice_keys, choice_labels, text_answer
+)
+SELECT sub.id, a.position, a.question_key, a.question_text, a.answer_type,
+       a.choice_keys, a.choice_labels, a.text_answer
+FROM (VALUES
+  ('user1@example.com', 'musica', 'Música', NULL),
+  ('user2@example.com', 'espaco', 'Espaço', 'Mais lugares pra sentar, por favor.'),
+  ('user3@example.com', 'musica', 'Música', NULL),
+  ('user4@example.com', 'bar', 'Bar', 'Mais opções sem álcool.'),
+  ('user5@example.com', 'espaco', 'Espaço', NULL),
+  ('user6@example.com', 'musica', 'Música', 'Repetir o DJ da última vez!')
+) AS c (email, choice_key, choice_label, free_text)
+JOIN auth.users u ON u.email = c.email
+JOIN public.profiles p ON p.user_id = u.id
+JOIN public.survey_submissions sub
+  ON sub.profile_id = p.id AND sub.event_id = '00000000-0000-4000-8000-000000000d3e'
+CROSS JOIN LATERAL (VALUES
+  (2, 'melhor', 'O que mais gostou na festa?', 'single',
+   ARRAY[c.choice_key], ARRAY[c.choice_label], NULL::text),
+  (3, 'sugestao', 'Alguma sugestão para as próximas festas?', 'text',
+   NULL::text[], NULL::text[], c.free_text)
+) AS a (position, question_key, question_text, answer_type,
+        choice_keys, choice_labels, text_answer)
+WHERE a.answer_type = 'single' OR c.free_text IS NOT NULL;
+
+UPDATE public.app_settings SET survey_enabled = true;
+
+COMMIT;
