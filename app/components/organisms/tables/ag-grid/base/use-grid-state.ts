@@ -33,6 +33,14 @@ function restorePageOnceAutoSized(api: GridApi, page: number | undefined) {
   api.addEventListener("paginationChanged", onPaginationChanged)
 }
 
+// A table that keeps its filters elsewhere keeps them out of the layout, so
+// one event's filters neither land in nor come back from what every event shares.
+function withoutFilter(state: GridState, omitFilter: boolean): GridState {
+  if (!omitFilter) return state
+  const { filter: _filter, ...rest } = state
+  return rest
+}
+
 /**
  * Hook for persisting AG Grid state to local storage.
  *
@@ -58,7 +66,7 @@ export function useGridState(
   tableId: string,
   options: UseGridStateOptions
 ): UseGridStateReturn {
-  const { version, debounceMs = DEFAULT_DEBOUNCE_MS } = options
+  const { version, debounceMs = DEFAULT_DEBOUNCE_MS, omitFilter = false } = options
   const storageKey = `${STORAGE_KEY_PREFIX}${tableId}`
 
   const [isRestored, setIsRestored] = useState(false)
@@ -107,7 +115,7 @@ export function useGridState(
           return
         }
 
-        api.setState(parsed.gridState)
+        api.setState(withoutFilter(parsed.gridState, omitFilter))
         restorePageOnceAutoSized(api, parsed.gridState.pagination?.page)
         setIsRestored(true)
       } catch (error) {
@@ -118,7 +126,7 @@ export function useGridState(
         setIsRestored(true)
       }
     },
-    [storageKey, version]
+    [storageKey, version, omitFilter]
   )
 
   const saveState = useCallback(
@@ -131,7 +139,7 @@ export function useGridState(
         const dataToStore: StoredGridState = {
           version,
           savedAt: Date.now(),
-          gridState: state,
+          gridState: withoutFilter(state, omitFilter),
         }
 
         try {
@@ -141,7 +149,7 @@ export function useGridState(
         }
       }, debounceMs)
     },
-    [storageKey, version, debounceMs]
+    [storageKey, version, debounceMs, omitFilter]
   )
 
   const clearState = useCallback(() => {

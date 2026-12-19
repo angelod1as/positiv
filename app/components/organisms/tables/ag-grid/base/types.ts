@@ -70,6 +70,11 @@ export interface AGDataTableProps<TData> {
 
   persistState?: boolean
   stateVersion?: number
+  /**
+   * Remembers the filters and the search under this key rather than with the
+   * column layout, so each key, such as one event, keeps its own.
+   */
+  filterStorageKey?: string
   suppressColumnVirtualisation?: boolean
 
   showToolbar?: boolean
@@ -91,6 +96,8 @@ export interface AGDataTableProps<TData> {
 export interface UseGridStateOptions {
   version: number
   debounceMs?: number
+  /** Leaves the filters out of what is saved and restored */
+  omitFilter?: boolean
 }
 
 export interface StoredGridState {

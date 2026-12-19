@@ -12,6 +12,8 @@ interface AGDataTableToolbarProps {
   gridApi: GridApi | null
   clearState: () => void
   onClearFilters?: () => void
+  /** A filter or a search is on: the clear button stands out */
+  filtersActive?: boolean
   isFullscreen: boolean
   onToggleFullscreen: () => void
 }
@@ -20,6 +22,7 @@ export function AGDataTableToolbar({
   gridApi,
   clearState,
   onClearFilters,
+  filtersActive = false,
   isFullscreen,
   onToggleFullscreen,
 }: AGDataTableToolbarProps) {
@@ -38,9 +41,10 @@ export function AGDataTableToolbar({
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Button
-        variant="outline"
+        variant={filtersActive ? "default" : "outline"}
         size="sm"
         onClick={handleClearFilters}
+        data-active={String(filtersActive)}
         title={adminTablesCopy.toolbar.clearFiltersTitle}
       >
         <FilterXIcon className="mr-2 h-4 w-4" />

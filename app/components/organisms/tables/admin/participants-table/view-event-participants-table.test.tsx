@@ -293,6 +293,46 @@ describe("AdminViewEventParticipantsTable", () => {
     })
   })
 
+  describe("filters remembered per event", () => {
+    afterEach(() => localStorage.clear())
+
+    it("comes back with this event's filters and search", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-event-123",
+        JSON.stringify({
+          filterModel: { application_status: ["pending"] },
+          search: "Carlos",
+        }),
+      )
+
+      renderWithRouter(mockParticipantsMultiple)
+
+      await waitFor(() => {
+        expect(screen.getByText("Carlos")).toBeInTheDocument()
+      })
+      await waitFor(() => {
+        expect(screen.queryByText("Diana")).not.toBeInTheDocument()
+      })
+      expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue(
+        "Carlos",
+      )
+    })
+
+    it("does not bring another event's filters", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-other-event",
+        JSON.stringify({ filterModel: null, search: "Carlos" }),
+      )
+
+      renderWithRouter(mockParticipantsMultiple)
+
+      await waitFor(() => {
+        expect(screen.getByText("Diana")).toBeInTheDocument()
+      })
+      expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue("")
+    })
+  })
+
   describe("pagination", () => {
     it("renders with pagination enabled", async () => {
       const { container } = renderWithRouter()
