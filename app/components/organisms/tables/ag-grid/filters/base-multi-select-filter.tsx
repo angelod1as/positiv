@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from "react"
+import { useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { useGridFilter } from "ag-grid-react"
 import type { GridApi, IRowNode } from "ag-grid-community"
 import { Checkbox } from "~/components/ui/checkbox"
@@ -131,19 +131,35 @@ export function BaseMultiSelectFilter({
 
   useGridFilter({ doesFilterPass })
 
+  // A model the grid hands over by itself, as when it restores saved state,
+  // reaches the grid's filtering before this filter's new doesFilterPass does,
+  // and the grid does not filter again on its own: the filter shows as on and
+  // every row stays. A change made here already filters again through the
+  // grid, so only the handed-over model asks for it.
+  const sentModelRef = useRef<string[] | null | undefined>(undefined)
+  useEffect(() => {
+    if (model === sentModelRef.current) return
+    if (model && model.length > 0) api?.onFilterChanged()
+  }, [model, api])
+
+  const changeModel = (next: string[] | null) => {
+    sentModelRef.current = next
+    onModelChange(next)
+  }
+
   const handleToggle = (value: string) => {
     const newSelected = selectedValues.includes(value)
       ? selectedValues.filter((v) => v !== value)
       : [...selectedValues, value]
-    onModelChange(newSelected.length > 0 ? newSelected : null)
+    changeModel(newSelected.length > 0 ? newSelected : null)
   }
 
   const handleSelectAll = () => {
-    onModelChange(filteredOptions.map((o) => o.value))
+    changeModel(filteredOptions.map((o) => o.value))
   }
 
   const handleClear = () => {
-    onModelChange(null)
+    changeModel(null)
   }
 
   const [searchTerm, setSearchTerm] = useState("")
