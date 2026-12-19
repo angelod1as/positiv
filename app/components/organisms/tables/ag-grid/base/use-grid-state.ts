@@ -66,7 +66,11 @@ export function useGridState(
   tableId: string,
   options: UseGridStateOptions
 ): UseGridStateReturn {
-  const { version, debounceMs = DEFAULT_DEBOUNCE_MS, omitFilter = false } = options
+  const {
+    version,
+    debounceMs = DEFAULT_DEBOUNCE_MS,
+    omitFilter = false,
+  } = options
   const storageKey = `${STORAGE_KEY_PREFIX}${tableId}`
 
   const [isRestored, setIsRestored] = useState(false)

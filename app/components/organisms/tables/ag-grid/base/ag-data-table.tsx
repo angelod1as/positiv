@@ -158,7 +158,9 @@ export function AGDataTable<TData>({
   const changeSearchText = useCallback(
     (text: string) => {
       setInternalSearchText(text)
-      if (filterStorageKey) writeStoredFilters(filterStorageKey, { search: text })
+      if (filterStorageKey) {
+        writeStoredFilters(filterStorageKey, { search: text })
+      }
     },
     [filterStorageKey],
   )

@@ -135,7 +135,8 @@ export function BaseMultiSelectFilter({
   // reaches the grid's filtering before this filter's new doesFilterPass does,
   // and the grid does not filter again on its own: the filter shows as on and
   // every row stays. A change made here already filters again through the
-  // grid, so only the handed-over model asks for it.
+  // grid, so only the handed-over model asks for it. The grid hands back the
+  // very array this filter sent, so a reference check tells the two apart.
   const sentModelRef = useRef<string[] | null | undefined>(undefined)
   useEffect(() => {
     if (model === sentModelRef.current) return

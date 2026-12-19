@@ -107,6 +107,10 @@ describe("AGDataTable filters when coming back to the table", () => {
     const { grid } = renderTable({ filterStorageKey: "event-a" })
 
     await settledCount(await grid(), 1)
+    // Restoring the layout first must not wipe the filters saved for the key.
+    expect(readJson(filtersKey("event-a")).filterModel).toEqual({
+      status: ["a"],
+    })
   })
 
   it("does not carry one key's filters to another", async () => {
