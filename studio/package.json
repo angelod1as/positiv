@@ -30,10 +30,10 @@
     "@sanity/import": "^7.1.2",
     "@sanity/schema": "6.28.2",
     "@sanity/validation": "6.28.2",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "eslint": "^10.8.1",
     "groq-js": "^2.0.4",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.9",
     "vitest": "^4.1.12"
   }
