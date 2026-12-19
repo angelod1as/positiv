@@ -745,6 +745,8 @@ export const AdminViewEventParticipantsTable: FC<
         </>
       ) : (
         <AGDataTable
+          // A fresh grid per event: its filters are read only when it starts.
+          key={eventId}
           id="participants-table"
           data={participants}
           columnDefs={columnDefs}

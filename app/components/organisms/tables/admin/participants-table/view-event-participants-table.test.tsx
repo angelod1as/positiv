@@ -318,6 +318,33 @@ describe("AdminViewEventParticipantsTable", () => {
       )
     })
 
+    it("switches to the next event's filters without a remount", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-event-456",
+        JSON.stringify({ filterModel: null, search: "Diana" }),
+      )
+      const { rerender } = renderWithRouter(mockParticipantsMultiple)
+      await waitFor(() => {
+        expect(screen.getByText("Carlos")).toBeInTheDocument()
+      })
+
+      rerender(
+        <MemoryRouter>
+          <AdminViewEventParticipantsTable
+            participants={mockParticipantsMultiple}
+            eventId="event-456"
+            showPayments
+          />
+        </MemoryRouter>,
+      )
+
+      await waitFor(() => {
+        expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue(
+          "Diana",
+        )
+      })
+    })
+
     it("does not bring another event's filters", async () => {
       localStorage.setItem(
         "ag-grid-filters-participants-table-other-event",
