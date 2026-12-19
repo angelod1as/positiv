@@ -26,6 +26,7 @@ import {
   themeQuartz,
   type CellClassParams,
   type CellValueChangedEvent,
+  type FilterChangedEvent,
   type GridApi,
   type GridReadyEvent,
   type ITooltipParams,
@@ -40,6 +41,7 @@ import { adminTablesCopy } from "~/copy/admin/tables"
 import { escapeHtml } from "~/lib/helpers/escape-html"
 import { cn } from "~/lib/utils"
 import { AGDataTableToolbar } from "./ag-data-table-toolbar"
+import { readStoredFilters, writeStoredFilters } from "./filter-storage"
 import { SaveStatusIndicator, type SaveStatus } from "./save-status-indicator"
 import type { AGDataTableProps } from "./types"
 import { useAutoSave } from "./use-auto-save"
@@ -119,6 +121,7 @@ export function AGDataTable<TData>({
   height,
   persistState = true,
   stateVersion = 1,
+  filterStorageKey,
   suppressColumnVirtualisation = false,
   showToolbar = true,
   onClearFilters,
@@ -146,7 +149,21 @@ export function AGDataTable<TData>({
     id,
     {
       version: stateVersion,
+      omitFilter: filterStorageKey !== undefined,
     },
+  )
+
+  const [columnFiltersActive, setColumnFiltersActive] = useState(false)
+  const filtersActive = columnFiltersActive || internalSearchText !== ""
+
+  const changeSearchText = useCallback(
+    (text: string) => {
+      setInternalSearchText(text)
+      if (filterStorageKey) {
+        writeStoredFilters(filterStorageKey, { search: text })
+      }
+    },
+    [filterStorageKey],
   )
 
   const {
@@ -248,9 +265,29 @@ export function AGDataTable<TData>({
       if (persistState) {
         restoreState(event.api)
       }
+      // After the layout, which would otherwise put its own filters back.
+      if (filterStorageKey) {
+        const stored = readStoredFilters(filterStorageKey)
+        if (stored.filterModel) event.api.setFilterModel(stored.filterModel)
+        if (stored.search) setInternalSearchText(stored.search)
+      }
       onGridReady?.(event)
     },
-    [persistState, restoreState, onGridReady],
+    [persistState, restoreState, filterStorageKey, onGridReady],
+  )
+
+  const handleFilterChanged = useCallback(
+    (event: FilterChangedEvent<TData>) => {
+      const filterModel = event.api.getFilterModel()
+      const hasColumnFilters = Object.keys(filterModel).length > 0
+      setColumnFiltersActive(hasColumnFilters)
+      if (filterStorageKey) {
+        writeStoredFilters(filterStorageKey, {
+          filterModel: hasColumnFilters ? filterModel : null,
+        })
+      }
+    },
+    [filterStorageKey],
   )
 
   const handleToggleFullscreen = useCallback(() => {
@@ -258,9 +295,9 @@ export function AGDataTable<TData>({
   }, [])
 
   const handleClearFilters = useCallback(() => {
-    setInternalSearchText("")
+    changeSearchText("")
     onClearFilters?.()
-  }, [onClearFilters])
+  }, [changeSearchText, onClearFilters])
 
   const handleStateUpdated = useCallback(
     (event: StateUpdatedEvent<TData>) => {
@@ -318,7 +355,7 @@ export function AGDataTable<TData>({
               type="text"
               placeholder={searchPlaceholder}
               value={internalSearchText}
-              onChange={(e) => setInternalSearchText(e.target.value)}
+              onChange={(e) => changeSearchText(e.target.value)}
               className="pl-9"
               aria-label={searchAriaLabel}
             />
@@ -358,6 +395,7 @@ export function AGDataTable<TData>({
           onCellValueChanged={handleCellValueChanged}
           onGridReady={handleGridReady}
           onStateUpdated={handleStateUpdated}
+          onFilterChanged={handleFilterChanged}
           onRowClicked={onRowClicked}
           maintainColumnOrder={persistState}
           enableCellTextSelection
@@ -388,6 +426,7 @@ export function AGDataTable<TData>({
                 gridApi={gridApi}
                 clearState={clearState}
                 onClearFilters={handleClearFilters}
+                filtersActive={filtersActive}
                 isFullscreen={isFullscreen}
                 onToggleFullscreen={handleToggleFullscreen}
               />

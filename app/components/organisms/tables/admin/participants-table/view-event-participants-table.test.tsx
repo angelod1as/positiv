@@ -293,6 +293,73 @@ describe("AdminViewEventParticipantsTable", () => {
     })
   })
 
+  describe("filters remembered per event", () => {
+    afterEach(() => localStorage.clear())
+
+    it("comes back with this event's filters and search", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-event-123",
+        JSON.stringify({
+          filterModel: { application_status: ["pending"] },
+          search: "Carlos",
+        }),
+      )
+
+      renderWithRouter(mockParticipantsMultiple)
+
+      await waitFor(() => {
+        expect(screen.getByText("Carlos")).toBeInTheDocument()
+      })
+      await waitFor(() => {
+        expect(screen.queryByText("Diana")).not.toBeInTheDocument()
+      })
+      expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue(
+        "Carlos",
+      )
+    })
+
+    it("switches to the next event's filters without a remount", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-event-456",
+        JSON.stringify({ filterModel: null, search: "Diana" }),
+      )
+      const { rerender } = renderWithRouter(mockParticipantsMultiple)
+      await waitFor(() => {
+        expect(screen.getByText("Carlos")).toBeInTheDocument()
+      })
+
+      rerender(
+        <MemoryRouter>
+          <AdminViewEventParticipantsTable
+            participants={mockParticipantsMultiple}
+            eventId="event-456"
+            showPayments
+          />
+        </MemoryRouter>,
+      )
+
+      await waitFor(() => {
+        expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue(
+          "Diana",
+        )
+      })
+    })
+
+    it("does not bring another event's filters", async () => {
+      localStorage.setItem(
+        "ag-grid-filters-participants-table-other-event",
+        JSON.stringify({ filterModel: null, search: "Carlos" }),
+      )
+
+      renderWithRouter(mockParticipantsMultiple)
+
+      await waitFor(() => {
+        expect(screen.getByText("Diana")).toBeInTheDocument()
+      })
+      expect(screen.getByRole("textbox", { name: /buscar/i })).toHaveValue("")
+    })
+  })
+
   describe("pagination", () => {
     it("renders with pagination enabled", async () => {
       const { container } = renderWithRouter()

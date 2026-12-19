@@ -814,4 +814,61 @@ describe("BaseMultiSelectFilter", () => {
       expect(api.removeEventListener).not.toHaveBeenCalled()
     })
   })
+
+  describe("Model handed over by the grid", () => {
+    const mockApi = () =>
+      ({
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        forEachNode: vi.fn(),
+        isDestroyed: () => false,
+        onFilterChanged: vi.fn(),
+      }) as unknown as GridApi
+
+    it("asks the grid to filter again when the grid restores a model", () => {
+      const api = mockApi()
+      const { rerender } = render(
+        <BaseMultiSelectFilter {...defaultProps} api={api} model={null} />,
+      )
+      expect(api.onFilterChanged).not.toHaveBeenCalled()
+
+      rerender(
+        <BaseMultiSelectFilter {...defaultProps} api={api} model={["pending"]} />,
+      )
+
+      expect(api.onFilterChanged).toHaveBeenCalledTimes(1)
+    })
+
+    it("does not ask again for a model it changed itself", async () => {
+      const user = userEvent.setup()
+      const api = mockApi()
+      let model: string[] | null = null
+      const onModelChange = vi.fn((next: string[] | null) => {
+        model = next
+      })
+      const { rerender } = render(
+        <BaseMultiSelectFilter
+          {...defaultProps}
+          api={api}
+          model={model}
+          onModelChange={onModelChange}
+          filterToExistingValues={false}
+        />,
+      )
+
+      await user.click(screen.getByText("Aprovado"))
+      rerender(
+        <BaseMultiSelectFilter
+          {...defaultProps}
+          api={api}
+          model={model}
+          onModelChange={onModelChange}
+          filterToExistingValues={false}
+        />,
+      )
+
+      expect(model).toEqual(["approved"])
+      expect(api.onFilterChanged).not.toHaveBeenCalled()
+    })
+  })
 })

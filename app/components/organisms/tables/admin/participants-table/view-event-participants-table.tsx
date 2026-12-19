@@ -69,9 +69,11 @@ const {
   },
 } = paths
 
-// Filter state uses sessionStorage (clears when tab closes) - intentional so admins
-// start fresh each session. Grid layout state uses localStorage (persists across sessions)
-// via use-grid-state.ts, so column widths and order are preserved.
+// The filters the grid applies, and the search, are remembered per event in
+// localStorage (the table's filterStorageKey), so coming back to one event,
+// whatever the way, finds its own filters. Column widths and order are shared
+// by every event via use-grid-state.ts. The grid hands its filters their model
+// itself, so the sessionStorage states below do not decide what is filtered.
 const STORAGE_KEYS = {
   applicationStatus: "participants-filter-application_status",
   attendanceStatus: "participants-filter-attendance_status",
@@ -743,6 +745,8 @@ export const AdminViewEventParticipantsTable: FC<
         </>
       ) : (
         <AGDataTable
+          // A fresh grid per event: its filters are read only when it starts.
+          key={eventId}
           id="participants-table"
           data={participants}
           columnDefs={columnDefs}
@@ -755,6 +759,7 @@ export const AdminViewEventParticipantsTable: FC<
           emptyMessage={tableCopy.emptyMessage}
           persistState
           stateVersion={3}
+          filterStorageKey={`participants-table-${eventId}`}
           suppressColumnVirtualisation
           showToolbar
           onClearFilters={handleClearFilters}
