@@ -35,10 +35,13 @@ export function writeStoredFilters(
   change: Partial<StoredFilters>,
 ): void {
   try {
-    localStorage.setItem(
-      `${STORAGE_KEY_PREFIX}${key}`,
-      JSON.stringify({ ...readStoredFilters(key), ...change }),
-    )
+    const next = { ...readStoredFilters(key), ...change }
+    // One key per event an admin opens: an empty one is dropped, not kept.
+    if (!next.filterModel && !next.search) {
+      localStorage.removeItem(`${STORAGE_KEY_PREFIX}${key}`)
+      return
+    }
+    localStorage.setItem(`${STORAGE_KEY_PREFIX}${key}`, JSON.stringify(next))
   } catch {
     // Storage full or unavailable: the filters just are not remembered
   }

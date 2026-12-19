@@ -189,10 +189,8 @@ describe("AGDataTable filters when coming back to the table", () => {
     await user.click(screen.getByRole("button", { name: /limpar filtros/i }))
 
     await displayedCount(api, 3)
-    expect(readJson(filtersKey("event-a"))).toEqual({
-      filterModel: null,
-      search: "",
-    })
+    // Nothing left to remember: the key goes rather than linger empty.
+    expect(localStorage.getItem(filtersKey("event-a"))).toBeNull()
   })
 
   it("marks the clear filters button while a filter or search is on", async () => {
