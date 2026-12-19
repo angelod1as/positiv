@@ -20,3 +20,19 @@ lists funnels and reports, runs funnels and counts events; it cannot change
 anything. Never put the key on a command line or in a versioned file.
 `list_websites` comes back empty for a view-only team member: pass the website
 ID directly, the `data-website-id` on <https://positivparty.com>.
+
+## Local Supabase stack across worktrees
+
+The `kong` container bind-mounts `supabase/templates/*.html` from the worktree
+that ran `supabase start`. If that worktree is removed or its
+`supabase/templates` is replaced (for example by recreating the worktree),
+`kong` exits (code 127) and local login fails with `AuthRetryableFetchError`.
+
+- Start the stack from a stable worktree (`wt/main`), never from a feature
+  worktree that will be removed.
+- Use `pnpm exec supabase` for every Supabase command (the CLI version pinned
+  in `package.json`), never the Homebrew `supabase`: older Homebrew versions do
+  not read `config.toml`.
+- After removing a worktree, check `docker ps`. If `kong` is down, run
+  `pnpm exec supabase stop` then `pnpm exec supabase start` from `wt/main`.
+  `stop` keeps the data volumes, so no `supabase db reset` is needed.
