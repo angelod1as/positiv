@@ -47,8 +47,8 @@
   },
   "dependencies": {
     "@ag-grid-community/locale": "^35.3.1",
-    "@aws-sdk/client-sesv2": "^3.1189.0",
-    "@aws-sdk/credential-provider-node": "^3.972.102",
+    "@aws-sdk/client-sesv2": "^3.1194.0",
+    "@aws-sdk/credential-provider-node": "^3.973.2",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",
     "@hookform/resolvers": "^5.9.2",
