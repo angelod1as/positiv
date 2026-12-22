@@ -12,13 +12,15 @@ type Document = Record<string, unknown>
 export type Plan = {
   // Fields to set where the survey has none yet.
   patches: { id: string; set: Document }[]
+  // Drafts to start, created only if still absent.
+  creates: Document[]
   deletes: string[]
 }
 
 export type Store = {
   read(id: string): Promise<Document | null>
-  // Sets each patch only where the field is still missing, and deletes, in
-  // one transaction: the texts are never gone from both places at once.
+  // Creates each draft if absent, sets each patch only where the field is
+  // still missing, and deletes, in one transaction: the texts are never gone from both places at once.
   apply(plan: Plan): Promise<void>
 }
 
@@ -71,7 +73,7 @@ export async function run(
     ),
   )
 
-  const plan: Plan = { patches: [], deletes: [] }
+  const plan: Plan = { patches: [], creates: [], deletes: [] }
   if (!old && !oldDraft) return { dryRun, plan }
 
   if (!survey) {
@@ -94,6 +96,15 @@ export async function run(
     if (Object.keys(drafted).length > 0) {
       plan.patches.push({ id: draft(POST_EVENT_SURVEY_ID), set: drafted })
     }
+  } else if (oldDraft) {
+    // The old draft is deleted with the rest, so its unpublished edits start
+    // a draft of the survey rather than being lost.
+    const { _rev, _createdAt, _updatedAt, ...published } = survey
+    plan.creates.push({
+      ...published,
+      _id: draft(POST_EVENT_SURVEY_ID),
+      ...missingFrom(survey, oldDraft),
+    })
   }
 
   plan.deletes = [

@@ -60,6 +60,7 @@ describe("run", () => {
       patches: [
         { id: "postEventSurvey", set: { ...texts, opening: { body: intro } } },
       ],
+      creates: [],
       deletes: ["systemCopyPostEventSurvey"],
     })
     expect(store.apply).toHaveBeenCalledWith(result.plan)
@@ -132,12 +133,39 @@ describe("run", () => {
     expect(plan.deletes).toEqual(["drafts.systemCopyPostEventSurvey"])
   })
 
+  it("keeps an unpublished edit when the survey has no draft, by starting one", async () => {
+    const store = fakeStore({
+      systemCopyPostEventSurvey: oldCopy,
+      "drafts.systemCopyPostEventSurvey": { ...oldCopy, sent: "Enviada!" },
+      postEventSurvey: { ...survey, _rev: "r1", _updatedAt: "2026-12-01" },
+    })
+
+    const { plan } = await run(["--dataset", "development"], () => store)
+
+    expect(plan.patches).toEqual([
+      { id: "postEventSurvey", set: { ...texts, opening: { body: intro } } },
+    ])
+    expect(plan.creates).toEqual([
+      {
+        ...survey,
+        _id: "drafts.postEventSurvey",
+        ...texts,
+        sent: "Enviada!",
+        opening: { body: intro },
+      },
+    ])
+    expect(plan.deletes).toEqual([
+      "systemCopyPostEventSurvey",
+      "drafts.systemCopyPostEventSurvey",
+    ])
+  })
+
   it("does nothing once the old document is gone, so a second run changes nothing", async () => {
     const store = fakeStore({ postEventSurvey: { ...survey, ...texts } })
 
     const result = await run(["--dataset", "production", "--no-dry-run"], () => store)
 
-    expect(result.plan).toEqual({ patches: [], deletes: [] })
+    expect(result.plan).toEqual({ patches: [], creates: [], deletes: [] })
     expect(store.apply).not.toHaveBeenCalled()
   })
 
