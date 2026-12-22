@@ -22,7 +22,7 @@ export async function getVeteranRookieData(
         .innerJoin("events", "events.id", "event_participants.event_id")
         .where("event_participants.attendance_status", "=", "attended")
         .where("event_participants.profile_id", "is not", null)
-        .where("events.event_status", "not in", ["Draft", "Cancelled"])
+        .where("events.event_status", "=", "Completed")
         .groupBy("event_participants.profile_id")
         .select([
           "event_participants.profile_id",

@@ -97,6 +97,35 @@ describe("DataViz - Integration Tests", () => {
         expect(result[1]).toMatchObject({ veterans: 2, rookies: 2 })
       })
 
+      it("finds each person's first party among finished parties only", async () => {
+        const notFinished = await createTestEvent(tracker, kysely, {
+          title: "Not Finished Party",
+          event_status: "Registration Closed" as EventStatus,
+          time_event_start: new Date("2025-08-16T22:00:00Z").toISOString(),
+        })
+        const september = await createTestEvent(tracker, kysely, {
+          title: "September Party",
+          event_status: "Completed" as EventStatus,
+          time_event_start: new Date("2025-09-20T22:00:00Z").toISOString(),
+        })
+        const debut = await createTestProfile(tracker, kysely, {
+          user_id: null,
+          email: `${testPrefix}-debut-after-unfinished@test.com`,
+        })
+        for (const event of [notFinished, september]) {
+          await createTestEventParticipant(tracker, kysely, {
+            event_id: event.id,
+            profile_id: debut.id,
+            attendance_status: "attended",
+          })
+        }
+
+        const result = await getVeteranRookieData()
+
+        expect(result.map((row) => row.title)).toEqual(["September Party"])
+        expect(result[0]).toMatchObject({ veterans: 0, rookies: 1 })
+      })
+
       it("should only count attended participants", async () => {
         const eventDate = new Date("2025-12-01T19:00:00Z")
         const event = await createTestEvent(tracker, kysely, {

@@ -121,6 +121,32 @@ describe("getPartySummary", () => {
     })
   })
 
+  it("looks for each person's first party and their return among finished parties only", async () => {
+    const notFinished = await createTestEvent(tracker, kysely, {
+      title: "Not finished",
+      event_status: "Registration Closed" as EventStatus,
+      time_event_start: "2025-08-16T22:00:00.000Z",
+    })
+    const nextParty = await createTestEvent(tracker, kysely, {
+      title: "Next party",
+      event_status: "Registration Open" as EventStatus,
+      time_event_start: "2025-11-15T22:00:00.000Z",
+    })
+    const september = await party("September", "2025-09-20T22:00:00.000Z")
+    const debut = await person("debut-after-unfinished")
+    await join(notFinished.id, debut.id)
+    await join(september.id, debut.id)
+    await join(nextParty.id, debut.id)
+
+    const summary = await getPartySummary(range)
+
+    expect({
+      parties: summary.parties,
+      newcomers: summary.newcomers,
+      newcomers_returned: summary.newcomers_returned,
+    }).toEqual({ parties: 1, newcomers: 1, newcomers_returned: 0 })
+  })
+
   it("has no age when nobody in the range gave a date of birth", async () => {
     const september = await party("September", "2025-09-20T22:00:00.000Z")
     await join(september.id, (await person("no-birth")).id)

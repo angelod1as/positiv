@@ -20,7 +20,10 @@ parties AS (
     e.time_event_start,
     extract(year FROM e.time_event_start AT TIME ZONE 'America/Sao_Paulo')::int AS year
   FROM public.events e
-  WHERE e.event_status NOT IN ('Draft', 'Cancelled')
+  -- Only parties that took place, like the admin numbers page: a party
+  -- published for later, this year or the next, brings applications but no
+  -- attendances yet.
+  WHERE e.event_status = 'Completed'
     AND e.time_event_start IS NOT NULL
 ),
 

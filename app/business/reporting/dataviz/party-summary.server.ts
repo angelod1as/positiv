@@ -62,7 +62,7 @@ export async function getPartySummary(range: DatavizRange): Promise<PartySummary
       JOIN events e ON e.id = ep.event_id
       WHERE ep.attendance_status = 'attended'
         AND ep.profile_id IS NOT NULL
-        AND e.event_status NOT IN ('Draft', 'Cancelled')
+        AND e.event_status = 'Completed'
       GROUP BY ep.profile_id
     ),
     newcomers AS (
@@ -104,7 +104,7 @@ export async function getPartySummary(range: DatavizRange): Promise<PartySummary
           JOIN events e ON e.id = ep.event_id
           WHERE ep.profile_id = n.profile_id
             AND ep.attendance_status = 'attended'
-            AND e.event_status NOT IN ('Draft', 'Cancelled')
+            AND e.event_status = 'Completed'
             AND e.time_event_start > n.first_start
         ))::int AS newcomers_returned,
       (SELECT count(*) FROM parties_per_person WHERE parties >= 2)::int AS repeat_people,
