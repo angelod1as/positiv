@@ -188,6 +188,7 @@ describe.each([
 
     // The scale starts at the brand blue; magenta is kept for the highlight.
     it("starts the scale at blue and keeps magenta for the highlight", () => {
+      // tokenOklch returns [L, C, H]: index 2 is the hue angle in degrees
       const hue = (name: string) => tokenOklch(block, name)[2]
       expect(hue("chart-1")).toBeGreaterThan(255)
       expect(hue("chart-1")).toBeLessThan(270)
