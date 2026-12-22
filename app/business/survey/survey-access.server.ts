@@ -3,6 +3,7 @@ import { db } from "~/lib/supabase/db.server"
 import {
   decideSurveyAccess,
   SURVEY_OPEN_DAYS,
+  surveyClosesAt,
   type SurveyAccess,
   type SurveyAccessFacts,
 } from "./survey-access"
@@ -74,14 +75,20 @@ export async function getSurveyAccess(
   return (await findSurveyAccess(eventId, profileId, now)).access
 }
 
+export type OpenSurvey = {
+  eventId: string
+  title: string | null
+  closesAt: string
+}
+
 /**
  * The events whose survey the person may answer now and has not answered,
- * most recent first, for the dashboard to point at.
+ * most recent first, with when each closes, for the dashboard to point at.
  */
 export async function listOpenSurveys(
   profileId: string,
   now: Date = new Date(),
-): Promise<{ eventId: string; title: string | null }[]> {
+): Promise<OpenSurvey[]> {
   if (!(await isSurveyEnabled())) return []
 
   const opensSince = new Date(
@@ -127,17 +134,22 @@ export async function listOpenSurveys(
 
   // The query narrows; the rule the survey page follows has the last word.
   return rows
-    .filter(
-      (row) =>
+    .flatMap((row) => {
+      const event = {
+        time_event_start: toIso(row.time_event_start),
+        time_event_end: toIso(row.time_event_end),
+      }
+      const closesAt = surveyClosesAt(event)
+      const allowed =
         decideSurveyAccess({
           surveyEnabled: true,
-          event: {
-            time_event_start: toIso(row.time_event_start),
-            time_event_end: toIso(row.time_event_end),
-          },
+          event,
           attendance: row.attendance_status,
           now,
-        }) === "allowed",
-    )
-    .map((row) => ({ eventId: row.id, title: row.title }))
+        }) === "allowed"
+
+      return allowed && closesAt
+        ? [{ eventId: row.id, title: row.title, closesAt: closesAt.toISOString() }]
+        : []
+    })
 }

@@ -330,7 +330,11 @@ describe("dashboard loader", () => {
 
   it("hands the page the surveys the person may answer now", async () => {
     const openSurveys = [
-      { eventId: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c", title: "Festa" },
+      {
+        eventId: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c",
+        title: "Festa",
+        closesAt: "2026-12-15T05:00:00.000Z",
+      },
     ]
     vi.mocked(listOpenSurveys).mockResolvedValue(openSurveys)
 

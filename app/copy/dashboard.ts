@@ -10,8 +10,17 @@ export const dashboardCopy = {
   rulesLink: "Ler regras e acordos",
   openSurveys: {
     label: "Pesquisas abertas",
-    eyebrow: "Pesquisa pós-festa",
     answer: "Responder pesquisa",
+    lead: "Leva poucos minutos e muda a próxima festa.",
+    icon: "📝",
+    eyebrowWithDeadline: (days: number) =>
+      `Pesquisa pós-festa · ${
+        days === 0
+          ? "Último dia para responder"
+          : days === 1
+            ? "Fecha em 1 dia"
+            : `Fecha em ${days} dias`
+      }`,
   },
 } as const
 
