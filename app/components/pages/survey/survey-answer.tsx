@@ -128,21 +128,20 @@ export const SurveyAnswer = ({
   const questions = survey?.questions
 
   // A question's supporting text is drawn under it, never answered.
-  const runtimeQuestions = useMemo(
-    () =>
-      buildSurveyQuestions(questions ?? []).map((question) => {
-        const description = questions?.find(
-          ({ key }) => key === question.id,
-        )?.description
-        return description
-          ? {
-              ...question,
-              description: <LongRichText value={description} bareLists />,
-            }
-          : question
-      }),
-    [questions],
-  )
+  const runtimeQuestions = useMemo(() => {
+    const descriptions = new Map(
+      (questions ?? []).map(({ key, description }) => [key, description]),
+    )
+    return buildSurveyQuestions(questions ?? []).map((question) => {
+      const description = descriptions.get(question.id)
+      return description
+        ? {
+            ...question,
+            description: <LongRichText value={description} bareLists />,
+          }
+        : question
+    })
+  }, [questions])
 
   const screens = useMemo(() => surveyScreens(survey), [survey])
 

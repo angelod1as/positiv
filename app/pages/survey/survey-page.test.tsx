@@ -360,6 +360,59 @@ describe("survey page", () => {
     )
   })
 
+  it("starts over when the screen the person left on is gone", async () => {
+    const user = userEvent.setup()
+    const withBlock = surveyOf([
+      { kind: "question", question: questions[0] },
+      { kind: "text", id: "local", title: "Sobre o local", body: undefined },
+      { kind: "question", question: questions[1] },
+    ])
+    const { unmount } = renderPage({ survey: withBlock })
+
+    await user.click(screen.getByRole("radio", { name: /Excelente|5/ }))
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+    await screen.findByRole("heading", { level: 2, name: "Sobre o local" })
+    unmount()
+
+    // The Editor took the block out: the questions, and so the draft's
+    // scope, are the same, but the step it was on is not.
+    renderPage({ survey: surveyOf() })
+
+    await waitFor(() =>
+      expect(screen.getByText("Como foi a festa?")).toBeInTheDocument(),
+    )
+    expect(screen.queryByText("Sobre o local")).not.toBeInTheDocument()
+  })
+
+  it("sends from a text block that closes the survey", async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetch).mockResolvedValue(Response.json({ ok: true }))
+    renderPage({
+      survey: surveyOf([
+        { kind: "question", question: questions[0] },
+        {
+          kind: "text",
+          id: "fim",
+          title: "Valeu!",
+          body: blocks("Até a próxima."),
+        },
+      ]),
+    })
+
+    await user.click(screen.getByRole("radio", { name: /Excelente|5/ }))
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+    await screen.findByRole("heading", { level: 2, name: "Valeu!" })
+    await user.click(screen.getByRole("button", { name: surveyCopy.send }))
+
+    expect(await screen.findByText(surveySystemCopy.sent)).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/pesquisa/${EVENT_ID}`,
+      expect.objectContaining({
+        body: JSON.stringify([{ questionKey: "geral", rating: 5 }]),
+      }),
+    )
+  })
+
   it("shows a question's supporting text under it", () => {
     renderPage({
       survey: surveyOf([
