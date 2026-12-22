@@ -132,7 +132,16 @@ export const adminDatavizCopy = {
       "Preço do ingresso e quanto cada pagante pagou em média, por evento.",
   },
   eventRangeSelector: {
-    label: "Selecionar intervalo de eventos",
+    label: "Intervalo de eventos",
+    first: "Primeiro evento",
+    last: "Último evento",
+    from: "De",
+    to: "Até",
+    option: (name: string, date: string) => `${name} · ${date}`,
+    summary: (count: number, first: string, last: string) =>
+      `${count} ${count === 1 ? "evento" : "eventos"}, de ${first} a ${last}`,
+    inverted: "A data de início precisa vir antes da data de fim.",
+    empty: "Nenhum evento entre essas datas.",
   },
   ageChart: {
     filledProfiles: (filled: number, total: number) =>

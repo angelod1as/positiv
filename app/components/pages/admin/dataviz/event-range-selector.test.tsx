@@ -1,91 +1,117 @@
-import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { adminDatavizCopy } from '~/copy/admin/dataviz'
+import { fireEvent, render, screen } from '~/test/test-utils'
 import { EventRangeSelector } from './event-range-selector'
 
-vi.mock('recharts', async () => {
-  const actual = await vi.importActual<typeof import('recharts')>('recharts')
-  return {
-    ...actual,
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-      <div className="recharts-responsive-container" style={{ width: 500, height: 60 }}>
-        {children}
-      </div>
-    ),
-  }
-})
+const copy = adminDatavizCopy.eventRangeSelector
 
-const mockData = [
-  { label: 'Evento 1', inscritos: 100 },
-  { label: 'Evento 2', inscritos: 120 },
-  { label: 'Evento 3', inscritos: 80 },
-  { label: 'Evento 4', inscritos: 150 },
+const party = (title: string, date: string) => ({ title, emoji: '🎉', date, inscritos: 10 })
+
+const parties = [
+  party('Junho', '2025-06-21T22:00:00.000Z'),
+  party('Julho', '2025-07-19T22:00:00.000Z'),
+  party('Agosto', '2025-08-16T22:00:00.000Z'),
+  party('Setembro', '2025-09-20T22:00:00.000Z'),
 ]
 
+function renderSelector(onChange = vi.fn(), startIndex = 1, endIndex = 2) {
+  render(
+    <EventRangeSelector
+      parties={parties}
+      startIndex={startIndex}
+      endIndex={endIndex}
+      onChange={onChange}
+    />,
+  )
+  return onChange
+}
+
 describe('EventRangeSelector', () => {
-  it('renders chart container with brush for >1 data points', () => {
+  it('returns nothing without at least two parties', () => {
     const { container } = render(
       <EventRangeSelector
-        data={mockData}
-        startIndex={0}
-        endIndex={3}
-        onChange={vi.fn()}
-      />
-    )
-
-    expect(container.querySelector('[data-chart]')).toBeInTheDocument()
-  })
-
-  it('returns null for empty data', () => {
-    const { container } = render(
-      <EventRangeSelector
-        data={[]}
-        startIndex={0}
-        endIndex={-1}
-        onChange={vi.fn()}
-      />
-    )
-
-    expect(container.innerHTML).toBe('')
-  })
-
-  it('returns null for single item', () => {
-    const { container } = render(
-      <EventRangeSelector
-        data={[{ label: 'Evento 1', inscritos: 100 }]}
+        parties={parties.slice(0, 1)}
         startIndex={0}
         endIndex={0}
         onChange={vi.fn()}
-      />
+      />,
     )
 
     expect(container.innerHTML).toBe('')
   })
 
-  it('has proper aria-label', () => {
-    const { container } = render(
-      <EventRangeSelector
-        data={mockData}
-        startIndex={0}
-        endIndex={3}
-        onChange={vi.fn()}
-      />
-    )
+  it('shows the chosen first and last party with their dates', () => {
+    renderSelector()
 
-    const chart = container.querySelector('[data-chart]')
-    expect(chart).toHaveAttribute('aria-label', adminDatavizCopy.eventRangeSelector.label)
+    expect(screen.getByLabelText(copy.first)).toHaveValue('1')
+    expect(screen.getByLabelText(copy.last)).toHaveValue('2')
+    expect(screen.getByLabelText(copy.from)).toHaveValue('2025-07-19')
+    expect(screen.getByLabelText(copy.to)).toHaveValue('2025-08-16')
   })
 
-  it('displays the label text', () => {
-    render(
-      <EventRangeSelector
-        data={mockData}
-        startIndex={0}
-        endIndex={3}
-        onChange={vi.fn()}
-      />
-    )
+  it('sums up how many parties the range holds', () => {
+    renderSelector()
 
-    expect(screen.getByText(adminDatavizCopy.eventRangeSelector.label)).toBeInTheDocument()
+    expect(
+      screen.getByText(copy.summary(2, '🎉 Julho (19/07/2025)', '🎉 Agosto (16/08/2025)')),
+    ).toBeInTheDocument()
+  })
+
+  it('names each party with its date in the options', () => {
+    renderSelector()
+
+    expect(
+      screen.getAllByRole('option', { name: '🎉 Junho · 21/06/2025' }),
+    ).toHaveLength(2)
+  })
+
+  it('keeps the last party from coming before the first', () => {
+    renderSelector()
+
+    expect(screen.getAllByRole('option', { name: '🎉 Junho · 21/06/2025' })[1]).toBeDisabled()
+    expect(screen.getAllByRole('option', { name: '🎉 Setembro · 20/09/2025' })[0]).toBeDisabled()
+  })
+
+  it('reports a new first party', () => {
+    const onChange = renderSelector()
+
+    fireEvent.change(screen.getByLabelText(copy.first), { target: { value: '0' } })
+
+    expect(onChange).toHaveBeenCalledWith({ startIndex: 0, endIndex: 2 })
+  })
+
+  it('reports a new last party', () => {
+    const onChange = renderSelector()
+
+    fireEvent.change(screen.getByLabelText(copy.last), { target: { value: '3' } })
+
+    expect(onChange).toHaveBeenCalledWith({ startIndex: 1, endIndex: 3 })
+  })
+
+  it('snaps typed dates to the parties inside them', () => {
+    const onChange = renderSelector()
+
+    fireEvent.change(screen.getByLabelText(copy.from), { target: { value: '2025-06-01' } })
+
+    expect(onChange).toHaveBeenCalledWith({ startIndex: 0, endIndex: 2 })
+  })
+
+  it('warns about a start date after the end date', () => {
+    const onChange = renderSelector()
+
+    fireEvent.change(screen.getByLabelText(copy.from), { target: { value: '2025-09-01' } })
+
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.inverted)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('warns about dates without parties', () => {
+    const onChange = renderSelector()
+
+    fireEvent.change(screen.getByLabelText(copy.to), { target: { value: '2025-07-20' } })
+    fireEvent.change(screen.getByLabelText(copy.from), { target: { value: '2025-07-20' } })
+
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.empty)
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 })
