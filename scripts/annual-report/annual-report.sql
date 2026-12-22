@@ -3,6 +3,8 @@
 -- the comparisons. Never reads demographics_history (see WEB-23).
 -- Counts read 0 for an empty year; a stat with nothing to measure (an
 -- age, an average, a rate) has no row, as it is undefined rather than 0.
+-- Counts Completed parties only: a party left in another status after it
+-- took place drops out of every number.
 -- Tested by app/test/annual-report-sql.integration.test.ts.
 WITH params AS (
   SELECT 2026 AS report_year
