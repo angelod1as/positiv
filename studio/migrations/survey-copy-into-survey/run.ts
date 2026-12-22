@@ -80,8 +80,9 @@ export async function run(
     )
   }
 
-  const source = old ?? oldDraft ?? {}
-  const published = missingFrom(survey, source)
+  // The published survey takes only published texts: an unpublished edit
+  // must never go live through the migration.
+  const published = old ? missingFrom(survey, old) : {}
   if (Object.keys(published).length > 0) {
     plan.patches.push({ id: POST_EVENT_SURVEY_ID, set: published })
   }
@@ -89,7 +90,7 @@ export async function run(
   // A draft of the survey would drop the texts when published, so it gets
   // them too, with the unpublished edits of the old document when there are.
   if (surveyDraft) {
-    const drafted = missingFrom(surveyDraft, oldDraft ?? source)
+    const drafted = missingFrom(surveyDraft, oldDraft ?? old ?? {})
     if (Object.keys(drafted).length > 0) {
       plan.patches.push({ id: draft(POST_EVENT_SURVEY_ID), set: drafted })
     }

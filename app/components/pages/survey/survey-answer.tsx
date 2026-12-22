@@ -130,8 +130,10 @@ export const SurveyAnswer = ({
   // A question's supporting text is drawn under it, never answered.
   const runtimeQuestions = useMemo(
     () =>
-      buildSurveyQuestions(questions ?? []).map((question, index) => {
-        const description = questions?.[index]?.description
+      buildSurveyQuestions(questions ?? []).map((question) => {
+        const description = questions?.find(
+          ({ key }) => key === question.id,
+        )?.description
         return description
           ? {
               ...question,

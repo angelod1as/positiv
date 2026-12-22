@@ -114,6 +114,24 @@ describe("run", () => {
     ])
   })
 
+  it("never publishes an unpublished edit: an old draft alone goes only to the survey's draft", async () => {
+    const store = fakeStore({
+      "drafts.systemCopyPostEventSurvey": { ...oldCopy, sent: "Enviada!" },
+      postEventSurvey: survey,
+      "drafts.postEventSurvey": survey,
+    })
+
+    const { plan } = await run(["--dataset", "development"], () => store)
+
+    expect(plan.patches).toEqual([
+      {
+        id: "drafts.postEventSurvey",
+        set: { ...texts, sent: "Enviada!", opening: { body: intro } },
+      },
+    ])
+    expect(plan.deletes).toEqual(["drafts.systemCopyPostEventSurvey"])
+  })
+
   it("does nothing once the old document is gone, so a second run changes nothing", async () => {
     const store = fakeStore({ postEventSurvey: { ...survey, ...texts } })
 

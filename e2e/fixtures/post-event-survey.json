@@ -8,12 +8,7 @@
         "style": "normal",
         "markDefs": [],
         "children": [
-          {
-            "_type": "span",
-            "_key": "e2e-aberturas",
-            "text": "Pode soltar o verbo.",
-            "marks": []
-          }
+          { "_type": "span", "_key": "s", "text": "Pode soltar o verbo.", "marks": [] }
         ]
       }
     ]
@@ -33,14 +28,7 @@
           "style": "normal",
           "markDefs": [],
           "children": [
-            {
-              "_type": "span",
-              "_key": "e2e-apoios",
-              "text": "Pense na festa toda.",
-              "marks": [
-                "strong"
-              ]
-            }
+            { "_type": "span", "_key": "s", "text": "Pense na festa toda.", "marks": ["strong"] }
           ]
         }
       ]
@@ -58,7 +46,7 @@
           "children": [
             {
               "_type": "span",
-              "_key": "e2e-locals",
+              "_key": "s",
               "text": "As próximas perguntas são sobre o local.",
               "marks": []
             }
@@ -72,14 +60,8 @@
       "answerType": "single",
       "required": true,
       "options": [
-        {
-          "key": "e2e-sim",
-          "label": "Sim"
-        },
-        {
-          "key": "e2e-nao",
-          "label": "Não"
-        }
+        { "key": "e2e-sim", "label": "Sim" },
+        { "key": "e2e-nao", "label": "Não" }
       ],
       "hasComment": false,
       "commentRequired": false

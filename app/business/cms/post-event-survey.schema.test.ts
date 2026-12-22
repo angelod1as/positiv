@@ -115,15 +115,19 @@ describe("postEventSurveySchema", () => {
     ).toBe(false)
   })
 
-  it("refuses a text block without text", () => {
-    expect(
-      postEventSurveySchema.safeParse({
-        questions: [
-          { _type: "surveyTextBlock", id: "aviso", title: "Aviso", body: null },
-          survey.questions[0],
-        ],
-      }).success,
-    ).toBe(false)
+  it("leaves out a text block with neither title nor text, rather than the survey", () => {
+    const parsed = postEventSurveySchema.parse({
+      questions: [
+        { _type: "surveyTextBlock", id: "vazio", title: " ", body: null },
+        { _type: "surveyTextBlock", id: "aviso", title: "Aviso", body: blocks(" ") },
+        survey.questions[0],
+      ],
+    })
+
+    expect(parsed.items).toEqual([
+      { kind: "text", id: "aviso", title: "Aviso", body: undefined },
+      { kind: "question", question: survey.questions[0] },
+    ])
   })
 
   it("reads a question's supporting text, and none when it has none", () => {

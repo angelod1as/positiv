@@ -30,10 +30,12 @@ const optionSchema = zod.object({ key: keySchema, label: textSchema })
 // takes the survey down nor draws an empty screen.
 const isBlank = (value: unknown) =>
   Array.isArray(value) &&
-  value.every((block: { children?: { text?: unknown }[] }) =>
-    (block.children ?? []).every(
-      (span) => typeof span.text !== "string" || span.text.trim() === "",
-    ),
+  value.every(
+    (block: { _type?: unknown; children?: { text?: unknown }[] }) =>
+      block._type === "block" &&
+      (block.children ?? []).every(
+        (span) => typeof span.text !== "string" || span.text.trim() === "",
+      ),
   )
 
 const optionalBlocks = zod.preprocess(
@@ -84,13 +86,15 @@ const questionSchema = zod.discriminatedUnion("answerType", [
   { error: "a required comment needs hasComment" },
 )
 
-// Text read between the questions: it asks nothing, so it holds no key.
+// Text read between the questions: it asks nothing, so it holds no key. A
+// block left with neither title nor text is dropped rather than taking the
+// survey down.
 const textBlockSchema = zod
   .object({
     _type: zod.literal("surveyTextBlock"),
     id: zod.string().min(1),
     title: optionalTitle,
-    body: longPortableTextSchema,
+    body: optionalBlocks,
   })
   .transform(({ id, title, body }) => ({ kind: "text" as const, id, title, body }))
 
@@ -124,11 +128,13 @@ export const postEventSurveySchema = zod
   })
   .transform(({ opening, questions: entries }) => ({
     opening,
-    items: entries.map((entry) =>
-      isQuestion(entry)
-        ? { kind: "question" as const, question: entry }
-        : entry,
-    ),
+    items: entries
+      .filter((entry) => isQuestion(entry) || entry.title || entry.body)
+      .map((entry) =>
+        isQuestion(entry)
+          ? { kind: "question" as const, question: entry }
+          : entry,
+      ),
     questions: entries.filter(isQuestion),
   }))
 
