@@ -49,6 +49,9 @@ export const metaCopy = {
   dashboard: {
     title: "Meus Eventos",
   },
+  myParties: {
+    title: "Minhas festas",
+  },
   payment: {
     title: "Pagamento",
   },

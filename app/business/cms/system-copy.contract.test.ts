@@ -8,10 +8,11 @@ import { surveySystemCopy } from "~/copy/system/survey"
 // until then production may lack them, and the site shows their code copy.
 // Once present they are held to the contract like any other. Delete each entry
 // with the migration that writes it (studio/migrations/age-gate-copy,
-// studio/migrations/survey-copy-into-survey).
+// studio/migrations/survey-copy-into-survey, studio/migrations/my-parties-copy).
 const AWAITING_MIGRATION: Readonly<Record<string, readonly string[]>> = {
   systemCopyShared: ["ageGateTitle", "ageGateQuestion"],
   postEventSurvey: Object.keys(surveySystemCopy),
+  systemCopyDashboard: ["myPartiesTitle", "myPartiesIntro", "myPartiesEmpty"],
 }
 
 function withoutAwaited(page: SystemCopyPage, document: unknown): SystemCopyPage {

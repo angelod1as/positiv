@@ -29,6 +29,18 @@ export const dashboardCopy = {
     surveysAnswered: "Pesquisas respondidas",
     more: "Ver mais",
   },
+  myParties: {
+    back: "Voltar para os eventos",
+    columns: {
+      party: "Festa",
+      survey: "Pesquisa",
+    },
+    staff: "Staff",
+    survey: {
+      open: "Responder pesquisa",
+      answered: "Respondida",
+    },
+  },
 } as const
 
 export const agreeToTermsValidation = {

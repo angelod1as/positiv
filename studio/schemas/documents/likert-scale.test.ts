@@ -73,7 +73,7 @@ describe("likertScale", () => {
       expect.objectContaining({
         name: "history",
         title: "Histórico",
-        description: "Aparece em /conta/escala.",
+        description: "Aparece em /dashboard/minhas-festas.",
       }),
     ])
   })

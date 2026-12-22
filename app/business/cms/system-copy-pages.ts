@@ -26,11 +26,10 @@ const {
       CHANGE_PASSWORD,
       BASIC_DATA,
       ACCOUNT_READY,
-      LIKERT,
       LIKERT_ANSWER,
     },
     DASHBOARD,
-    participant: { AGREE_TO_TERMS, RULES },
+    participant: { AGREE_TO_TERMS, RULES, MY_PARTIES },
     events: { EVENT_RULES, EVENT_DATA, EVENT_APPLICATION_SENT },
   },
   payment: { PAYMENT, PAYMENT_THANKS },
@@ -94,7 +93,7 @@ export const likertSystemCopyPage = {
   title: "Escala de Likert",
   sections: {
     answer: { title: "Afirmações", path: LIKERT_ANSWER },
-    history: { title: "Histórico", path: LIKERT },
+    history: { title: "Histórico", path: MY_PARTIES },
   },
   fallback: likertSystemCopy,
   fields: {
@@ -466,6 +465,7 @@ export const dashboardSystemCopyPage = {
   title: "Painel e candidatura",
   sections: {
     dashboard: { title: "Painel", path: DASHBOARD },
+    myParties: { title: "Minhas festas", path: MY_PARTIES },
     application: { title: "Candidatura", path: EVENT_DATA(ANY_EVENT) },
     confirmation: {
       title: "Candidatura enviada",
@@ -539,6 +539,17 @@ export const dashboardSystemCopyPage = {
       "dashboard",
       "Agenda falhou",
       "Aviso no canto da tela quando o arquivo de agenda do evento não pôde ser gerado.",
+    ),
+    myPartiesTitle: title("myParties", "No topo da página."),
+    myPartiesIntro: plain(
+      "myParties",
+      "Introdução",
+      "Embaixo do título, antes da lista de festas.",
+    ),
+    myPartiesEmpty: plain(
+      "myParties",
+      "Sem festas",
+      "No lugar da lista, quando a pessoa ainda não foi a nenhuma festa.",
     ),
     applicationTitle: title("application", "No topo da página."),
     applicationIntro: rich(

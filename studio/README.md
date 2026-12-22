@@ -227,7 +227,7 @@ page asks a signed-out visitor once per browser session. In the preview it
 shows until the Editor answers yes in the framed page, then not again until
 the browser closes. Inside, each section is
 titled after its screen and shows its address — the Escala de Likert's are
-**Afirmações** (`/conta/escala/responder`) and **Histórico** (`/conta/escala`). The fields are generated from
+**Afirmações** (`/conta/escala/responder`) and **Histórico** (`/dashboard/minhas-festas`, where the history now lives). The fields are generated from
 `app/business/cms/system-copy-pages.ts`: each text in code becomes a field with
 its Portuguese title, where on the screen it appears, plain, rich or long text
 (the long one takes headings and lists, as the terms do), and the
@@ -250,8 +250,9 @@ in code later is written and published in the Studio: until `production` has
 it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
 texts are the exception while `migrations/age-gate-copy` waits to run in
 `production`, and so are the Pesquisa pós-festa texts while
-`migrations/survey-copy-into-survey` does: the contract test lets them be
-missing until then.
+`migrations/survey-copy-into-survey` does and the **Minhas festas** texts of
+**Painel e candidatura** while `migrations/my-parties-copy` does: the contract
+test lets them be missing until then.
 
 ### Development mirrors production
 

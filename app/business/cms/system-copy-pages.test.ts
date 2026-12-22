@@ -112,9 +112,12 @@ describe("the Escala de Likert texts", () => {
     )
   })
 
-  it("place the history's texts in their own section", () => {
+  it("place the history's texts in their own section, on Minhas festas", () => {
     for (const key of ["sent", "historyIntro", "empty"] as const) {
-      expect(sectionOf(key)).toEqual({ title: "Histórico", path: "/conta/escala" })
+      expect(sectionOf(key)).toEqual({
+        title: "Histórico",
+        path: "/dashboard/minhas-festas",
+      })
     }
   })
 })

@@ -17,6 +17,10 @@ export const dashboardSystemCopy = {
   cancelFailed: "Ops, seu cancelamento deu errado. Comunique o administrador.",
   calendarFailed:
     "Erro ao gerar evento no calendário, tente novamente mais tarde",
+  myPartiesTitle: "Minhas festas",
+  myPartiesIntro: "As festas em que você foi, da mais nova para a mais antiga.",
+  myPartiesEmpty:
+    "Você ainda não foi a nenhuma festa da Positiv. Quando for, ela aparece aqui.",
   applicationTitle: "Quase lá!",
   applicationIntro: `Parabéns, você acertou tudo! Essa é a última etapa: precisamos de algumas informações específicas à candidatura nesse evento.
 

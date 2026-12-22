@@ -104,6 +104,7 @@ export default [
     ...prefix("dashboard", [
       layout("pages/dashboard/layout.tsx", [
         index("pages/dashboard/dashboard-page.tsx"),
+        route("minhas-festas", "pages/dashboard/my-parties-page.tsx"),
       ]),
       layout("pages/events/layout.tsx", [
         // Root
