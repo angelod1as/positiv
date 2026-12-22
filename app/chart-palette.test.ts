@@ -186,6 +186,18 @@ describe.each([
       expect(deltaE(a, b)).toBeGreaterThanOrEqual(8)
     })
 
+    // The scale starts at the brand blue; magenta is kept for the highlight.
+    it("starts the scale at blue and keeps magenta for the highlight", () => {
+      const hue = (name: string) => tokenOklch(block, name)[2]
+      expect(hue("chart-1")).toBeGreaterThan(255)
+      expect(hue("chart-1")).toBeLessThan(270)
+      expect(hue("chart-highlight")).toBeGreaterThan(320)
+      expect(hue("chart-highlight")).toBeLessThan(335)
+      for (const name of SLOTS) {
+        expect(Math.abs(hue(name) - hue("chart-highlight"))).toBeGreaterThan(20)
+      }
+    })
+
     it("keeps the highlight apart from every slot", () => {
       const highlight = tokenRgb("chart-highlight")
       for (const slot of slots) {
