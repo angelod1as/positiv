@@ -141,6 +141,20 @@ describe("postEventSurveySchema", () => {
     expect(parsed.questions[1]).not.toHaveProperty("description")
   })
 
+  it("reads an empty or blank supporting text or opening text as none", () => {
+    const parsed = postEventSurveySchema.parse({
+      opening: { title: null, body: blocks("   ") },
+      questions: [
+        { ...survey.questions[4], description: [] },
+        { ...survey.questions[0], description: blocks(" ") },
+      ],
+    })
+
+    expect(parsed.opening).toBeNull()
+    expect(parsed.questions[0].description).toBeUndefined()
+    expect(parsed.questions[1].description).toBeUndefined()
+  })
+
   it("reads the opening, and none when it holds neither title nor text", () => {
     const opening = { title: "Feedback", body: blocks("Pode soltar o verbo.") }
 

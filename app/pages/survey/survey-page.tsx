@@ -77,6 +77,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       : null
 
   return {
+    // Questions, not items: a survey of text blocks alone asks nothing.
     state:
       state === "answer" && !survey?.questions.length ? "unavailable" : state,
     eventId,

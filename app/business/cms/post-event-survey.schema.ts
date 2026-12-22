@@ -25,10 +25,21 @@ const uniqueKeys =
 
 const optionSchema = zod.object({ key: keySchema, label: textSchema })
 
-// Optional formatted text: absent, or a text with something in it.
-const optionalBlocks = longPortableTextSchema
-  .nullish()
-  .transform((blocks) => blocks ?? undefined)
+// Optional formatted text: absent, or a text with something in it. An
+// emptied field or one holding only blank lines reads as absent, so it never
+// takes the survey down nor draws an empty screen.
+const isBlank = (value: unknown) =>
+  Array.isArray(value) &&
+  value.every((block: { children?: { text?: unknown }[] }) =>
+    (block.children ?? []).every(
+      (span) => typeof span.text !== "string" || span.text.trim() === "",
+    ),
+  )
+
+const optionalBlocks = zod.preprocess(
+  (value) => (value === null || isBlank(value) ? undefined : value),
+  longPortableTextSchema.optional(),
+)
 
 const optionalTitle = zod
   .string()
@@ -40,7 +51,7 @@ const base = {
   text: textSchema,
   required: zod.boolean(),
   // Supporting text under the question, which no answer carries.
-  description: longPortableTextSchema.optional(),
+  description: optionalBlocks,
 }
 
 // The runtime reads these as a CommentMode: no comment is "none" (a Likert
