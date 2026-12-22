@@ -23,8 +23,8 @@ import type { Route } from "./+types/account-page"
 const {
   root: { CODE_OF_CONDUCT, EMAILS },
   dash: {
-    account: { CHANGE_PASSWORD, BASIC_DATA, LIKERT },
-    participant: { AGREE_TO_TERMS },
+    account: { CHANGE_PASSWORD, BASIC_DATA },
+    participant: { AGREE_TO_TERMS, MY_PARTIES },
   },
 } = paths
 
@@ -93,7 +93,7 @@ const AccountPage = ({ loaderData }: Route.ComponentProps) => {
             {accountCopy.emails}
           </Button>
           {likert && (
-            <Button variant="outline" to={LIKERT}>
+            <Button variant="outline" to={MY_PARTIES}>
               {accountCopy.likert}
             </Button>
           )}

@@ -140,7 +140,7 @@ describe("AccountPage", () => {
 
     expect(
       screen.getByRole("link", { name: "Escala de Likert" }),
-    ).toHaveAttribute("href", "/conta/escala")
+    ).toHaveAttribute("href", "/dashboard/minhas-festas")
   })
 
   it("leaves the link out while the scale is hidden", () => {

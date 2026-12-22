@@ -112,7 +112,7 @@ describe("LikertSubmissionPage loader", () => {
 
     const result = await runLoader()
 
-    expect((result as Response).headers.get("Location")).toBe("/conta/escala")
+    expect((result as Response).headers.get("Location")).toBe("/dashboard/minhas-festas")
   })
 
   it("sends someone else's submission back to the history, even for an admin", async () => {
@@ -123,7 +123,7 @@ describe("LikertSubmissionPage loader", () => {
 
     const result = await runLoader()
 
-    expect((result as Response).headers.get("Location")).toBe("/conta/escala")
+    expect((result as Response).headers.get("Location")).toBe("/dashboard/minhas-festas")
   })
 
   it("sends someone who may not see the scale back to the account", async () => {
@@ -175,6 +175,6 @@ describe("LikertSubmissionPage", () => {
     expect(within(second).getByText("2")).toBeVisible()
     expect(
       screen.getByRole("link", { name: "Voltar para o histórico" }),
-    ).toHaveAttribute("href", "/conta/escala")
+    ).toHaveAttribute("href", "/dashboard/minhas-festas")
   })
 })

@@ -206,11 +206,11 @@ test.describe('POS-192: User Settings and Profile Management', () => {
         await setLikertSettings({ enabled: false, required: true })
         await page.goto('/conta')
         await likertLink().click()
-        await expect(page).toHaveURL('/conta/escala')
-        await expect(page.getByRole('heading', { level: 1, name: 'Escala de Likert' })).toBeVisible()
+        await expect(page).toHaveURL('/dashboard/minhas-festas')
+        await expect(page.getByRole('heading', { level: 2, name: 'Escala de Likert' })).toBeVisible()
         submittedBefore = await submissions().count()
 
-        await page.getByRole('link', { name: /^Responder/ }).click()
+        await page.getByRole('link', { name: /^Responder( de novo)?$/ }).click()
         await expect(page).toHaveURL('/conta/escala/responder')
         await expect(likert.statement()).toBeVisible()
         await likert.waitForHydration()
@@ -336,7 +336,7 @@ test.describe('POS-192: User Settings and Profile Management', () => {
         await expect(likert.reviewHeading()).toBeVisible()
         await expect(likert.confirmButtons()).toHaveCount(2)
         await likert.confirmButtons().first().click()
-        await expect(page).toHaveURL('/conta/escala')
+        await expect(page).toHaveURL('/dashboard/minhas-festas')
         await expect(page.getByText(likertSystemCopy.sent)).toBeVisible()
       })
 
