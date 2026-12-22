@@ -194,7 +194,8 @@ describe.each([
       expect(hue("chart-highlight")).toBeGreaterThan(320)
       expect(hue("chart-highlight")).toBeLessThan(335)
       for (const name of SLOTS) {
-        expect(Math.abs(hue(name) - hue("chart-highlight"))).toBeGreaterThan(20)
+        const gap = Math.abs(hue(name) - hue("chart-highlight"))
+        expect(Math.min(gap, 360 - gap)).toBeGreaterThan(20)
       }
     })
 
