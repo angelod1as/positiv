@@ -10,11 +10,19 @@ type CardOf<Type extends Card["_type"]> = Extract<Card, { _type: Type }>
 
 type StatsSectionProps = {
   content: Content
+  // Right under the text that opens it, the text's own bottom padding is
+  // the whole gap.
+  followsText?: boolean
 }
 
-export const StatsSection = ({ content }: StatsSectionProps) => {
+export const StatsSection = ({ content, followsText }: StatsSectionProps) => {
   return (
-    <section className="w-full px-4 py-12 md:px-6 md:py-16">
+    <section
+      className={cn(
+        "w-full px-4 py-12 md:px-6 md:py-16",
+        followsText && "pt-0 md:pt-0",
+      )}
+    >
       <div className="mx-auto flex max-w-5xl flex-col gap-8">
         {content.title && <SectionTitle>{content.title}</SectionTitle>}
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-4 lg:grid-cols-6">
