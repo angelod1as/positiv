@@ -1,5 +1,6 @@
 import type { z } from "zod"
 import { zod } from "~/lib/helpers/zod"
+import { longPortableTextSchema } from "./content.schema"
 import { duplicateKeys, LIKERT_KEY_PATTERN } from "./likert-key"
 
 // Questions and options are keyed like Likert statements: answers are stored
@@ -24,10 +25,22 @@ const uniqueKeys =
 
 const optionSchema = zod.object({ key: keySchema, label: textSchema })
 
+// Optional formatted text: absent, or a text with something in it.
+const optionalBlocks = longPortableTextSchema
+  .nullish()
+  .transform((blocks) => blocks ?? undefined)
+
+const optionalTitle = zod
+  .string()
+  .nullish()
+  .transform((title) => (title?.trim() ? title : undefined))
+
 const base = {
   key: keySchema,
   text: textSchema,
   required: zod.boolean(),
+  // Supporting text under the question, which no answer carries.
+  description: longPortableTextSchema.optional(),
 }
 
 // The runtime reads these as a CommentMode: no comment is "none" (a Likert
@@ -60,13 +73,60 @@ const questionSchema = zod.discriminatedUnion("answerType", [
   { error: "a required comment needs hasComment" },
 )
 
-export const postEventSurveySchema = zod.object({
-  questions: zod
-    .array(questionSchema)
-    .min(1)
-    .superRefine(uniqueKeys("questions")),
-})
+// Text read between the questions: it asks nothing, so it holds no key.
+const textBlockSchema = zod
+  .object({
+    _type: zod.literal("surveyTextBlock"),
+    id: zod.string().min(1),
+    title: optionalTitle,
+    body: longPortableTextSchema,
+  })
+  .transform(({ id, title, body }) => ({ kind: "text" as const, id, title, body }))
+
+const openingSchema = zod
+  .object({ title: optionalTitle, body: optionalBlocks })
+  .nullish()
+  .transform((opening) =>
+    opening && (opening.title || opening.body) ? opening : null,
+  )
+
+const isQuestion = (
+  entry: z.output<typeof textBlockSchema> | z.output<typeof questionSchema>,
+): entry is z.output<typeof questionSchema> => !("kind" in entry)
+
+export const postEventSurveySchema = zod
+  .object({
+    opening: openingSchema,
+    // Named after the questions it first held; text blocks sit among them.
+    questions: zod.array(zod.union([textBlockSchema, questionSchema])),
+  })
+  .superRefine(({ questions: entries }, context) => {
+    const questions = entries.filter(isQuestion)
+    if (questions.length === 0) {
+      context.addIssue({
+        code: "custom",
+        message: "the survey asks nothing",
+        path: ["questions"],
+      })
+    }
+    uniqueKeys("questions")(questions, context)
+  })
+  .transform(({ opening, questions: entries }) => ({
+    opening,
+    items: entries.map((entry) =>
+      isQuestion(entry)
+        ? { kind: "question" as const, question: entry }
+        : entry,
+    ),
+    questions: entries.filter(isQuestion),
+  }))
 
 export type PostEventSurvey = z.output<typeof postEventSurveySchema>
 
 export type SurveyQuestion = PostEventSurvey["questions"][number]
+
+export type SurveyItem = PostEventSurvey["items"][number]
+
+export type SurveyTextBlock = Extract<SurveyItem, { kind: "text" }>
+
+export type SurveyOpening = NonNullable<PostEventSurvey["opening"]>

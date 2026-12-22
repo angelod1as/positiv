@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react"
-import type { SurveyQuestion } from "~/business/cms/post-event-survey.schema"
+import { type ReactNode, useMemo, useState } from "react"
+import type { LongPortableText } from "~/business/cms/content.schema"
+import type { PostEventSurvey } from "~/business/cms/post-event-survey.schema"
 import type { SystemCopy as SystemCopyValue } from "~/business/cms/system-copy"
 import type { surveySystemCopyPage } from "~/business/cms/system-copy-pages"
+import { LongRichText } from "~/components/atoms/rich-text/rich-text"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { buildSurveyQuestions } from "~/components/forms/custom/survey/build-survey-questions"
 import type { CommitFn } from "~/components/forms/runtime/commit.types"
@@ -15,6 +17,8 @@ import { cn } from "~/lib/utils"
 // A colon never appears in a question key, so the save cannot be mistaken
 // for a question, in the flow or in a draft restored after a refresh.
 const COMMIT_STEP = ":commit"
+const OPENING_STEP = ":opening"
+const textStep = (id: string) => `:text:${id}`
 
 const FORM_ID = "post-event-survey"
 
@@ -34,7 +38,7 @@ type SurveyAnswerProps = {
   eventId: string
   eventTitle: string | null
   profileId: string | null
-  questions: SurveyQuestion[] | null
+  survey: PostEventSurvey | null
   text: Text
   commit: CommitFn
 }
@@ -54,9 +58,49 @@ const REFUSAL_CALLOUT = "rounded-xl border-2 p-5"
 const ANSWERED_COLOR = "border-green bg-green/10"
 const REFUSAL_COLOR = "border-yellow bg-yellow/10"
 
-function buildSurveyFlow(ids: string[], commit: CommitFn): Flow {
+// Text the Editor writes around the questions: the opening and the text
+// blocks, each read on a screen of its own.
+const SurveyText = ({
+  title,
+  body,
+}: {
+  title?: string
+  body?: LongPortableText
+}) => (
+  <div className="text-content">
+    {title ? <h2 className="text-2xl font-bold">{title}</h2> : null}
+    {body ? <LongRichText value={body} bareLists /> : null}
+  </div>
+)
+
+type SurveyScreen = { id: string; content?: ReactNode }
+
+// The screens in the order the Editor gave: the opening, then each question
+// and text block where it sits in the list.
+function surveyScreens(survey: PostEventSurvey | null): SurveyScreen[] {
+  if (!survey) return []
+  const opening = survey.opening
+    ? [{ id: OPENING_STEP, content: <SurveyText {...survey.opening} /> }]
+    : []
+  return [
+    ...opening,
+    ...survey.items.map((item) =>
+      item.kind === "question"
+        ? { id: item.question.key }
+        : { id: textStep(item.id), content: <SurveyText {...item} /> },
+    ),
+  ]
+}
+
+function buildSurveyFlow(screens: SurveyScreen[], commit: CommitFn): Flow {
+  const ids = screens.map(({ id }) => id)
   const steps: Record<string, Step> = Object.fromEntries(
-    ids.map((id) => [id, { kind: "question", id } satisfies Step]),
+    screens.map(({ id, content }) => [
+      id,
+      (content === undefined
+        ? { kind: "question", id }
+        : { kind: "content", render: content }) satisfies Step,
+    ]),
   )
   steps[COMMIT_STEP] = { kind: "commit", run: commit }
 
@@ -75,29 +119,46 @@ export const SurveyAnswer = ({
   eventId,
   eventTitle,
   profileId,
-  questions,
+  survey,
   text,
   commit,
 }: SurveyAnswerProps) => {
   const [sent, setSent] = useState(false)
   const [stepId, setStepId] = useState<string | null>(null)
+  const questions = survey?.questions
 
+  // A question's supporting text is drawn under it, never answered.
   const runtimeQuestions = useMemo(
-    () => buildSurveyQuestions(questions ?? []),
+    () =>
+      buildSurveyQuestions(questions ?? []).map((question, index) => {
+        const description = questions?.[index]?.description
+        return description
+          ? {
+              ...question,
+              description: <LongRichText value={description} bareLists />,
+            }
+          : question
+      }),
     [questions],
   )
-  const ids = runtimeQuestions.map((question) => question.id)
+
+  const screens = useMemo(() => surveyScreens(survey), [survey])
 
   const flow = useMemo(
-    () => buildSurveyFlow(runtimeQuestions.map(({ id }) => id), commit),
-    [runtimeQuestions, commit],
+    () => buildSurveyFlow(screens, commit),
+    [screens, commit],
   )
 
   // A draft belongs to one person, one party and the survey as it was asked.
   const draftScope = `${profileId}:${eventId}:${fingerprint(questions ?? [])}`
 
-  const lastId = ids.at(-1)
-  const onLast = (stepId ?? flow.start) === lastId
+  const currentId = stepId ?? flow.start
+  const continueLabel =
+    currentId === OPENING_STEP
+      ? surveyCopy.start
+      : currentId === screens.at(-1)?.id
+        ? surveyCopy.send
+        : undefined
 
   return (
     <>
@@ -112,26 +173,21 @@ export const SurveyAnswer = ({
           <SystemCopy value={text.sent} />
         </div>
       ) : state === "answer" && questions ? (
-        <>
-          <div className="text-content">
-            <SystemCopy value={text.intro} />
-          </div>
-          <FormRunner
-            key={draftScope}
-            questions={runtimeQuestions}
-            flow={flow}
-            presentation={OneAtATime}
-            persistence={{
-              formId: FORM_ID,
-              scopeId: draftScope,
-              storage: "local",
-            }}
-            continueLabel={onLast ? surveyCopy.send : undefined}
-            pendingLabel={surveyCopy.sending}
-            onStepChange={(id) => setStepId(id)}
-            onDone={() => setSent(true)}
-          />
-        </>
+        <FormRunner
+          key={draftScope}
+          questions={runtimeQuestions}
+          flow={flow}
+          presentation={OneAtATime}
+          persistence={{
+            formId: FORM_ID,
+            scopeId: draftScope,
+            storage: "local",
+          }}
+          continueLabel={continueLabel}
+          pendingLabel={surveyCopy.sending}
+          onStepChange={(id) => setStepId(id)}
+          onDone={() => setSent(true)}
+        />
       ) : (
         <div
           role="note"

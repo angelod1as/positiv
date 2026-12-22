@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import type { ZodType } from "zod"
 import type { CommentMode } from "./commented-answer"
 
@@ -94,6 +95,12 @@ export type Question = {
   id: string
   prompt: string
   help?: string
+  /**
+   * Formatted text under the prompt that explains the question — paragraphs,
+   * lists, links — where `help` is a single plain line. It is never an answer.
+   * Only `OneAtATime` draws it so far, the one presentation that needs it.
+   */
+  description?: ReactNode
   input: InputSpec
   schema: ZodType
   /**

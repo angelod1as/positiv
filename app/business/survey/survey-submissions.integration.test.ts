@@ -23,29 +23,33 @@ const ended = new Date("2026-12-10T05:00:00.000Z")
 const day = 24 * 60 * 60 * 1000
 const nextDay = new Date(ended.getTime() + day)
 
+const questions: PostEventSurvey["questions"] = [
+  {
+    key: "nota-geral",
+    text: "Que nota você dá para a festa?",
+    required: true,
+    answerType: "rating",
+    hasComment: true,
+    commentRequired: false,
+  },
+  {
+    key: "como-soube",
+    text: "Como você soube da festa?",
+    required: false,
+    answerType: "single",
+    hasComment: false,
+    commentRequired: false,
+    options: [
+      { key: "amigos", label: "Amigos" },
+      { key: "instagram", label: "Instagram" },
+    ],
+  },
+]
+
 const survey: PostEventSurvey = {
-  questions: [
-    {
-      key: "nota-geral",
-      text: "Que nota você dá para a festa?",
-      required: true,
-      answerType: "rating",
-      hasComment: true,
-      commentRequired: false,
-    },
-    {
-      key: "como-soube",
-      text: "Como você soube da festa?",
-      required: false,
-      answerType: "single",
-      hasComment: false,
-      commentRequired: false,
-      options: [
-        { key: "amigos", label: "Amigos" },
-        { key: "instagram", label: "Instagram" },
-      ],
-    },
-  ],
+  opening: null,
+  items: questions.map((question) => ({ kind: "question", question })),
+  questions,
 }
 
 const answers = [

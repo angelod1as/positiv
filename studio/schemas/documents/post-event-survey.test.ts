@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { LIKERT_KEY_PATTERN } from "../../../app/business/cms/likert-key"
+import { surveySystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { systemCopyDocument } from "../../seed/system-copy-document"
 import { pathsOf } from "../../test/errors"
 import { validateDocumentOf } from "../../test/validate"
 import {
@@ -30,8 +32,27 @@ const choices = [option("sim", "Sim"), option("nao", "Não")]
 
 const ANSWER_TYPES = ["rating", "likert", "single", "multiple", "text"]
 
+const blocks = (text: string) => [
+  {
+    _type: "block",
+    _key: "b",
+    style: "normal",
+    markDefs: [],
+    children: [{ _type: "span", _key: "s", text, marks: [] }],
+  },
+]
+
+const textBlock = (key: string, fields: Fields) => ({
+  _type: "surveyTextBlock",
+  _key: key,
+  ...fields,
+})
+
+// The screen's texts are required, so every document carries them.
+const { _id, _type, ...texts } = systemCopyDocument(surveySystemCopyPage)
+
 function validate(fields: Fields) {
-  return validateDocumentOf("postEventSurvey", fields)
+  return validateDocumentOf("postEventSurvey", { ...texts, ...fields })
 }
 
 const questionField = () =>
@@ -45,6 +66,18 @@ const questionField = () =>
       }[]
     }[]
   }
+
+const memberOf = (name: string) => {
+  const found = (
+    questionField().of as unknown as {
+      name: string
+      fields: { name: string; title?: string; initialValue?: unknown }[]
+      preview?: { prepare?: (value: Fields) => unknown }
+    }[]
+  ).find((member) => member.name === name)
+  if (!found) throw new Error(`No ${name} in the list`)
+  return found
+}
 
 const fieldOf = (name: string) => {
   const found = questionField().of[0].fields.find(
@@ -240,6 +273,103 @@ describe("postEventSurvey", () => {
     expect(questionField().description).toContain(
       "mudou o sentido? apague e crie uma pergunta nova",
     )
+  })
+
+  it("accepts a text block, with or without a title, between the questions", async () => {
+    expect(
+      await validate({
+        questions: [
+          textBlock("aviso", { body: blocks("ATENÇÃO, LEIA ISSO") }),
+          question("q1", { answerType: "text" }),
+          textBlock("local", {
+            title: "Sobre a infraestrutura do local",
+            body: blocks("O motel tem paredes finas."),
+          }),
+          question("q2", { answerType: "rating", hasComment: true }),
+        ],
+      }),
+    ).toEqual([])
+  })
+
+  it("requires the text of a text block", async () => {
+    expect(
+      pathsOf(
+        await validate({
+          questions: [
+            textBlock("aviso", { title: "Aviso" }),
+            question("q1", { answerType: "text" }),
+          ],
+        }),
+      ),
+    ).toContain("questions.aviso.body")
+  })
+
+  it("requires a question even when there are text blocks", async () => {
+    expect(
+      pathsOf(
+        await validate({
+          questions: [textBlock("aviso", { body: blocks("Só texto.") })],
+        }),
+      ),
+    ).toContain("questions")
+  })
+
+  it("lets a question carry supporting text", async () => {
+    expect(memberOf("surveyQuestion").fields.map(({ name }) => name)).toContain(
+      "description",
+    )
+    expect(
+      await validate({
+        questions: [
+          question("q1", {
+            answerType: "single",
+            options: choices,
+            description: blocks("Leia com atenção antes de responder."),
+          }),
+        ],
+      }),
+    ).toEqual([])
+  })
+
+  it("starts a new question with a comment that may be left blank", () => {
+    const initial = (name: string) =>
+      memberOf("surveyQuestion").fields.find((field) => field.name === name)
+        ?.initialValue
+
+    expect(initial("hasComment")).toBe(true)
+    expect(initial("commentRequired")).toBe(false)
+  })
+
+  it("previews a text block by its title, or its text, as a text block", () => {
+    const prepare = memberOf("surveyTextBlock").preview?.prepare
+
+    expect(
+      prepare?.({ title: "Sobre o local", body: blocks("Paredes finas.") }),
+    ).toEqual({ title: "Sobre o local", subtitle: "Bloco de texto" })
+    expect(prepare?.({ body: blocks("Paredes finas.") })).toEqual({
+      title: "Paredes finas.",
+      subtitle: "Bloco de texto",
+    })
+  })
+
+  it("accepts a survey without an opening, and one with a title and text", async () => {
+    expect(
+      await validate({
+        opening: {
+          _type: "surveyOpening",
+          title: "Feedback O mestre mandou",
+          body: blocks("Servimos bem para servir sempre. Pode soltar o verbo."),
+        },
+        questions: [question("q1", { answerType: "text" })],
+      }),
+    ).toEqual([])
+  })
+
+  it("orders the opening, then the questions, then the screen's texts", () => {
+    const names = surveyType.fields.map((field) => field.name)
+
+    expect(names.slice(0, 2)).toEqual(["opening", "questions"])
+    expect(names.slice(2)).toEqual(Object.keys(surveySystemCopyPage.fields))
   })
 
   it("titles the preview Pesquisa pós-festa", () => {

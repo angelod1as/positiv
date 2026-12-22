@@ -143,16 +143,21 @@ describe("the Pesquisa pós-festa texts", () => {
   const sectionOf = (key: keyof typeof surveySystemCopyPage.fields) =>
     sections[surveySystemCopyPage.fields[key].section]
 
-  it("live in a document of their own under Sistema", () => {
-    expect(surveySystemCopyPage.documentId).toBe("systemCopyPostEventSurvey")
+  it("live in the survey document, after its questions", () => {
+    expect(surveySystemCopyPage.documentId).toBe("postEventSurvey")
+    expect(surveySystemCopyPage.documentType).toBe("postEventSurvey")
     expect(surveySystemCopyPage.title).toBe("Pesquisa pós-festa")
     expect(SYSTEM_COPY_PAGES).toContain(surveySystemCopyPage)
   })
 
+  it("leave the text before the questions to the survey's opening", () => {
+    expect(surveySystemCopyPage.fields).not.toHaveProperty("intro")
+  })
+
   it("place the questions screen's texts on the survey address", () => {
-    for (const key of ["groupNotice", "intro", "unavailable"] as const) {
+    for (const key of ["groupNotice", "unavailable", "surveyChanged"] as const) {
       expect(sectionOf(key)).toEqual({
-        title: "Perguntas",
+        title: "Tela das perguntas",
         path: "/pesquisa/[evento]",
       })
     }

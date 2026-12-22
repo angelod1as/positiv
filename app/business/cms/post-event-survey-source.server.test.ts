@@ -28,7 +28,11 @@ describe("getPostEventSurvey", () => {
   it("reads the survey with the survey query", async () => {
     const client = clientReturning(survey)
 
-    expect(await getPostEventSurvey(client)).toEqual(survey)
+    expect(await getPostEventSurvey(client)).toEqual({
+      opening: null,
+      items: [{ kind: "question", question: survey.questions[0] }],
+      questions: survey.questions,
+    })
     expect(client.fetch).toHaveBeenCalledWith(postEventSurveyQuery)
   })
 

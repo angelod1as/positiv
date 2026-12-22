@@ -42,16 +42,26 @@ test.describe('WEB-133: the post-event survey page', () => {
       await expect(page.getByRole('heading', { level: 1, name: event.title })).toBeVisible()
       await expect(page.getByText(surveySystemCopy.groupNotice)).toBeVisible()
 
+      // WEB-161: the opening comes first, the text blocks sit between the
+      // questions and a question may carry supporting text.
+      await expect(survey.question('Feedback da festa')).toBeVisible()
+      await expect(page.getByText('Pode soltar o verbo.')).toBeVisible()
+      await survey.continue('Começar')
+
       await expect(survey.question('Como foi a festa, de modo geral?')).toBeVisible()
-      await survey.expectPosition(1)
+      await expect(page.getByText('Pense na festa toda.')).toBeVisible()
+      await survey.expectPosition(2)
       await page.getByRole('radio', { name: /^5/ }).check()
+      await survey.continue()
+
+      await expect(survey.question('Sobre o local')).toBeVisible()
       await survey.continue()
       await expect(survey.question('Você voltaria numa próxima festa?')).toBeVisible()
 
       // Closing the page and coming back by the same link keeps the answers.
       await survey.reload()
       await expect(survey.question('Você voltaria numa próxima festa?')).toBeVisible()
-      await survey.expectPosition(2)
+      await survey.expectPosition(4)
 
       await page.getByRole('radio', { name: 'Sim' }).check()
       await survey.continue()

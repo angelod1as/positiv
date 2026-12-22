@@ -3,9 +3,6 @@
 export const surveySystemCopy = {
   groupNotice:
     "Não saia do grupo de WhatsApp da festa pelos próximos 30 dias.",
-  intro: `Suas respostas ajudam a Positiv a fazer festas cada vez melhores. As perguntas aparecem uma por vez.
-
-Se você sair no meio, o que já respondeu fica guardado neste navegador até você enviar.`,
   unavailable:
     "A pesquisa não está disponível agora. Tente de novo mais tarde.",
   surveyChanged:

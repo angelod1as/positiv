@@ -1,4 +1,23 @@
 {
+  "opening": {
+    "title": "Feedback da festa",
+    "body": [
+      {
+        "_type": "block",
+        "_key": "e2e-abertura",
+        "style": "normal",
+        "markDefs": [],
+        "children": [
+          {
+            "_type": "span",
+            "_key": "e2e-aberturas",
+            "text": "Pode soltar o verbo.",
+            "marks": []
+          }
+        ]
+      }
+    ]
+  },
   "questions": [
     {
       "key": "e2e-geral",
@@ -6,7 +25,46 @@
       "answerType": "rating",
       "required": true,
       "hasComment": true,
-      "commentRequired": false
+      "commentRequired": false,
+      "description": [
+        {
+          "_type": "block",
+          "_key": "e2e-apoio",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "e2e-apoios",
+              "text": "Pense na festa toda.",
+              "marks": [
+                "strong"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "surveyTextBlock",
+      "id": "e2e-local",
+      "title": "Sobre o local",
+      "body": [
+        {
+          "_type": "block",
+          "_key": "e2e-local",
+          "style": "normal",
+          "markDefs": [],
+          "children": [
+            {
+              "_type": "span",
+              "_key": "e2e-locals",
+              "text": "As próximas perguntas são sobre o local.",
+              "marks": []
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "e2e-voltaria",
@@ -14,8 +72,14 @@
       "answerType": "single",
       "required": true,
       "options": [
-        { "key": "e2e-sim", "label": "Sim" },
-        { "key": "e2e-nao", "label": "Não" }
+        {
+          "key": "e2e-sim",
+          "label": "Sim"
+        },
+        {
+          "key": "e2e-nao",
+          "label": "Não"
+        }
       ],
       "hasComment": false,
       "commentRequired": false

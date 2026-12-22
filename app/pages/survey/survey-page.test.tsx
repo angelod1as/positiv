@@ -29,7 +29,10 @@ vi.mock("~/business/cms/system-copy.server", () => ({
 
 import { getUserContext } from "~/business/auth/auth.server"
 import { postEventSurveyCache } from "~/business/cms/post-event-survey-cache.server"
-import type { SurveyQuestion } from "~/business/cms/post-event-survey.schema"
+import type {
+  PostEventSurvey,
+  SurveyQuestion,
+} from "~/business/cms/post-event-survey.schema"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { surveySystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
@@ -67,6 +70,32 @@ const questions: SurveyQuestion[] = [
   },
 ]
 
+const blocks = (text: string, marks: string[] = []) => [
+  {
+    _type: "block" as const,
+    _key: text,
+    style: "normal" as const,
+    markDefs: [],
+    children: [{ _type: "span" as const, _key: "s", text, marks }],
+  },
+]
+
+const surveyOf = (
+  items: PostEventSurvey["items"] = questions.map((question) => ({
+    kind: "question" as const,
+    question,
+  })),
+  opening: PostEventSurvey["opening"] = null,
+): PostEventSurvey => ({
+  opening,
+  items,
+  questions: items.flatMap((item) =>
+    item.kind === "question" ? [item.question] : [],
+  ),
+})
+
+const survey = surveyOf()
+
 const systemCopy = { copy: fallbackSystemCopy(surveySystemCopyPage), live: null }
 
 const runLoader = (festa = EVENT_ID) =>
@@ -85,7 +114,7 @@ const renderPage = (loaderData: Partial<PageProps["loaderData"]> = {}) =>
             eventId: EVENT_ID,
             eventTitle: "Festa de Verão",
             profileId: "profile-1",
-            questions,
+            survey,
             systemCopy,
             ...loaderData,
           },
@@ -105,12 +134,12 @@ describe("survey page loader", () => {
       eventTitle: "Festa de Verão",
     })
     vi.mocked(hasAnsweredSurvey).mockResolvedValue(false)
-    vi.mocked(postEventSurveyCache.get).mockResolvedValue({ questions })
+    vi.mocked(postEventSurveyCache.get).mockResolvedValue(survey)
   })
 
   afterEach(() => vi.clearAllMocks())
 
-  it("gives someone who may answer the event and the current questions", async () => {
+  it("gives someone who may answer the event and the current survey", async () => {
     const data = await runLoader()
 
     expect(data).toMatchObject({
@@ -118,7 +147,7 @@ describe("survey page loader", () => {
       eventId: EVENT_ID,
       eventTitle: "Festa de Verão",
       profileId: "profile-1",
-      questions,
+      survey,
     })
     expect(findSurveyAccess).toHaveBeenCalledWith(EVENT_ID, "profile-1")
   })
@@ -133,7 +162,7 @@ describe("survey page loader", () => {
 
       const data = await runLoader()
 
-      expect(data).toMatchObject({ state: access, questions: null })
+      expect(data).toMatchObject({ state: access, survey: null })
       expect(postEventSurveyCache.get).not.toHaveBeenCalled()
     },
   )
@@ -208,7 +237,7 @@ describe("survey page", () => {
     ["answered", surveySystemCopy.answered],
     ["unavailable", surveySystemCopy.unavailable],
   ] as const)("shows %s in place of the questions", (state, message) => {
-    renderPage({ state, questions: null })
+    renderPage({ state, survey: null })
 
     expect(screen.getByRole("note")).toHaveTextContent(message)
     expect(screen.getByText(surveySystemCopy.groupNotice)).toBeInTheDocument()
@@ -216,7 +245,7 @@ describe("survey page", () => {
   })
 
   it("shows only the not-found notice for a link that leads nowhere", () => {
-    renderPage({ state: "not-found", eventTitle: null, questions: null })
+    renderPage({ state: "not-found", eventTitle: null, survey: null })
 
     expect(screen.getByRole("note")).toHaveTextContent(
       surveySystemCopy.notFound,
@@ -265,5 +294,112 @@ describe("survey page", () => {
     await waitFor(() =>
       expect(screen.getByText("Você voltaria?")).toBeInTheDocument(),
     )
+  })
+
+  it("opens on the survey's opening, then asks the first question", async () => {
+    const user = userEvent.setup()
+    renderPage({
+      survey: surveyOf(undefined, {
+        title: "Feedback da festa",
+        body: blocks("Pode soltar o verbo.", ["strong"]),
+      }),
+    })
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Feedback da festa" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Pode soltar o verbo.").tagName).toBe("STRONG")
+    expect(screen.queryByText("Como foi a festa?")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: surveyCopy.start }))
+
+    expect(await screen.findByText("Como foi a festa?")).toBeInTheDocument()
+  })
+
+  it("shows a text block on a screen of its own and sends only the answers", async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetch).mockResolvedValue(Response.json({ ok: true }))
+    renderPage({
+      survey: surveyOf([
+        { kind: "question", question: questions[0] },
+        {
+          kind: "text",
+          id: "local",
+          title: "Sobre a infraestrutura do local",
+          body: blocks("O motel tem paredes finas."),
+        },
+        { kind: "question", question: questions[1] },
+      ]),
+    })
+
+    await user.click(screen.getByRole("radio", { name: /Excelente|5/ }))
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Sobre a infraestrutura do local",
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("O motel tem paredes finas.")).toBeInTheDocument()
+    expect(screen.queryByText("Você voltaria?")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+
+    await user.click(await screen.findByRole("radio", { name: "Sim" }))
+    await user.click(screen.getByRole("button", { name: surveyCopy.send }))
+
+    expect(await screen.findByText(surveySystemCopy.sent)).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/pesquisa/${EVENT_ID}`,
+      expect.objectContaining({
+        body: JSON.stringify([
+          { questionKey: "geral", rating: 5 },
+          { questionKey: "voltaria", choiceKeys: ["sim"] },
+        ]),
+      }),
+    )
+  })
+
+  it("shows a question's supporting text under it", () => {
+    renderPage({
+      survey: surveyOf([
+        {
+          kind: "question",
+          question: {
+            ...questions[0],
+            description: blocks("Pense na festa toda.", ["strong"]),
+          },
+        },
+      ]),
+    })
+
+    expect(screen.getByText("Como foi a festa?")).toBeInTheDocument()
+    expect(screen.getByText("Pense na festa toda.").tagName).toBe("STRONG")
+  })
+
+  it("goes from the opening straight into a text block", async () => {
+    const user = userEvent.setup()
+    renderPage({
+      survey: surveyOf(
+        [
+          {
+            kind: "text",
+            id: "aviso",
+            title: "ATENÇÃO, LEIA ISSO",
+            body: blocks("Suas respostas são confidenciais."),
+          },
+          { kind: "question", question: questions[0] },
+        ],
+        { title: "Feedback da festa", body: blocks("Pode soltar o verbo.") },
+      ),
+    })
+
+    await user.click(screen.getByRole("button", { name: surveyCopy.start }))
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "ATENÇÃO, LEIA ISSO" }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+    expect(await screen.findByText("Como foi a festa?")).toBeInTheDocument()
   })
 })
