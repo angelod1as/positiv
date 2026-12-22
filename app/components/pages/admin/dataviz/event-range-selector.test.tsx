@@ -114,4 +114,53 @@ describe('EventRangeSelector', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(copy.empty)
     expect(onChange).toHaveBeenCalledTimes(1)
   })
+
+  it('leaves a date alone while it is typed, then snaps it on leaving the field', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <EventRangeSelector parties={parties} startIndex={1} endIndex={2} onChange={onChange} />,
+    )
+    const from = screen.getByLabelText(copy.from)
+
+    fireEvent.focus(from)
+    fireEvent.change(from, { target: { value: '2025-06-01' } })
+    rerender(
+      <EventRangeSelector parties={parties} startIndex={0} endIndex={2} onChange={onChange} />,
+    )
+    expect(from).toHaveValue('2025-06-01')
+
+    fireEvent.blur(from)
+    expect(from).toHaveValue('2025-06-21')
+  })
+
+  it('keeps a refused date and its warning on leaving the field', () => {
+    renderSelector()
+    const from = screen.getByLabelText(copy.from)
+
+    fireEvent.focus(from)
+    fireEvent.change(from, { target: { value: '2025-09-01' } })
+    fireEvent.blur(from)
+
+    expect(from).toHaveValue('2025-09-01')
+    expect(screen.getByRole('alert')).toHaveTextContent(copy.inverted)
+  })
+
+  it('brings back the chosen date when a cleared field is left', () => {
+    renderSelector()
+    const from = screen.getByLabelText(copy.from)
+
+    fireEvent.focus(from)
+    fireEvent.change(from, { target: { value: '' } })
+    fireEvent.blur(from)
+
+    expect(from).toHaveValue('2025-07-19')
+  })
+
+  it('ties the date fields to the line that explains the range', () => {
+    renderSelector()
+
+    expect(screen.getByLabelText(copy.from)).toHaveAccessibleDescription(
+      copy.summary(2, '🎉 Julho (19/07/2025)', '🎉 Agosto (16/08/2025)'),
+    )
+  })
 })

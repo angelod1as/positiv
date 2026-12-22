@@ -100,7 +100,10 @@ export function EventRangeSelector({
               min={partyDay(parties[0].date)}
               max={partyDay(parties[parties.length - 1].date)}
               aria-invalid={error !== null}
-              onFocus={() => (typing.current = true)}
+              aria-describedby={`${id}-status`}
+              onFocus={() => {
+                typing.current = true
+              }}
               onBlur={onDayBlur}
               onChange={(event) => onDayChange("from", event.target.value)}
             />
@@ -131,7 +134,10 @@ export function EventRangeSelector({
               min={partyDay(parties[0].date)}
               max={partyDay(parties[parties.length - 1].date)}
               aria-invalid={error !== null}
-              onFocus={() => (typing.current = true)}
+              aria-describedby={`${id}-status`}
+              onFocus={() => {
+                typing.current = true
+              }}
               onBlur={onDayBlur}
               onChange={(event) => onDayChange("to", event.target.value)}
             />
@@ -139,11 +145,11 @@ export function EventRangeSelector({
         </div>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p id={`${id}-status`} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p id={`${id}-status`} className="text-sm text-muted-foreground">
           {copy.summary(
             endIndex - startIndex + 1,
             `${partyName(first)} (${displayDay(first)})`,
