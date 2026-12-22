@@ -388,38 +388,55 @@ describe("seedDocuments", () => {
   })
 
   describe("Pesquisa pós-festa", () => {
-    type SeededQuestion = {
-      key: string
-      text: string
-      answerType: string
-      required: boolean
+    type SeededEntry = {
+      _type: string
+      key?: string
+      text?: string
+      title?: string
+      description?: unknown[]
       options?: { key: string; label: string }[]
     }
 
     const survey = documents.find(
       (document) => document._id === POST_EVENT_SURVEY_ID,
-    ) as { _type: string; questions?: SeededQuestion[] } | undefined
+    ) as
+      | {
+          _type: string
+          opening?: { title?: string; body?: unknown[] }
+          questions?: SeededEntry[]
+          groupNotice?: string
+        }
+      | undefined
 
-    const questions = survey?.questions ?? []
+    const entries = survey?.questions ?? []
+    const questions = entries.filter(({ _type }) => _type === "surveyQuestion")
+    const textBlocks = entries.filter(({ _type }) => _type === "surveyTextBlock")
 
-    // The survey Positiv sends today on Google Forms, minus what the site
-    // asks or says on its own: who answered, and the 30-day group notice.
-    it("seeds the singleton with the questions of the current survey", () => {
+    // The survey production was testing on 2026-12-22, word for word.
+    it("seeds the singleton with the questions production had", () => {
       expect(survey?._type).toBe("postEventSurvey")
-      expect(questions[0].text).toBe("Qual foi sua visão geral sobre a festa?")
-      expect(questions.map(({ text }) => text)).not.toContain(
-        "Nome (ou nome social) & sobrenome",
+      expect(questions).toHaveLength(29)
+      expect(questions[0].text).toBe(
+        "Dê uma nota para o processo de seleção (questionário no site e entrevista). Escreva a respeito.",
       )
     })
 
-    it("keeps the single choices with their options", () => {
-      const fair = questions.find(({ key }) => key === "valor-justo")
-
-      expect(fair?.answerType).toBe("single")
-      expect(fair?.options?.map(({ label }) => label)).toEqual(["Sim", "Não"])
+    it("seeds an opening, text blocks among the questions and a question's supporting text", () => {
+      expect(survey?.opening?.title).toBe("Feedback da festa")
+      expect(survey?.opening?.body?.length).toBeGreaterThan(0)
+      expect(textBlocks.map(({ title }) => title)).toEqual([
+        "ATENÇÃO, LEIA ISSO",
+        "Sobre a infraestrutura do local",
+      ])
+      expect(entries[0]._type).toBe("surveyTextBlock")
+      expect(questions.filter(({ description }) => description)).toHaveLength(1)
     })
 
-    it("gives every question a fixed key of its own", () => {
+    it("seeds the survey screen's texts in the survey itself", () => {
+      expect(survey?.groupNotice).toContain("30 dias")
+    })
+
+    it("gives every question a key of its own", () => {
       const keys = questions.map(({ key }) => key)
 
       expect(new Set(keys).size).toBe(keys.length)

@@ -70,6 +70,13 @@ describe("the Studio sidebar", () => {
     expect(read(survey.child).documentId).toBe("postEventSurvey")
   })
 
+  it("keeps the Pesquisa pós-festa texts in the survey, not in Sistema", () => {
+    expect(
+      titlesIn(root).filter((title) => title === "Pesquisa pós-festa"),
+    ).toHaveLength(1)
+    expect(titlesIn(open(root, "Sistema"))).not.toContain("Pesquisa pós-festa")
+  })
+
   it("lists the Regras once, at the top, with their screens' texts inside", () => {
     expect(titlesIn(root).filter((title) => title === "Regras")).toHaveLength(1)
     expect(titlesIn(open(root, "Sistema"))).not.toContain("Regras")

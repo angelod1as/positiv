@@ -62,13 +62,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     loadSystemCopy(surveySystemCopyPage, request),
   ])
 
-  // The questions as Sanity has them now; Sanity down says the survey is
+  // The survey as Sanity has it now; Sanity down says the survey is
   // unavailable instead of failing.
-  const questions =
+  const survey =
     state === "answer"
       ? await postEventSurveyCache
           .get()
-          .then((survey) => survey?.questions ?? null)
           .catch((error: unknown) => {
             logger.error("Could not load the post-event survey", {
               error: error instanceof Error ? error.message : String(error),
@@ -78,17 +77,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       : null
 
   return {
-    state: state === "answer" && !questions?.length ? "unavailable" : state,
+    // Questions, not items: a survey of text blocks alone asks nothing.
+    state:
+      state === "answer" && !survey?.questions.length ? "unavailable" : state,
     eventId,
     eventTitle,
     profileId,
-    questions,
+    survey,
     systemCopy,
   }
 }
 
 const SurveyPage = ({ loaderData }: Route.ComponentProps) => {
-  const { state, eventId, eventTitle, profileId, questions } = loaderData
+  const { state, eventId, eventTitle, profileId, survey } = loaderData
   const navigate = useNavigate()
   const { copy: text, live } = useSystemCopy(
     surveySystemCopyPage,
@@ -99,10 +100,10 @@ const SurveyPage = ({ loaderData }: Route.ComponentProps) => {
     async (answers: Answers) =>
       commitJson(
         SURVEY_COMMIT(eventId),
-        toSurveyAnswers(questions ?? [], answers),
+        toSurveyAnswers(survey?.questions ?? [], answers),
         (pathname) => void navigate(pathname),
       ),
-    [eventId, questions, navigate],
+    [eventId, survey, navigate],
   )
 
   return (
@@ -113,7 +114,7 @@ const SurveyPage = ({ loaderData }: Route.ComponentProps) => {
         eventId={eventId}
         eventTitle={eventTitle}
         profileId={profileId}
-        questions={questions}
+        survey={survey}
         text={text}
         commit={commit}
       />

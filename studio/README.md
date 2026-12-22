@@ -165,26 +165,50 @@ changed too.
 
 ### Pesquisa pós-festa
 
-The **Pesquisa pós-festa** (`postEventSurvey`) holds the questions of the
-Post-event Survey, the same for every event. Each question has its text, the
-kind of answer — **Avaliação** (1 to 5, from "Muito ruim" to "Excelente"),
-**Likert** (the five labels of the Escala de Likert), **Escolha única**,
-**Escolhas múltiplas** or **Texto** — the options of a choice, whether the
-answer is required and, unless it is a text, whether it has a comment and
-whether the comment is required. Any combination holds.
+The **Pesquisa pós-festa** (`postEventSurvey`) holds the whole Post-event
+Survey, the same for every event, in three parts:
+
+- **Abertura** (`opening`), optional: a title and formatted text, the first
+  screen of the survey, with a "Começar" button. Empty, the survey opens on
+  the first question.
+- **Perguntas** (`questions`): the questions and the **Blocos de texto**, in
+  the order the person meets them. Each question has its text, an optional
+  **Texto de apoio** (`description`, formatted text drawn under it, never an
+  answer), the kind of answer — **Avaliação** (1 to 5, from "Muito ruim" to
+  "Excelente"), **Likert** (the five labels of the Escala de Likert),
+  **Escolha única**, **Escolhas múltiplas** or **Texto** — the options of a
+  choice, whether the answer is required and, unless it is a text, whether it
+  has a comment and whether the comment is required. Any combination holds; a
+  new question starts with a comment that may be left blank. A Bloco de texto
+  (`surveyTextBlock`) has an optional title and formatted text, read on a
+  screen of its own; it asks nothing, so the admin results and their export
+  never show it. The list needs at least one question.
+- The texts of the survey screens, after the questions: the group notice, the
+  refusals and the sent message — system copy (see below) joined to this
+  document, so the survey is edited in one place.
+
+Formatted text here is `longRichText`: paragraphs, headings, lists, bold,
+italic and links.
 
 Questions and options carry a hidden key generated on creation, like the
 Likert statements: answers are stored against it, so rewording the text keeps
 them attached. A change of meaning is a new question, as the list warns.
 Hidden fields keep their values, so the app's `postEventSurveyQuery` reads
-only what each kind uses.
+only what each kind uses. A Bloco de texto is read by its Sanity `_key`.
 
 The app reads the published document through `postEventSurveyCache`, with no
-copy in code; `pnpm test:contract` checks it once production has one. No site
-page shows it yet, so it has no Presentation preview. The seed carries the
-survey Positiv sent on Google Forms before the site had its own; production
-starts empty, written by the partners. The admin switch **Pesquisa
-pós-festa** (`app_settings.survey_enabled`) starts off.
+copy of the questions in code; `pnpm test:contract` checks it. The page sits
+behind a login, so it has no Presentation preview (see the system copy ADR
+below). The seed carries the survey production was testing on 2026-12-22,
+word for word, with an opening, two Blocos de texto and one Texto de apoio in
+the spirit of the Google Form Positiv used before. The admin switch
+**Pesquisa pós-festa** (`app_settings.survey_enabled`) starts off.
+
+The texts lived under Sistema until WEB-161;
+`migrations/survey-copy-into-survey` moves them into the survey, the text
+before the questions into the Abertura, and deletes the old
+`systemCopyPostEventSurvey` document. Until it runs in `production`, the site
+shows their code copy, which is word for word what production had.
 
 ### Sistema (system copy)
 
@@ -194,8 +218,9 @@ document, which holds the statements too; **Entrar e criar conta**
 (`systemCopyAuth`); **Conta** (`systemCopyAccount`); **Painel e candidatura**
 (`systemCopyDashboard`); and **Textos compartilhados** (`systemCopyShared`). The
 rules screens' texts follow the rules in the **Regras** document, and the
-payment screens' follow the WhatsApp message in **Mensagens de pagamento**;
-both keep their own entry at the top of the sidebar rather than a second one
+payment screens' follow the WhatsApp message in **Mensagens de pagamento**,
+and the survey screens' follow the questions in **Pesquisa pós-festa**; all
+three keep their own entry at the top of the sidebar rather than a second one
 under Sistema. The feedback page, public, opens in Presentation too, and so
 does the **Aviso +18** section, over the homepage: the question every public
 page asks a signed-out visitor once per browser session. In the preview it
@@ -224,7 +249,9 @@ against `production` (see git history and `migrations/README.md`). A text added
 in code later is written and published in the Studio: until `production` has
 it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
 texts are the exception while `migrations/age-gate-copy` waits to run in
-`production`: the contract test lets them be missing until then.
+`production`, and so are the Pesquisa pós-festa texts while
+`migrations/survey-copy-into-survey` does: the contract test lets them be
+missing until then.
 
 ### Development mirrors production
 

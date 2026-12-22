@@ -28,8 +28,10 @@ describe("postEventSurveyCache", () => {
   it("reads the survey from Sanity once and serves it from memory", async () => {
     fetch.mockResolvedValue(survey)
 
-    expect(await postEventSurveyCache.get()).toEqual(survey)
-    expect(await postEventSurveyCache.get()).toEqual(survey)
+    const read = { ...survey, opening: null }
+
+    expect(await postEventSurveyCache.get()).toMatchObject(read)
+    expect(await postEventSurveyCache.get()).toMatchObject(read)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })

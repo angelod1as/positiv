@@ -932,11 +932,14 @@ export const sharedSystemCopyPage = {
 
 const surveyScreen = SURVEY(ANY_EVENT)
 
+// The texts sit in the survey document, after the questions, so the whole
+// survey is edited in one place.
 export const surveySystemCopyPage = {
-  documentId: "systemCopyPostEventSurvey",
+  documentId: "postEventSurvey",
+  documentType: "postEventSurvey",
   title: "Pesquisa pós-festa",
   sections: {
-    answer: { title: "Perguntas", path: surveyScreen },
+    answer: { title: "Tela das perguntas", path: surveyScreen },
     refusals: { title: "Avisos", path: surveyScreen },
     done: { title: "Pesquisa respondida", path: surveyScreen },
   },
@@ -946,11 +949,6 @@ export const surveySystemCopyPage = {
       "answer",
       "Aviso do grupo",
       "No topo da pesquisa, embaixo do nome da festa, em todas as telas.",
-    ),
-    intro: rich(
-      "answer",
-      "Texto antes das perguntas",
-      "Embaixo do aviso do grupo, antes da primeira pergunta.",
     ),
     unavailable: plain(
       "answer",

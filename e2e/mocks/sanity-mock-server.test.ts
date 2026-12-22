@@ -67,7 +67,11 @@ describe("sanity mock server", () => {
     expect(response.status).toBe(200)
     const { result } = await response.json()
     expect(result).toEqual(postEventSurveyFixture)
-    expect(postEventSurveySchema.parse(result)).toEqual(result)
+    expect(postEventSurveySchema.parse(result).questions).toEqual(
+      result.questions.filter(
+        (entry: { _type?: string }) => entry._type !== "surveyTextBlock",
+      ),
+    )
   })
 
   it("leaves the query out of the envelope when asked to, as the client does", async () => {

@@ -1,10 +1,19 @@
 import { CommentIcon } from "@sanity/icons/Comment"
-import { defineArrayMember, defineField, defineType } from "sanity"
+import { TextIcon } from "@sanity/icons/Text"
+import {
+  defineArrayMember,
+  defineField,
+  defineType,
+  type PortableTextBlock,
+} from "sanity"
 
 import {
   duplicateKeys,
   LIKERT_KEY_PATTERN,
 } from "../../../app/business/cms/likert-key"
+import { surveySystemCopyPage } from "../../../app/business/cms/system-copy-pages"
+import { contentProblem } from "../objects/long-rich-text"
+import { systemCopyFields, systemCopyFieldsets } from "./system-copy"
 
 // The same kind of key a Likert statement carries: answers are stored
 // against it, so it never changes once published.
@@ -111,13 +120,67 @@ const options = defineField({
   ],
 })
 
+const FORMATTING = "Parágrafos, títulos, listas, negrito, itálico e links."
+
+// The first words of a formatted text, to name it in a list.
+const firstLine = (blocks: PortableTextBlock[] | undefined) =>
+  (blocks ?? [])
+    .flatMap((block) =>
+      ((block.children ?? []) as { text?: string }[]).map(
+        (span) => span.text ?? "",
+      ),
+    )
+    .join("")
+    .trim() || undefined
+
+const textBlock = defineArrayMember({
+  name: "surveyTextBlock",
+  title: "Bloco de texto",
+  type: "object",
+  icon: TextIcon,
+  fields: [
+    defineField({
+      name: "title",
+      title: "Título",
+      description: "Opcional.",
+      type: "string",
+    }),
+    defineField({
+      name: "body",
+      title: "Texto",
+      description: `Aparece numa tela só dele, entre as perguntas. ${FORMATTING}`,
+      type: "longRichText",
+      // A field's own rules replace its type's, so the content rule comes too.
+      validation: (rule) =>
+        rule.required().custom<PortableTextBlock[]>(contentProblem),
+    }),
+  ],
+  preview: {
+    select: { title: "title", body: "body" },
+    prepare: ({ title, body }) => ({
+      title: title || firstLine(body as PortableTextBlock[] | undefined),
+      subtitle: "Bloco de texto",
+    }),
+  },
+})
+
+const isQuestion = (entry: unknown) =>
+  (entry as { _type?: string } | undefined)?._type === "surveyQuestion"
+
 const questions = defineField({
   name: "questions",
   title: "Perguntas",
   description:
-    "As perguntas da pesquisa, na ordem em que aparecem, iguais para todas as festas. Corrigir o texto mantém as respostas ligadas à pergunta — mudou o sentido? apague e crie uma pergunta nova.",
+    "As perguntas da pesquisa, na ordem em que aparecem, iguais para todas as festas, e os blocos de texto entre elas. Corrigir o texto mantém as respostas ligadas à pergunta — mudou o sentido? apague e crie uma pergunta nova.",
   type: "array",
-  validation: (rule) => rule.required().min(1),
+  validation: (rule) =>
+    rule
+      .required()
+      .custom((value: unknown[] | undefined) =>
+        (value ?? []).some(isQuestion)
+          ? true
+          : "A pesquisa precisa de pelo menos uma pergunta.",
+      ),
   of: [
     defineArrayMember({
       name: "surveyQuestion",
@@ -142,6 +205,12 @@ const questions = defineField({
               .custom(notBlank("A pergunta não pode ficar em branco.")),
         }),
         defineField({
+          name: "description",
+          title: "Texto de apoio",
+          description: `Opcional. Aparece embaixo da pergunta, para explicar algo; não é uma resposta. ${FORMATTING}`,
+          type: "longRichText",
+        }),
+        defineField({
           name: "answerType",
           title: "Resposta",
           type: "string",
@@ -160,7 +229,7 @@ const questions = defineField({
           title: "Tem comentário",
           description: "Uma caixa de texto embaixo da resposta.",
           type: "boolean",
-          initialValue: false,
+          initialValue: true,
           hidden: ({ parent }) =>
             (parent as QuestionFields | undefined)?.answerType === "text",
         }),
@@ -195,6 +264,24 @@ const questions = defineField({
         }),
       },
     }),
+    textBlock,
+  ],
+})
+
+const opening = defineField({
+  name: "opening",
+  title: "Abertura",
+  description:
+    "Opcional. A primeira tela da pesquisa, antes da primeira pergunta. Vazia, a pesquisa começa direto na pergunta.",
+  type: "object",
+  fields: [
+    defineField({ name: "title", title: "Título", type: "string" }),
+    defineField({
+      name: "body",
+      title: "Texto",
+      description: FORMATTING,
+      type: "longRichText",
+    }),
   ],
 })
 
@@ -203,7 +290,9 @@ export const postEventSurvey = defineType({
   title: "Pesquisa pós-festa",
   type: "document",
   icon: CommentIcon,
-  fields: [questions],
+  fieldsets: systemCopyFieldsets(surveySystemCopyPage),
+  // The texts of the survey's screens come after what it asks.
+  fields: [opening, questions, ...systemCopyFields(surveySystemCopyPage)],
   preview: {
     prepare: () => ({ title: "Pesquisa pós-festa" }),
   },

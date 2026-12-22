@@ -95,6 +95,10 @@ export const OneAtATime: Presentation = ({
             </div>
           )}
 
+          {question.description ? (
+            <div className="text-content">{question.description}</div>
+          ) : null}
+
           {question.help ? (
             <p className="text-muted-foreground">{question.help}</p>
           ) : null}
