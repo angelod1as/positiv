@@ -13,6 +13,14 @@ describe("the published Pesquisa pós-festa singleton in production", () => {
     // is not a contract breach; once present it must satisfy the contract.
     if (document === null || document === undefined) return
 
-    expect(postEventSurveySchema.parse(document)).toEqual(document)
+    // The parse turns the list into items, so compare what it kept: every
+    // entry survives, and the questions come out as they went in.
+    const survey = postEventSurveySchema.parse(document)
+    expect(survey.items).toHaveLength(document.questions.length)
+    expect(survey.questions).toEqual(
+      document.questions.filter(
+        (entry: { _type?: string }) => entry._type !== "surveyTextBlock",
+      ),
+    )
   })
 })
