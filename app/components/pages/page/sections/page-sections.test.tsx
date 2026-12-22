@@ -231,6 +231,42 @@ describe("PageSections", () => {
     ])
   })
 
+  it("sits Numbers and Charts right under the text that opens them", () => {
+    const parse = (section: Record<string, unknown>, key: string) => {
+      const parsed = pageSectionDocumentSchema.parse({ ...section, _key: key })
+      if (
+        parsed._type !== "richTextSection" &&
+        parsed._type !== "statsSection" &&
+        parsed._type !== "chartSection"
+      ) {
+        throw new Error("Not text, numbers or a chart")
+      }
+      return parsed
+    }
+
+    const { container } = renderWithRouter(
+      <PageSections
+        page="/relatorio/2026"
+        sections={[
+          parse(sections.richTextSection, "a"),
+          parse(sections.statsSection, "b"),
+          parse(sections.chartSection, "c"),
+          parse(sections.richTextSection, "d"),
+          parse(sections.chartSection, "e"),
+          parse(sections.statsSection, "f"),
+        ]}
+        events={undefined}
+        isLoggedIn={false}
+      />,
+    )
+
+    expect(
+      [...container.querySelectorAll("section")].map((section) =>
+        section.classList.contains("pt-0"),
+      ),
+    ).toEqual([false, true, false, false, true, false])
+  })
+
   it("renders a Chart Section", () => {
     const chartSection = pageSectionDocumentSchema.parse(sections.chartSection)
     if (chartSection._type !== "chartSection") throw new Error("Not a chart")

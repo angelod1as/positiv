@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "~/components/ui/table"
 import { homepageCopy } from "~/copy/homepage"
+import { cn } from "~/lib/utils"
 import { formatStatValue } from "./format-stat"
 import { ProportionBar } from "./proportion-bar"
 import { SectionTitle } from "./section-title"
@@ -19,6 +20,9 @@ export type ChartContent = Extract<PageSection, { _type: "chartSection" }>
 
 type ChartSectionProps = {
   content: ChartContent
+  // Right under the text that opens it, the text's own bottom padding is
+  // the whole gap.
+  followsText?: boolean
 }
 
 const ChartSectionDrawing = lazy(() =>
@@ -37,13 +41,18 @@ const drawingHeight = (content: ChartContent) =>
 // The drawing is hidden from screen readers, which get the title and the
 // Resumo, and holds nothing the keyboard can reach; a mouse still gets its
 // tooltips. Anyone can open the same data as a table.
-export const ChartSection = ({ content }: ChartSectionProps) => {
+export const ChartSection = ({ content, followsText }: ChartSectionProps) => {
   const [showData, setShowData] = useState(false)
   const tableId = useId()
   const format = (value: number) => formatStatValue(value, content.unit)
 
   return (
-    <section className="w-full px-4 py-12 md:px-6 md:py-16">
+    <section
+      className={cn(
+        "w-full px-4 py-12 md:px-6 md:py-16",
+        followsText && "pt-0 md:pt-0",
+      )}
+    >
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <SectionTitle>{content.title}</SectionTitle>
         <p className="mx-auto max-w-[700px] text-center text-muted-foreground md:text-xl">

@@ -108,9 +108,19 @@ const renderSection = (
     case "videoSection":
       return <VideoSection content={section} />
     case "statsSection":
-      return <StatsSection content={section} />
+      return (
+        <StatsSection
+          content={section}
+          followsText={previousType === "richTextSection"}
+        />
+      )
     case "chartSection":
-      return <ChartSection content={section} />
+      return (
+        <ChartSection
+          content={section}
+          followsText={previousType === "richTextSection"}
+        />
+      )
     case "callout":
       return (
         <CalloutSection
