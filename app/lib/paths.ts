@@ -24,6 +24,7 @@ const AGE_CONFIRM_COMMIT = "/api/maior-de-18"
 ////////
 const DASHBOARD = "/dashboard"
 const RULES = `${DASHBOARD}/regras`
+const MY_PARTIES = `${DASHBOARD}/minhas-festas`
 const DOWNLOAD_CALENDAR = (eventId: string) =>
   `${DASHBOARD}/download-calendar/${eventId}`
 
@@ -184,6 +185,7 @@ const paths = {
     },
     participant: {
       DASHBOARD,
+      MY_PARTIES,
       DOWNLOAD_CALENDAR,
       AGREE_TO_TERMS,
       RULES,

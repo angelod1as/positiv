@@ -29,6 +29,10 @@ vi.mock("~/business/survey/survey-access.server", () => ({
   listOpenSurveys: vi.fn(),
 }))
 
+vi.mock("~/business/application/attended-events.server", () => ({
+  listAttendedEvents: vi.fn(),
+}))
+
 vi.mock("~/lib/logger/logger.server", () => ({
   logger: { error: vi.fn() },
 }))
@@ -51,6 +55,7 @@ import { hasEverApplied } from "~/business/application/has-ever-applied.server"
 import { isCardPaymentsEnabled } from "~/business/settings/app-settings.server"
 import { getNextEvents } from "~/business/event/get-next-events.server"
 import { listOpenSurveys } from "~/business/survey/survey-access.server"
+import { listAttendedEvents } from "~/business/application/attended-events.server"
 import { logger } from "~/lib/logger/logger.server"
 import { action, clientAction, loader } from "./dashboard-page"
 import { PERMISSIONS } from "~/business/auth/permissions"
@@ -301,6 +306,7 @@ describe("dashboard loader", () => {
     mockHasEverApplied.mockResolvedValue(true)
     mockIsCardPaymentsEnabled.mockResolvedValue(false)
     vi.mocked(listOpenSurveys).mockResolvedValue([])
+    vi.mocked(listAttendedEvents).mockResolvedValue([])
   })
 
   const load = (permissions: string[]) => {
@@ -340,6 +346,50 @@ describe("dashboard loader", () => {
 
     await expect(load(USER)).resolves.toMatchObject({ openSurveys })
     expect(listOpenSurveys).toHaveBeenCalledWith("profile-123")
+  })
+
+  it("hands the page the person's numbers from the parties they went to", async () => {
+    vi.mocked(listAttendedEvents).mockResolvedValue([
+      {
+        eventId: "e2",
+        title: "Nova",
+        emoji: null,
+        startsAt: "2026-12-09T22:00:00.000Z",
+        staff: false,
+        survey: "answered",
+      },
+      {
+        eventId: "e1",
+        title: "Antiga",
+        emoji: null,
+        startsAt: "2024-03-15T22:00:00.000Z",
+        staff: true,
+        survey: "none",
+      },
+    ])
+
+    await expect(load(USER)).resolves.toMatchObject({
+      attendance: {
+        attended: 2,
+        since: "2024-03-15T22:00:00.000Z",
+        surveysAnswered: 1,
+      },
+    })
+    expect(listAttendedEvents).toHaveBeenCalledWith("profile-123")
+  })
+
+  it("has no numbers for someone who never went to a party", async () => {
+    await expect(load(USER)).resolves.toMatchObject({ attendance: null })
+  })
+
+  it("still opens the dashboard when the parties cannot be read", async () => {
+    vi.mocked(listAttendedEvents).mockRejectedValue(new Error("down"))
+
+    await expect(load(USER)).resolves.toMatchObject({ attendance: null })
+    expect(logger.error).toHaveBeenCalledWith(
+      "Could not list the attended events",
+      expect.objectContaining({ profileId: "profile-123" }),
+    )
   })
 
   it("still opens the dashboard when the surveys cannot be read", async () => {

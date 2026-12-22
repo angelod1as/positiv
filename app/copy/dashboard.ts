@@ -22,6 +22,13 @@ export const dashboardCopy = {
             : `Fecha em ${days} dias`
       }`,
   },
+  you: {
+    label: "Você na Positiv",
+    attended: "Festas em que foi",
+    since: "Na Positiv desde",
+    surveysAnswered: "Pesquisas respondidas",
+    more: "Ver mais",
+  },
 } as const
 
 export const agreeToTermsValidation = {
