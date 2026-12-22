@@ -360,6 +360,31 @@ describe("survey page", () => {
     )
   })
 
+  it("keeps the draft when only a question's supporting text changed", async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderPage()
+
+    await user.click(screen.getByRole("radio", { name: /Excelente|5/ }))
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+    await screen.findByText("Você voltaria?")
+    unmount()
+
+    // Read, never answered: a fixed typo in it changes no answer.
+    renderPage({
+      survey: surveyOf([
+        {
+          kind: "question",
+          question: { ...questions[0], description: blocks("Pense na festa.") },
+        },
+        { kind: "question", question: questions[1] },
+      ]),
+    })
+
+    await waitFor(() =>
+      expect(screen.getByText("Você voltaria?")).toBeInTheDocument(),
+    )
+  })
+
   it("starts over when the screen the person left on is gone", async () => {
     const user = userEvent.setup()
     const withBlock = surveyOf([

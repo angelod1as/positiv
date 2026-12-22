@@ -151,7 +151,10 @@ export const SurveyAnswer = ({
   )
 
   // A draft belongs to one person, one party and the survey as it was asked.
-  const draftScope = `${profileId}:${eventId}:${fingerprint(questions ?? [])}`
+  // The supporting text is read, never answered, so an edit to it keeps it.
+  const draftScope = `${profileId}:${eventId}:${fingerprint(
+    (questions ?? []).map(({ description: _, ...asked }) => asked),
+  )}`
 
   const currentId = stepId ?? flow.start
   const continueLabel =

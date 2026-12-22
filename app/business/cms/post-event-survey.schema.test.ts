@@ -233,6 +233,19 @@ describe("postEventSurveySchema", () => {
     expect(result.error?.issues[0].message).toContain("sugestao")
   })
 
+  it("refuses questions that share a key with a text block between them", () => {
+    const question = survey.questions[4]
+    const result = postEventSurveySchema.safeParse({
+      questions: [
+        question,
+        { _type: "surveyTextBlock", id: "aviso", title: "Aviso", body: null },
+        { ...question, text: "Outra?" },
+      ],
+    })
+
+    expect(result.error?.issues[0].message).toContain("sugestao")
+  })
+
   it("refuses a key outside the allowed format", () => {
     expect(
       postEventSurveySchema.safeParse(
