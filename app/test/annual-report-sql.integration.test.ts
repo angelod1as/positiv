@@ -120,16 +120,50 @@ describe("Annual report SQL script", () => {
     await cleanupAfterTest(tracker, kysely)
   })
 
-  it("counts the year's parties, leaving drafts and cancelled ones out", async () => {
+  it("counts only the year's parties that took place", async () => {
     await partyIn(tracker, kysely, REPORT_YEAR)
     await partyIn(tracker, kysely, REPORT_YEAR, { event_status: "Scheduled" })
+    await partyIn(tracker, kysely, REPORT_YEAR, {
+      event_status: "Registration Open",
+    })
     await partyIn(tracker, kysely, REPORT_YEAR, { event_status: "Draft" })
     await partyIn(tracker, kysely, REPORT_YEAR, { event_status: "Cancelled" })
     await partyIn(tracker, kysely, REPORT_YEAR + 1)
 
     const rows = await runReport(kysely, REPORT_YEAR)
 
-    expect(valueOf(rows, REPORT_YEAR, "parties")).toBe(2)
+    expect(valueOf(rows, REPORT_YEAR, "parties")).toBe(1)
+    expect(valueOf(rows, REPORT_YEAR, "parties_by_type", "regular")).toBe(1)
+  })
+
+  it("leaves out applications to a party not held yet and to next year's", async () => {
+    const held = await partyIn(tracker, kysely, REPORT_YEAR)
+    const notHeldYet = await partyIn(tracker, kysely, REPORT_YEAR, {
+      event_status: "Registration Open",
+      time_event_start: `${REPORT_YEAR}-12-20T22:00:00-03:00`,
+    })
+    const nextYear = await partyIn(tracker, kysely, REPORT_YEAR + 1, {
+      event_status: "Registration Open",
+      time_event_start: `${REPORT_YEAR + 1}-01-09T22:00:00-03:00`,
+    })
+    const [came, onlyLater, onlyNextYear] = await Promise.all(
+      Array.from({ length: 3 }, () => person(tracker, kysely)),
+    )
+    const pending = { application_status: "pending", attendance_status: "pending" }
+
+    await attend(tracker, kysely, came.id, held.id)
+    await attend(tracker, kysely, came.id, notHeldYet.id, pending)
+    await attend(tracker, kysely, onlyLater.id, notHeldYet.id, pending)
+    await attend(tracker, kysely, came.id, nextYear.id, pending)
+    await attend(tracker, kysely, onlyNextYear.id, nextYear.id, pending)
+
+    const rows = await runReport(kysely, REPORT_YEAR)
+
+    expect(valueOf(rows, REPORT_YEAR, "applications")).toBe(1)
+    expect(valueOf(rows, REPORT_YEAR, "applicants")).toBe(1)
+    expect(valueOf(rows, REPORT_YEAR, "acceptance_rate")).toBe(100)
+    expect(valueOf(rows, REPORT_YEAR, "people")).toBe(1)
+    expect(valueOf(rows, REPORT_YEAR, "avg_people_per_party")).toBe(1)
   })
 
   it("reports the three years before the report year, and no earlier", async () => {
