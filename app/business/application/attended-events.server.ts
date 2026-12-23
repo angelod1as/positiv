@@ -1,10 +1,7 @@
 import { isSurveyEnabled } from "~/business/settings/app-settings.server"
+import { timestampToIso } from "~/lib/helpers/timestamp-to-iso"
 import { db } from "~/lib/supabase/db.server"
 import { surveyStanding, type AttendedEvent } from "./attended-events"
-
-// The types say string, but pg hands timestamps back as Date objects.
-const toIso = (value: string | Date | null) =>
-  value === null ? null : new Date(value).toISOString()
 
 /**
  * The parties the person went to — attendance "attended", staff included —
@@ -41,6 +38,8 @@ export async function listAttendedEvents(
           .as("answered"),
       ])
       .where("p.attendance_status", "=", "attended")
+      // A list of parties reads by when each started; the survey window
+      // counts from when it ended, so survey-access.server.ts orders by end.
       .orderBy(
         (eb) => eb.fn.coalesce("e.time_event_start", "e.time_event_end"),
         (ob) => ob.desc().nullsLast(),
@@ -50,8 +49,8 @@ export async function listAttendedEvents(
 
   return rows.map((row) => {
     const event = {
-      time_event_start: toIso(row.time_event_start),
-      time_event_end: toIso(row.time_event_end),
+      time_event_start: timestampToIso(row.time_event_start),
+      time_event_end: timestampToIso(row.time_event_end),
     }
     return {
       eventId: row.id,

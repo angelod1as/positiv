@@ -1,4 +1,5 @@
 import { isSurveyEnabled } from "~/business/settings/app-settings.server"
+import { timestampToIso } from "~/lib/helpers/timestamp-to-iso"
 import { db } from "~/lib/supabase/db.server"
 import {
   decideSurveyAccess,
@@ -7,10 +8,6 @@ import {
   type SurveyAccess,
   type SurveyAccessFacts,
 } from "./survey-access"
-
-// The types say string, but pg hands timestamps back as Date objects.
-const toIso = (value: string | Date | null) =>
-  value === null ? null : new Date(value).toISOString()
 
 /** The event and how the person stands in it, for deciding survey access. */
 export async function findSurveyEvent(
@@ -39,8 +36,8 @@ export async function findSurveyEvent(
   return {
     event: {
       title: row.title,
-      time_event_start: toIso(row.time_event_start),
-      time_event_end: toIso(row.time_event_end),
+      time_event_start: timestampToIso(row.time_event_start),
+      time_event_end: timestampToIso(row.time_event_end),
     },
     attendance: row.attendance_status ?? null,
   }
@@ -108,6 +105,8 @@ export async function listOpenSurveys(
       "p.attendance_status",
     ])
     .where("p.attendance_status", "=", "attended")
+    // The survey window counts from when the party ended, not when it
+    // started — unlike the attended-events list, which orders by start.
     .where((eb) =>
       eb.between(
         eb.fn.coalesce("e.time_event_end", "e.time_event_start"),
@@ -136,8 +135,8 @@ export async function listOpenSurveys(
   return rows
     .flatMap((row) => {
       const event = {
-        time_event_start: toIso(row.time_event_start),
-        time_event_end: toIso(row.time_event_end),
+        time_event_start: timestampToIso(row.time_event_start),
+        time_event_end: timestampToIso(row.time_event_end),
       }
       const closesAt = surveyClosesAt(event)
       const allowed =
