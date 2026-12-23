@@ -348,6 +348,17 @@ describe("dashboard loader", () => {
     expect(listOpenSurveys).toHaveBeenCalledWith("profile-123")
   })
 
+  it("stamps the moment it loaded, so server and browser count the same days left", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-12T15:00:00.000Z") })
+    try {
+      await expect(load(USER)).resolves.toMatchObject({
+        now: "2026-12-12T15:00:00.000Z",
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("hands the page the person's numbers from the parties they went to", async () => {
     vi.mocked(listAttendedEvents).mockResolvedValue([
       {

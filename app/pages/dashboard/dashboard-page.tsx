@@ -122,6 +122,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     systemCopy,
     openSurveys,
     attendance: summarizeAttendance(attended),
+    // The survey deadline counts days from here, so the browser renders
+    // the same "Fecha em N dias" the server did.
+    now: new Date().toISOString(),
   }
 }
 
@@ -303,7 +306,10 @@ const DashboardPage = ({ loaderData }: Route.ComponentProps) => {
       {live}
       {(loaderData.openSurveys.length > 0 || loaderData.attendance) && (
         <div className="flex flex-col gap-4">
-          <OpenSurveys surveys={loaderData.openSurveys} />
+          <OpenSurveys
+            surveys={loaderData.openSurveys}
+            now={new Date(loaderData.now)}
+          />
           <MemberStrip summary={loaderData.attendance} />
         </div>
       )}
