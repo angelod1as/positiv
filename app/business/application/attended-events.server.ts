@@ -44,6 +44,7 @@ export async function listAttendedEvents(
         (eb) => eb.fn.coalesce("e.time_event_start", "e.time_event_end"),
         (ob) => ob.desc().nullsLast(),
       )
+      .orderBy("e.id")
       .execute(),
   ])
 
