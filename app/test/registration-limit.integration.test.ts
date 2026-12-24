@@ -482,9 +482,12 @@ describe("Registration Limit - Integration Tests", () => {
         .where("profile_id", "=", returning.id)
         .execute()
 
+      // One counted application out of two: still open.
       await apply(event.id)
       expect(await statusOf(event.id)).toBe("Registration Open")
 
+      // The row already exists, so this upsert takes the ON CONFLICT DO UPDATE
+      // path (an UPDATE, not an INSERT), as applying again does in the app.
       await kysely
         .insertInto("event_participants")
         .values({ ...participant, is_user_applied: true })
