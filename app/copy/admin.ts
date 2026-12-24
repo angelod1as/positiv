@@ -109,7 +109,18 @@ export const onlinePaymentsSettingCopy = {
 export const registrationLimitSettingCopy = {
   title: "Limite de candidaturas",
   label: "Candidaturas que fecham as inscrições",
-  help: "Quando um evento atinge esse número, as candidaturas fecham automaticamente. Homens cis hétero podem se candidatar, mas não contam para o limite. Mudar o limite não abre nem fecha nenhum evento na hora: vale a partir da próxima candidatura.",
+  help: "Quando um evento atinge esse número, as candidaturas fecham automaticamente. Mudar o limite não abre nem fecha nenhum evento na hora: vale a partir da próxima candidatura.",
+  countsTitle: "Contam para o limite",
+  counts: [
+    "Candidaturas ativas de pessoas que não foram rejeitadas, inclusive quem cancelou e se candidatou de novo.",
+  ],
+  doesNotCountTitle: "Não contam para o limite",
+  doesNotCount: [
+    "Homens cis hétero: podem se candidatar, mas não ocupam vaga no limite.",
+    "Vagas de staff.",
+    "Pessoas rejeitadas.",
+    "Candidaturas canceladas.",
+  ],
   save: "Salvar",
   invalid: "O limite precisa ser um número inteiro entre 1 e 10.000.",
 } as const

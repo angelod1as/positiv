@@ -25,16 +25,19 @@ describe("RegistrationLimitSection", () => {
     fetcher.data = undefined
   })
 
-  it("shows the current limit and that cis het men do not count", () => {
+  it("shows the current limit and what counts toward it", () => {
     render(<RegistrationLimitSection limit={90} />)
 
     expect(
       screen.getByRole("heading", { name: "Limite de candidaturas" }),
     ).toBeInTheDocument()
     expect(limitInput()).toHaveValue(90)
-    expect(
-      screen.getByText(/Homens cis hétero podem se candidatar/),
-    ).toBeInTheDocument()
+    expect(screen.getByText("Contam para o limite")).toBeInTheDocument()
+    expect(screen.getByText("Não contam para o limite")).toBeInTheDocument()
+    expect(screen.getByText(/Homens cis hétero/)).toBeInTheDocument()
+    expect(screen.getByText(/Vagas de staff/)).toBeInTheDocument()
+    expect(screen.getByText(/Pessoas rejeitadas/)).toBeInTheDocument()
+    expect(screen.getByText(/Candidaturas canceladas/)).toBeInTheDocument()
   })
 
   it("saves the limit the admin types", async () => {
