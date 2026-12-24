@@ -456,5 +456,45 @@ describe("Registration Limit - Integration Tests", () => {
       await apply(event.id)
       expect(await statusOf(event.id)).toBe("Registration Closed")
     })
+
+    it("closes registrations when a cancelled application is made again and reaches the limit", async () => {
+      await setLimit(2)
+      const event = await openEvent()
+      const returning = await createTestProfile(tracker, kysely, {
+        user_id: null,
+        full_name: "Returning User",
+        email: `limit-${crypto.randomUUID()}@example.com`,
+      })
+      const participant = {
+        event_id: event.id,
+        profile_id: returning.id,
+        application_status: "finalised" as const,
+        attendance_status: "pending" as const,
+      }
+      await kysely
+        .insertInto("event_participants")
+        .values({ ...participant, is_user_applied: true })
+        .execute()
+      await kysely
+        .updateTable("event_participants")
+        .set({ is_user_applied: false })
+        .where("event_id", "=", event.id)
+        .where("profile_id", "=", returning.id)
+        .execute()
+
+      await apply(event.id)
+      expect(await statusOf(event.id)).toBe("Registration Open")
+
+      await kysely
+        .insertInto("event_participants")
+        .values({ ...participant, is_user_applied: true })
+        .onConflict((oc) =>
+          oc.columns(["event_id", "profile_id"]).doUpdateSet({
+            is_user_applied: true,
+          }),
+        )
+        .execute()
+      expect(await statusOf(event.id)).toBe("Registration Closed")
+    })
   })
 })

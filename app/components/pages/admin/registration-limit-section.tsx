@@ -31,6 +31,20 @@ export function RegistrationLimitSection({ limit }: { limit: number }) {
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
         <Label htmlFor="registration-limit">{copy.label}</Label>
         <p className="text-sm text-muted-foreground">{copy.help}</p>
+        <div className="text-sm text-muted-foreground">
+          <p className="font-medium">{copy.countsTitle}</p>
+          <ul>
+            {copy.counts.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="mt-2 font-medium">{copy.doesNotCountTitle}</p>
+          <ul>
+            {copy.doesNotCount.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
         <div className="flex items-center gap-2">
           <Input
             id="registration-limit"
