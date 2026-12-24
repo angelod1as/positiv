@@ -4,8 +4,8 @@ import { db } from "~/lib/supabase/db.server"
 
 type Viewer = { id: string; permissions?: readonly string[] | null }
 
-// Answers are personal opinions: only the admin area reads them, the person
-// who sent them included.
+// Answers are personal opinions: only the admin area reads everyone's. A
+// person reads their own through getOwnSurveyAnswers.
 const mayRead = (viewer: Viewer | null | undefined) =>
   can(viewer, PERMISSIONS.ADMIN_PANEL)
 

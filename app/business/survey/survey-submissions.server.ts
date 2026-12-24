@@ -38,6 +38,69 @@ export async function hasAnsweredSurvey(
   return row !== undefined
 }
 
+/** One of a person's own answers, with the texts they saw when sending it. */
+export type OwnSurveyAnswer = {
+  questionText: string
+  answerType: PostEventSurvey["questions"][number]["answerType"]
+  rating: number | null
+  choiceLabels: string[] | null
+  text: string | null
+  comment: string | null
+}
+
+export type OwnSurveyAnswers = {
+  eventTitle: string | null
+  submittedAt: Date
+  answers: OwnSurveyAnswer[]
+}
+
+/**
+ * What the person sent to the event's survey, in the survey's order, or null
+ * when they sent nothing. Only the viewer's own submission is ever read, so
+ * no one reaches another person's answers through it. It does not depend on
+ * the survey being open or switched on: the answers stay theirs to see.
+ */
+export async function getOwnSurveyAnswers(
+  eventId: string,
+  viewer: { id: string },
+): Promise<OwnSurveyAnswers | null> {
+  const submission = await db
+    .selectFrom("survey_submissions as s")
+    .innerJoin("events as e", "e.id", "s.event_id")
+    .select(["s.id", "s.submitted_at", "e.title"])
+    .where("s.event_id", "=", eventId)
+    .where("s.profile_id", "=", viewer.id)
+    .executeTakeFirst()
+  if (!submission) return null
+
+  const rows = await db
+    .selectFrom("survey_answers")
+    .select([
+      "question_text",
+      "answer_type",
+      "rating",
+      "choice_labels",
+      "text_answer",
+      "comment",
+    ])
+    .where("submission_id", "=", submission.id)
+    .orderBy("position")
+    .execute()
+
+  return {
+    eventTitle: submission.title,
+    submittedAt: new Date(submission.submitted_at),
+    answers: rows.map((row) => ({
+      questionText: row.question_text,
+      answerType: row.answer_type as OwnSurveyAnswer["answerType"],
+      rating: row.rating,
+      choiceLabels: row.choice_labels,
+      text: row.text_answer,
+      comment: row.comment,
+    })),
+  }
+}
+
 /**
  * Stores a person's answers to an event's survey, once. The rules of who may
  * answer are checked again here, not only when the page opens, and the
