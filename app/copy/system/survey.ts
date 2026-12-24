@@ -15,4 +15,8 @@ export const surveySystemCopy = {
   notAttended: "Só quem esteve na festa pode responder esta pesquisa.",
   answered: "Você já respondeu a pesquisa desta festa. Agradecemos!",
   sent: "Suas respostas foram enviadas. Agradecemos por responder!",
+  answersTitle: "Suas respostas",
+  answersIntro:
+    "O que você respondeu na pesquisa desta festa, com cada pergunta como você viu. Só você vê esta página.",
+  answersEmpty: "Você enviou a pesquisa sem responder nenhuma pergunta.",
 } as const

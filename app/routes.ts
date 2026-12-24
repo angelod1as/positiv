@@ -144,6 +144,10 @@ export default [
     // COMMON
     layout("pages/account/layout.tsx", [
       route("/pesquisa/:festa", "pages/survey/survey-page.tsx"),
+      route(
+        "/pesquisa/:festa/respostas",
+        "pages/survey/survey-answers-page.tsx",
+      ),
       ...prefix("conta", [
         index("pages/account/account-page.tsx"),
         route(

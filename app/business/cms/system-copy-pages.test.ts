@@ -183,6 +183,15 @@ describe("the Pesquisa pós-festa texts", () => {
     }
   })
 
+  it("place the person's answers' texts on a screen of their own", () => {
+    for (const key of ["answersTitle", "answersIntro", "answersEmpty"] as const) {
+      expect(sectionOf(key)).toEqual({
+        title: "Suas respostas",
+        path: "/pesquisa/[evento]/respostas",
+      })
+    }
+  })
+
   it("tell the person not to leave the group for 30 days", () => {
     expect(surveySystemCopyPage.fallback.groupNotice).toContain("30 dias")
   })

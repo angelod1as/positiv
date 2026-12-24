@@ -40,6 +40,9 @@ export const metaCopy = {
   survey: {
     title: "Pesquisa pós-festa",
   },
+  surveyAnswers: {
+    title: "Suas respostas",
+  },
   basicData: {
     title: "Dados Básicos",
   },
