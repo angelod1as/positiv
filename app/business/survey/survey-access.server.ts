@@ -1,15 +1,13 @@
 import { isSurveyEnabled } from "~/business/settings/app-settings.server"
+import { timestampToIso } from "~/lib/helpers/timestamp-to-iso"
 import { db } from "~/lib/supabase/db.server"
 import {
   decideSurveyAccess,
   SURVEY_OPEN_DAYS,
+  surveyClosesAt,
   type SurveyAccess,
   type SurveyAccessFacts,
 } from "./survey-access"
-
-// The types say string, but pg hands timestamps back as Date objects.
-const toIso = (value: string | Date | null) =>
-  value === null ? null : new Date(value).toISOString()
 
 /** The event and how the person stands in it, for deciding survey access. */
 export async function findSurveyEvent(
@@ -38,8 +36,8 @@ export async function findSurveyEvent(
   return {
     event: {
       title: row.title,
-      time_event_start: toIso(row.time_event_start),
-      time_event_end: toIso(row.time_event_end),
+      time_event_start: timestampToIso(row.time_event_start),
+      time_event_end: timestampToIso(row.time_event_end),
     },
     attendance: row.attendance_status ?? null,
   }
@@ -74,14 +72,20 @@ export async function getSurveyAccess(
   return (await findSurveyAccess(eventId, profileId, now)).access
 }
 
+export type OpenSurvey = {
+  eventId: string
+  title: string | null
+  closesAt: string
+}
+
 /**
  * The events whose survey the person may answer now and has not answered,
- * most recent first, for the dashboard to point at.
+ * most recent first, with when each closes, for the dashboard to point at.
  */
 export async function listOpenSurveys(
   profileId: string,
   now: Date = new Date(),
-): Promise<{ eventId: string; title: string | null }[]> {
+): Promise<OpenSurvey[]> {
   if (!(await isSurveyEnabled())) return []
 
   const opensSince = new Date(
@@ -101,6 +105,8 @@ export async function listOpenSurveys(
       "p.attendance_status",
     ])
     .where("p.attendance_status", "=", "attended")
+    // The survey window counts from when the party ended, not when it
+    // started — unlike the attended-events list, which orders by start.
     .where((eb) =>
       eb.between(
         eb.fn.coalesce("e.time_event_end", "e.time_event_start"),
@@ -127,17 +133,22 @@ export async function listOpenSurveys(
 
   // The query narrows; the rule the survey page follows has the last word.
   return rows
-    .filter(
-      (row) =>
+    .flatMap((row) => {
+      const event = {
+        time_event_start: timestampToIso(row.time_event_start),
+        time_event_end: timestampToIso(row.time_event_end),
+      }
+      const closesAt = surveyClosesAt(event)
+      const allowed =
         decideSurveyAccess({
           surveyEnabled: true,
-          event: {
-            time_event_start: toIso(row.time_event_start),
-            time_event_end: toIso(row.time_event_end),
-          },
+          event,
           attendance: row.attendance_status,
           now,
-        }) === "allowed",
-    )
-    .map((row) => ({ eventId: row.id, title: row.title }))
+        }) === "allowed"
+
+      return allowed && closesAt
+        ? [{ eventId: row.id, title: row.title, closesAt: closesAt.toISOString() }]
+        : []
+    })
 }

@@ -71,9 +71,11 @@ test.describe('User Access Control', () => {
       await expect(page).toHaveURL('/conta')
 
       await setLikertSettings({ enabled: true, required: false })
+      // The history moved to Minhas festas, which keeps the scale unadvertised
+      // to anyone who has not answered it.
       await page.goto('/conta/escala')
-      await expect(page).toHaveURL('/conta/escala')
-      await expect(page.getByRole('heading', { level: 1, name: 'Escala de Likert' })).toBeVisible()
+      await expect(page).toHaveURL('/dashboard/minhas-festas')
+      await expect(page.getByRole('heading', { level: 1, name: 'Minhas festas' })).toBeVisible()
       await page.goto('/conta/escala/responder')
       await expect(page.getByRole('progressbar')).toBeVisible()
 

@@ -25,6 +25,20 @@ export type SurveyAccess =
   | "closed"
   | "not-attended"
 
+/** When the event's survey stops taking answers, or null without dates. */
+export function surveyClosesAt(
+  event: NonNullable<SurveyAccessFacts["event"]>,
+): Date | null {
+  const end = event.time_event_end ?? event.time_event_start
+  if (!end) return null
+  return new Date(new Date(end).getTime() + SURVEY_OPEN_DAYS * DAY_MS)
+}
+
+/** The whole days left before the survey closes; zero on the last day. */
+export function wholeDaysToAnswer(closesAt: Date, now: Date): number {
+  return Math.max(0, Math.floor((closesAt.getTime() - now.getTime()) / DAY_MS))
+}
+
 /**
  * The link goes to the event's WhatsApp group, so anybody can open it; who
  * answers is decided here, from the signed-in person.

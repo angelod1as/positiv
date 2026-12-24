@@ -179,11 +179,15 @@ describe("reading what decides who answers an event's survey", () => {
       await setSurveyEnabled({ enabled: surveyWasEnabled, profileId: undefined })
     })
 
-    it("lists the survey of an event the person attended, while it is open", async () => {
+    it("lists the survey of an event the person attended, while it is open, with when it closes", async () => {
       await attend()
 
       expect(await listOpenSurveys(profileId, now)).toEqual([
-        { eventId, title: "Survey access event" },
+        {
+          eventId,
+          title: "Survey access event",
+          closesAt: "2026-12-15T05:00:00.000Z",
+        },
       ])
     })
 
@@ -240,8 +244,8 @@ describe("reading what decides who answers an event's survey", () => {
       await attend()
 
       expect(await listOpenSurveys(profileId, now)).toEqual([
-        { eventId, title: "Survey access event" },
-        { eventId: earlier.id, title: "Earlier" },
+        expect.objectContaining({ eventId }),
+        expect.objectContaining({ eventId: earlier.id, title: "Earlier" }),
       ])
     })
   })

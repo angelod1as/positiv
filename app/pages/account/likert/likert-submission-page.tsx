@@ -16,7 +16,8 @@ import type { Route } from "./+types/likert-submission-page"
 
 const {
   dash: {
-    account: { ACCOUNT, LIKERT },
+    account: { ACCOUNT },
+    participant: { MY_PARTIES },
   },
 } = paths
 
@@ -40,7 +41,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // This page is the person's own history. An admin reading someone else's
   // answers does it from the participant's page instead.
   if (!submission || submission.profileId !== currentProfile.id) {
-    return redirect(LIKERT)
+    return redirect(MY_PARTIES)
   }
 
   const { answers } = await inCanonicalOrder(submission)
@@ -78,7 +79,7 @@ const LikertSubmissionPage = ({ loaderData }: Route.ComponentProps) => {
           ))}
         </LikertAnsweredGrid>
 
-        <Button variant="outline" to={LIKERT}>
+        <Button variant="outline" to={MY_PARTIES}>
           {copy.backToHistory}
         </Button>
       </div>

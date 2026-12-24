@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { decideSurveyAccess, type SurveyAccessFacts } from "./survey-access"
+import {
+  decideSurveyAccess,
+  surveyClosesAt,
+  wholeDaysToAnswer,
+  type SurveyAccessFacts,
+} from "./survey-access"
 
 const ended = new Date("2026-12-10T05:00:00.000Z")
 const day = 24 * 60 * 60 * 1000
@@ -85,5 +90,54 @@ describe("who may answer an event's survey", () => {
     expect(
       decideSurveyAccess(facts({ surveyEnabled: false, event: null })),
     ).toBe("not-found")
+  })
+})
+
+describe("when an event's survey closes", () => {
+  it("closes five days after the event ends", () => {
+    expect(
+      surveyClosesAt({
+        time_event_start: "2026-12-09T22:00:00.000Z",
+        time_event_end: ended.toISOString(),
+      }),
+    ).toEqual(new Date(ended.getTime() + 5 * day))
+  })
+
+  it("counts from the start for an event with no end", () => {
+    expect(
+      surveyClosesAt({
+        time_event_start: ended.toISOString(),
+        time_event_end: null,
+      }),
+    ).toEqual(new Date(ended.getTime() + 5 * day))
+  })
+
+  it("has no close for an event with no dates", () => {
+    expect(
+      surveyClosesAt({ time_event_start: null, time_event_end: null }),
+    ).toBeNull()
+  })
+})
+
+describe("how many whole days are left to answer", () => {
+  const closesAt = new Date(ended.getTime() + 5 * day)
+
+  it("counts the whole days before the survey closes", () => {
+    expect(wholeDaysToAnswer(closesAt, new Date(ended.getTime() + day))).toBe(4)
+    expect(
+      wholeDaysToAnswer(closesAt, new Date(ended.getTime() + day + 1)),
+    ).toBe(3)
+  })
+
+  it("is zero on the last day", () => {
+    expect(
+      wholeDaysToAnswer(closesAt, new Date(closesAt.getTime() - 60_000)),
+    ).toBe(0)
+  })
+
+  it("never goes below zero", () => {
+    expect(
+      wholeDaysToAnswer(closesAt, new Date(closesAt.getTime() + day)),
+    ).toBe(0)
   })
 })

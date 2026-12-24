@@ -227,7 +227,7 @@ describe("LikertAnswerPage", () => {
     await confirmReview(user)
 
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/conta/escala", {
+      expect(navigate).toHaveBeenCalledWith("/dashboard/minhas-festas", {
         state: { likertSent: true },
       }),
     )
@@ -376,7 +376,7 @@ describe("LikertAnswerPage", () => {
     await confirmReview(user)
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/entrar"))
-    expect(navigate).not.toHaveBeenCalledWith("/conta/escala", {
+    expect(navigate).not.toHaveBeenCalledWith("/dashboard/minhas-festas", {
       state: { likertSent: true },
     })
   })
@@ -552,7 +552,7 @@ describe("LikertAnswerPage", () => {
     await answerScreen(user, "Depende")
     await confirmReview(user)
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/conta/escala", {
+      expect(navigate).toHaveBeenCalledWith("/dashboard/minhas-festas", {
         state: { likertSent: true },
       }),
     )

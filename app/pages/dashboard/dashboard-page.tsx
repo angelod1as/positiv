@@ -34,6 +34,9 @@ import type { Event } from "~types/database/entities.types"
 import { getNextEvents } from "~/business/event/get-next-events.server"
 import { listOpenSurveys } from "~/business/survey/survey-access.server"
 import { OpenSurveys } from "~/components/organisms/open-surveys/open-surveys"
+import { listAttendedEvents } from "~/business/application/attended-events.server"
+import { summarizeAttendance } from "~/business/application/attended-events"
+import { MemberStrip } from "~/components/organisms/member-strip/member-strip"
 import type { Route } from "./+types/dashboard-page"
 import { splitEvents } from "./utils/split-events"
 import { readFormData } from "~/lib/request/read-form-data.server"
@@ -85,7 +88,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // rather than one after the other
   const events = loadEvents(currentProfile.id)
 
-  const [everApplied, cardPaymentsEnabled, systemCopy, openSurveys] =
+  const [everApplied, cardPaymentsEnabled, systemCopy, openSurveys, attended] =
     await Promise.all([
       hasEverApplied(currentProfile.id),
       isCardPaymentsEnabled(),
@@ -93,6 +96,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       // A way into the survey, not the dashboard itself: failing leaves it out.
       listOpenSurveys(currentProfile.id).catch((error: unknown) => {
         logger.error("Could not list the open surveys", {
+          profileId: currentProfile.id,
+          error: error instanceof Error ? error.message : String(error),
+        })
+        return []
+      }),
+      // The strip is extra, not the dashboard itself: failing leaves it out.
+      listAttendedEvents(currentProfile.id).catch((error: unknown) => {
+        logger.error("Could not list the attended events", {
           profileId: currentProfile.id,
           error: error instanceof Error ? error.message : String(error),
         })
@@ -110,6 +121,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     cardPaymentsEnabled,
     systemCopy,
     openSurveys,
+    attendance: summarizeAttendance(attended),
+    // The survey deadline counts days from here, so the browser renders
+    // the same "Fecha em N dias" the server did.
+    now: new Date().toISOString(),
   }
 }
 
@@ -289,7 +304,15 @@ const DashboardPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <Suspense fallback={<EventListSkeleton text={text} />}>
       {live}
-      <OpenSurveys surveys={loaderData.openSurveys} />
+      {(loaderData.openSurveys.length > 0 || loaderData.attendance) && (
+        <div className="flex flex-col gap-4">
+          <OpenSurveys
+            surveys={loaderData.openSurveys}
+            now={new Date(loaderData.now)}
+          />
+          <MemberStrip summary={loaderData.attendance} />
+        </div>
+      )}
       <Await resolve={loaderData.events}>
         {(events) => (
           <EventsContent

@@ -19,8 +19,9 @@ import type { Route } from "./+types/likert-answer-page"
 
 const {
   dash: {
-    account: { ACCOUNT, LIKERT, LIKERT_COMMIT },
+    account: { ACCOUNT, LIKERT_COMMIT },
     events: { EVENT_RULES },
+    participant: { MY_PARTIES },
   },
 } = paths
 
@@ -84,7 +85,7 @@ const LikertAnswerPage = ({ loaderData }: Route.ComponentProps) => {
           if (eventId) {
             void navigate(EVENT_RULES(eventId))
           } else {
-            void navigate(LIKERT, { state: { likertSent: true } })
+            void navigate(MY_PARTIES, { state: { likertSent: true } })
           }
         }}
       />
