@@ -15,6 +15,7 @@ import {
   setupIntegrationTest,
 } from "~/test/integration-setup"
 import {
+  getOwnSurveyAnswers,
   hasAnsweredSurvey,
   saveSurveySubmission,
 } from "./survey-submissions.server"
@@ -290,5 +291,122 @@ describe("saving a person's answers to an event's survey", () => {
       .where("submission_id", "=", result.ok ? result.id : "")
       .execute()
     expect(orphans).toEqual([])
+  })
+})
+
+describe("reading a person's own answers to an event's survey", () => {
+  const { tracker, kysely } = setupIntegrationTest()
+
+  let eventId: string
+  let profileId: string
+  let surveyWasEnabled: boolean
+
+  const newPerson = async () => {
+    const profile = await createTestProfile(tracker, kysely, {
+      user_id: null,
+      email: `survey-own-${randomUUID()}@test.com`,
+      full_name: "Survey Person",
+    })
+    await createTestEventParticipant(tracker, kysely, {
+      event_id: eventId,
+      profile_id: profile.id,
+      attendance_status: "attended",
+    })
+    return profile.id
+  }
+
+  const answer = (id: string, input: unknown = answers) =>
+    saveSurveySubmission({ id }, eventId, input, {
+      loadSurvey: async () => survey,
+      now: nextDay,
+    })
+
+  beforeEach(async () => {
+    const event = await createTestEvent(tracker, kysely, {
+      title: "Survey event",
+      event_status: "Completed",
+      time_event_start: "2026-12-09T22:00:00.000Z",
+      time_event_end: ended.toISOString(),
+    })
+    eventId = event.id
+    profileId = await newPerson()
+
+    surveyWasEnabled = await isSurveyEnabled()
+    await setSurveyEnabled({ enabled: true, profileId: undefined })
+  })
+
+  afterEach(async () => {
+    await setSurveyEnabled({ enabled: surveyWasEnabled, profileId: undefined })
+    await cleanupAfterTest(tracker, kysely)
+  })
+
+  it("gives the answers as sent, in the survey's order, with the texts the person saw", async () => {
+    // Sent in another order than the survey asks them.
+    await answer(profileId, [...answers].reverse())
+
+    const own = await getOwnSurveyAnswers(eventId, { id: profileId })
+
+    expect(own).toEqual({
+      eventTitle: "Survey event",
+      submittedAt: expect.any(Date),
+      answers: [
+        {
+          questionText: "Que nota você dá para a festa?",
+          answerType: "rating",
+          rating: 5,
+          choiceLabels: null,
+          text: null,
+          comment: "Linda",
+        },
+        {
+          questionText: "Como você soube da festa?",
+          answerType: "single",
+          rating: null,
+          choiceLabels: ["Amigos"],
+          text: null,
+          comment: null,
+        },
+      ],
+    })
+  })
+
+  it("keeps giving them once the survey is closed and switched off", async () => {
+    await answer(profileId)
+    await setSurveyEnabled({ enabled: false, profileId: undefined })
+
+    const own = await getOwnSurveyAnswers(eventId, { id: profileId })
+
+    expect(own?.answers).toHaveLength(2)
+  })
+
+  it("gives a submission with no answer as an empty list", async () => {
+    await answer(profileId, [{ questionKey: "nota-geral", rating: 3 }])
+    await kysely
+      .deleteFrom("survey_answers")
+      .where("submission_id", "in", (eb) =>
+        eb
+          .selectFrom("survey_submissions")
+          .select("id")
+          .where("profile_id", "=", profileId),
+      )
+      .execute()
+
+    const own = await getOwnSurveyAnswers(eventId, { id: profileId })
+
+    expect(own?.answers).toEqual([])
+  })
+
+  it("refuses someone else's answers, even to a person who went to the party", async () => {
+    await answer(profileId)
+    const other = await newPerson()
+
+    expect(await getOwnSurveyAnswers(eventId, { id: other })).toBeNull()
+  })
+
+  it("gives nothing to whoever has not answered, or for an event that does not exist", async () => {
+    expect(await getOwnSurveyAnswers(eventId, { id: profileId })).toBeNull()
+    expect(
+      await getOwnSurveyAnswers(randomUUID(), { id: profileId }),
+    ).toBeNull()
   })
 })

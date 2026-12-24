@@ -5,4 +5,11 @@ export const surveyCopy = {
   start: "Começar",
   send: "Enviar respostas",
   sending: "Enviando…",
+  answers: {
+    view: "Ver minhas respostas",
+    back: "Voltar para Minhas festas",
+    submittedAt: (date: string) => `Enviada em ${date}`,
+    rating: (score: number) => `${score} de 5`,
+    commentLabel: "Seu comentário",
+  },
 } as const

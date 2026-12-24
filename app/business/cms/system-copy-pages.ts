@@ -11,7 +11,7 @@ import { surveySystemCopy } from "../../copy/system/survey"
 import paths from "../../lib/paths"
 
 const {
-  root: { HOME, INVITE, EMAILS, FEEDBACK, SURVEY },
+  root: { HOME, INVITE, EMAILS, FEEDBACK, SURVEY, SURVEY_ANSWERS },
   auth: {
     LOGIN,
     FORGOT_PASSWORD,
@@ -942,6 +942,7 @@ export const sharedSystemCopyPage = {
 } as const satisfies SystemCopyPage<keyof typeof sharedSystemCopy>
 
 const surveyScreen = SURVEY(ANY_EVENT)
+const surveyAnswersScreen = SURVEY_ANSWERS(ANY_EVENT)
 
 // The texts sit in the survey document, after the questions, so the whole
 // survey is edited in one place.
@@ -953,6 +954,7 @@ export const surveySystemCopyPage = {
     answer: { title: "Tela das perguntas", path: surveyScreen },
     refusals: { title: "Avisos", path: surveyScreen },
     done: { title: "Pesquisa respondida", path: surveyScreen },
+    answers: { title: "Suas respostas", path: surveyAnswersScreen },
   },
   fallback: surveySystemCopy,
   fields: {
@@ -1000,6 +1002,20 @@ export const surveySystemCopyPage = {
       "done",
       "Respostas enviadas",
       "No lugar das perguntas, logo depois de enviar.",
+    ),
+    answersTitle: title(
+      "answers",
+      "No topo da página com as respostas que a pessoa enviou.",
+    ),
+    answersIntro: plain(
+      "answers",
+      "Introdução",
+      "Embaixo do título, do nome da festa e da data de envio.",
+    ),
+    answersEmpty: plain(
+      "answers",
+      "Sem respostas",
+      "No lugar das respostas, quando a pessoa enviou a pesquisa sem responder nenhuma pergunta.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof surveySystemCopy>

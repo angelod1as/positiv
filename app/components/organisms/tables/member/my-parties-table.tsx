@@ -9,7 +9,7 @@ import { formatDateTime } from "~/lib/helpers/format-date-time"
 import paths from "~/lib/paths"
 
 const {
-  root: { SURVEY },
+  root: { SURVEY, SURVEY_ANSWERS },
 } = paths
 
 const copy = dashboardCopy.myParties
@@ -52,7 +52,7 @@ function SurveyRenderer({ data }: Params) {
   if (data?.survey === "answered") {
     return (
       <div className="flex h-full items-center leading-tight">
-        {copy.survey.answered}
+        <Link to={SURVEY_ANSWERS(data.eventId)}>{copy.survey.answered}</Link>
       </div>
     )
   }

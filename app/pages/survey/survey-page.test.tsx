@@ -244,6 +244,25 @@ describe("survey page", () => {
     expect(screen.queryByText("Como foi a festa?")).not.toBeInTheDocument()
   })
 
+  it("leads an answered survey to the person's answers", () => {
+    renderPage({ state: "answered", survey: null })
+
+    expect(
+      screen.getByRole("link", { name: surveyCopy.answers.view }),
+    ).toHaveAttribute("href", `/pesquisa/${EVENT_ID}/respostas`)
+  })
+
+  it.each(["not-open", "closed", "not-attended", "unavailable"] as const)(
+    "offers no answers to see when %s",
+    (state) => {
+      renderPage({ state, survey: null })
+
+      expect(
+        screen.queryByRole("link", { name: surveyCopy.answers.view }),
+      ).not.toBeInTheDocument()
+    },
+  )
+
   it("shows only the not-found notice for a link that leads nowhere", () => {
     renderPage({ state: "not-found", eventTitle: null, survey: null })
 
@@ -268,6 +287,9 @@ describe("survey page", () => {
     await user.click(screen.getByRole("button", { name: surveyCopy.send }))
 
     expect(await screen.findByText(surveySystemCopy.sent)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: surveyCopy.answers.view }),
+    ).toHaveAttribute("href", `/pesquisa/${EVENT_ID}/respostas`)
     expect(fetch).toHaveBeenCalledWith(
       `/api/pesquisa/${EVENT_ID}`,
       expect.objectContaining({
