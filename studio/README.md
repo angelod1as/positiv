@@ -210,6 +210,12 @@ before the questions into the Abertura, and deletes the old
 `systemCopyPostEventSurvey` document. Until it runs in `production`, the site
 shows their code copy, which is word for word what production had.
 
+The survey's last section, **Suas respostas** (`/pesquisa/[evento]/respostas`),
+holds the title, introduction and empty state of the page where a person reads
+the answers they sent, in cards in the survey's order, opened from Minhas
+festas and from the survey once it is answered. `migrations/survey-answers-copy`
+writes those three texts to a dataset.
+
 ### Sistema (system copy)
 
 The **Sistema** section holds the sentences a participant reads on Platform
@@ -251,8 +257,9 @@ it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
 texts are the exception while `migrations/age-gate-copy` waits to run in
 `production`, and so are the Pesquisa pós-festa texts while
 `migrations/survey-copy-into-survey` does and the **Minhas festas** texts of
-**Painel e candidatura** while `migrations/my-parties-copy` does: the contract
-test lets them be missing until then.
+**Painel e candidatura** while `migrations/my-parties-copy` does, and the
+**Suas respostas** texts while `migrations/survey-answers-copy` does: the
+contract test lets them be missing until then.
 
 ### Development mirrors production
 
