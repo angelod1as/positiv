@@ -3,6 +3,7 @@ import type { LongPortableText } from "~/business/cms/content.schema"
 import type { PostEventSurvey } from "~/business/cms/post-event-survey.schema"
 import type { SystemCopy as SystemCopyValue } from "~/business/cms/system-copy"
 import type { surveySystemCopyPage } from "~/business/cms/system-copy-pages"
+import { Button } from "~/components/atoms/button/button"
 import { LongRichText } from "~/components/atoms/rich-text/rich-text"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { buildSurveyQuestions } from "~/components/forms/custom/survey/build-survey-questions"
@@ -12,7 +13,12 @@ import type { Flow, Step } from "~/components/forms/runtime/flow.types"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
 import { OneAtATime } from "~/components/forms/runtime/presentations/one-at-a-time"
 import { surveyCopy } from "~/copy/survey"
+import paths from "~/lib/paths"
 import { cn } from "~/lib/utils"
+
+const {
+  root: { SURVEY_ANSWERS },
+} = paths
 
 // A colon never appears in a question key, so the save cannot be mistaken
 // for a question, in the flow or in a draft restored after a refresh.
@@ -207,6 +213,12 @@ export const SurveyAnswer = ({
           />
         </div>
       )}
+
+      {sent || state === "answered" ? (
+        <Button variant="outline" to={SURVEY_ANSWERS(eventId)}>
+          {surveyCopy.answers.view}
+        </Button>
+      ) : null}
     </>
   )
 }

@@ -38,7 +38,7 @@ export const dashboardCopy = {
     staff: "Staff",
     survey: {
       open: "Responder pesquisa",
-      answered: "Respondida",
+      answered: "Ver minhas respostas",
     },
   },
 } as const

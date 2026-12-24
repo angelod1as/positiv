@@ -71,7 +71,7 @@ describe("MyPartiesTable", () => {
     expect(screen.getByText("Staff")).toBeInTheDocument()
   })
 
-  it("points to the open survey and says when it was answered", () => {
+  it("points to the open survey and to the answers once it was answered", () => {
     render(<MyPartiesTable parties={[party()]} />)
     renderCell("Pesquisa", party({ survey: "open" }))
 
@@ -80,7 +80,12 @@ describe("MyPartiesTable", () => {
     ).toHaveAttribute("href", "/pesquisa/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c")
 
     renderCell("Pesquisa", party({ survey: "answered" }))
-    expect(screen.getByText("Respondida")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Ver minhas respostas" }),
+    ).toHaveAttribute(
+      "href",
+      "/pesquisa/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c/respostas",
+    )
   })
 
   it("leaves the survey cell empty when there is nothing to do", () => {
