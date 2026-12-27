@@ -47,9 +47,10 @@ was applied to `production`.
    for those two values: `list_deployments` for the application
    `v4oo4owsw4wgsks40484w4wo`, whose last *finished* deployment that is not a
    pull request preview must contain the checked-out commit, on a clean tree.
-   When `COOLIFY_URL` and `COOLIFY_READ_TOKEN` are not set, the agent runs a
-   temporary copy of `cli.ts` without the `requireLiveApp` lines, in the same
-   folder, and deletes it afterwards.
+   Only once that proof holds, and when `COOLIFY_URL` and `COOLIFY_READ_TOKEN`
+   are not set, the agent runs a temporary copy of `cli.ts` without the
+   `requireLiveApp` lines, in the same folder, and deletes it afterwards.
+   Without the proof, it does not write.
 7. **Delete the script once it has run against `production`,** and say so in the
    deletion commit message — the migration's name and the date it was applied.
    Do not keep it around: a re-run (including a retry after a half-failed
