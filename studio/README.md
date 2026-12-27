@@ -204,17 +204,14 @@ word for word, with an opening, two Blocos de texto and one Texto de apoio in
 the spirit of the Google Form Positiv used before. The admin switch
 **Pesquisa pós-festa** (`app_settings.survey_enabled`) starts off.
 
-The texts lived under Sistema until WEB-161;
-`migrations/survey-copy-into-survey` moves them into the survey, the text
-before the questions into the Abertura, and deletes the old
-`systemCopyPostEventSurvey` document. Until it runs in `production`, the site
-shows their code copy, which is word for word what production had.
+The texts lived under Sistema until WEB-161; a one-shot migration moved them
+into the survey, the text before the questions into the Abertura, and deleted
+the old `systemCopyPostEventSurvey` document (see git history).
 
 The survey's last section, **Suas respostas** (`/pesquisa/[evento]/respostas`),
 holds the title, introduction and empty state of the page where a person reads
 the answers they sent, in cards in the survey's order, opened from Minhas
-festas and from the survey once it is answered. `migrations/survey-answers-copy`
-writes those three texts to a dataset.
+festas and from the survey once it is answered.
 
 ### Sistema (system copy)
 
@@ -255,11 +252,7 @@ against `production` (see git history and `migrations/README.md`). A text added
 in code later is written and published in the Studio: until `production` has
 it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
 texts are the exception while `migrations/age-gate-copy` waits to run in
-`production`, and so are the Pesquisa pós-festa texts while
-`migrations/survey-copy-into-survey` does and the **Minhas festas** texts of
-**Painel e candidatura** while `migrations/my-parties-copy` does, and the
-**Suas respostas** texts while `migrations/survey-answers-copy` does: the
-contract test lets them be missing until then.
+`production`: the contract test lets them be missing until then.
 
 ### Development mirrors production
 
