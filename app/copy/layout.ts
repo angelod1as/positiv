@@ -10,6 +10,7 @@ export const headerCopy = {
   openMenu: "Abrir menu",
   menuTitle: "Menu",
   news: "Novidades",
+  themeToggle: "Alternar entre modo claro e escuro",
 } as const
 
 export const footerCopy = {

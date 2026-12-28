@@ -29,8 +29,16 @@ vi.mock("~/components/ui/tooltip", () => ({
 }))
 
 vi.mock("~/components/organisms/header/header", () => ({
-  Header: ({ navigation }: { navigation?: Array<{ label?: string }> }) => (
-    <div data-testid="chrome">{navigation?.[0]?.label ?? "NONE"}</div>
+  Header: ({
+    navigation,
+    newDesign,
+  }: {
+    navigation?: Array<{ label?: string }>
+    newDesign?: boolean
+  }) => (
+    <div data-testid="chrome" data-new-design={String(Boolean(newDesign))}>
+      {navigation?.[0]?.label ?? "NONE"}
+    </div>
   ),
 }))
 vi.mock("~/components/organisms/footer/footer", () => ({ Footer: () => null }))
@@ -447,6 +455,35 @@ describe("App chrome on admin pages", () => {
     await renderAt("/administracao")
 
     expect(screen.getByTestId("chrome")).toBeInTheDocument()
+  })
+})
+
+describe("App chrome with the new design", () => {
+  async function renderWith(newDesign?: boolean) {
+    vi.resetModules()
+    const { MemoryRouter } = await import("react-router")
+    const { default: App } = await import("./root")
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App
+          {...({
+            loaderData: { draftMode: false, siteSettings: null, newDesign },
+          } as Route.ComponentProps)}
+        />
+      </MemoryRouter>,
+    )
+  }
+
+  it("tells the header the new design is on, for the light and dark switch", { timeout: 15000 }, async () => {
+    await renderWith(true)
+
+    expect(screen.getByTestId("chrome")).toHaveAttribute("data-new-design", "true")
+  })
+
+  it("keeps today's header without the key", { timeout: 15000 }, async () => {
+    await renderWith(undefined)
+
+    expect(screen.getByTestId("chrome")).toHaveAttribute("data-new-design", "false")
   })
 })
 

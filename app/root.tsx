@@ -400,6 +400,7 @@ type AppShellProps = {
   currentPath: string
   siteSettings: SiteSettings | null
   editorialSystemUnavailable: boolean
+  newDesign: boolean
 }
 
 // Effect-free chrome, so re-rendering it as live edits arrive is side-effect
@@ -416,6 +417,7 @@ function AppShell({
   currentPath,
   siteSettings,
   editorialSystemUnavailable,
+  newDesign,
 }: AppShellProps) {
   // The admin carries its own menu, so the site's header and footer stay out.
   const isAdmin = isAdminPath(currentPath)
@@ -431,6 +433,7 @@ function AppShell({
           navigation={siteSettings?.navigation}
           notice={siteSettings?.notice}
           editorialSystemUnavailable={editorialSystemUnavailable}
+          newDesign={newDesign}
         />
       )}
       <ProfileUpdateGuard
@@ -478,6 +481,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     editorialSystemUnavailable = false,
     draftMode = false,
     liveSnapshot,
+    newDesign = false,
   } = loaderData
 
   const location = useLocation()
@@ -522,6 +526,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         currentPath={location.pathname}
         siteSettings={activeSiteSettings}
         editorialSystemUnavailable={editorialSystemUnavailable}
+        newDesign={newDesign}
       />
       <AgeGate
         signedIn={Boolean(currentUser)}

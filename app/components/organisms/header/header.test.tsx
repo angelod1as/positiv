@@ -499,3 +499,23 @@ describe("Header — click tracking", () => {
     })
   })
 })
+
+describe("Header — the light and dark switch", () => {
+  it("shows the switch with the new design on", () => {
+    renderWithRouter(
+      <Header profile={null} isThereAnyNews={false} newDesign />,
+    )
+
+    expect(
+      screen.getByRole("button", { name: headerCopy.themeToggle }),
+    ).toBeInTheDocument()
+  })
+
+  it("leaves today's design without it", () => {
+    renderWithRouter(<Header profile={null} isThereAnyNews={false} />)
+
+    expect(
+      screen.queryByRole("button", { name: headerCopy.themeToggle }),
+    ).not.toBeInTheDocument()
+  })
+})
