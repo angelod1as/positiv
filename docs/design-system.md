@@ -1,0 +1,167 @@
+# Design system: direction J, "Malha"
+
+The source of truth for the new design (epic WEB-136). Read it before drawing
+any screen or component of the new design. The tokens live in
+[`app/app.css`](../app/app.css), in the block marked `NEW DESIGN`; change the
+stylesheet and this page together.
+
+Direction J was chosen by Julia and Angelo in WEB-137. Its reference page is
+Angelo's private "Sistema J · Malha" artifact on claude.ai; this document
+carries everything from it that the code needs.
+
+## How it switches on
+
+- Everything new applies only under `<html data-design="new">`, the hidden key
+  from WEB-138: `?new_design=true` turns it on for that browser (cookie),
+  `?new_design=false` turns it off. Without the key the site is exactly as
+  before.
+- The admin never gets the attribute. It joins the system last, in its own
+  ticket.
+- Screens are built straight in code from this system. No more prototypes.
+
+## Light and dark
+
+- The page follows the system's theme. The moon and sun button in the header
+  stores a choice in the `theme` cookie (a year), and the server writes it to
+  `<html data-theme="light|dark">`, so the first paint is right and nothing
+  flashes. Without a choice, `data-theme` is absent and CSS follows
+  `prefers-color-scheme`.
+- Each color is one `light-dark(light, dark)` value. Dark is drawn on its own,
+  never the light colors inverted (a test fails if one is).
+- In components, use the Tailwind utilities below and they switch by
+  themselves. For anything that must differ by theme, use the `dark:` variant:
+  under the new design it matches the chosen dark theme, or the system's when
+  nothing was chosen. Never read the theme in React to style: the server
+  cannot know the system's theme, so React would render the wrong thing first.
+
+## Colors
+
+The page is white or black, the text one color. Brand color comes from the
+texture and the gradient, never from text.
+
+| Token | Utility | Light | Dark | Use |
+|---|---|---|---|---|
+| `--bg` | `bg-bg` | `#ffffff` | `#0b0b0b` | Page |
+| `--ink` | `text-ink`, `border-ink` | `#111111` | `#f4f4f4` | Text, strong borders, the filled button |
+| `--soft` | `text-soft` | `#4a4a4a` | `#b8b8b8` | Support text: dates, hints, closed states |
+| `--card` | `bg-card` | `#f3f1f6` | `#1c1a20` | Card and step backgrounds |
+| `--acc` | `bg-acc`, `outline-acc` | `#a100b5` | `#f09cf0` | Hover and keyboard focus only |
+| `--on-acc` | `text-on-acc` | `#ffffff` | `#0b0b0b` | Text on the accent (hovered filled button) |
+| `--danger` | `text-danger`, `border-danger` | `#c0104c` | `#ff7aa2` | Field errors |
+| `--line` | `border-line` | `#767676` | `#8c8c8c` | Quiet dividers, disabled outlines |
+
+Allowed pairs, all checked against WCAG AA by
+[`app/design-tokens.test.ts`](../app/design-tokens.test.ts): `ink`, `soft` and
+`danger` on `bg` and on `card`; `bg` on `ink`; `on-acc` on `acc`; `acc` on
+`bg` and `card` (4.5:1, so a hovered link in it stays readable); `line` on
+`bg` and `card` as a border (3:1). A new pair goes into that test first.
+
+Today's shadcn variables (`--background`, `--primary`, `--muted-foreground`,
+...) point at these under the new design, so current components follow until
+each is redrawn. New code uses the names above, not the shadcn ones.
+
+### Gradient and texture
+
+- **Brand gradient** (`--gradient-brand`): the whole rainbow, in order
+  `#17b38e`, `#3a6fc4`, `#6a3a99`, `#e2147f`, `#f36a47`, `#f2d21b`
+  (`brand-green` ... `brand-yellow`). Same in light and dark. A brand surface
+  only: never text, never a button fill.
+- **Malha** (`--malha`): the manual's texture (`app/assets/brand/bg.webp`).
+  Whole only on the cover, with white text. Elsewhere only in small pieces:
+  the event date, the step number, the testimonial border.
+- The only light effect is on the cover, following the mouse inside the
+  texture. With reduced motion it stays still.
+
+## Type
+
+DM Sans Black (`font-dm font-black`) for headings, always lowercase on the
+cover. Nunito (`font-nunito`) for text, never Light. The sizes are the ones
+Julia approved: the site does not shout.
+
+| Role | Utility | Size |
+|---|---|---|
+| Cover | `text-cover` | 44 to 76px |
+| Section | `text-section` | 30 to 42px |
+| Card title | `text-card-title` | 21 to 28px |
+| Body | `text-body` | 17px |
+| Support | `text-support` | 15 to 16px |
+| Label | `text-label` + `uppercase font-bold` | 13px |
+
+Under the new design the root is the browser's 16px (today's design keeps
+20px), so `rem` follows the person's font size setting and these sizes read
+as real pixels. `h1` and `h2` default to `text-section`, `h3` to
+`text-card-title`; the cover sets `text-cover` itself.
+
+## Space and shapes
+
+- Space: Tailwind's own steps, 4px each: 4, 8, 12, 16, 24, 32, 48 are `1`,
+  `2`, `3`, `4`, `6`, `8`, `12`. Between sections, `section` (48 to 88px):
+  `py-section`, `gap-section`.
+- Corners: `rounded-field` (14px) for fields and step numbers,
+  `rounded-card` (20px) for cards and events, `rounded-cover` (24 to 40px)
+  for the cover, `rounded-full` for buttons.
+- Touch targets are at least 44px (`size-11`, `min-h-11`).
+
+## Components, as the system draws them
+
+These are the decisions the next tickets build; this ticket only lays the
+tokens.
+
+- **Buttons**: two kinds. Filled (`bg-ink text-bg`) for the screen's main
+  action, one per block. Outlined (`border-2 border-ink`) for the rest. Hover
+  fills with `acc`; keyboard focus adds an `acc` ring outside; disabled goes
+  grey. On the texture, the button is white with black text.
+- **Links in text**: bold and underlined, in the text color.
+- **Application status**: plain text, never a button or a badge. "Open" in
+  the text color, the rest in `soft`.
+- **Event**: outlined card, the date in a texture piece on the left.
+- **Step**: `card` background, the number in a texture square.
+- **Testimonial**: a texture border, initial and age, no round avatar.
+- **Call to action block**: outlined card, a section title, one filled button.
+- **Menu**: logo, a few links, one filled "Entrar". To be redrawn; the moon
+  and sun button is a placeholder until then.
+- **Forms**: the label always visible above the field, never only inside it.
+  The error shows below, in text, saying what to do. Fields have an `ink`
+  border; focus adds the `acc` ring; error turns the border `danger`.
+
+## Rules
+
+- Texture on the cover and in details only.
+- One filled action per block; the rest is outlined or a link.
+- Light only on the cover.
+- No gradient in text: titles and numbers stay in the text color.
+- No loose heart or plus, neither as icon nor decoration: they are already in
+  the logo.
+- No black blocks in light mode: cards use `card`, not black.
+- WCAG 2.2 AA in every ticket: keyboard, screen reader, 44px targets, 200%
+  zoom.
+- Motion is simple and fun (hover, click, section entry, confirmations). No
+  loading screen, no hijacked scroll, no content that only appears animating,
+  no animated title. With reduced motion, a plain fade or nothing.
+- No illustration made by AI, ever.
+
+### Avoid the "AI look"
+
+From the WEB-118 decisions. None of these:
+
+- Blue or indigo palettes, a blue-to-purple gradient on buttons, blurred
+  purple blobs, grey-50 pages with white cards.
+- Three identical cards in a row; an icon inside a circle; testimonials in
+  cards with round avatars; accordions with a chevron.
+- Everything centered; the same spacing and the same shadow everywhere; a thin
+  grey border on every block.
+- Frosted-glass navigation; modals over a blurred backdrop; a four-column
+  footer.
+- A badge above every heading; a fade-up on every block; hover that only
+  scales 5%; counting numbers; typing titles.
+
+Sources: sailop.com/blog/90-plus-ai-design-patterns-to-avoid-definitive-list
+and paralect.com/blog/signs-of-ai-slop-in-design.
+
+## Names
+
+Tokens are named for their role, not their color: `ink`, not `black`;
+`acc`, not `purple`. The brand stops are the exception, because they are the
+manual's fixed colors. A new token gets a role name, a `light-dark()` value
+under `[data-design="new"]`, a line in the table above and, if text sits on
+it, a pair in the contrast test.

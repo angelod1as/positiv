@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+      # The new design's feature branch (WEB-136): its ticket PRs get the
+      # same checks before the single PR that takes it to main.
+      - feat/new-design
     types:
       - opened
       - synchronize

@@ -29,8 +29,16 @@ vi.mock("~/components/ui/tooltip", () => ({
 }))
 
 vi.mock("~/components/organisms/header/header", () => ({
-  Header: ({ navigation }: { navigation?: Array<{ label?: string }> }) => (
-    <div data-testid="chrome">{navigation?.[0]?.label ?? "NONE"}</div>
+  Header: ({
+    navigation,
+    newDesign,
+  }: {
+    navigation?: Array<{ label?: string }>
+    newDesign?: boolean
+  }) => (
+    <div data-testid="chrome" data-new-design={String(Boolean(newDesign))}>
+      {navigation?.[0]?.label ?? "NONE"}
+    </div>
   ),
 }))
 vi.mock("~/components/organisms/footer/footer", () => ({ Footer: () => null }))
@@ -222,6 +230,50 @@ describe("Layout", () => {
       },
     )
   })
+
+  describe("Light and dark", () => {
+    it("keeps today's design light, whatever the choice", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: false,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+      expect(
+        document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      ).toBe("only light")
+    })
+
+    it("lets the new design follow the system without a choice", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: true,
+        theme: null,
+      })
+
+      expect(document.documentElement.hasAttribute("data-theme")).toBe(false)
+      expect(
+        document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      ).toBe("light dark")
+    })
+
+    it("renders the new design's chosen theme on the first paint", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: true,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("dark")
+    })
+
+    it("keeps the admin light even with the new design on", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/admin", {
+        newDesign: true,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    })
+  })
 })
 
 describe("App visual editing", () => {
@@ -403,6 +455,35 @@ describe("App chrome on admin pages", () => {
     await renderAt("/administracao")
 
     expect(screen.getByTestId("chrome")).toBeInTheDocument()
+  })
+})
+
+describe("App chrome with the new design", () => {
+  async function renderWith(newDesign?: boolean) {
+    vi.resetModules()
+    const { MemoryRouter } = await import("react-router")
+    const { default: App } = await import("./root")
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App
+          {...({
+            loaderData: { draftMode: false, siteSettings: null, newDesign },
+          } as Route.ComponentProps)}
+        />
+      </MemoryRouter>,
+    )
+  }
+
+  it("tells the header the new design is on, for the light and dark switch", { timeout: 15000 }, async () => {
+    await renderWith(true)
+
+    expect(screen.getByTestId("chrome")).toHaveAttribute("data-new-design", "true")
+  })
+
+  it("keeps today's header without the key", { timeout: 15000 }, async () => {
+    await renderWith(undefined)
+
+    expect(screen.getByTestId("chrome")).toHaveAttribute("data-new-design", "false")
   })
 })
 
