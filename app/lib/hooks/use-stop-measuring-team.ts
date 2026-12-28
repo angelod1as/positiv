@@ -2,6 +2,17 @@ import { useEffect } from "react"
 import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 
 const reloadPage = () => window.location.reload()
+// Marks the tab as reloaded once, so a recorder that comes back anyway (a
+// cached page, an extension) cannot send it into a loop.
+const RELOADED = "positivUnmeasuredReload"
+
+function storage() {
+  try {
+    return window.sessionStorage
+  } catch {
+    return null
+  }
+}
 
 /**
  * The server leaves Umami's scripts off every page for a team member, but a
@@ -18,7 +29,13 @@ export function useStopMeasuringTeam(
   useEffect(() => {
     const flags = window as unknown as Record<string, unknown>
     flags[UMAMI_UNMEASURED] = !measured
-    if (measured) return
-    if (document.querySelector("script[src$='/recorder.js']")) reload()
+    if (measured) {
+      storage()?.removeItem(RELOADED)
+      return
+    }
+    if (!document.querySelector("script[src$='/recorder.js']")) return
+    if (storage()?.getItem(RELOADED)) return
+    storage()?.setItem(RELOADED, "1")
+    reload()
   }, [measured, reload])
 }

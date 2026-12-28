@@ -17,6 +17,7 @@ describe("useStopMeasuringTeam", () => {
       .querySelectorAll("script[src$='/recorder.js']")
       .forEach((script) => script.remove())
     Reflect.deleteProperty(window, UMAMI_UNMEASURED)
+    window.sessionStorage.clear()
   })
 
   it("silences the tracker for a team member", () => {
@@ -34,6 +35,29 @@ describe("useStopMeasuringTeam", () => {
     renderHook(() => useStopMeasuringTeam(false, reload))
 
     expect(reload).toHaveBeenCalledOnce()
+  })
+
+  // A recorder that comes back after the reload (a cached page, an extension)
+  // must not send the page into a loop.
+  it("reloads a tab only once", () => {
+    addRecorder()
+    const reload = vi.fn()
+
+    renderHook(() => useStopMeasuringTeam(false, reload)).unmount()
+    renderHook(() => useStopMeasuringTeam(false, reload))
+
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it("reloads again for a later sign-in in the same tab", () => {
+    addRecorder()
+    const reload = vi.fn()
+
+    renderHook(() => useStopMeasuringTeam(false, reload)).unmount()
+    renderHook(() => useStopMeasuringTeam(true, reload)).unmount()
+    renderHook(() => useStopMeasuringTeam(false, reload))
+
+    expect(reload).toHaveBeenCalledTimes(2)
   })
 
   it("does not reload a team member's page without the recorder", () => {
