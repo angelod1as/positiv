@@ -547,6 +547,46 @@ describe("root loader", () => {
     })
   })
 
+  describe("measured", () => {
+    const load = async (profile: Record<string, unknown> | null) => {
+      mockGetContext.mockResolvedValue({
+        currentProfile: profile,
+        currentUser: profile ? { id: "user-1", email: "test@test.com" } : null,
+        isProdInDev: false,
+        supabaseHeaders: new Headers(),
+        supabase: {},
+        host: "localhost",
+      })
+      mockGetToast.mockResolvedValue({ toast: null, headers: new Headers() })
+
+      const request = new Request("http://localhost:5173/")
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { measured: boolean }
+      }
+      return result.data.measured
+    }
+
+    it("never measures someone who enters the admin area", async () => {
+      expect(
+        await load({ id: "profile-1", permissions: ["admin.panel"] }),
+      ).toBe(false)
+    })
+
+    it("measures a staff member like any participant", async () => {
+      expect(
+        await load({
+          id: "profile-1",
+          permissions: ["events.apply_direct", "events.apply_as_staff"],
+        }),
+      ).toBe(true)
+    })
+
+    it("measures a participant and a visitor", async () => {
+      expect(await load({ id: "profile-1", permissions: [] })).toBe(true)
+      expect(await load(null)).toBe(true)
+    })
+  })
+
   describe("age gate", () => {
     const loadAgeGate = async (
       user: { id: string } | null,

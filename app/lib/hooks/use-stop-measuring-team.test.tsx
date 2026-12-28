@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { renderHook } from "@testing-library/react"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
+import { useStopMeasuringTeam } from "./use-stop-measuring-team"
+
+const flag = () => (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED]
+
+function addRecorder() {
+  const script = document.createElement("script")
+  script.src = "https://umami.example.com/recorder.js"
+  document.head.appendChild(script)
+}
+
+describe("useStopMeasuringTeam", () => {
+  afterEach(() => {
+    document.head
+      .querySelectorAll("script[src$='/recorder.js']")
+      .forEach((script) => script.remove())
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
+  })
+
+  it("silences the tracker for a team member", () => {
+    renderHook(() => useStopMeasuringTeam(false, vi.fn()))
+
+    expect(flag()).toBe(true)
+  })
+
+  // The recorder honours no hook and no stop call: only leaving the page ends
+  // it, so a team member who signed in after it started gets a fresh load.
+  it("reloads the page when the recorder already runs for a team member", () => {
+    addRecorder()
+    const reload = vi.fn()
+
+    renderHook(() => useStopMeasuringTeam(false, reload))
+
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it("does not reload a team member's page without the recorder", () => {
+    const reload = vi.fn()
+
+    renderHook(() => useStopMeasuringTeam(false, reload))
+
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it("measures everyone else as before", () => {
+    addRecorder()
+    const reload = vi.fn()
+
+    renderHook(() => useStopMeasuringTeam(true, reload))
+
+    expect(flag()).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it("measures again after a team member signs out", () => {
+    const { rerender } = renderHook(
+      ({ measured }) => useStopMeasuringTeam(measured, vi.fn()),
+      { initialProps: { measured: false } },
+    )
+
+    rerender({ measured: true })
+
+    expect(flag()).toBe(false)
+  })
+})

@@ -183,6 +183,17 @@ describe("Layout", () => {
       },
     )
 
+    it("renders no Umami script at all for the team, on any page", { timeout: 15000 }, async () => {
+      ENV.VITE_UMAMI_WEBSITE_ID = "test-website-id-123"
+      ENV.VITE_UMAMI_URL = "https://umami.example.com"
+
+      const document = await renderLayout("/", { measured: false })
+
+      expect(document.querySelector("script[data-website-id]")).toBeNull()
+      expect(document.head.innerHTML).not.toContain("/recorder.js")
+      expect(document.head.innerHTML).not.toContain("umamiBeforeSend")
+    })
+
     it("renders Umami script on a page whose path only starts like admin", { timeout: 15000 }, async () => {
       ENV.VITE_UMAMI_WEBSITE_ID = "test-website-id-123"
       ENV.VITE_UMAMI_URL = "https://umami.example.com"

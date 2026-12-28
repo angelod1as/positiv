@@ -34,6 +34,7 @@ import { readFormData } from "~/lib/request/read-form-data.server"
 import { safeRedirect } from "~/lib/helpers/safe-redirect"
 import { isValidPhone } from "~/lib/helpers/phone"
 import { useMarkHydrated } from "~/lib/hooks/use-mark-hydrated"
+import { useStopMeasuringTeam } from "~/lib/hooks/use-stop-measuring-team"
 import { useTrackEmailConfirmed } from "~/lib/hooks/use-track-email-confirmed"
 import { logger, serializeError } from "~/lib/logger/logger.server"
 import { Copy } from "~/components/atoms/copy/copy"
@@ -45,6 +46,7 @@ import { POSITIV_EMAIL } from "~/lib/constants/constants"
 import type { Route } from "./+types/root"
 import "./app.css"
 import { getContext } from "./business/auth/auth.server"
+import { can, PERMISSIONS } from "./business/auth/permissions"
 import { needsEmailConfirmation } from "./business/newsletter/email-preferences.server"
 import { isDraftModeEnabled } from "./business/cms/draft-mode.server"
 import {
@@ -258,6 +260,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         draftMode,
         liveSnapshot,
         newDesign,
+        // The team is never measured: no visits, replays or heatmaps.
+        measured: !can(currentProfile, PERMISSIONS.ADMIN_PANEL),
         ...(await siteSettings),
       },
       { headers },
@@ -285,6 +289,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         draftMode,
         liveSnapshot: liveSnapshotFrom(draft),
         newDesign,
+        measured: true,
         ...(await siteSettingsFor(draft)),
       },
       { headers },
@@ -325,6 +330,7 @@ export function Layout(props: { children: ReactNode }) {
   // the current look until it joins the design system in its own ticket.
   const rootData = useRouteLoaderData<typeof loader>("root")
   const newDesign = Boolean(rootData?.newDesign) && !isAdminPath(pathname)
+  const measured = rootData?.measured !== false
 
   return (
     <html
@@ -338,7 +344,8 @@ export function Layout(props: { children: ReactNode }) {
         <meta name="color-scheme" content="only light" />
         <Meta />
         <Links />
-        {!isAdminPath(pathname) &&
+        {measured &&
+          !isAdminPath(pathname) &&
           ENV.VITE_UMAMI_WEBSITE_ID &&
           ENV.VITE_UMAMI_URL && (
             <>
@@ -465,12 +472,14 @@ export default function App({ loaderData }: Route.ComponentProps) {
     editorialSystemUnavailable = false,
     draftMode = false,
     liveSnapshot,
+    measured = true,
   } = loaderData
 
   const location = useLocation()
 
   useMarkHydrated()
   useTrackEmailConfirmed()
+  useStopMeasuringTeam(measured)
 
   useEffect(() => {
     if (toast?.type) {
