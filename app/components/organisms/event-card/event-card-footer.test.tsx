@@ -610,6 +610,9 @@ describe("EventCardFooter", () => {
       expect(screen.getByText(/Ver evento/i).className).toContain(
         "after:inset-0",
       )
+      expect(screen.getByText(/Ver evento/i)).toHaveAttribute(
+        "data-stretched-link",
+      )
     })
 
     it("stretches the apply link when it is the only button", () => {
@@ -669,6 +672,9 @@ describe("EventCardFooter", () => {
       expect(
         screen.getByText(eventCardCopy.payment.pay).className,
       ).not.toContain("after:inset-0")
+      expect(screen.getByText(eventCardCopy.payment.pay)).not.toHaveAttribute(
+        "data-stretched-link",
+      )
     })
   })
 })

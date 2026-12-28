@@ -68,7 +68,11 @@ type EventCardFooterProps = {
  * single link. Only a card with one button uses it: with several, there is no
  * single place the card could lead to.
  */
-const STRETCH_OVER_CARD = "after:absolute after:inset-0"
+const STRETCH_OVER_CARD = {
+  className: "after:absolute after:inset-0",
+  // The card rings its focus on this link alone, not on other links inside it.
+  "data-stretched-link": "",
+}
 
 const ApplyButton = ({
   eventId,
@@ -89,7 +93,7 @@ const ApplyButton = ({
   return (
     <Button
       data-testid={dataTestId}
-      className={stretch ? STRETCH_OVER_CARD : undefined}
+      {...(stretch ? STRETCH_OVER_CARD : {})}
       to={EVENT_VIEW(eventId)}
       linkProps={{ prefetch: prefetchStrategy }}
       onClick={() => track("apply_clicked", { eventId })}
@@ -128,7 +132,7 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   if (isAdmin) {
     return (
       <div className="flex flex-row gap-4 w-full">
-        <Button to={ADMIN_VIEW_EVENT(eventId)} className={STRETCH_OVER_CARD}>
+        <Button to={ADMIN_VIEW_EVENT(eventId)} {...STRETCH_OVER_CARD}>
           <EyeIcon className="h-4 w-4 mr-2" />
           {eventCardCopy.adminView}
         </Button>
