@@ -27,6 +27,7 @@ import {
 import { loginCopy } from "~/copy/auth"
 import { metaCopy } from "~/copy/meta"
 import { createMetaArray } from "~/lib/helpers/meta"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 import { trackEvent } from "~/lib/analytics/umami"
 import { safeRedirect } from "~/lib/helpers/safe-redirect"
 import paths from "~/lib/paths"
@@ -97,6 +98,9 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
       if (result.ok) {
         destination.current = result.redirectTo
         if (result.measured) trackEvent("login_completed")
+        // Silence Umami before the navigation can report a pageview; the
+        // root's useStopMeasuringTeam only runs after it commits.
+        else (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED] = true
       }
 
       return result

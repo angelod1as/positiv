@@ -474,6 +474,26 @@ describe("Login Page analytics", () => {
     expect(umamiTrack).not.toHaveBeenCalled()
   })
 
+  // The navigation that follows can report a pageview before the root's
+  // effect runs, so the page silences Umami itself before it navigates.
+  it("silences Umami before a team member navigates away", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/convite/abc", measured: false })
+    let flagAtNavigate: unknown
+    navigate.mockImplementationOnce(() => {
+      flagAtNavigate = (window as unknown as Record<string, unknown>)
+        .positivUnmeasured
+    })
+    renderPage()
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/convite/abc"))
+    expect(flagAtNavigate).toBe(true)
+    Reflect.deleteProperty(window, "positivUnmeasured")
+  })
+
   it("reports nothing when the sign-in refuses", async () => {
     const user = userEvent.setup()
     const fetch = answers(

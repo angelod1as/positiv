@@ -235,6 +235,29 @@ describe("Layout", () => {
   })
 })
 
+describe("App measurement", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, "positivUnmeasured")
+  })
+
+  it("silences Umami for the team once the app mounts", { timeout: 15000 }, async () => {
+    vi.resetModules()
+    const { default: App } = await import("./root")
+
+    renderWithRouter(
+      <App
+        {...({
+          loaderData: { measured: false, siteSettings: null },
+        } as Route.ComponentProps)}
+      />,
+    )
+
+    expect(
+      (window as unknown as Record<string, unknown>).positivUnmeasured,
+    ).toBe(true)
+  })
+})
+
 describe("App visual editing", () => {
   async function renderApp(draftMode: boolean) {
     vi.resetModules()
