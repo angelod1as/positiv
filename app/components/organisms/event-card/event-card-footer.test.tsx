@@ -482,6 +482,78 @@ describe("EventCardFooter", () => {
     })
   })
 
+  describe("adding to a calendar", () => {
+    const googleLink = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    const { calendar } = eventCardCopy
+
+    const footer = (
+      props: Partial<React.ComponentProps<typeof EventCardFooter>> = {},
+    ) =>
+      render(
+        <EventCardFooter
+          eventId="test-event-id"
+          event_status="Registration Open"
+          googleLink={googleLink}
+          is_applied={true}
+          dataTestId="test-footer"
+          {...props}
+        />,
+      )
+
+    it("offers Google Calendar and the iCal file to a person who applied", async () => {
+      const user = userEvent.setup()
+      footer()
+
+      await user.click(screen.getByText(calendar.trigger))
+
+      expect(screen.getByText(calendar.google)).toHaveAttribute(
+        "href",
+        googleLink,
+      )
+      expect(screen.getByText(calendar.google)).toHaveAttribute(
+        "target",
+        "_blank",
+      )
+      expect(screen.getByText(calendar.ical)).toHaveAttribute(
+        "href",
+        "/dashboard/download-calendar/test-event-id",
+      )
+    })
+
+    it("asks the person to check the hours against the site", async () => {
+      const user = userEvent.setup()
+      footer()
+
+      await user.click(screen.getByText(calendar.trigger))
+
+      expect(screen.getByText(calendar.checkHours)).toBeInTheDocument()
+    })
+
+    it("stays with a paid person, who can no longer cancel here", () => {
+      footer({ has_paid: true })
+
+      expect(screen.getByText(calendar.trigger)).toBeInTheDocument()
+    })
+
+    it("stays after registrations close", () => {
+      footer({ event_status: "Registration Closed" })
+
+      expect(screen.getByText(calendar.trigger)).toBeInTheDocument()
+    })
+
+    it("is not offered to a person who has not applied", () => {
+      footer({ is_applied: false })
+
+      expect(screen.queryByText(calendar.trigger)).not.toBeInTheDocument()
+    })
+
+    it("is not offered while the party has no start or end", () => {
+      footer({ googleLink: undefined })
+
+      expect(screen.queryByText(calendar.trigger)).not.toBeInTheDocument()
+    })
+  })
+
   describe("card state matrix", () => {
     const { apply, closed, scheduled, comingSoon, cancel, payment } =
       eventCardCopy
