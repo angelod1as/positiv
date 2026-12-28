@@ -39,7 +39,11 @@ describe("login commit route", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockGetContext.mockResolvedValue({ supabaseHeaders: new Headers() } as never)
-    mockSignIn.mockResolvedValue({ ok: true, redirectTo: "/dashboard" })
+    mockSignIn.mockResolvedValue({
+      ok: true,
+      redirectTo: "/dashboard",
+      measured: true,
+    })
   })
 
   it("answers with where the sign-in says the person belongs", async () => {
@@ -48,6 +52,7 @@ describe("login commit route", () => {
     await expect(response.json()).resolves.toEqual({
       ok: true,
       redirectTo: "/dashboard",
+      measured: true,
     })
     expect(mockSignIn).toHaveBeenCalledWith({
       answers,

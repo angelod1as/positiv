@@ -26,7 +26,8 @@ const {
  * knowable once they are in.
  */
 export type SignInResult =
-  | { ok: true; redirectTo: string }
+  // measured: false for the team, whom analytics never counts.
+  | { ok: true; redirectTo: string; measured: boolean }
   | {
       ok: false
       errors: CommitError[]
@@ -129,7 +130,8 @@ export async function signIn({
     .rpc("get_profile_with_roles", { user_id_input: data.user.id })
     .single()
 
-  const home = can(profile, PERMISSIONS.ADMIN_PANEL) ? ADMIN_DASHBOARD : DASHBOARD
+  const team = can(profile, PERMISSIONS.ADMIN_PANEL)
+  const home = team ? ADMIN_DASHBOARD : DASHBOARD
 
   // Read from the raw answers rather than the parsed ones: loginSchema draws
   // the form, and a destination is not a field anybody fills in.
@@ -139,5 +141,6 @@ export async function signIn({
       typeof answers.redirectTo === "string" ? answers.redirectTo : null,
       home,
     ),
+    measured: !team,
   }
 }

@@ -96,7 +96,7 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
       const result = (await response.json()) as SignInResult
       if (result.ok) {
         destination.current = result.redirectTo
-        trackEvent("login_completed")
+        if (result.measured) trackEvent("login_completed")
       }
 
       return result

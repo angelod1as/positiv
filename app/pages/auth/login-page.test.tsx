@@ -303,7 +303,7 @@ describe("Login Page Component", () => {
 
   it("welcomes with the text published in the Studio", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/dashboard" })
+    answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage("/entrar", {
       copy: {
         ...systemCopy.copy,
@@ -344,7 +344,7 @@ describe("Login Page Component", () => {
 
   it("refuses an empty form without asking the server", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/dashboard" })
+    const fetch = answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await submit(user)
@@ -355,7 +355,7 @@ describe("Login Page Component", () => {
 
   it("sends the answers to the sign-in", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/dashboard" })
+    const fetch = answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await answer(user)
@@ -372,7 +372,7 @@ describe("Login Page Component", () => {
 
   it("sends the redirect target it was opened with", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/convite/abc" })
+    const fetch = answers({ ok: true, redirectTo: "/convite/abc", measured: true })
     renderPage("/entrar?redirect_to=%2Fconvite%2Fabc")
 
     await answer(user)
@@ -387,7 +387,7 @@ describe("Login Page Component", () => {
 
   it("goes where the sign-in says, with a welcome", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/admin" })
+    answers({ ok: true, redirectTo: "/admin", measured: false })
     renderPage()
 
     await answer(user)
@@ -450,7 +450,7 @@ describe("Login Page analytics", () => {
 
   it("reports a login once the sign-in lets the person in, and nothing about who", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/dashboard" })
+    answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await answer(user)
@@ -458,6 +458,20 @@ describe("Login Page analytics", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/dashboard"))
     expect(umamiTrack).toHaveBeenCalledWith("login_completed", undefined)
+  })
+
+  // The team is never measured, and this event leaves before the page knows
+  // who signed in.
+  it("reports no login for a team member", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/admin", measured: false })
+    renderPage()
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/admin"))
+    expect(umamiTrack).not.toHaveBeenCalled()
   })
 
   it("reports nothing when the sign-in refuses", async () => {
