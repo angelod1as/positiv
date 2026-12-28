@@ -25,6 +25,13 @@
 }
 /* End AG Grid DataTable */
 
+/* Umami replays: the recorder swaps a `[data-umami-block]` element for an empty
+   box of its size and keeps only its class. On the page itself the element
+   always holds what it hides, so only the replay paints it. */
+.replay-hidden:empty {
+  @apply rounded-md bg-neutral-200;
+}
+
 @media not (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: auto;

@@ -112,7 +112,7 @@ export const Header: FC<HeaderProps> = ({
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">
                   {!!displayName && (
-                    <p className="hidden sm:block truncate" data-umami-block>
+                    <p className="replay-hidden hidden sm:block truncate" data-umami-block>
                       {headerCopy.greeting(displayName)}
                     </p>
                   )}
@@ -167,7 +167,7 @@ export const Header: FC<HeaderProps> = ({
                   {platformInMenu && (
                     <div className="flex flex-col gap-2 px-1 sm:hidden">
                       {!!displayName && (
-                        <p className="px-3 wrap-anywhere" data-umami-block>
+                        <p className="replay-hidden px-3 wrap-anywhere" data-umami-block>
                           {headerCopy.greeting(displayName)}
                         </p>
                       )}
