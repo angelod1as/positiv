@@ -2,6 +2,7 @@ import { CalendarIcon, MenuIcon, Table2Icon, UserIcon } from "lucide-react"
 import { can, PERMISSIONS } from "~/business/auth/permissions"
 import { type FC, useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router"
+import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import PositivLogo from "~/assets/brand/positiv-logo-colors.png"
 import { Button } from "~/components/atoms/button/button"
 import { ContentLink } from "~/components/atoms/content-link/content-link"
@@ -111,11 +112,10 @@ export const Header: FC<HeaderProps> = ({
             {showButton &&
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">
-                  {/* A <p> cannot be ReplayHidden's <div>: same attribute and class by hand */}
                   {!!displayName && (
-                    <p className="replay-hidden hidden sm:block truncate" data-umami-block>
+                    <ReplayHidden as="p" className="hidden sm:block truncate">
                       {headerCopy.greeting(displayName)}
-                    </p>
+                    </ReplayHidden>
                   )}
                   <NewsDialog isThereAnyNews={isThereAnyNews} isHeader={true} currentProfile={profile} />
                   <Button
@@ -168,9 +168,9 @@ export const Header: FC<HeaderProps> = ({
                   {platformInMenu && (
                     <div className="flex flex-col gap-2 px-1 sm:hidden">
                       {!!displayName && (
-                        <p className="replay-hidden px-3 wrap-anywhere" data-umami-block>
+                        <ReplayHidden as="p" className="px-3 wrap-anywhere">
                           {headerCopy.greeting(displayName)}
-                        </p>
+                        </ReplayHidden>
                       )}
                       <NewsDialog
                         isThereAnyNews={isThereAnyNews}

@@ -29,4 +29,13 @@ describe("ReplayHidden", () => {
     expect(hidden).toHaveClass("replay-hidden", "mt-auto")
     expect(hidden).not.toHaveClass("contents")
   })
+
+  it("can be a paragraph, for text that sits where a paragraph goes", () => {
+    render(<ReplayHidden as="p">Olá, Ana</ReplayHidden>)
+
+    const hidden = screen.getByText("Olá, Ana")
+    expect(hidden.tagName).toBe("P")
+    expect(hidden).toHaveAttribute("data-umami-block")
+    expect(hidden).toHaveClass("replay-hidden")
+  })
 })
