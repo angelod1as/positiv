@@ -949,11 +949,11 @@ const surveyAnswersScreen = SURVEY_ANSWERS(ANY_EVENT)
 export const surveySystemCopyPage = {
   documentId: "postEventSurvey",
   documentType: "postEventSurvey",
-  title: "Pesquisa pós-festa",
+  title: "Feedback pós-festa",
   sections: {
     answer: { title: "Tela das perguntas", path: surveyScreen },
     refusals: { title: "Avisos", path: surveyScreen },
-    done: { title: "Pesquisa respondida", path: surveyScreen },
+    done: { title: "Feedback respondido", path: surveyScreen },
     answers: { title: "Suas respostas", path: surveyAnswersScreen },
   },
   fallback: surveySystemCopy,
@@ -961,12 +961,12 @@ export const surveySystemCopyPage = {
     groupNotice: plain(
       "answer",
       "Aviso do grupo",
-      "No topo da pesquisa, embaixo do nome da festa, em todas as telas.",
+      "No topo do feedback, embaixo do nome da festa, em todas as telas.",
     ),
     unavailable: plain(
       "answer",
-      "Pesquisa indisponível",
-      "No lugar das perguntas, quando a pesquisa não está publicada ou não pôde ser lida. Também aparece como erro ao enviar.",
+      "Feedback indisponível",
+      "No lugar das perguntas, quando o feedback não está publicado ou não pôde ser lido. Também aparece como erro ao enviar.",
     ),
     surveyChanged: plain(
       "answer",
@@ -980,13 +980,13 @@ export const surveySystemCopyPage = {
     ),
     notOpen: plain(
       "refusals",
-      "Pesquisa ainda não aberta",
-      "No lugar das perguntas, antes do fim da festa ou com a pesquisa desligada nas configurações.",
+      "Feedback ainda não aberto",
+      "No lugar das perguntas, antes do fim da festa ou com o feedback desligado nas configurações.",
     ),
     closed: plain(
       "refusals",
-      "Pesquisa encerrada",
-      "No lugar das perguntas, depois dos 5 dias que a pesquisa fica aberta.",
+      "Feedback encerrado",
+      "No lugar das perguntas, depois dos 5 dias que o feedback fica aberto.",
     ),
     notAttended: plain(
       "refusals",
@@ -995,7 +995,7 @@ export const surveySystemCopyPage = {
     ),
     answered: plain(
       "done",
-      "Pesquisa já respondida",
+      "Feedback já respondido",
       "No lugar das perguntas, quando a pessoa volta ao link depois de enviar.",
     ),
     sent: plain(
@@ -1015,7 +1015,7 @@ export const surveySystemCopyPage = {
     answersEmpty: plain(
       "answers",
       "Sem respostas",
-      "No lugar das respostas, quando a pessoa enviou a pesquisa sem responder nenhuma pergunta.",
+      "No lugar das respostas, quando a pessoa enviou o feedback sem responder nenhuma pergunta.",
     ),
   },
 } as const satisfies SystemCopyPage<keyof typeof surveySystemCopy>

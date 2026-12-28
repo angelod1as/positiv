@@ -171,7 +171,7 @@ const questions = defineField({
   name: "questions",
   title: "Perguntas",
   description:
-    "As perguntas da pesquisa, na ordem em que aparecem, iguais para todas as festas, e os blocos de texto entre elas. Corrigir o texto mantém as respostas ligadas à pergunta — mudou o sentido? apague e crie uma pergunta nova.",
+    "As perguntas do feedback, na ordem em que aparecem, iguais para todas as festas, e os blocos de texto entre elas. Corrigir o texto mantém as respostas ligadas à pergunta — mudou o sentido? apague e crie uma pergunta nova.",
   type: "array",
   validation: (rule) =>
     rule
@@ -179,7 +179,7 @@ const questions = defineField({
       .custom((value: unknown[] | undefined) =>
         (value ?? []).some(isQuestion)
           ? true
-          : "A pesquisa precisa de pelo menos uma pergunta.",
+          : "O feedback precisa de pelo menos uma pergunta.",
       ),
   of: [
     defineArrayMember({
@@ -272,7 +272,7 @@ const opening = defineField({
   name: "opening",
   title: "Abertura",
   description:
-    "Opcional. A primeira tela da pesquisa, antes da primeira pergunta. Vazia, a pesquisa começa direto na pergunta.",
+    "Opcional. A primeira tela do feedback, antes da primeira pergunta. Vazio, o feedback começa direto na pergunta.",
   type: "object",
   fields: [
     defineField({ name: "title", title: "Título", type: "string" }),
@@ -287,13 +287,13 @@ const opening = defineField({
 
 export const postEventSurvey = defineType({
   name: "postEventSurvey",
-  title: "Pesquisa pós-festa",
+  title: "Feedback pós-festa",
   type: "document",
   icon: CommentIcon,
   fieldsets: systemCopyFieldsets(surveySystemCopyPage),
   // The texts of the survey's screens come after what it asks.
   fields: [opening, questions, ...systemCopyFields(surveySystemCopyPage)],
   preview: {
-    prepare: () => ({ title: "Pesquisa pós-festa" }),
+    prepare: () => ({ title: "Feedback pós-festa" }),
   },
 })

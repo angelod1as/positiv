@@ -20,7 +20,7 @@ describe("MemberStrip", () => {
     expect(within(strip).getByText("mar. 2024")).toBeInTheDocument()
     expect(within(strip).getByText("Na Positiv desde")).toBeInTheDocument()
     expect(within(strip).getByText("4")).toBeInTheDocument()
-    expect(within(strip).getByText("Pesquisas respondidas")).toBeInTheDocument()
+    expect(within(strip).getByText("Feedbacks respondidos")).toBeInTheDocument()
     expect(within(strip).getByRole("link", { name: "Ver mais" })).toHaveAttribute(
       "href",
       "/dashboard/minhas-festas",

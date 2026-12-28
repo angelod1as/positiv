@@ -387,7 +387,7 @@ describe("seedDocuments", () => {
     })
   })
 
-  describe("Pesquisa pós-festa", () => {
+  describe("Feedback pós-festa", () => {
     type SeededEntry = {
       _type: string
       key?: string
