@@ -15,8 +15,8 @@ export default function DesignPage() {
       <main className="mx-auto flex max-w-3xl flex-col gap-4 p-6">
         <h1 className="text-2xl font-bold">Sistema de design</h1>
         <p>
-          Esta página mostra os componentes do design novo, que só aparecem
-          com a chave ligada.{" "}
+          Esta página mostra os componentes do design novo, que só aparecem com
+          a chave ligada.{" "}
           <a className="font-bold underline" href="?new_design=true">
             Ligar o design novo
           </a>

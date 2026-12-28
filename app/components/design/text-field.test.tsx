@@ -64,4 +64,16 @@ describe("TextField", () => {
       "Só usamos para o ingresso Usamos para mandar o ingresso Escreva um e-mail",
     )
   })
+
+  it("stays invalid while it has an error, whatever the caller says", () => {
+    render(
+      <TextField
+        label="E-mail"
+        error="Escreva um e-mail"
+        aria-invalid={false}
+      />,
+    )
+
+    expect(screen.getByLabelText("E-mail")).toBeInvalid()
+  })
 })

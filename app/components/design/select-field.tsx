@@ -76,7 +76,9 @@ export function SelectField({
                     "data-disabled:cursor-not-allowed data-disabled:text-soft",
                   )}
                 >
-                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  <SelectPrimitive.ItemText>
+                    {option.label}
+                  </SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator>
                     <CheckIcon aria-hidden strokeWidth={3} className="size-4" />
                   </SelectPrimitive.ItemIndicator>

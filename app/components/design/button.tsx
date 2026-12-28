@@ -43,7 +43,9 @@ export function Button({
   ...props
 }: ButtonProps) {
   if (asChild) {
-    return <Slot className={cn(buttonStyles({ variant }), className)} {...props} />
+    return (
+      <Slot className={cn(buttonStyles({ variant }), className)} {...props} />
+    )
   }
   return (
     <button

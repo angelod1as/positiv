@@ -24,6 +24,11 @@ describe("FormComponentsDemo", () => {
       rules: { "color-contrast": { enabled: false } },
     })
 
-    expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) }))).toEqual([])
+    expect(
+      results.violations.map(({ id, nodes }) => ({
+        id,
+        nodes: nodes.map((node) => node.html),
+      })),
+    ).toEqual([])
   })
 })

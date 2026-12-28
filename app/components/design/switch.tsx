@@ -34,8 +34,8 @@ export function Switch({
             toggleStateClassName,
             className,
           )}
-          {...describedControlProps(ids, { hint, error, describedBy })}
           {...props}
+          {...describedControlProps(ids, { hint, error, describedBy })}
         >
           <SwitchPrimitive.Thumb
             className={cn(

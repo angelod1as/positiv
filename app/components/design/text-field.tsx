@@ -27,8 +27,8 @@ export function TextField({
         id={ids.controlId}
         type={type}
         className={cn(fieldBoxClassName, className)}
-        {...describedControlProps(ids, { hint, error, describedBy })}
         {...props}
+        {...describedControlProps(ids, { hint, error, describedBy })}
       />
     </FieldShell>
   )
