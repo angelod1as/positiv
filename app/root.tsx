@@ -60,6 +60,7 @@ import { siteSettingsFromDraft } from "./business/cms/site-settings-from-draft.s
 import { newsCookie } from "./lib/request/cookies.server"
 import { isAgeConfirmed } from "./lib/request/age-gate.server"
 import { resolveNewDesign } from "./lib/request/new-design.server"
+import { themeFromCookieHeader } from "./lib/helpers/theme"
 import { AgeGate } from "./components/organisms/age-gate/age-gate"
 import { Footer } from "./components/organisms/footer/footer"
 import { Header } from "./components/organisms/header/header"
@@ -183,6 +184,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { newDesign, setCookie: newDesignCookie } =
     await resolveNewDesign(request)
   const ageConfirmed = isAgeConfirmed(request)
+  const theme = themeFromCookieHeader(request.headers.get("Cookie"))
 
   try {
     const [{ currentProfile, currentUser, isProdInDev, supabaseHeaders }, draft] =
@@ -258,6 +260,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         draftMode,
         liveSnapshot,
         newDesign,
+        theme,
         ...(await siteSettings),
       },
       { headers },
@@ -285,6 +288,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         draftMode,
         liveSnapshot: liveSnapshotFrom(draft),
         newDesign,
+        theme,
         ...(await siteSettingsFor(draft)),
       },
       { headers },
@@ -325,17 +329,24 @@ export function Layout(props: { children: ReactNode }) {
   // the current look until it joins the design system in its own ticket.
   const rootData = useRouteLoaderData<typeof loader>("root")
   const newDesign = Boolean(rootData?.newDesign) && !isAdminPath(pathname)
+  // Today's design is light only. The new one follows the system unless the
+  // person chose a theme, and the server renders that choice so nothing
+  // flashes on load.
+  const theme = newDesign ? (rootData?.theme ?? undefined) : "light"
 
   return (
     <html
       lang="pt-BR"
-      data-theme="light"
+      data-theme={theme}
       data-design={newDesign ? "new" : undefined}
     >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="color-scheme" content="only light" />
+        <meta
+          name="color-scheme"
+          content={newDesign ? "light dark" : "only light"}
+        />
         <Meta />
         <Links />
         {!isAdminPath(pathname) &&
