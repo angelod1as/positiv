@@ -331,6 +331,8 @@ export function Layout(props: { children: ReactNode }) {
   // the current look until it joins the design system in its own ticket.
   const rootData = useRouteLoaderData<typeof loader>("root")
   const newDesign = Boolean(rootData?.newDesign) && !isAdminPath(pathname)
+  // Without root data (the error boundary) nobody is known, so the page is
+  // measured as for a visitor.
   const measured = rootData?.measured !== false
 
   return (

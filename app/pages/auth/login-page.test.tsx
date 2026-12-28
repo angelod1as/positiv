@@ -446,6 +446,7 @@ describe("Login Page analytics", () => {
 
   afterEach(() => {
     delete window.umami
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
     vi.restoreAllMocks()
   })
 
@@ -493,7 +494,6 @@ describe("Login Page analytics", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/convite/abc"))
     expect(flagAtNavigate).toBe(true)
-    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
   })
 
   it("reports nothing when the sign-in refuses", async () => {
