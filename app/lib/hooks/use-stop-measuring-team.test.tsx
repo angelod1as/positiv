@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderHook } from "@testing-library/react"
 import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
+import { umamiRecorderLoaderScript } from "~/lib/analytics/recorder"
 import { useStopMeasuringTeam } from "./use-stop-measuring-team"
 
 const flag = () => (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED]
 
+// The real loader adds the recorder, so a change to its path fails here.
 function addRecorder() {
-  const script = document.createElement("script")
-  script.src = "https://umami.example.com/recorder.js"
-  document.head.appendChild(script)
+  new Function(
+    umamiRecorderLoaderScript("https://umami.example.com", "website-id"),
+  )()
 }
 
 describe("useStopMeasuringTeam", () => {

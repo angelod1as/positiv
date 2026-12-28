@@ -1,3 +1,6 @@
+// Shared with useStopMeasuringTeam, which finds the recorder by it.
+export const UMAMI_RECORDER_PATH = "/recorder.js"
+
 const asScriptLiteral = (value: string) =>
   JSON.stringify(value).replace(/</g, "\\u003c")
 
@@ -23,7 +26,7 @@ export function umamiRecorderLoaderScript(url: string, websiteId: string) {
   } catch (error) {}
   var script = document.createElement("script")
   script.defer = true
-  script.src = ${asScriptLiteral(`${url}/recorder.js`)}
+  script.src = ${asScriptLiteral(`${url}${UMAMI_RECORDER_PATH}`)}
   script.setAttribute("data-website-id", ${asScriptLiteral(websiteId)})
   document.head.appendChild(script)
 })()`

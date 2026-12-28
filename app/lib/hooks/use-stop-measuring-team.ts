@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
+import { UMAMI_RECORDER_PATH } from "~/lib/analytics/recorder"
 
 const reloadPage = () => window.location.reload()
 // Marks the tab as reloaded once, so a recorder that comes back anyway (a
@@ -33,7 +34,7 @@ export function useStopMeasuringTeam(
       storage()?.removeItem(RELOADED)
       return
     }
-    if (!document.querySelector("script[src$='/recorder.js']")) return
+    if (!document.querySelector(`script[src$="${UMAMI_RECORDER_PATH}"]`)) return
     if (storage()?.getItem(RELOADED)) return
     storage()?.setItem(RELOADED, "1")
     reload()
