@@ -30,6 +30,7 @@ To create a new ADR: `pnpm adr:new`
 - [Database](./database.md) - Data access, migrations, grants and advisors
 - [Testing guidelines](./testing-guidelines.md) - Suites, TDD and how to write tests
 - [Agent tooling](./agent-tooling.md) - Shared Claude Code settings and MCP servers
+- [Design system](./design-system.md) - The new design's tokens, light and dark, type, space, shapes and rules
 
 ### 💳 Operations
 
