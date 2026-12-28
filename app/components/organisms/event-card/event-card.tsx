@@ -56,7 +56,7 @@ export const EventCard: FC<EventCardProps> = ({
 
   return (
     <Card
-      className="relative flex flex-col flex-1 has-[a[data-stretched-link]:focus-visible]:ring-[3px] has-[a[data-stretched-link]:focus-visible]:ring-ring/50"
+      className="relative flex flex-col flex-1 transition-shadow has-[a[data-stretched-link]:hover]:shadow-md has-[a[data-stretched-link]:focus-visible]:ring-[3px] has-[a[data-stretched-link]:focus-visible]:ring-ring/50"
       data-testid={dataTestId}
     >
       <CardHeader>
