@@ -111,6 +111,7 @@ export const Header: FC<HeaderProps> = ({
             {showButton &&
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">
+                  {/* A <p> cannot be ReplayHidden's <div>: same attribute and class by hand */}
                   {!!displayName && (
                     <p className="replay-hidden hidden sm:block truncate" data-umami-block>
                       {headerCopy.greeting(displayName)}

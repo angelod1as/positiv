@@ -339,4 +339,3 @@ describe("OneAtATime in Umami's replays", () => {
     ).toBeNull()
   })
 })
-
