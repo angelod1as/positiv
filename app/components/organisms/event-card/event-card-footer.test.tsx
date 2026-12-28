@@ -644,6 +644,21 @@ describe("EventCardFooter", () => {
       )
     })
 
+    it("stretches the apply link of staff on a closed event", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Closed"
+          is_applied={false}
+          appliesAsStaff
+        />,
+      )
+
+      expect(screen.getByText(eventCardCopy.apply).className).toContain(
+        "after:inset-0",
+      )
+    })
+
     it("does not stretch the apply link next to the direct apply button", () => {
       render(
         <EventCardFooter
