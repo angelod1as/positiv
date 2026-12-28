@@ -109,7 +109,7 @@ describe("signIn", () => {
 
     const result = await signIn({ answers, context: contextWith(supabase) })
 
-    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD })
+    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD, measured: true })
   })
 
   it("sends an admin to the admin dashboard", async () => {
@@ -119,7 +119,11 @@ describe("signIn", () => {
 
     const result = await signIn({ answers, context: contextWith(supabase) })
 
-    expect(result).toEqual({ ok: true, redirectTo: ADMIN_DASHBOARD })
+    expect(result).toEqual({
+      ok: true,
+      redirectTo: ADMIN_DASHBOARD,
+      measured: false,
+    })
   })
 
   it("sends a staff to their dashboard", async () => {
@@ -127,7 +131,7 @@ describe("signIn", () => {
 
     const result = await signIn({ answers, context: contextWith(supabase) })
 
-    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD })
+    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD, measured: true })
   })
 
   it("sends the person where they were going", async () => {
@@ -138,7 +142,7 @@ describe("signIn", () => {
       context: contextWith(supabase),
     })
 
-    expect(result).toEqual({ ok: true, redirectTo: "/convite/abc" })
+    expect(result).toEqual({ ok: true, redirectTo: "/convite/abc", measured: true })
   })
 
   it("ignores a redirect that points off-site", async () => {
@@ -149,7 +153,7 @@ describe("signIn", () => {
       context: contextWith(supabase),
     })
 
-    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD })
+    expect(result).toEqual({ ok: true, redirectTo: DASHBOARD, measured: true })
   })
 
   it("says the credentials were refused without blaming a field", async () => {
@@ -341,7 +345,7 @@ describe("signIn", () => {
         ip: CLIENT_IP,
       })
 
-      expect(result).toEqual({ ok: true, redirectTo: DASHBOARD })
+      expect(result).toEqual({ ok: true, redirectTo: DASHBOARD, measured: true })
       expect(logger.error).toHaveBeenCalled()
     })
 

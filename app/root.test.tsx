@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { render, renderWithRouter, screen, waitFor } from "~/test/test-utils"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 import type { Route } from "./+types/root"
 
 vi.mock("react-router", async () => {
@@ -183,6 +184,17 @@ describe("Layout", () => {
       },
     )
 
+    it("renders no Umami script at all for the team, on any page", { timeout: 15000 }, async () => {
+      ENV.VITE_UMAMI_WEBSITE_ID = "test-website-id-123"
+      ENV.VITE_UMAMI_URL = "https://umami.example.com"
+
+      const document = await renderLayout("/", { measured: false })
+
+      expect(document.querySelector("script[data-website-id]")).toBeNull()
+      expect(document.head.innerHTML).not.toContain("/recorder.js")
+      expect(document.head.innerHTML).not.toContain("umamiBeforeSend")
+    })
+
     it("renders Umami script on a page whose path only starts like admin", { timeout: 15000 }, async () => {
       ENV.VITE_UMAMI_WEBSITE_ID = "test-website-id-123"
       ENV.VITE_UMAMI_URL = "https://umami.example.com"
@@ -221,6 +233,29 @@ describe("Layout", () => {
         expect(document.documentElement.hasAttribute("data-design")).toBe(false)
       },
     )
+  })
+})
+
+describe("App measurement", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
+  })
+
+  it("silences Umami for the team once the app mounts", { timeout: 15000 }, async () => {
+    vi.resetModules()
+    const { default: App } = await import("./root")
+
+    renderWithRouter(
+      <App
+        {...({
+          loaderData: { measured: false, siteSettings: null },
+        } as Route.ComponentProps)}
+      />,
+    )
+
+    expect(
+      (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED],
+    ).toBe(true)
   })
 })
 

@@ -44,6 +44,7 @@ import * as authServer from "~/business/auth/auth.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 import type { Route } from "./+types/login-page"
 import LoginPage, { loader } from "./login-page"
 
@@ -303,7 +304,7 @@ describe("Login Page Component", () => {
 
   it("welcomes with the text published in the Studio", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/dashboard" })
+    answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage("/entrar", {
       copy: {
         ...systemCopy.copy,
@@ -344,7 +345,7 @@ describe("Login Page Component", () => {
 
   it("refuses an empty form without asking the server", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/dashboard" })
+    const fetch = answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await submit(user)
@@ -355,7 +356,7 @@ describe("Login Page Component", () => {
 
   it("sends the answers to the sign-in", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/dashboard" })
+    const fetch = answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await answer(user)
@@ -372,7 +373,7 @@ describe("Login Page Component", () => {
 
   it("sends the redirect target it was opened with", async () => {
     const user = userEvent.setup()
-    const fetch = answers({ ok: true, redirectTo: "/convite/abc" })
+    const fetch = answers({ ok: true, redirectTo: "/convite/abc", measured: true })
     renderPage("/entrar?redirect_to=%2Fconvite%2Fabc")
 
     await answer(user)
@@ -387,7 +388,7 @@ describe("Login Page Component", () => {
 
   it("goes where the sign-in says, with a welcome", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/admin" })
+    answers({ ok: true, redirectTo: "/admin", measured: false })
     renderPage()
 
     await answer(user)
@@ -445,12 +446,13 @@ describe("Login Page analytics", () => {
 
   afterEach(() => {
     delete window.umami
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
     vi.restoreAllMocks()
   })
 
   it("reports a login once the sign-in lets the person in, and nothing about who", async () => {
     const user = userEvent.setup()
-    answers({ ok: true, redirectTo: "/dashboard" })
+    answers({ ok: true, redirectTo: "/dashboard", measured: true })
     renderPage()
 
     await answer(user)
@@ -458,6 +460,40 @@ describe("Login Page analytics", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/dashboard"))
     expect(umamiTrack).toHaveBeenCalledWith("login_completed", undefined)
+  })
+
+  // The team is never measured, and this event leaves before the page knows
+  // who signed in.
+  it("reports no login for a team member", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/admin", measured: false })
+    renderPage()
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/admin"))
+    expect(umamiTrack).not.toHaveBeenCalled()
+  })
+
+  // The navigation that follows can report a pageview before the root's
+  // effect runs, so the page silences Umami itself before it navigates.
+  it("silences Umami before a team member navigates away", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/convite/abc", measured: false })
+    let flagAtNavigate: unknown
+    navigate.mockImplementationOnce(() => {
+      flagAtNavigate = (window as unknown as Record<string, unknown>)[
+        UMAMI_UNMEASURED
+      ]
+    })
+    renderPage()
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/convite/abc"))
+    expect(flagAtNavigate).toBe(true)
   })
 
   it("reports nothing when the sign-in refuses", async () => {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   isAdminPath,
   UMAMI_BEFORE_SEND,
+  UMAMI_UNMEASURED,
   umamiBeforeSendScript,
 } from "./admin-pages"
 
@@ -31,6 +32,16 @@ describe("umamiBeforeSendScript", () => {
 
   afterEach(() => {
     window.history.replaceState(null, "", "/")
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
+  })
+
+  // A team member who signs in on the public site keeps the tracker the page
+  // already loaded; the flag the app sets for them silences it everywhere.
+  it("drops whatever Umami would send for a team member on any page", () => {
+    const beforeSend = installHook()
+    ;(window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED] = true
+
+    expect(beforeSend("event", { url: "/" })).toBe(false)
   })
 
   it("drops whatever Umami would send while the browser is on an admin page", () => {
