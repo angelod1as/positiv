@@ -37,6 +37,9 @@ script also loaded on `/admin/*`, so admin browsing was counted alongside partic
   script on any page, the root loader decides. A visit that began signed out is silenced on
   sign-in: the before-send hook refuses once the app flags the window, and since the recorder
   honours no hook, the page reloads once without it. `login_completed` is not sent for them.
+  Two edges are deliberate: an error page rendered without root data measures as for a visitor
+  (nobody is known there, and visitors' broken links matter more), and after a team member
+  signs out, measurement resumes on the next full load.
 - **The numbers are read as journeys, not statistics.** The audience is niche and the volumes are
   small.
 - **E-mail links carry UTM parameters** (`utm_source=email`,
