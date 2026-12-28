@@ -33,6 +33,10 @@ script also loaded on `/admin/*`, so admin browsing was counted alongside partic
 - **Admin pages are not counted.** The script is not rendered on `/admin/*`, and a
   `data-before-send` hook refuses every send while the browser is on an admin path. The hook
   covers the client-side navigation into admin that the missing tag cannot.
+- **The team is not counted anywhere** (WEB-172). Whoever holds `admin.panel` gets no Umami
+  script on any page, the root loader decides. A visit that began signed out is silenced on
+  sign-in: the before-send hook refuses once the app flags the window, and since the recorder
+  honours no hook, the page reloads once without it. `login_completed` is not sent for them.
 - **The numbers are read as journeys, not statistics.** The audience is niche and the volumes are
   small.
 - **E-mail links carry UTM parameters** (`utm_source=email`,
