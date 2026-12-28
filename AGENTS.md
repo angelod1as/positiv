@@ -47,6 +47,7 @@ A PR merges only with tests and lint 100% green. If a test fails, fix it.
 | Writing unit or integration tests | [docs/testing-guidelines.md](docs/testing-guidelines.md) |
 | E2E tests and running any database suite | [e2e/README.md](e2e/README.md) |
 | Any user-visible text | [app/copy/README.md](app/copy/README.md) |
+| Any screen or component of the new design | [docs/design-system.md](docs/design-system.md) |
 | Sanity, the Studio, Public Site content | [studio/README.md](studio/README.md) |
 | Announcing a change to users (most PRs do not) | [news-dialog skill](.claude/skills/news-dialog/SKILL.md) |
 | Shared settings, MCP servers, secrets | [docs/agent-tooling.md](docs/agent-tooling.md) |
