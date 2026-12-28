@@ -44,6 +44,7 @@ import * as authServer from "~/business/auth/auth.server"
 import { fallbackSystemCopy } from "~/business/cms/system-copy"
 import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 import type { Route } from "./+types/login-page"
 import LoginPage, { loader } from "./login-page"
 
@@ -481,8 +482,9 @@ describe("Login Page analytics", () => {
     answers({ ok: true, redirectTo: "/convite/abc", measured: false })
     let flagAtNavigate: unknown
     navigate.mockImplementationOnce(() => {
-      flagAtNavigate = (window as unknown as Record<string, unknown>)
-        .positivUnmeasured
+      flagAtNavigate = (window as unknown as Record<string, unknown>)[
+        UMAMI_UNMEASURED
+      ]
     })
     renderPage()
 
@@ -491,7 +493,7 @@ describe("Login Page analytics", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/convite/abc"))
     expect(flagAtNavigate).toBe(true)
-    Reflect.deleteProperty(window, "positivUnmeasured")
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
   })
 
   it("reports nothing when the sign-in refuses", async () => {

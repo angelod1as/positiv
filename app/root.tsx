@@ -289,6 +289,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         draftMode,
         liveSnapshot: liveSnapshotFrom(draft),
         newDesign,
+        // No profile reaches this branch, so there is nobody to leave out.
         measured: true,
         ...(await siteSettingsFor(draft)),
       },

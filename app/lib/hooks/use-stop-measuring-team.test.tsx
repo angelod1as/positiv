@@ -54,7 +54,7 @@ describe("useStopMeasuringTeam", () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it("measures again after a team member signs out", () => {
+  it("stops refusing sends after a team member signs out", () => {
     const { rerender } = renderHook(
       ({ measured }) => useStopMeasuringTeam(measured, vi.fn()),
       { initialProps: { measured: false } },

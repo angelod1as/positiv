@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { render, renderWithRouter, screen, waitFor } from "~/test/test-utils"
+import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
 import type { Route } from "./+types/root"
 
 vi.mock("react-router", async () => {
@@ -237,7 +238,7 @@ describe("Layout", () => {
 
 describe("App measurement", () => {
   afterEach(() => {
-    Reflect.deleteProperty(window, "positivUnmeasured")
+    Reflect.deleteProperty(window, UMAMI_UNMEASURED)
   })
 
   it("silences Umami for the team once the app mounts", { timeout: 15000 }, async () => {
@@ -253,7 +254,7 @@ describe("App measurement", () => {
     )
 
     expect(
-      (window as unknown as Record<string, unknown>).positivUnmeasured,
+      (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED],
     ).toBe(true)
   })
 })
