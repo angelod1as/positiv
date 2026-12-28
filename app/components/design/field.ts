@@ -26,16 +26,23 @@ export function useFieldIds(id?: string): FieldIds {
   }
 }
 
-/** The ARIA a control needs to be read with its hint and error. */
+/**
+ * The ARIA a control needs to be read with its hint and error, after any
+ * description the caller gave it.
+ */
 export function describedControlProps(
   ids: FieldIds,
-  { hint, error }: Pick<FieldProps, "hint" | "error">,
+  {
+    hint,
+    error,
+    describedBy,
+  }: Pick<FieldProps, "hint" | "error"> & { describedBy?: string },
 ) {
-  const describedBy = [hint && ids.hintId, error && ids.errorId]
+  const describedByIds = [describedBy, hint && ids.hintId, error && ids.errorId]
     .filter(Boolean)
     .join(" ")
   return {
-    "aria-describedby": describedBy || undefined,
+    "aria-describedby": describedByIds || undefined,
     "aria-invalid": error ? true : undefined,
   }
 }

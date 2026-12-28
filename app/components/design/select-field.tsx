@@ -15,6 +15,7 @@ export type SelectOption = { value: string; label: string; disabled?: boolean }
 type SelectFieldProps = FieldProps &
   Omit<ComponentProps<typeof SelectPrimitive.Root>, "children"> & {
     id?: string
+    "aria-describedby"?: string
     options: SelectOption[]
     placeholder?: string
     /** Where the open list renders; by default, the end of the body. */
@@ -27,6 +28,7 @@ export function SelectField({
   hint,
   error,
   id,
+  "aria-describedby": describedBy,
   options,
   placeholder,
   container,
@@ -42,7 +44,7 @@ export function SelectField({
             fieldBoxClassName,
             "group flex cursor-pointer items-center justify-between gap-3 text-left data-placeholder:text-soft",
           )}
-          {...describedControlProps(ids, { hint, error })}
+          {...describedControlProps(ids, { hint, error, describedBy })}
         >
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>

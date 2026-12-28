@@ -44,4 +44,24 @@ describe("TextField", () => {
 
     expect(screen.getByLabelText("E-mail")).toHaveAttribute("id", "email")
   })
+
+  it("keeps a description the caller adds next to the hint and error", () => {
+    render(
+      <>
+        <p id="extra">Só usamos para o ingresso</p>
+        <TextField
+          label="E-mail"
+          hint="Usamos para mandar o ingresso"
+          error="Escreva um e-mail"
+          aria-describedby="extra"
+        />
+      </>,
+    )
+
+    const field = screen.getByLabelText("E-mail")
+    expect(field).toBeInvalid()
+    expect(field).toHaveAccessibleDescription(
+      "Só usamos para o ingresso Usamos para mandar o ingresso Escreva um e-mail",
+    )
+  })
 })

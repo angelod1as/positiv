@@ -24,6 +24,7 @@ export function RadioGroup({
   hint,
   error,
   id,
+  "aria-describedby": describedBy,
   options,
   className,
   ...props
@@ -39,11 +40,11 @@ export function RadioGroup({
         id={ids.controlId}
         aria-labelledby={ids.labelId}
         className={cn("flex flex-col", className)}
-        {...describedControlProps(ids, { hint, error })}
+        {...describedControlProps(ids, { hint, error, describedBy })}
         {...props}
       >
-        {options.map((option) => {
-          const optionId = `${ids.controlId}-${option.value}`
+        {options.map((option, index) => {
+          const optionId = `${ids.controlId}-${index}`
           return (
             <label key={option.value} htmlFor={optionId} className={toggleRowClassName}>
               <RadioGroupPrimitive.Item

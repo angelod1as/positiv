@@ -15,6 +15,7 @@ export function TextField({
   hint,
   error,
   id,
+  "aria-describedby": describedBy,
   type = "text",
   className,
   ...props
@@ -26,7 +27,7 @@ export function TextField({
         id={ids.controlId}
         type={type}
         className={cn(fieldBoxClassName, className)}
-        {...describedControlProps(ids, { hint, error })}
+        {...describedControlProps(ids, { hint, error, describedBy })}
         {...props}
       />
     </FieldShell>

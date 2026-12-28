@@ -15,6 +15,7 @@ export function TextareaField({
   hint,
   error,
   id,
+  "aria-describedby": describedBy,
   rows = 4,
   className,
   ...props
@@ -26,7 +27,7 @@ export function TextareaField({
         id={ids.controlId}
         rows={rows}
         className={cn(fieldBoxClassName, "resize-y py-3", className)}
-        {...describedControlProps(ids, { hint, error })}
+        {...describedControlProps(ids, { hint, error, describedBy })}
         {...props}
       />
     </FieldShell>
