@@ -32,7 +32,7 @@ We use a **two-environment** approach:
 
 ### Pull Request Workflow (`deploy-and-test.yml`)
 
-Triggered on: Pull requests to `main`
+Triggered on: Pull requests to `main`, and to `feat/new-design`, the new design's feature branch (WEB-136)
 
 #### Job 1: `validate-schema`
 
