@@ -372,9 +372,9 @@ describe("postEventSurvey", () => {
     expect(names.slice(2)).toEqual(Object.keys(surveySystemCopyPage.fields))
   })
 
-  it("titles the preview Pesquisa pós-festa", () => {
+  it("titles the preview Feedback pós-festa", () => {
     expect(surveyType.preview?.prepare?.()).toEqual({
-      title: "Pesquisa pós-festa",
+      title: "Feedback pós-festa",
     })
   })
 })

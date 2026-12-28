@@ -163,9 +163,9 @@ The rules quiz is the **Teste** field of the Rules;
 read it. A change to a rule that a question asks about needs the question
 changed too.
 
-### Pesquisa pós-festa
+### Feedback pós-festa
 
-The **Pesquisa pós-festa** (`postEventSurvey`) holds the whole Post-event
+The **Feedback pós-festa** (`postEventSurvey`) holds the whole Post-event
 Survey, the same for every event, in three parts:
 
 - **Abertura** (`opening`), optional: a title and formatted text, the first
@@ -202,7 +202,7 @@ behind a login, so it has no Presentation preview (see the system copy ADR
 below). The seed carries the survey production was testing on 2026-12-22,
 word for word, with an opening, two Blocos de texto and one Texto de apoio in
 the spirit of the Google Form Positiv used before. The admin switch
-**Pesquisa pós-festa** (`app_settings.survey_enabled`) starts off.
+**Feedback pós-festa** (`app_settings.survey_enabled`) starts off.
 
 The texts lived under Sistema until WEB-161;
 `migrations/survey-copy-into-survey` moves them into the survey, the text
@@ -225,7 +225,7 @@ document, which holds the statements too; **Entrar e criar conta**
 (`systemCopyDashboard`); and **Textos compartilhados** (`systemCopyShared`). The
 rules screens' texts follow the rules in the **Regras** document, and the
 payment screens' follow the WhatsApp message in **Mensagens de pagamento**,
-and the survey screens' follow the questions in **Pesquisa pós-festa**; all
+and the survey screens' follow the questions in **Feedback pós-festa**; all
 three keep their own entry at the top of the sidebar rather than a second one
 under Sistema. The feedback page, public, opens in Presentation too, and so
 does the **Aviso +18** section, over the homepage: the question every public
@@ -255,7 +255,7 @@ against `production` (see git history and `migrations/README.md`). A text added
 in code later is written and published in the Studio: until `production` has
 it, the site shows the code copy and `pnpm test:contract` fails. The Aviso +18
 texts are the exception while `migrations/age-gate-copy` waits to run in
-`production`, and so are the Pesquisa pós-festa texts while
+`production`, and so are the Feedback pós-festa texts while
 `migrations/survey-copy-into-survey` does and the **Minhas festas** texts of
 **Painel e candidatura** while `migrations/my-parties-copy` does, and the
 **Suas respostas** texts while `migrations/survey-answers-copy` does: the

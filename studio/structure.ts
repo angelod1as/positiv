@@ -75,14 +75,14 @@ export const structure: StructureResolver = (S) =>
             .title("Regras"),
         ),
       S.listItem()
-        .title("Pesquisa pós-festa")
+        .title("Feedback pós-festa")
         .id(POST_EVENT_SURVEY_ID)
         .icon(CommentIcon)
         .child(
           S.document()
             .schemaType("postEventSurvey")
             .documentId(POST_EVENT_SURVEY_ID)
-            .title("Pesquisa pós-festa"),
+            .title("Feedback pós-festa"),
         ),
       S.listItem()
         .title("Sistema")

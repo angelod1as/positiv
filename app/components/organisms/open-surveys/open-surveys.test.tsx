@@ -22,7 +22,7 @@ describe("OpenSurveys", () => {
     )
 
     const items = within(
-      screen.getByRole("list", { name: "Pesquisas abertas" }),
+      screen.getByRole("list", { name: "Feedbacks abertos" }),
     ).getAllByRole("listitem")
 
     expect(items).toHaveLength(2)
@@ -31,10 +31,10 @@ describe("OpenSurveys", () => {
       within(first).getByRole("heading", { name: "Festa de dezembro" }),
     ).toBeInTheDocument()
     expect(
-      within(first).getByRole("link", { name: "Responder pesquisa" }),
+      within(first).getByRole("link", { name: "Responder feedback" }),
     ).toHaveAttribute("href", `/pesquisa/${festa}`)
     expect(
-      within(second).getByRole("link", { name: "Responder pesquisa" }),
+      within(second).getByRole("link", { name: "Responder feedback" }),
     ).toHaveAttribute("href", `/pesquisa/${outra}`)
   })
 
