@@ -82,30 +82,29 @@ describe("route config", () => {
     expect(await routesFor("development")).toContain("homepage")
   })
 
-  // The Block Selector hides what is behind the guards once a recorded visit
-  // gets there; a visit that starts there must not be recorded at all, since
-  // the recorder keeps the full address. The loader's list of private paths is
-  // written by hand, so every guarded route is checked against it.
-  it("never records a visit that starts on a page behind the private or admin guard", async () => {
-    vi.resetModules()
-    const routes = (await import("./routes")).default
+  type Route = { file: string; path?: string; children?: Route[] }
 
-    type Route = { file: string; path?: string; children?: Route[] }
-    const guards = ["pages/guard/private.tsx", "pages/guard/admin.tsx"]
-    const guarded: string[] = []
-    const walk = (nodes: Route[], base: string, behindGuard: boolean) => {
+  const pathsUnder = async (isMatch: (route: Route) => boolean) => {
+    vi.resetModules()
+    const routes = (await import("./routes")).default as Route[]
+
+    const found: string[] = []
+    const walk = (nodes: Route[], base: string, under: boolean) => {
       for (const node of nodes) {
         const path = node.path
           ? `${base}/${node.path}`.replace(/\/+/g, "/")
           : base
-        const isBehind = behindGuard || guards.includes(node.file)
-        if (isBehind && !node.children) guarded.push(path)
-        walk(node.children ?? [], path, isBehind)
+        const isUnder = under || isMatch(node)
+        if (isUnder && !node.children) found.push(path)
+        walk(node.children ?? [], path, isUnder)
       }
     }
-    walk(routes as Route[], "", false)
+    walk(routes, "", false)
+    return found
+  }
 
-    const recorded = guarded.filter((path) => {
+  const recordedOf = (paths: string[]) => {
+    const recorded = paths.filter((path) => {
       window.history.replaceState(null, "", path.replace(/:\w+\??/g, "x"))
       new Function(umamiRecorderLoaderScript("https://umami.example.com", "id"))()
       const recorder = document.head.querySelector("script[src$='/recorder.js']")
@@ -113,9 +112,34 @@ describe("route config", () => {
       return recorder !== null
     })
     window.history.replaceState(null, "", "/")
+    return recorded
+  }
 
-    expect(guarded.length).toBeGreaterThan(10)
-    expect(recorded).toEqual([])
+  // The loader's list of excluded paths is written by hand, so every route it
+  // must cover is checked against it: the admin, and the pages whose address
+  // carries a token the recorder would keep.
+  it("never records a visit that starts on the admin or on a token address", async () => {
+    const admin = await pathsUnder(
+      (route) => route.file === "pages/guard/admin.tsx",
+    )
+    const tokens = await pathsUnder((route) =>
+      Boolean(route.path?.includes(":token")),
+    )
+
+    expect(admin.length).toBeGreaterThan(5)
+    expect(tokens.length).toBeGreaterThan(2)
+    expect(recordedOf([...admin, ...tokens])).toEqual([])
+  })
+
+  // The platform is what the replays are for: a visit that starts inside it is
+  // recorded, with what the person answered hidden by the Block Selector.
+  it("records a visit that starts on a page behind the private guard", async () => {
+    const platform = await pathsUnder(
+      (route) => route.file === "pages/guard/private.tsx",
+    )
+
+    expect(platform.length).toBeGreaterThan(10)
+    expect(recordedOf(platform)).toEqual(platform)
   })
 })
 

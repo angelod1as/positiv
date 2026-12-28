@@ -20,36 +20,39 @@ describe("umamiRecorderLoaderScript", () => {
     window.history.replaceState(null, "", "/")
   })
 
-  it.each(["/", "/codigo-de-conduta", "/entrar", "/registrar"])(
-    "loads the recorder for a visit that starts on %s",
-    (path) => {
-      window.history.replaceState(null, "", path)
-
-      const recorder = runLoader()
-
-      expect(recorder).not.toBeNull()
-      expect(recorder?.getAttribute("data-website-id")).toBe(WEBSITE_ID)
-      expect(recorder?.defer).toBe(true)
-    },
-  )
-
-  // The recorder keeps the full address of the page a visit starts on, query
-  // string included, and has no hook to mask it: a visit that starts on a
-  // token link or inside the platform is never recorded.
   it.each([
-    "/admin",
-    "/admin/eventos/1",
+    "/",
+    "/codigo-de-conduta",
+    "/entrar",
+    "/registrar",
     "/dashboard",
     "/dashboard/1/dados",
     "/conta/dados-basicos",
+    "/pesquisa/festa-1",
     "/pagamento/1",
+  ])("loads the recorder for a visit that starts on %s", (path) => {
+    window.history.replaceState(null, "", path)
+
+    const recorder = runLoader()
+
+    expect(recorder).not.toBeNull()
+    expect(recorder?.getAttribute("data-website-id")).toBe(WEBSITE_ID)
+    expect(recorder?.defer).toBe(true)
+  })
+
+  // The recorder keeps the full address of every page, query string included,
+  // and has no hook to mask it: a visit that starts on an address carrying a
+  // token or an email address is never recorded. The admin is never recorded.
+  it.each([
+    "/admin",
+    "/admin/eventos/1",
     "/pagamento/t/abc123",
+    "/pagamento/t/abc123/obrigado",
     "/convite/abc123",
     "/auth/confirm?token_hash=abc123",
     "/newsletter/unsubscribe?email=x",
     "/emails?t=abc123",
     "/Admin",
-    "/DASHBOARD/1/dados",
     "/Auth/confirm?token_hash=abc123",
     "/Pagamento/T/abc123",
   ])("does not load the recorder for a visit that starts on %s", (path) => {
@@ -58,8 +61,8 @@ describe("umamiRecorderLoaderScript", () => {
     expect(runLoader()).toBeNull()
   })
 
-  it.each(["/administracao", "/contato", "/dashboards-publicos"])(
-    "loads the recorder on %s, which only starts like a private path",
+  it.each(["/administracao", "/contato", "/pagamento/tudo", "/convites"])(
+    "loads the recorder on %s, which only starts like an excluded path",
     (path) => {
       window.history.replaceState(null, "", path)
 
