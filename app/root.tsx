@@ -74,6 +74,8 @@ import "@fontsource/dm-sans/500-italic.css"
 import "@fontsource/dm-sans/500.css"
 import "@fontsource/dm-sans/700-italic.css"
 import "@fontsource/dm-sans/700.css"
+// Black, the new design's headings (WEB-140)
+import "@fontsource/dm-sans/900.css"
 import "@fontsource/nunito/latin-400-italic.css"
 import "@fontsource/nunito/latin-ext-400-italic.css"
 import "@fontsource/nunito/latin-400.css"
