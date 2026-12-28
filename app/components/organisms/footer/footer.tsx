@@ -34,7 +34,7 @@ const InstagramLink: FC<{ url: string }> = ({ url }) => {
         })
       }
     >
-      <img src={Instagram} alt={footerCopy.instagramIconAlt} width={20} />{" "}
+      <img src={Instagram} alt={footerCopy.instagramIconAlt} width={20} className="dark:invert" />{" "}
       {footerCopy.instagram}
     </Link>
   )
@@ -54,11 +54,11 @@ export const Footer: FC<FooterProps> = ({
     : [{ _key: "instagram", url: FALLBACK_INSTAGRAM_URL }]
 
   return (
-    <footer className="text-xs w-full p-3 bg-gray-100 border">
+    <footer className="text-xs w-full p-3 bg-gray-100 border dark:bg-card">
       <div className="px-4 md:px-6">
         <div
           data-testid="footer-grid"
-          className="grid grid-cols-1 text-gray-600 lg:grid-cols-2 gap-4 items-start text-center"
+          className="grid grid-cols-1 text-gray-600 dark:text-soft lg:grid-cols-2 gap-4 items-start text-center"
         >
           {hasColumns && (
             <div className="flex flex-wrap justify-center gap-8">
@@ -93,7 +93,7 @@ export const Footer: FC<FooterProps> = ({
             </div>
           )}
           <div className={hasColumns ? undefined : "lg:col-span-2"}>
-            <div className="text-gray-600">
+            <div className="text-gray-600 dark:text-soft">
               {footer ? (
                 <RichText value={footer.text} />
               ) : (
