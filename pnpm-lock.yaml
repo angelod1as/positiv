@@ -279,6 +279,9 @@ importers:
       '@vitest/ui':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       chrome-launcher:
         specifier: ^1.2.3
         version: 1.2.3(supports-color@8.1.1)
