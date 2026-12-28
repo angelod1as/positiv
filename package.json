@@ -136,6 +136,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@vitest/ui": "^4.1.12",
+    "axe-core": "^4.14.1",
     "chrome-launcher": "^1.2.3",
     "dependency-cruiser": "18.9.1",
     "eslint": "^9.25.1",
