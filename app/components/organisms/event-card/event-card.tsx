@@ -55,7 +55,10 @@ export const EventCard: FC<EventCardProps> = ({
   } = event
 
   return (
-    <Card className="flex flex-col flex-1" data-testid={dataTestId}>
+    <Card
+      className="relative flex flex-col flex-1 has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50"
+      data-testid={dataTestId}
+    >
       <CardHeader>
         <CardTitle>
           <div className="flex gap-2">

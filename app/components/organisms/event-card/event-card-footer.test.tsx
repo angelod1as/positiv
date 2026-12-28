@@ -589,4 +589,86 @@ describe("EventCardFooter", () => {
       expect(mockTrack).not.toHaveBeenCalled()
     })
   })
+
+  describe("which button stretches over the whole card", () => {
+    const base = {
+      eventId: "test-event-id",
+      googleLink: "",
+      dataTestId: undefined,
+    }
+
+    it("stretches the admin view link", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Open"
+          is_applied={false}
+          isAdmin
+        />,
+      )
+
+      expect(screen.getByText(/Ver evento/i).className).toContain(
+        "after:inset-0",
+      )
+    })
+
+    it("stretches the apply link when it is the only button", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Open"
+          is_applied={false}
+        />,
+      )
+
+      expect(screen.getByText(eventCardCopy.apply).className).toContain(
+        "after:inset-0",
+      )
+    })
+
+    it("stretches the apply link of an invited person on a closed event", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Closed"
+          is_applied={false}
+          is_invited
+        />,
+      )
+
+      expect(screen.getByText(eventCardCopy.apply).className).toContain(
+        "after:inset-0",
+      )
+    })
+
+    it("does not stretch the apply link next to the direct apply button", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Open"
+          is_applied={false}
+          directApply
+        />,
+      )
+
+      expect(screen.getByText(eventCardCopy.apply).className).not.toContain(
+        "after:inset-0",
+      )
+    })
+
+    it("does not stretch the pay link next to the cancel button", () => {
+      render(
+        <EventCardFooter
+          {...base}
+          event_status="Registration Open"
+          is_applied
+          active_payment_id="payment-1"
+        />,
+      )
+
+      expect(
+        screen.getByText(eventCardCopy.payment.pay).className,
+      ).not.toContain("after:inset-0")
+    })
+  })
 })
