@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import { surveySystemCopyPage } from "../../../app/business/cms/system-copy-pages"
-import { FEEDBACK_WORDING, run } from "./run"
+import { FEEDBACK_WORDING, matchingChanges, run } from "./run"
 
 function fakeStore() {
   return { replaceIfEqual: vi.fn(async (_id: string) => true) }
@@ -18,6 +18,25 @@ describe("FEEDBACK_WORDING", () => {
       expect(from).toMatch(/pesquisa/i)
       expect(to).not.toMatch(/pesquisa/i)
     }
+  })
+})
+
+describe("matchingChanges", () => {
+  it("keeps only the fields that still hold the old text", () => {
+    const document = {
+      unavailable: FEEDBACK_WORDING.unavailable.from,
+      notOpen: "Texto reescrito por uma pessoa da equipe.",
+    }
+
+    expect(matchingChanges(document, FEEDBACK_WORDING)).toEqual({
+      unavailable: FEEDBACK_WORDING.unavailable.to,
+    })
+  })
+
+  it("finds nothing to change once the texts were replaced", () => {
+    const document = { unavailable: FEEDBACK_WORDING.unavailable.to }
+
+    expect(matchingChanges(document, FEEDBACK_WORDING)).toEqual({})
   })
 })
 

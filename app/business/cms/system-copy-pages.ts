@@ -115,7 +115,7 @@ export const likertSystemCopyPage = {
     unavailable: plain(
       "answer",
       "Escala indisponível",
-      "No lugar das afirmações, quando a escala não está publicado ou não pôde ser lida. Também aparece como erro ao enviar.",
+      "No lugar das afirmações, quando a escala não está publicada ou não pôde ser lida. Também aparece como erro ao enviar.",
     ),
     scaleChanged: plain(
       "answer",
@@ -966,7 +966,7 @@ export const surveySystemCopyPage = {
     unavailable: plain(
       "answer",
       "Feedback indisponível",
-      "No lugar das perguntas, quando o feedback não está publicado ou não pôde ser lida. Também aparece como erro ao enviar.",
+      "No lugar das perguntas, quando o feedback não está publicado ou não pôde ser lido. Também aparece como erro ao enviar.",
     ),
     surveyChanged: plain(
       "answer",

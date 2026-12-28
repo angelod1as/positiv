@@ -202,7 +202,7 @@ behind a login, so it has no Presentation preview (see the system copy ADR
 below). The seed carries the survey production was testing on 2026-12-22,
 word for word, with an opening, two Blocos de texto and one Texto de apoio in
 the spirit of the Google Form Positiv used before. The admin switch
-**Feedback pós-festa** (`app_settings.survey_enabled`) starts off.
+**Pesquisa pós-festa** (`app_settings.survey_enabled`) starts off.
 
 The texts lived under Sistema until WEB-161;
 `migrations/survey-copy-into-survey` moves them into the survey, the text

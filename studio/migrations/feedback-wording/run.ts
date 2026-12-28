@@ -52,6 +52,18 @@ export const FEEDBACK_WORDING: Record<string, Change> = {
   },
 }
 
+// The new text of every field that still holds its old text.
+export function matchingChanges(
+  document: Record<string, unknown>,
+  changes: Record<string, Change>,
+) {
+  return Object.fromEntries(
+    Object.entries(changes)
+      .filter(([key, { from }]) => document[key] === from)
+      .map(([key, { to }]) => [key, to]),
+  )
+}
+
 // Swaps "pesquisa" for "feedback" in the texts already stored in the survey
 // document and its draft. A second run changes nothing.
 export async function run(

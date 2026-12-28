@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url"
 import { getCliClient } from "sanity/cli"
 
 import { liveAppDeps, requireLiveApp } from "../live-app"
-import { run } from "./run"
+import { matchingChanges, run } from "./run"
 
 const separator = process.argv.indexOf("--")
 const args = process.argv.slice(separator === -1 ? 2 : separator + 1)
@@ -20,12 +20,12 @@ const { dryRun, changes, replaced } = await run(args, (dataset) => {
     replaceIfEqual: async (id, wanted) => {
       const document = await client.getDocument(id)
       if (!document) return false
-      const set = Object.fromEntries(
-        Object.entries(wanted)
-          .filter(([key, { from }]) => document[key] === from)
-          .map(([key, { to }]) => [key, to]),
-      )
-      if (Object.keys(set).length > 0) await client.patch(id).set(set).commit()
+      const set = matchingChanges(document, wanted)
+      // The revision guard makes an Editor's save in between fail the patch
+      // instead of being overwritten.
+      if (Object.keys(set).length > 0) {
+        await client.patch(id).ifRevisionId(document._rev).set(set).commit()
+      }
       return true
     },
   }
