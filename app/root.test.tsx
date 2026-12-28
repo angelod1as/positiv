@@ -234,6 +234,50 @@ describe("Layout", () => {
       },
     )
   })
+
+  describe("Light and dark", () => {
+    it("keeps today's design light, whatever the choice", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: false,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+      expect(
+        document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      ).toBe("only light")
+    })
+
+    it("lets the new design follow the system without a choice", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: true,
+        theme: null,
+      })
+
+      expect(document.documentElement.hasAttribute("data-theme")).toBe(false)
+      expect(
+        document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      ).toBe("light dark")
+    })
+
+    it("renders the new design's chosen theme on the first paint", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/eventos", {
+        newDesign: true,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("dark")
+    })
+
+    it("keeps the admin light even with the new design on", { timeout: 15000 }, async () => {
+      const document = await renderLayout("/admin", {
+        newDesign: true,
+        theme: "dark",
+      })
+
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    })
+  })
 })
 
 describe("App measurement", () => {

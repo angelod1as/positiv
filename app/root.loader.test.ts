@@ -811,4 +811,47 @@ describe("root loader", () => {
       ).toContain("new-design=")
     })
   })
+
+  describe("light or dark choice", () => {
+    async function loadTheme(cookie?: string) {
+      mockGetContext.mockResolvedValue({
+        currentProfile: null,
+        currentUser: null,
+        isProdInDev: false,
+        supabaseHeaders: new Headers(),
+        supabase: {},
+        host: "localhost",
+      })
+      mockGetToast.mockResolvedValue({ toast: null, headers: new Headers() })
+
+      const request = new Request("http://localhost:5173/", {
+        headers: cookie ? { Cookie: cookie } : {},
+      })
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { theme: unknown }
+      }
+      return result.data.theme
+    }
+
+    it("hands the page the remembered choice", async () => {
+      expect(await loadTheme("theme=dark")).toBe("dark")
+    })
+
+    it("leaves the theme to the system without a choice", async () => {
+      expect(await loadTheme()).toBeNull()
+    })
+
+    it("still hands the choice when the session cannot be read", async () => {
+      mockGetContext.mockRejectedValue(new Error("Supabase is down"))
+      const request = new Request("http://localhost:5173/", {
+        headers: { Cookie: "theme=light" },
+      })
+
+      const result = (await loader({ request, params: {} } as never)) as {
+        data: { theme: unknown }
+      }
+
+      expect(result.data.theme).toBe("light")
+    })
+  })
 })
