@@ -97,15 +97,16 @@ as real pixels. `h1` and `h2` default to `text-section`, `h3` to
 - Space: Tailwind's own steps, 4px each: 4, 8, 12, 16, 24, 32, 48 are `1`,
   `2`, `3`, `4`, `6`, `8`, `12`. Between sections, `section` (48 to 88px):
   `py-section`, `gap-section`.
-- Corners: `rounded-field` (14px) for fields and step numbers,
+- Corners: `rounded-box` (6px) for checkboxes and the items of an open list,
+  `rounded-field` (14px) for fields and step numbers,
   `rounded-card` (20px) for cards and events, `rounded-cover` (24 to 40px)
   for the cover, `rounded-full` for buttons.
 - Touch targets are at least 44px (`size-11`, `min-h-11`).
 
 ## Components, as the system draws them
 
-These are the decisions the next tickets build; this ticket only lays the
-tokens.
+These are the decisions the tickets of the epic build. What is already built
+is under [Built components](#built-components).
 
 - **Buttons**: two kinds. Filled (`bg-ink text-bg`) for the screen's main
   action, one per block. Outlined (`border-2 border-ink`) for the rest. Hover
@@ -123,6 +124,51 @@ tokens.
 - **Forms**: the label always visible above the field, never only inside it.
   The error shows below, in text, saying what to do. Fields have an `ink`
   border; focus adds the `acc` ring; error turns the border `danger`.
+
+## Built components
+
+They live in `app/components/design/`, one file per component, and are seen
+together at `/dev/design`: an internal page, only in development (like
+`/dev/form-runtime`), that shows each component in light and dark side by
+side, in every state. With the key off it only offers the link that turns it
+on. A new component gets its place on that page in the same PR.
+
+Today's screens still use `app/components/ui` and `atoms`; each screen's ticket
+moves it to these.
+
+### What they share
+
+- Radix underneath for behavior and keyboard, the look all ours: no shadcn
+  class, no shadcn variable (`--primary`, `--ring`, ...), only the tokens
+  above.
+- No `dark:`: the tokens switch by themselves. That is what lets `/dev/design`
+  show both themes at once, a panel with `data-design="new"` and
+  `data-theme` of its own.
+- Keyboard focus is the page's own `acc` ring (`:focus-visible` in
+  `app/app.css`); a component never draws another.
+- Every target is at least 44px tall: the button itself, the whole row of a
+  checkbox, radio option or switch, the field box.
+- Motion only under `motion-safe:`: colors ease on hover, the button sinks a
+  little on click, the check and the radio dot pop in. With reduced motion,
+  nothing moves.
+- Fields take `label`, `hint` and `error`. The label is always above (beside,
+  for a checkbox or switch), the hint below the label, the error below the
+  field, in `danger`, saying what to do. The control is described by the hint
+  and the error and is `aria-invalid` while there is an error.
+- The shared pieces are in `field.ts` (ids, ARIA, class names) and
+  `field-shell.tsx` (label, hint, error).
+
+### The components
+
+| Component | File | Use |
+|---|---|---|
+| `Button` | `button.tsx` | `variant="filled"` (default) for the block's one main action, `"outlined"` for the rest. Hover fills with `acc`, disabled goes grey. `asChild` hands the look to a link. `type` is `button` unless set. |
+| `TextField` | `text-field.tsx` | One line of text. Takes every `input` prop. |
+| `TextareaField` | `textarea-field.tsx` | Several lines; four rows by default, grows by hand. |
+| `SelectField` | `select-field.tsx` | One choice from a list too long for radios. `options`, `placeholder`, and with `name` its value goes with the form. The open list highlights the option in `acc`. `container` renders the list somewhere other than the body. |
+| `Checkbox` | `checkbox.tsx` | A yes or no sent with a form, or one of several choices. |
+| `RadioGroup` | `radio-group.tsx` | One choice among a few, all in view. `options`; the arrow keys move the choice. |
+| `Switch` | `switch.tsx` | On or off, applied at once. A choice that waits for a submit is a `Checkbox`. |
 
 ## Rules
 
