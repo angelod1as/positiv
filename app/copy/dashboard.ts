@@ -9,12 +9,12 @@ export const dashboardCopy = {
   },
   rulesLink: "Ler regras e acordos",
   openSurveys: {
-    label: "Pesquisas abertas",
-    answer: "Responder pesquisa",
+    label: "Feedbacks abertos",
+    answer: "Responder feedback",
     lead: "Leva poucos minutos e muda a próxima festa.",
     icon: "📝",
     eyebrowWithDeadline: (days: number) =>
-      `Pesquisa pós-festa · ${
+      `Feedback pós-festa · ${
         days === 0
           ? "Último dia para responder"
           : days === 1
@@ -26,18 +26,18 @@ export const dashboardCopy = {
     label: "Você na Positiv",
     attended: "Festas em que foi",
     since: "Na Positiv desde",
-    surveysAnswered: "Pesquisas respondidas",
+    surveysAnswered: "Feedbacks respondidos",
     more: "Ver mais",
   },
   myParties: {
     back: "Voltar para os eventos",
     columns: {
       party: "Festa",
-      survey: "Pesquisa",
+      survey: "Feedback",
     },
     staff: "Staff",
     survey: {
-      open: "Responder pesquisa",
+      open: "Responder feedback",
       answered: "Ver minhas respostas",
     },
   },

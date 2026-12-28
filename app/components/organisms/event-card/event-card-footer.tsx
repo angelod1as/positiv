@@ -25,7 +25,6 @@ import type { EventStatus } from "~types/database/entities.types"
 
 const {
   dash: {
-    // participant: { DOWNLOAD_CALENDAR },
     events: { EVENT_VIEW },
   },
   admin: {
@@ -96,7 +95,6 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   has_paid,
   eventTitle,
   event_status,
-  // googleLink,
   eventId,
   dataTestId,
   isAdmin,
@@ -175,40 +173,6 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
             {eventCardCopy.payment.pay}
           </Button>
         )}
-
-        {/* TODO: Fix dates & times */}
-        {/* <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">Adicionar ao Calendário</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-sm sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Adicionar ao calendário</DialogTitle>
-            </DialogHeader>
-            <DialogFooter className="flex flex-col sm:justify-between">
-              {googleLink && (
-                <DialogClose asChild>
-                  <Button
-                    variant="outline"
-                    to={googleLink}
-                    linkProps={{ target: "_blank" }}
-                  >
-                    Google Calendar
-                  </Button>
-                </DialogClose>
-              )}
-              <DialogClose asChild>
-                <Button
-                  variant="outline"
-                  to={DOWNLOAD_CALENDAR(eventId)}
-                  linkProps={{ reloadDocument: true }}
-                >
-                  Baixar arquivo iCal
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog> */}
 
         {has_paid ? (
           <div className="flex flex-col gap-2 w-full">

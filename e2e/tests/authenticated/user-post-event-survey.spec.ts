@@ -32,10 +32,10 @@ test.describe('WEB-133: the post-event survey page', () => {
       await setSurveyEnabled(true)
 
       // WEB-134: the dashboard points the person to the survey.
-      const openSurveys = page.getByRole('list', { name: 'Pesquisas abertas' })
+      const openSurveys = page.getByRole('list', { name: 'Feedbacks abertos' })
       const openSurvey = openSurveys.getByRole('listitem').filter({ hasText: event.title })
       await survey.navigateTo('/dashboard')
-      await openSurvey.getByRole('link', { name: 'Responder pesquisa' }).click()
+      await openSurvey.getByRole('link', { name: 'Responder feedback' }).click()
       await expect(page).toHaveURL(new RegExp(`/pesquisa/${event.id}$`))
       await survey.waitForPageLoad()
       await survey.waitForHydration()

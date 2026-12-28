@@ -64,17 +64,17 @@ describe("the Studio sidebar", () => {
     expect(read(likert.child).documentId).toBe("likertScale")
   })
 
-  it("lists the Pesquisa pós-festa at the top, as one document", () => {
-    const survey = open(root, "Pesquisa pós-festa")
+  it("lists the Feedback pós-festa at the top, as one document", () => {
+    const survey = open(root, "Feedback pós-festa")
 
     expect(read(survey.child).documentId).toBe("postEventSurvey")
   })
 
-  it("keeps the Pesquisa pós-festa texts in the survey, not in Sistema", () => {
+  it("keeps the Feedback pós-festa texts in the survey, not in Sistema", () => {
     expect(
-      titlesIn(root).filter((title) => title === "Pesquisa pós-festa"),
+      titlesIn(root).filter((title) => title === "Feedback pós-festa"),
     ).toHaveLength(1)
-    expect(titlesIn(open(root, "Sistema"))).not.toContain("Pesquisa pós-festa")
+    expect(titlesIn(open(root, "Sistema"))).not.toContain("Feedback pós-festa")
   })
 
   it("lists the Regras once, at the top, with their screens' texts inside", () => {

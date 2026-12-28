@@ -163,9 +163,9 @@ The rules quiz is the **Teste** field of the Rules;
 read it. A change to a rule that a question asks about needs the question
 changed too.
 
-### Pesquisa pós-festa
+### Feedback pós-festa
 
-The **Pesquisa pós-festa** (`postEventSurvey`) holds the whole Post-event
+The **Feedback pós-festa** (`postEventSurvey`) holds the whole Post-event
 Survey, the same for every event, in three parts:
 
 - **Abertura** (`opening`), optional: a title and formatted text, the first
@@ -222,7 +222,7 @@ document, which holds the statements too; **Entrar e criar conta**
 (`systemCopyDashboard`); and **Textos compartilhados** (`systemCopyShared`). The
 rules screens' texts follow the rules in the **Regras** document, and the
 payment screens' follow the WhatsApp message in **Mensagens de pagamento**,
-and the survey screens' follow the questions in **Pesquisa pós-festa**; all
+and the survey screens' follow the questions in **Feedback pós-festa**; all
 three keep their own entry at the top of the sidebar rather than a second one
 under Sistema. The feedback page, public, opens in Presentation too, and so
 does the **Aviso +18** section, over the homepage: the question every public

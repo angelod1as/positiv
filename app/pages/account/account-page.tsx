@@ -50,12 +50,6 @@ export async function action({ params, request }: Route.ActionArgs) {
   return await logoutUser(context)
 }
 
-/* TODO: Implement account deletion
-It needs, in this order:
-- remove sensitive data from the profile
-- remove the Auth user
-*/
-
 const AccountPage = ({ loaderData }: Route.ComponentProps) => {
   const { basic_data_filled, likert } = loaderData
   const { copy: text, live } = useSystemCopy(

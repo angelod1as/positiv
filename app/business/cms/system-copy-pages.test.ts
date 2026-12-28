@@ -141,7 +141,7 @@ describe("the system copy texts in code", () => {
   })
 })
 
-describe("the Pesquisa pós-festa texts", () => {
+describe("the Feedback pós-festa texts", () => {
   const sections: SystemCopyPage["sections"] = surveySystemCopyPage.sections
   const sectionOf = (key: keyof typeof surveySystemCopyPage.fields) =>
     sections[surveySystemCopyPage.fields[key].section]
@@ -149,7 +149,7 @@ describe("the Pesquisa pós-festa texts", () => {
   it("live in the survey document, after its questions", () => {
     expect(surveySystemCopyPage.documentId).toBe("postEventSurvey")
     expect(surveySystemCopyPage.documentType).toBe("postEventSurvey")
-    expect(surveySystemCopyPage.title).toBe("Pesquisa pós-festa")
+    expect(surveySystemCopyPage.title).toBe("Feedback pós-festa")
     expect(SYSTEM_COPY_PAGES).toContain(surveySystemCopyPage)
   })
 
@@ -179,7 +179,7 @@ describe("the Pesquisa pós-festa texts", () => {
 
   it("say the survey is answered in a section of its own", () => {
     for (const key of ["answered", "sent"] as const) {
-      expect(sectionOf(key)?.title).toBe("Pesquisa respondida")
+      expect(sectionOf(key)?.title).toBe("Feedback respondido")
     }
   })
 
