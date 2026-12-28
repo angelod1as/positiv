@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { Button } from "~/components/atoms/button/button"
+import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { Error } from "~/components/forms/base/error"
 import { formRuntimeCopy } from "~/copy/forms"
 import { FormProgress } from "./form-progress"
@@ -103,14 +104,16 @@ export const OneAtATime: Presentation = ({
             <p className="text-muted-foreground">{question.help}</p>
           ) : null}
 
-          {renderQuestion({
-            question,
-            value: answers[question.id],
-            onChange: (value) => onAnswer(question.id, value),
-            labelledBy: ownsItsPrompt(question)
-              ? undefined
-              : `${question.id}-prompt`,
-          })}
+          <ReplayHidden>
+            {renderQuestion({
+              question,
+              value: answers[question.id],
+              onChange: (value) => onAnswer(question.id, value),
+              labelledBy: ownsItsPrompt(question)
+                ? undefined
+                : `${question.id}-prompt`,
+            })}
+          </ReplayHidden>
 
           {errors[question.id] ? (
             <Error role="alert">{errors[question.id]}</Error>

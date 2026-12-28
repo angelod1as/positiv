@@ -1,3 +1,4 @@
+import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { Error } from "~/components/forms/base/error"
 import { cn } from "~/lib/utils"
 import { Label } from "~/components/ui/label"
@@ -89,12 +90,14 @@ export const QuestionField = ({
           needed. A group of alternatives is tall enough to set the row's height
           itself, and dropping it would leave it floating under its own prompt. */}
       <div className={cn("flex flex-col gap-1", choice ? "" : "mt-auto")}>
-        {renderQuestion({
-          question,
-          value,
-          onChange: onAnswer,
-          labelledBy: choice ? promptId : undefined,
-        })}
+        <ReplayHidden>
+          {renderQuestion({
+            question,
+            value,
+            onChange: onAnswer,
+            labelledBy: choice ? promptId : undefined,
+          })}
+        </ReplayHidden>
 
         {/* A question that carries its own prompt has no band above to explain
             itself in, so the explanation goes under the control it belongs to

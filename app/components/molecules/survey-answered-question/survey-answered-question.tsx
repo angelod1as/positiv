@@ -1,4 +1,5 @@
 import type { OwnSurveyAnswer } from "~/business/survey/survey-submissions.server"
+import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/likert-answer-scale"
 import { surveyCopy } from "~/copy/survey"
 
@@ -43,11 +44,15 @@ export function SurveyAnsweredQuestion({
         {number}
       </span>
       <p className="font-semibold">{answer.questionText}</p>
-      <AnswerValue answer={answer} />
+      <ReplayHidden>
+        <AnswerValue answer={answer} />
+      </ReplayHidden>
       {answer.comment ? (
         <div className="border-l-2 pl-3 text-sm text-muted-foreground">
           <p className="sr-only">{copy.commentLabel}</p>
-          <p className="whitespace-pre-wrap">{answer.comment}</p>
+          <ReplayHidden>
+            <p className="whitespace-pre-wrap">{answer.comment}</p>
+          </ReplayHidden>
         </div>
       ) : null}
     </li>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/likert-answer-scale"
 import { cn } from "~/lib/utils"
 
@@ -34,12 +35,14 @@ export function LikertAnsweredStatement({
       {comment ? (
         <div className="border-l-2 pl-3 text-sm text-muted-foreground">
           <p className="sr-only">{commentLabel}</p>
-          <p>{comment}</p>
+          <ReplayHidden>
+            <p>{comment}</p>
+          </ReplayHidden>
         </div>
       ) : null}
-      <div className="mt-auto">
+      <ReplayHidden className="mt-auto">
         <LikertAnswerScale answer={answer} />
-      </div>
+      </ReplayHidden>
     </li>
   )
 }
