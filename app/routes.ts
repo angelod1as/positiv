@@ -11,7 +11,10 @@ import {
 const devOnly: RouteConfig =
   process.env.NODE_ENV === "production"
     ? []
-    : [route("/dev/form-runtime", "pages/dev/form-runtime-demo.tsx")]
+    : [
+        route("/dev/form-runtime", "pages/dev/form-runtime-demo.tsx"),
+        route("/dev/design", "pages/dev/design.tsx"),
+      ]
 
 export default [
   ...devOnly,
