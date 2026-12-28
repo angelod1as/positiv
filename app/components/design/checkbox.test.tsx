@@ -39,6 +39,8 @@ describe("Checkbox", () => {
 
     await user.click(screen.getByText("Li as regras"))
 
-    expect(screen.getByRole("checkbox", { name: "Li as regras" })).not.toBeChecked()
+    expect(
+      screen.getByRole("checkbox", { name: "Li as regras" }),
+    ).not.toBeChecked()
   })
 })

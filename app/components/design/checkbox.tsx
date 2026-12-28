@@ -35,8 +35,8 @@ export function Checkbox({
             toggleStateClassName,
             className,
           )}
-          {...describedControlProps(ids, { hint, error, describedBy })}
           {...props}
+          {...describedControlProps(ids, { hint, error, describedBy })}
         >
           <CheckboxPrimitive.Indicator className="motion-safe:animate-in motion-safe:zoom-in-50">
             <CheckIcon aria-hidden strokeWidth={3.5} className="size-4" />

@@ -17,7 +17,13 @@ function FieldLabel({
   )
 }
 
-export function FieldHint({ id, children }: { id: string; children: ReactNode }) {
+export function FieldHint({
+  id,
+  children,
+}: {
+  id: string
+  children: ReactNode
+}) {
   return (
     <p id={id} className="text-support text-soft">
       {children}
@@ -25,7 +31,13 @@ export function FieldHint({ id, children }: { id: string; children: ReactNode })
   )
 }
 
-export function FieldError({ id, children }: { id: string; children: ReactNode }) {
+export function FieldError({
+  id,
+  children,
+}: {
+  id: string
+  children: ReactNode
+}) {
   return (
     <p id={id} className="text-support font-bold text-danger">
       {children}

@@ -8,7 +8,8 @@ import {
 } from "./field"
 import { FieldShell } from "./field-shell"
 
-type TextareaFieldProps = FieldProps & Omit<ComponentProps<"textarea">, "children">
+type TextareaFieldProps = FieldProps &
+  Omit<ComponentProps<"textarea">, "children">
 
 export function TextareaField({
   label,
@@ -27,8 +28,8 @@ export function TextareaField({
         id={ids.controlId}
         rows={rows}
         className={cn(fieldBoxClassName, "resize-y py-3", className)}
-        {...describedControlProps(ids, { hint, error, describedBy })}
         {...props}
+        {...describedControlProps(ids, { hint, error, describedBy })}
       />
     </FieldShell>
   )

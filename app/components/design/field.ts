@@ -68,7 +68,7 @@ export const toggleRowClassName =
 export const toggleStateClassName = cn(
   "motion-safe:transition-colors motion-safe:duration-150",
   "data-[state=checked]:bg-ink",
-  "group-hover:not-disabled:not-aria-invalid:border-acc group-hover:not-disabled:data-[state=checked]:bg-acc",
+  "group-hover:not-disabled:not-aria-invalid:not-in-aria-invalid:border-acc group-hover:not-disabled:data-[state=checked]:bg-acc",
   "aria-invalid:border-danger",
   "disabled:border-line disabled:data-[state=checked]:bg-line",
 )

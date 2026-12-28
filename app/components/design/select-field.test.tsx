@@ -55,11 +55,25 @@ describe("SelectField", () => {
   it("sends its value with the form under its name", () => {
     const { container } = render(
       <form>
-        <SelectField label="Cidade" name="cidade" options={options} defaultValue="bh" />
+        <SelectField
+          label="Cidade"
+          name="cidade"
+          options={options}
+          defaultValue="bh"
+        />
       </form>,
     )
 
     const form = container.querySelector("form") as HTMLFormElement
     expect(new FormData(form).get("cidade")).toBe("bh")
+  })
+
+  it("cannot be opened while disabled", async () => {
+    const user = userEvent.setup()
+    render(<SelectField label="Cidade" options={options} disabled />)
+
+    await user.click(screen.getByRole("combobox", { name: "Cidade" }))
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
   })
 })

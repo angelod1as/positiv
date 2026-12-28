@@ -15,7 +15,12 @@ describe("TextareaField", () => {
   })
 
   it("is invalid and described by the error", () => {
-    render(<TextareaField label="Conte sobre você" error="Escreva ao menos uma frase" />)
+    render(
+      <TextareaField
+        label="Conte sobre você"
+        error="Escreva ao menos uma frase"
+      />,
+    )
 
     const field = screen.getByLabelText("Conte sobre você")
     expect(field).toBeInvalid()

@@ -23,7 +23,11 @@ export function ThemePanels({
       <h2>{title}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         {themes.map(({ theme, title: themeTitle }) => (
-          <ThemePanel key={theme} theme={theme} title={`${title}, ${themeTitle}`}>
+          <ThemePanel
+            key={theme}
+            theme={theme}
+            title={`${title}, ${themeTitle}`}
+          >
             {children}
           </ThemePanel>
         ))}
