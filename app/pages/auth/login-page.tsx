@@ -97,10 +97,14 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
       const result = (await response.json()) as SignInResult
       if (result.ok) {
         destination.current = result.redirectTo
-        if (result.measured) trackEvent("login_completed")
-        // Silence Umami before the navigation can report a pageview; the
-        // root's useStopMeasuringTeam only runs after it commits.
-        else (window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED] = true
+        if (result.measured) {
+          trackEvent("login_completed")
+        } else {
+          // Silence Umami before the navigation can report a pageview; the
+          // root's useStopMeasuringTeam only runs after it commits.
+          ;(window as unknown as Record<string, unknown>)[UMAMI_UNMEASURED] =
+            true
+        }
       }
 
       return result
