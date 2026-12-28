@@ -45,6 +45,12 @@ export const eventCardCopy = {
         ? `Oi! Paguei minha inscrição no evento "${eventTitle}" e preciso cancelar.`
         : "Oi! Paguei minha inscrição em um evento e preciso cancelar.",
   },
+  calendar: {
+    trigger: "Adicionar ao calendário",
+    title: "Adicionar ao calendário",
+    google: "Google Calendar",
+    ical: "Baixar arquivo iCal",
+  },
   payment: {
     pending: "Pagamento pendente",
     paid: "Pago",

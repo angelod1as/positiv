@@ -4,6 +4,15 @@ import { useFetcher } from "react-router"
 import { toast } from "sonner"
 import { Button } from "~/components/atoms/button/button"
 import ConfirmDialog from "~/components/molecules/confirm-dialog/confirm-dialog"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog"
 import { Label } from "~/components/ui/label"
 import { TextArea } from "~/components/ui/textarea"
 import { MAX_CANCELLATION_REASON_LENGTH } from "~/business/application/cancellation-reason-schema"
@@ -25,6 +34,7 @@ import type { EventStatus } from "~types/database/entities.types"
 
 const {
   dash: {
+    participant: { DOWNLOAD_CALENDAR },
     events: { EVENT_VIEW },
   },
   admin: {
@@ -95,6 +105,7 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   has_paid,
   eventTitle,
   event_status,
+  googleLink,
   eventId,
   dataTestId,
   isAdmin,
@@ -172,6 +183,41 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
           >
             {eventCardCopy.payment.pay}
           </Button>
+        )}
+
+        {/* The link exists only once the party has a start and an end, which
+            the iCal file needs too. */}
+        {googleLink && (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">{eventCardCopy.calendar.trigger}</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-sm sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>{eventCardCopy.calendar.title}</DialogTitle>
+              </DialogHeader>
+              <DialogFooter className="flex flex-col sm:justify-between">
+                <DialogClose asChild>
+                  <Button
+                    variant="outline"
+                    to={googleLink}
+                    linkProps={{ target: "_blank", rel: "noopener noreferrer" }}
+                  >
+                    {eventCardCopy.calendar.google}
+                  </Button>
+                </DialogClose>
+                <DialogClose asChild>
+                  <Button
+                    variant="outline"
+                    to={DOWNLOAD_CALENDAR(eventId)}
+                    linkProps={{ reloadDocument: true }}
+                  >
+                    {eventCardCopy.calendar.ical}
+                  </Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         )}
 
         {has_paid ? (
