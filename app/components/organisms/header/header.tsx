@@ -7,6 +7,7 @@ import PositivLogo from "~/assets/brand/positiv-logo-colors.png"
 import { Button } from "~/components/atoms/button/button"
 import { ContentLink } from "~/components/atoms/content-link/content-link"
 import { Link } from "~/components/atoms/link/link"
+import { ThemeToggle } from "~/components/atoms/theme-toggle/theme-toggle"
 import {
   Sheet,
   SheetContent,
@@ -42,6 +43,7 @@ type HeaderProps = {
   navigation?: SiteLink[]
   notice?: PortableText | null
   editorialSystemUnavailable?: boolean
+  newDesign?: boolean
 }
 
 export const Header: FC<HeaderProps> = ({
@@ -52,6 +54,7 @@ export const Header: FC<HeaderProps> = ({
   navigation = [],
   notice = null,
   editorialSystemUnavailable = false,
+  newDesign = false,
 }) => {
   const { pathname } = useLocation()
   const { track } = useAnalytics()
@@ -109,6 +112,8 @@ export const Header: FC<HeaderProps> = ({
             </Link>
           </div>
           <div className="flex min-w-0 shrink-0 sm:shrink items-center space-x-2">
+            {/* A plain moon and sun until the new menu is drawn (WEB-140). */}
+            {newDesign && <ThemeToggle />}
             {showButton &&
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">
