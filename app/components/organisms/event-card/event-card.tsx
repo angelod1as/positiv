@@ -55,7 +55,11 @@ export const EventCard: FC<EventCardProps> = ({
   } = event
 
   return (
-    <Card className="flex flex-col flex-1" data-testid={dataTestId}>
+    // `data-stretched-link` is set by the footer's STRETCH_OVER_CARD.
+    <Card
+      className="relative flex flex-col flex-1 transition-shadow has-[a[data-stretched-link]:hover]:shadow-md has-[a[data-stretched-link]:focus-visible]:ring-[3px] has-[a[data-stretched-link]:focus-visible]:ring-ring/50"
+      data-testid={dataTestId}
+    >
       <CardHeader>
         <CardTitle>
           <div className="flex gap-2">

@@ -62,12 +62,26 @@ type EventCardFooterProps = {
   text?: Texts<keyof typeof dashboardSystemCopyPage.fields>
 }
 
+/**
+ * Stretches a link's hit area over the whole card (the card is `relative`), so
+ * the card opens wherever it is tapped while the screen reader still meets a
+ * single link. Only a card with one button uses it: with several, there is no
+ * single place the card could lead to.
+ */
+const STRETCH_OVER_CARD = {
+  className: "after:absolute after:inset-0",
+  // The card rings its focus on this link alone, not on other links inside it.
+  "data-stretched-link": "",
+}
+
 const ApplyButton = ({
   eventId,
   dataTestId,
+  stretch,
 }: {
   eventId: string
   dataTestId: string | undefined
+  stretch?: boolean
 }) => {
   const prefetchStrategy = useSmartPrefetch()
   const { track } = useAnalytics()
@@ -79,6 +93,7 @@ const ApplyButton = ({
   return (
     <Button
       data-testid={dataTestId}
+      {...(stretch ? STRETCH_OVER_CARD : {})}
       to={EVENT_VIEW(eventId)}
       linkProps={{ prefetch: prefetchStrategy }}
       onClick={() => track("apply_clicked", { eventId })}
@@ -117,7 +132,7 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   if (isAdmin) {
     return (
       <div className="flex flex-row gap-4 w-full">
-        <Button to={ADMIN_VIEW_EVENT(eventId)}>
+        <Button to={ADMIN_VIEW_EVENT(eventId)} {...STRETCH_OVER_CARD}>
           <EyeIcon className="h-4 w-4 mr-2" />
           {eventCardCopy.adminView}
         </Button>
@@ -244,15 +259,17 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
   }
 
   if (isClosed && is_invited && !appliesAsStaff) {
-    return (
-      <ApplyButton eventId={eventId} dataTestId={dataTestId} />
-    )
+    return <ApplyButton eventId={eventId} dataTestId={dataTestId} stretch />
   }
 
   if (isOpen || (isClosed && appliesAsStaff)) {
     return (
       <div className="flex flex-col sm:flex-row gap-4 w-full">
-        <ApplyButton eventId={eventId} dataTestId={dataTestId} />
+        <ApplyButton
+          eventId={eventId}
+          dataTestId={dataTestId}
+          stretch={!directApply}
+        />
 
         {directApply && (
           <Button

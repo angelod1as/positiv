@@ -175,4 +175,12 @@ describe("EventCard", () => {
 
     expect(screen.getByText("Candidaturas encerradas")).toBeInTheDocument()
   })
+
+  it("is the positioning root for a link stretched over the card", () => {
+    const { getByTestId } = render(
+      <EventCard event={mockEvent} data-testid="test-card" />,
+    )
+
+    expect(getByTestId("test-card").className).toContain("relative")
+  })
 })
