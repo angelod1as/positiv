@@ -52,8 +52,9 @@ texture and the gradient, never from text.
 
 Allowed pairs, all checked against WCAG AA by
 [`app/design-tokens.test.ts`](../app/design-tokens.test.ts): `ink`, `soft` and
-`danger` on `bg` and on `card`; `bg` on `ink`; `on-acc` on `acc`; `acc` and
-`line` as borders and rings (3:1). A new pair goes into that test first.
+`danger` on `bg` and on `card`; `bg` on `ink`; `on-acc` on `acc`; `acc` on
+`bg` and `card` (4.5:1, so a hovered link in it stays readable); `line` on
+`bg` and `card` as a border (3:1). A new pair goes into that test first.
 
 Today's shadcn variables (`--background`, `--primary`, `--muted-foreground`,
 ...) point at these under the new design, so current components follow until

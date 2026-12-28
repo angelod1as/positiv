@@ -50,9 +50,12 @@ const pairs: Array<[foreground: string, background: string, minimum: number]> = 
   // The filled button: page color on ink, and on the accent when hovered.
   ["bg", "ink", TEXT],
   ["on-acc", "acc", TEXT],
-  ["acc", "bg", NON_TEXT],
-  ["acc", "card", NON_TEXT],
+  // The accent is meant for rings and hover fills, but held to the text
+  // threshold so a hovered link in it stays readable.
+  ["acc", "bg", TEXT],
+  ["acc", "card", TEXT],
   ["line", "bg", NON_TEXT],
+  ["line", "card", NON_TEXT],
 ]
 
 describe("new design colors", () => {
