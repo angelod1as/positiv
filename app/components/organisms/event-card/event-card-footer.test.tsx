@@ -520,6 +520,15 @@ describe("EventCardFooter", () => {
       )
     })
 
+    it("asks the person to check the hours against the site", async () => {
+      const user = userEvent.setup()
+      footer()
+
+      await user.click(screen.getByText(calendar.trigger))
+
+      expect(screen.getByText(calendar.checkHours)).toBeInTheDocument()
+    })
+
     it("stays with a paid person, who can no longer cancel here", () => {
       footer({ has_paid: true })
 

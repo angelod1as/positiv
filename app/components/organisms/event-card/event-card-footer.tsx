@@ -8,6 +8,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -195,6 +196,9 @@ export const EventCardFooter: FC<EventCardFooterProps> = ({
             <DialogContent className="max-w-sm sm:max-w-sm">
               <DialogHeader>
                 <DialogTitle>{eventCardCopy.calendar.title}</DialogTitle>
+                <DialogDescription>
+                  {eventCardCopy.calendar.checkHours}
+                </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex flex-col sm:justify-between">
                 <DialogClose asChild>

@@ -48,6 +48,8 @@ export const eventCardCopy = {
   calendar: {
     trigger: "Adicionar ao calendário",
     title: "Adicionar ao calendário",
+    checkHours:
+      "Por favor checar se o horário do evento é o mesmo horário do site, as vezes o google viaja e coloca uns horários malucos",
     google: "Google Calendar",
     ical: "Baixar arquivo iCal",
   },
