@@ -64,4 +64,21 @@ describe("RadioGroup", () => {
       screen.getByRole("radiogroup", { name: "Já foi a um evento?" }),
     ).toHaveAccessibleDescription("Escolha uma das opções")
   })
+
+  it("works with values that are not valid ids", async () => {
+    const user = userEvent.setup()
+    render(
+      <RadioGroup
+        label="Faixa de idade"
+        options={[
+          { value: "18 a 25", label: "De 18 a 25" },
+          { value: "26 ou mais", label: "26 ou mais" },
+        ]}
+      />,
+    )
+
+    await user.click(screen.getByText("26 ou mais"))
+
+    expect(screen.getByRole("radio", { name: "26 ou mais" })).toBeChecked()
+  })
 })

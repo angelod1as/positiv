@@ -154,7 +154,8 @@ moves it to these.
 - Fields take `label`, `hint` and `error`. The label is always above (beside,
   for a checkbox or switch), the hint below the label, the error below the
   field, in `danger`, saying what to do. The control is described by the hint
-  and the error and is `aria-invalid` while there is an error.
+  and the error, after any `aria-describedby` the caller gives, and is
+  `aria-invalid` while there is an error.
 - The shared pieces are in `field.ts` (ids, ARIA, class names) and
   `field-shell.tsx` (label, hint, error).
 
@@ -162,7 +163,7 @@ moves it to these.
 
 | Component | File | Use |
 |---|---|---|
-| `Button` | `button.tsx` | `variant="filled"` (default) for the block's one main action, `"outlined"` for the rest. Hover fills with `acc`, disabled goes grey. `asChild` hands the look to a link. `type` is `button` unless set. |
+| `Button` | `button.tsx` | `variant="filled"` (default) for the block's one main action, `"outlined"` for the rest. Hover fills with `acc`, disabled goes grey. `asChild` hands the look to a link, which cannot be disabled: leave the link out instead. `type` is `button` unless set. |
 | `TextField` | `text-field.tsx` | One line of text. Takes every `input` prop. |
 | `TextareaField` | `textarea-field.tsx` | Several lines; four rows by default, grows by hand. |
 | `SelectField` | `select-field.tsx` | One choice from a list too long for radios. `options`, `placeholder`, and with `name` its value goes with the form. The open list highlights the option in `acc`. `container` renders the list somewhere other than the body. |

@@ -19,6 +19,7 @@ export function Switch({
   hint,
   error,
   id,
+  "aria-describedby": describedBy,
   className,
   ...props
 }: SwitchProps) {
@@ -33,7 +34,7 @@ export function Switch({
             toggleStateClassName,
             className,
           )}
-          {...describedControlProps(ids, { hint, error })}
+          {...describedControlProps(ids, { hint, error, describedBy })}
           {...props}
         >
           <SwitchPrimitive.Thumb
