@@ -374,6 +374,7 @@
   --text-label--letter-spacing: 0.08em;
 
   /* Shapes */
+  --radius-box: 6px;
   --radius-field: 14px;
   --radius-card: 20px;
   --radius-cover: clamp(1.5rem, 0.9rem + 2.4vw, 2.5rem);

@@ -1,0 +1,67 @@
+import { useId, type ReactNode } from "react"
+import { cn } from "~/lib/utils"
+
+/** What every form control of the new design takes besides its own props. */
+export type FieldProps = {
+  label: ReactNode
+  hint?: ReactNode
+  error?: ReactNode
+}
+
+export type FieldIds = {
+  controlId: string
+  labelId: string
+  hintId: string
+  errorId: string
+}
+
+export function useFieldIds(id?: string): FieldIds {
+  const generated = useId()
+  const controlId = id ?? generated
+  return {
+    controlId,
+    labelId: `${controlId}-label`,
+    hintId: `${controlId}-hint`,
+    errorId: `${controlId}-error`,
+  }
+}
+
+/** The ARIA a control needs to be read with its hint and error. */
+export function describedControlProps(
+  ids: FieldIds,
+  { hint, error }: Pick<FieldProps, "hint" | "error">,
+) {
+  const describedBy = [hint && ids.hintId, error && ids.errorId]
+    .filter(Boolean)
+    .join(" ")
+  return {
+    "aria-describedby": describedBy || undefined,
+    "aria-invalid": error ? true : undefined,
+  }
+}
+
+/** A field's name, always visible above it. */
+export const fieldLabelClassName = "text-body font-bold text-ink"
+
+/** The box shared by the text field, the textarea and the select. */
+export const fieldBoxClassName = cn(
+  "w-full min-h-11 rounded-field border-2 border-ink bg-bg px-4 text-body text-ink",
+  "placeholder:text-soft",
+  "motion-safe:transition-colors motion-safe:duration-150",
+  "not-disabled:not-aria-invalid:hover:border-acc",
+  "aria-invalid:border-danger",
+  "disabled:cursor-not-allowed disabled:border-line disabled:text-soft",
+)
+
+/** The row of a checkbox, a switch or a radio option: 44px tall, all clickable. */
+export const toggleRowClassName =
+  "group flex min-h-11 cursor-pointer items-center gap-3 text-body text-ink has-disabled:cursor-not-allowed has-disabled:text-soft"
+
+/** Ink outline, filled when on; the accent on hover, danger when invalid. */
+export const toggleStateClassName = cn(
+  "motion-safe:transition-colors motion-safe:duration-150",
+  "data-[state=checked]:bg-ink",
+  "group-hover:not-disabled:not-aria-invalid:border-acc group-hover:not-disabled:data-[state=checked]:bg-acc",
+  "aria-invalid:border-danger",
+  "disabled:border-line disabled:data-[state=checked]:bg-line",
+)
