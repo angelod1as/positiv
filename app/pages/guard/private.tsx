@@ -7,9 +7,5 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export default function PrivateGuard() {
-  return (
-    <div data-umami-block className="contents">
-      <Outlet />
-    </div>
-  )
+  return <Outlet />
 }

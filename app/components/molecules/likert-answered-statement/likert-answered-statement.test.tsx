@@ -73,3 +73,21 @@ describe("LikertAnsweredStatement", () => {
     )
   })
 })
+
+describe("LikertAnsweredStatement in Umami's replays", () => {
+  it("keeps the answer and the comment out of the replay, the statement in", () => {
+    renderStatement("Depende da pessoa.")
+
+    expect(
+      screen.getByText("Concordo").closest("[data-umami-block]"),
+    ).not.toBeNull()
+    expect(
+      screen.getByText("Depende da pessoa.").closest("[data-umami-block]"),
+    ).not.toBeNull()
+    expect(
+      screen
+        .getByText("Sinto ciúme e sei conversar sobre isso.")
+        .closest("[data-umami-block]"),
+    ).toBeNull()
+  })
+})

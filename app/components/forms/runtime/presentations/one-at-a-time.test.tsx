@@ -319,3 +319,23 @@ describe("OneAtATime with the Likert self-assessment", () => {
     })
   })
 })
+
+describe("OneAtATime in Umami's replays", () => {
+  it("keeps the answer out of the replay and the question in", () => {
+    render(
+      <FormRunner
+        questions={questions}
+        flow={flow}
+        presentation={OneAtATime}
+        renderQuestion={renderQuestion}
+      />,
+    )
+
+    expect(
+      screen.getByRole("textbox").closest("[data-umami-block]"),
+    ).not.toBeNull()
+    expect(
+      screen.getByRole("heading", { name: "Qual seu nome?" }).closest("[data-umami-block]"),
+    ).toBeNull()
+  })
+})

@@ -59,6 +59,13 @@ Decisions and their reasons: [`decisions/index.md`](decisions/index.md).
 
 4. No comments in code unless the method is genuinely complex.
 
+5. **Session replays**: Umami records the public site and the platform, so a
+   page that shows what a person answered or wrote about themselves wraps it
+   in `ReplayHidden` (`app/components/atoms/replay-hidden`). Form runtime
+   controls already are; typed text is masked by the recorder itself. The
+   admin and the addresses carrying a token are never recorded
+   (`app/lib/analytics/recorder.ts`).
+
 ## Supporting Projects
 
 Two supporting projects live in-tree rather than as separate repositories:

@@ -115,4 +115,30 @@ describe("QuestionField", () => {
       }),
     ).toBeInTheDocument()
   })
+
+  // Umami's replays show the platform being used, not what a person answered:
+  // the control is left out of the replay, the question stays readable.
+  it("keeps the answer out of Umami's replays and the question in", () => {
+    field({
+      id: "genero",
+      prompt: "Gênero",
+      help: "Pode marcar mais de um",
+      input: {
+        kind: "chips",
+        options: [
+          { label: "Homem cis", value: "homem-cis" },
+          { label: "Mulher cis", value: "mulher-cis" },
+        ],
+      },
+      schema: zod.unknown(),
+    })
+
+    expect(
+      screen.getByRole("button", { name: "Homem cis" }).closest("[data-umami-block]"),
+    ).not.toBeNull()
+    expect(screen.getByText("Gênero").closest("[data-umami-block]")).toBeNull()
+    expect(
+      screen.getByText("Pode marcar mais de um").closest("[data-umami-block]"),
+    ).toBeNull()
+  })
 })
