@@ -796,6 +796,8 @@ describe("applyWebhookEvent", () => {
     })
 
     expect((await statusOf(payment.id)).status).toBe("paid")
+    // Nothing else was open to a second payment, so nobody is paged.
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   describe("an event about a charge the row no longer names", () => {

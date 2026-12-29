@@ -114,8 +114,10 @@ replaced charge and now names that charge and its plan, and the charge it named
 before is still open at Asaas, so delete that one by hand before it is paid
 too. A refund through a replaced charge leaves
 the payment as it is and raises "Refund on a charge the payment no longer
-names": check by hand which of the payments went back. A row with `error` has no `outcome`: it was
-not processed. Rows from before WEB-176 have no `outcome` either.
+names": check by hand which of the payments went back.
+
+A row with `error` has no `outcome`: it was not processed. Rows from before
+WEB-176 have no `outcome` either.
 
 Money that needs a person, behind those alerts:
 

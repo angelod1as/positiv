@@ -65,6 +65,8 @@ const PAYABLE = ["pending", "awaiting_payment", "expired"] as const
 // retrying.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+type WebhookPayment = RefundablePayment & { provider_charge_id: string | null }
+
 // Locked for the rest of the event's transaction. The provider delivers one
 // event at a time, but a plan's refund is decided from a total several events
 // share, and two of them applied at once would each read the row before the
@@ -76,7 +78,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 async function findPayment(
   db: Kysely<Database>,
   event: PaymentEvent,
-): Promise<{ payment: RefundablePayment; stale: boolean } | null> {
+): Promise<{ payment: WebhookPayment; stale: boolean } | null> {
   if (event.chargeId) {
     const byId = await db
       .selectFrom("payments")
@@ -337,7 +339,7 @@ async function markProcessed(
 
 async function applyToPayment(
   db: Kysely<Database>,
-  payment: RefundablePayment,
+  payment: WebhookPayment,
   event: PaymentEvent,
   stale: boolean,
 ): Promise<TransitionResult> {
@@ -442,8 +444,9 @@ async function applyToPayment(
 
       // The money is real wherever it landed, so the row records it. But the
       // charge it came through was meant to be gone, and the one the row named
-      // is still open to a second payment: a person has to look.
-      if (stale) {
+      // is still open to a second payment: a person has to look. A row that
+      // named no charge has nothing left open.
+      if (stale && payment.provider_charge_id !== null) {
         logger.error("Payment received on a charge the payment no longer names", {
           paymentId: payment.id,
           eventParticipantId: payment.event_participant_id,
