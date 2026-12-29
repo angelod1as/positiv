@@ -111,7 +111,9 @@ replaced charge on a payment already paid through another: most likely paid
 twice, so one of them is owed back. "Payment received on a charge the payment
 no longer names" is the other order: the row was marked paid through the
 replaced charge, and the charge it names is still open at Asaas, so delete that
-one by hand before it is paid too. A row with `error` has no `outcome`: it was
+one by hand before it is paid too. A refund through a replaced charge leaves
+the payment as it is and raises "Refund on a charge the payment no longer
+names": check by hand which of the payments went back. A row with `error` has no `outcome`: it was
 not processed. Rows from before WEB-176 have no `outcome` either.
 
 Money that needs a person, behind those alerts:

@@ -155,6 +155,18 @@ const IGNORED_WHEN_STALE: readonly PaymentEvent["type"][] = [
   "updated",
 ]
 
+/**
+ * Money going back through a charge the row no longer names. Most likely the
+ * second of two payments being returned, which must not close the row the
+ * first one paid -- but a person has to confirm it.
+ */
+const REFUNDS_WHEN_STALE: readonly PaymentEvent["type"][] = [
+  "refunded",
+  "partially_refunded",
+  "refund_in_progress",
+  "refund_denied",
+]
+
 /** Rows money should never arrive on: a person has to look at it. */
 const CLOSED: readonly string[] = ["cancelled", "refunded"]
 
@@ -203,8 +215,21 @@ export async function applyWebhookEvent(
       }
 
       const { payment, stale } = found
+      if (stale && REFUNDS_WHEN_STALE.includes(event.type)) {
+        logger.error("Refund on a charge the payment no longer names", {
+          paymentId: payment.id,
+          eventParticipantId: payment.event_participant_id,
+          status: payment.status,
+          chargeId: event.chargeId,
+          planId: event.planId,
+          providerEventId: event.eventId,
+          event: event.providerType,
+        })
+      }
       const transition: TransitionResult =
-        stale && IGNORED_WHEN_STALE.includes(event.type)
+        stale &&
+        (IGNORED_WHEN_STALE.includes(event.type) ||
+          REFUNDS_WHEN_STALE.includes(event.type))
           ? { applied: false, reason: "stale_charge" }
           : await applyToPayment(trx, payment, event, stale)
 

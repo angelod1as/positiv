@@ -855,6 +855,38 @@ describe("applyWebhookEvent", () => {
       )
     })
 
+    it("leaves a paid row alone, and shouts, when the old charge is refunded", async () => {
+      const payment = await awaitingCharge({
+        status: "paid",
+        paid_at: new Date().toISOString(),
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      // The duplicate of a payment made twice, given back from the Asaas
+      // dashboard: the row's own payment still stands.
+      const result = await deliver({
+        event: "PAYMENT_REFUNDED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          refunds: [{ value: 221.99, status: "DONE" }],
+        },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "stale_charge" })
+      const after = await statusOf(payment.id)
+      expect(after.status).toBe("paid")
+      expect(after.refund_amount).toBeNull()
+      expect(logger.error).toHaveBeenCalledWith(
+        "Refund on a charge the payment no longer names",
+        expect.objectContaining({
+          paymentId: payment.id,
+          chargeId: `pay_old_${counter}`,
+        }),
+      )
+    })
+
     it("shouts when money arrives on the old charge of a row already paid", async () => {
       const payment = await awaitingCharge({
         status: "paid",
