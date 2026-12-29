@@ -13,6 +13,7 @@ import {
 
 const {
   deleteAsaasPayment,
+  deleteAsaasInstallment,
   sendPaymentLinkEmail,
   deliverPaymentEmail,
   outbox,
@@ -20,6 +21,7 @@ const {
   paymentsEnabled,
 } = vi.hoisted(() => ({
   deleteAsaasPayment: vi.fn(),
+  deleteAsaasInstallment: vi.fn(),
   sendPaymentLinkEmail: vi.fn(),
   deliverPaymentEmail: vi.fn(),
   outbox: {
@@ -34,7 +36,7 @@ const {
 vi.mock("./provider/asaas/asaas-client.server", async (importOriginal) => {
   const original =
     await importOriginal<typeof import("./provider/asaas/asaas-client.server")>()
-  return { ...original, deleteAsaasPayment }
+  return { ...original, deleteAsaasPayment, deleteAsaasInstallment }
 })
 
 // The outbox imports all three senders, so the mock has to carry all three
@@ -104,6 +106,8 @@ describe("createPaymentOffer", () => {
     paymentsEnabled.value = true
     deleteAsaasPayment.mockReset()
     deleteAsaasPayment.mockResolvedValue(true)
+    deleteAsaasInstallment.mockReset()
+    deleteAsaasInstallment.mockResolvedValue(true)
     sendPaymentLinkEmail.mockReset()
     sendPaymentLinkEmail.mockResolvedValue({ success: true })
     deliverPaymentEmail.mockReset()
@@ -462,6 +466,26 @@ describe("createPaymentOffer", () => {
     await createPaymentOffer({ eventParticipantId: participantId })
 
     expect(deleteAsaasPayment).toHaveBeenCalledTimes(1)
+  })
+
+  it("deletes the whole Asaas card plan of the one it replaced", async () => {
+    const planId = `inst_old_${Date.now()}`
+    await createTestPayment(tracker, kysely, {
+      event_participant_id: participantId,
+      kind: "online",
+      status: "awaiting_payment",
+      amount: 23000,
+      method: "credit_card",
+      installment_count: 2,
+      paid_at: null,
+      provider_charge_id: `pay_old_${Date.now()}`,
+      provider_plan_id: planId,
+    })
+
+    await createPaymentOffer({ eventParticipantId: participantId })
+
+    expect(deleteAsaasInstallment).toHaveBeenCalledWith(planId)
+    expect(deleteAsaasPayment).not.toHaveBeenCalled()
   })
 
   it("survives Asaas refusing the delete", async () => {

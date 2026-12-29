@@ -69,7 +69,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // event at a time, but a plan's refund is decided from a total several events
 // share, and two of them applied at once would each read the row before the
 // other wrote it -- and each send the email.
-async function findPayment(db: Kysely<Database>, event: PaymentEvent) {
+//
+// `stale` marks a row found only through the externalReference while it names
+// another charge: the event is about a charge the participant replaced, and
+// the row is no longer that charge's to follow.
+async function findPayment(
+  db: Kysely<Database>,
+  event: PaymentEvent,
+): Promise<{ payment: RefundablePayment; stale: boolean } | null> {
   if (event.chargeId) {
     const byId = await db
       .selectFrom("payments")
@@ -77,7 +84,7 @@ async function findPayment(db: Kysely<Database>, event: PaymentEvent) {
       .where("provider_charge_id", "=", event.chargeId)
       .forUpdate()
       .executeTakeFirst()
-    if (byId) return byId
+    if (byId) return { payment: byId, stale: false }
   }
 
   if (event.planId) {
@@ -92,7 +99,7 @@ async function findPayment(db: Kysely<Database>, event: PaymentEvent) {
       .where("provider_plan_id", "=", event.planId)
       .forUpdate()
       .executeTakeFirst()
-    if (byPlan) return byPlan
+    if (byPlan) return { payment: byPlan, stale: false }
   }
 
   if (event.reference && UUID.test(event.reference)) {
@@ -102,7 +109,13 @@ async function findPayment(db: Kysely<Database>, event: PaymentEvent) {
       .where("id", "=", event.reference)
       .forUpdate()
       .executeTakeFirst()
-    if (byReference) return byReference
+    if (byReference) {
+      // A row that names no charge yet is one whose charge is still being
+      // recorded, and this event is about that very charge.
+      const stale =
+        event.chargeId !== null && byReference.provider_charge_id !== null
+      return { payment: byReference, stale }
+    }
   }
 
   return null
@@ -130,6 +143,21 @@ async function planRefunds(
   return result.rows.flatMap((row) => row.refunds ?? [])
 }
 
+/**
+ * Events that would move a row's status or terms. About a charge the row no
+ * longer names, each would act on the wrong charge: the deletion of a replaced
+ * card plan cancelling the Pix that replaced it (WEB-176).
+ */
+const IGNORED_WHEN_STALE: readonly PaymentEvent["type"][] = [
+  "overdue",
+  "cancelled",
+  "restored",
+  "updated",
+]
+
+/** Rows money should never arrive on: a person has to look at it. */
+const CLOSED: readonly string[] = ["cancelled", "refunded"]
+
 type TransitionResult = {
   applied: boolean
   reason?: string
@@ -143,7 +171,11 @@ export async function applyWebhookEvent(
   inboxId: string,
   event: PaymentEvent,
 ): Promise<{ applied: boolean; reason?: string }> {
-  let result: TransitionResult
+  let result: TransitionResult & {
+    payment?: { id: string; eventParticipantId: string; status: string }
+    toStatus?: string
+    outcome: string
+  }
 
   try {
     // The transition and the delivery that caused it commit together. Half of
@@ -151,23 +183,51 @@ export async function applyWebhookEvent(
     // never closed comes back as a redelivery, lands in `already_paid`, and
     // the participant is never told.
     result = await db.transaction().execute(async (trx) => {
-      const payment = await findPayment(trx, event)
+      const found = await findPayment(trx, event)
 
-      if (!payment) {
+      if (!found) {
         // A charge created straight in the provider's dashboard, or one from
         // another system on the same account. Retrying will not make it ours.
         logger.warn("Payment webhook about an unknown charge", {
           providerEventId: event.eventId,
           event: event.providerType,
           chargeId: event.chargeId,
+          planId: event.planId,
         })
-        await markProcessed(trx, inboxId, null)
-        return { applied: false, reason: "unknown_payment" }
+        await markProcessed(trx, inboxId, null, "unknown_payment")
+        return {
+          applied: false,
+          reason: "unknown_payment",
+          outcome: "unknown_payment",
+        }
       }
 
-      const transition = await applyToPayment(trx, payment, event)
-      await markProcessed(trx, inboxId, null)
-      return transition
+      const { payment, stale } = found
+      const transition: TransitionResult =
+        stale && IGNORED_WHEN_STALE.includes(event.type)
+          ? { applied: false, reason: "stale_charge" }
+          : await applyToPayment(trx, payment, event, stale)
+
+      const outcome = transition.applied
+        ? "applied"
+        : (transition.reason ?? "no_change")
+      const after = await trx
+        .selectFrom("payments")
+        .select("status")
+        .where("id", "=", payment.id)
+        .executeTakeFirstOrThrow()
+      await markProcessed(trx, inboxId, null, outcome)
+
+      return {
+        ...transition,
+        outcome,
+        payment: {
+          id: payment.id,
+          eventParticipantId: payment.event_participant_id,
+          status: payment.status,
+        },
+        toStatus: after.status,
+      }
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -179,6 +239,23 @@ export async function applyWebhookEvent(
       // what makes the provider retry the whole thing.
     }
     throw error
+  }
+
+  // Ids and statuses only, so one payment's steps can be followed through the
+  // log by its id or the participant's, without anything about the person.
+  if (result.payment) {
+    logger.info("Payment webhook handled", {
+      step: "webhook",
+      paymentId: result.payment.id,
+      eventParticipantId: result.payment.eventParticipantId,
+      chargeId: event.chargeId,
+      planId: event.planId,
+      providerEventId: event.eventId,
+      event: event.providerType,
+      fromStatus: result.payment.status,
+      toStatus: result.toStatus,
+      outcome: result.outcome,
+    })
   }
 
   // Outside the transaction on purpose: an SMTP round trip has no business
@@ -213,12 +290,17 @@ async function markProcessed(
   db: Kysely<Database>,
   inboxId: string,
   error: string | null,
+  outcome?: string,
 ) {
   await db
     .updateTable("payment_webhook_events")
     // `processed_at` stays null on a failure, which is what the partial index
     // on unprocessed rows is for, and what lets the redelivery try again.
-    .set(error ? { error } : { processed_at: new Date().toISOString(), error })
+    .set(
+      error
+        ? { error }
+        : { processed_at: new Date().toISOString(), error, outcome },
+    )
     .where("id", "=", inboxId)
     .execute()
 }
@@ -227,6 +309,7 @@ async function applyToPayment(
   db: Kysely<Database>,
   payment: RefundablePayment,
   event: PaymentEvent,
+  stale: boolean,
 ): Promise<TransitionResult> {
   const now = new Date().toISOString()
 
@@ -276,10 +359,39 @@ async function applyToPayment(
         .returning("id")
         .executeTakeFirst()
 
-      // No row means it was already paid — a redelivery, a second event about
-      // the same payment, or a later installment of a plan the first one
-      // already settled. The email has been sent once already.
-      if (!updated) return { applied: false, reason: "already_paid" }
+      if (!updated) {
+        // Money on a row that was called off or given back is not a
+        // redelivery: it is real money nothing will record, and a person has
+        // to decide what happens to it.
+        if (CLOSED.includes(payment.status)) {
+          logger.error("Payment received on a payment that is closed", {
+            paymentId: payment.id,
+            eventParticipantId: payment.event_participant_id,
+            status: payment.status,
+            chargeId: event.chargeId,
+            planId: event.planId,
+            providerEventId: event.eventId,
+          })
+          return { applied: false, reason: "paid_on_closed_payment" }
+        }
+
+        // Otherwise it was already paid — a redelivery, a second event about
+        // the same payment, or a later installment of a plan the first one
+        // already settled. The email has been sent once already.
+        return { applied: false, reason: "already_paid" }
+      }
+
+      // The money is real wherever it landed, so the row records it. But the
+      // charge it came through was meant to be gone.
+      if (stale) {
+        logger.warn("Payment received on a charge the payment no longer names", {
+          paymentId: payment.id,
+          eventParticipantId: payment.event_participant_id,
+          chargeId: event.chargeId,
+          planId: event.planId,
+          providerEventId: event.eventId,
+        })
+      }
 
       // The money is in, so the application moves to "paid" with it. Guarded on
       // the statuses that already sit past the payment, so an admin who walked

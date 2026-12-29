@@ -16,6 +16,7 @@ const {
   findAsaasCustomerByCpf,
   createAsaasPayment,
   deleteAsaasPayment,
+  deleteAsaasInstallment,
   logger,
   paymentsEnabled,
   cardEnabled,
@@ -26,6 +27,7 @@ const {
   findAsaasCustomerByCpf: vi.fn(),
   createAsaasPayment: vi.fn(),
   deleteAsaasPayment: vi.fn(),
+  deleteAsaasInstallment: vi.fn(),
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
   paymentsEnabled: { value: true },
   cardEnabled: { value: true },
@@ -72,6 +74,7 @@ vi.mock("./provider/asaas/asaas-client.server", async (importOriginal) => {
     findAsaasCustomerByCpf,
     createAsaasPayment,
     deleteAsaasPayment,
+    deleteAsaasInstallment,
   }
 })
 
@@ -122,6 +125,7 @@ describe("pickOption", () => {
       installmentId: null,
     })
     deleteAsaasPayment.mockResolvedValue(true)
+    deleteAsaasInstallment.mockResolvedValue(true)
 
     tracker.clear()
     const testId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -416,6 +420,86 @@ describe("pickOption", () => {
     expect(deleteAsaasPayment).toHaveBeenCalledWith("pay_1")
     const after = await rowOf(payment.id)
     expect(after.provider_charge_id).toBe("pay_2")
+  })
+
+  it("deletes the whole card plan when the participant switches from installments to Pix", async () => {
+    const payment = await openCharge()
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_card_1",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_card_1",
+      invoiceNumber: "00005102",
+      installmentId: "inst_card",
+    })
+    await pickOption({ paymentId: payment.id, profileId, optionId: "card_2" })
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_pix",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_pix",
+      installmentId: null,
+    })
+
+    await pickOption({ paymentId: payment.id, profileId, optionId: "pix" })
+
+    // Deleting only the first installment's charge would leave the second one
+    // live at Asaas, still pointing at this row.
+    expect(deleteAsaasInstallment).toHaveBeenCalledWith("inst_card")
+    expect(deleteAsaasPayment).not.toHaveBeenCalled()
+    const after = await rowOf(payment.id)
+    expect(after).toMatchObject({
+      provider_charge_id: "pay_pix",
+      provider_plan_id: null,
+    })
+  })
+
+  it("logs the charge it creates and the one it deletes, by ids alone", async () => {
+    const payment = await openCharge()
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_card_1",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_card_1",
+      installmentId: "inst_card",
+    })
+    await pickOption({ paymentId: payment.id, profileId, optionId: "card_2" })
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_pix",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_pix",
+      installmentId: null,
+    })
+
+    await pickOption({ paymentId: payment.id, profileId, optionId: "pix" })
+
+    const steps = logger.info.mock.calls.map(([, context]) => context)
+    expect(steps).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          step: "charge_created",
+          paymentId: payment.id,
+          eventParticipantId: participantId,
+          chargeId: "pay_card_1",
+          planId: "inst_card",
+        }),
+        expect.objectContaining({
+          step: "charge_created",
+          paymentId: payment.id,
+          chargeId: "pay_pix",
+          planId: null,
+          previousChargeId: "pay_card_1",
+        }),
+        expect.objectContaining({
+          step: "charge_deleted",
+          paymentId: payment.id,
+          eventParticipantId: participantId,
+          chargeId: "pay_card_1",
+          planId: "inst_card",
+        }),
+      ]),
+    )
+    const logged = JSON.stringify(logger.info.mock.calls)
+    expect(logged).not.toContain("Ana Souza")
+    expect(logged).not.toContain("529.982.247-25")
+    expect(logged).not.toContain("-payer@example.com")
   })
 
   it("deletes the charge it just created when the row is no longer open", async () => {

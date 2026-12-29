@@ -28,7 +28,7 @@ export const cancelPayment = applySchema(cancelPaymentSchema)(async (values) => 
     .set({ status: "cancelled" })
     .where("id", "=", values.paymentId)
     .where("status", "in", [...ACTIVE_PAYMENT_STATUSES])
-    .returning(["id", "provider_charge_id"])
+    .returning(["id", "provider_charge_id", "provider_plan_id"])
     .executeTakeFirst()
 
   if (!cancelled) {
@@ -37,10 +37,12 @@ export const cancelPayment = applySchema(cancelPaymentSchema)(async (values) => 
 
   if (cancelled.provider_charge_id) {
     try {
-      // A refusal comes back as false, not as an error.
-      const deleted = await paymentProvider().cancelCharge(
-        cancelled.provider_charge_id,
-      )
+      // A refusal comes back as false, not as an error. A card plan goes
+      // whole, or its later installments stay payable.
+      const deleted = await paymentProvider().cancelCharge({
+        chargeId: cancelled.provider_charge_id,
+        planId: cancelled.provider_plan_id,
+      })
       if (!deleted) {
         logger.error("The payment provider refused to delete the cancelled charge", {
           ...(await readPaymentAlertContext(cancelled.id)),

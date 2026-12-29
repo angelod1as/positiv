@@ -798,6 +798,141 @@ describe("applyWebhookEvent", () => {
     expect((await statusOf(payment.id)).status).toBe("paid")
   })
 
+  describe("an event about a charge the row no longer names", () => {
+    // The participant switched options: the row names the new charge, and the
+    // old one only finds it through the externalReference it still carries.
+    it.each([
+      ["PAYMENT_DELETED", "awaiting_payment"],
+      ["PAYMENT_OVERDUE", "awaiting_payment"],
+      ["PAYMENT_UPDATED", "awaiting_payment"],
+      ["PAYMENT_RESTORED", "cancelled"],
+    ] as const)("leaves the row alone on %s", async (type, status) => {
+      const payment = await awaitingCharge({
+        status,
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      const result = await deliver({
+        event: type,
+        payment: {
+          id: `pay_old_${counter}`,
+          installment: `inst_old_${counter}`,
+          externalReference: payment.id,
+          value: 999,
+          dueDate: "2027-01-31",
+        },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "stale_charge" })
+      const after = await statusOf(payment.id)
+      expect(after.status).toBe(status)
+      expect(after.amount).toBe(22199)
+    })
+
+    it("still records money that arrives on the old charge", async () => {
+      const payment = await awaitingCharge({
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      const result = await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          netValue: 220,
+        },
+      })
+
+      expect(result.applied).toBe(true)
+      expect((await statusOf(payment.id)).status).toBe("paid")
+    })
+  })
+
+  it.each(["cancelled", "refunded"] as const)(
+    "shouts when money arrives on a %s payment, instead of calling it already paid",
+    async (status) => {
+      const payment = await awaitingCharge({
+        status,
+        ...(status === "refunded"
+          ? { amount: 22199, refund_amount: 22199, refunded_at: new Date().toISOString() }
+          : {}),
+      })
+
+      const result = await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: { id: `pay_${counter}`, value: 221.99, netValue: 220 },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "paid_on_closed_payment" })
+      expect((await statusOf(payment.id)).status).toBe(status)
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          paymentId: payment.id,
+          chargeId: `pay_${counter}`,
+          providerEventId: expect.stringMatching(/^evt_test_/),
+          status,
+        }),
+      )
+    },
+  )
+
+  it("keeps the outcome of each event on its inbox row", async () => {
+    const payment = await awaitingCharge({
+      provider_charge_id: `pay_new_${counter}`,
+    })
+    const stale = { id: `evt_test_outcome_stale_${counter}` }
+    const paid = { id: `evt_test_outcome_paid_${counter}` }
+
+    await deliver({
+      ...stale,
+      event: "PAYMENT_DELETED",
+      payment: { id: `pay_old_${counter}`, externalReference: payment.id },
+    })
+    await deliver({
+      ...paid,
+      event: "PAYMENT_RECEIVED",
+      payment: { id: `pay_new_${counter}`, value: 221.99, netValue: 220 },
+    })
+
+    const rows = await kysely
+      .selectFrom("payment_webhook_events")
+      .select(["provider_event_id", "outcome"])
+      .where("provider_event_id", "in", [stale.id, paid.id])
+      .execute()
+    expect(Object.fromEntries(rows.map((r) => [r.provider_event_id, r.outcome]))).toEqual({
+      [stale.id]: "stale_charge",
+      [paid.id]: "applied",
+    })
+  })
+
+  it("logs each event's step without personal data", async () => {
+    const payment = await awaitingCharge()
+    logger.info.mockClear()
+
+    await deliver({
+      event: "PAYMENT_RECEIVED",
+      payment: { id: `pay_${counter}`, value: 221.99, netValue: 220 },
+    })
+
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        step: "webhook",
+        paymentId: payment.id,
+        eventParticipantId: participantId,
+        chargeId: `pay_${counter}`,
+        fromStatus: "awaiting_payment",
+        toStatus: "paid",
+        outcome: "applied",
+      }),
+    )
+    const logged = JSON.stringify(logger.info.mock.calls)
+    expect(logged).not.toContain("Webhook Tester")
+    expect(logged).not.toContain("-webhook@example.com")
+  })
+
   it("shrugs at an externalReference that is not a uuid", async () => {
     // A charge opened by another system on the same Asaas account carries its
     // own reference. Feeding that to a uuid column throws in Postgres, and the

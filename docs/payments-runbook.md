@@ -100,8 +100,18 @@ SELECT event_type, provider_charge_id, received_at, processed_at, error
 ```
 
 A row with `error` was answered 500, so Asaas will retry it. A row with
-`processed_at` and no error was applied, or was about a charge that is not ours,
-such as one created by hand in the Asaas dashboard.
+`processed_at` and no error was handled, and `outcome` says how: `applied`, or
+why nothing changed. `unknown_payment` is a charge that is not ours, such as one
+created by hand in the Asaas dashboard. `stale_charge` is an event about a
+charge the participant replaced (a card plan swapped for Pix, say), which must
+not move the row that now follows the new one. `paid_on_closed_payment` is
+money that landed on a cancelled or refunded payment; it also raises an error
+alert, and needs a person. Rows from before WEB-176 have no `outcome`.
+
+To follow one payment step by step, search the app logs for its `paymentId`
+or `eventParticipantId`: `charge_created`, `charge_deleted` and `webhook`
+lines carry the charge, plan and event ids and the status before and after,
+and never the person's data.
 
 `provider_plan_id`, on `payments` and on `payment_webhook_events`, holds the
 Asaas installment id of a card plan, not a subscription. The connector fills it

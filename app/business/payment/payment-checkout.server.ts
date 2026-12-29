@@ -127,9 +127,11 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
       "p.method",
       "p.installment_count",
       "p.provider_charge_id",
+      "p.provider_plan_id",
       "p.provider_checkout_url",
       "p.amount",
       "p.access_token",
+      "ep.id as event_participant_id",
       "e.id as event_id",
       "e.title as event_title",
       "pr.id as profile_id",
@@ -222,6 +224,10 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
     () => alertFor(),
   )
   const alert = () => alertFor(customerId)
+  const trace = {
+    paymentId: payment.id,
+    eventParticipantId: payment.event_participant_id,
+  }
 
   // The provider refuses a callback whose domain does not match the commercial
   // data on the account, and fails the whole charge rather than just dropping
@@ -257,7 +263,7 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
   // cannot reach, and recording it would leave money able to arrive against a
   // link nobody has. Deleted here rather than left for the next pick to tidy.
   if (!charge.checkoutUrl) {
-    await deleteOrphanCharge(alert, charge.chargeId)
+    await deleteOrphanCharge(alert, trace, charge)
     throw new Error(paymentsCopy.errors.noInvoiceUrl(paymentProvider().name))
   }
 
@@ -292,7 +298,7 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
     // it — or another pick got there first. Either way the charge just created
     // is one nobody can reach through the app and nothing would ever mark paid,
     // so it must not survive.
-    await deleteOrphanCharge(alert, charge.chargeId)
+    await deleteOrphanCharge(alert, trace, charge)
 
     const winner = await readChargeAfterRace(payment.id)
     // Losing to the same option is a double click, not a decision. The invoice
@@ -309,10 +315,28 @@ async function pick(values: z.infer<typeof pickOptionSchema>) {
     throw new Error(await paymentText("chargeClosed"))
   }
 
+  logger.info("Payment charge created at the provider", {
+    ...trace,
+    step: "charge_created",
+    chargeId: charge.chargeId,
+    planId: charge.planId,
+    method: option.method,
+    installmentCount: option.installmentCount,
+    fromStatus: payment.status,
+    toStatus: "awaiting_payment",
+    previousChargeId: payment.provider_charge_id,
+    previousPlanId: payment.provider_plan_id,
+  })
+
   // Only now the replaced one, if the participant changed their mind. Deleting
   // it earlier would leave them with nothing to pay had the new charge failed.
+  // A card plan goes whole: its first charge alone would leave the later
+  // installments live, each still carrying this row's id (WEB-176).
   if (payment.provider_charge_id && payment.provider_charge_id !== charge.chargeId) {
-    await deleteOrphanCharge(alert, payment.provider_charge_id)
+    await deleteOrphanCharge(alert, trace, {
+      chargeId: payment.provider_charge_id,
+      planId: payment.provider_plan_id,
+    })
   }
 
   return { invoiceUrl: charge.checkoutUrl }
@@ -346,19 +370,31 @@ function readChargeAfterRace(paymentId: string) {
  * A charge the row no longer points at. A refusal is not always an error, so
  * the return value is the only place it shows.
  */
-async function deleteOrphanCharge(alert: PaymentAlert, chargeId: string) {
+async function deleteOrphanCharge(
+  alert: PaymentAlert,
+  trace: { paymentId: string; eventParticipantId: string },
+  { chargeId, planId }: { chargeId: string; planId: string | null },
+) {
   try {
-    const deleted = await paymentProvider().cancelCharge(chargeId)
+    const deleted = await paymentProvider().cancelCharge({ chargeId, planId })
     if (!deleted) {
       logger.error("The payment provider refused to delete the charge", {
         ...alert(),
         chargeId,
+        planId,
       })
+      return
     }
+    logger.info("Payment charge deleted at the provider", {
+      ...trace,
+      step: "charge_deleted",
+      chargeId,
+      planId,
+    })
   } catch (error) {
     logPaymentProviderFailure(
       "Could not delete the charge at the payment provider",
-      { ...alert(), chargeId },
+      { ...alert(), chargeId, planId },
       error,
     )
   }

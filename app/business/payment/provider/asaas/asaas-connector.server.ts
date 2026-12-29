@@ -5,6 +5,7 @@ import {
   asaasDashboardOrigin,
   createAsaasCustomer,
   createAsaasPayment,
+  deleteAsaasInstallment,
   deleteAsaasPayment,
   findAsaasCustomerByCpf,
   getAsaasInstallmentRefunds,
@@ -59,8 +60,11 @@ export const asaasConnector: PaymentProvider = {
     return [...Array(count - 1).fill(each), total - each * (count - 1)]
   },
 
-  // Asaas answers a refusal with `deleted: false` and a 200, not an error.
-  cancelCharge: (chargeId) => deleteAsaasPayment(chargeId),
+  // Asaas answers a refusal with `deleted: false` and a 200, not an error. A
+  // card plan goes through the plan: its first charge alone would leave the
+  // later installments open.
+  cancelCharge: ({ chargeId, planId }) =>
+    planId ? deleteAsaasInstallment(planId) : deleteAsaasPayment(chargeId),
 
   // A plan is refunded through the plan, and Asaas lists each installment's
   // share there -- including one still "em progresso" that no charge event has

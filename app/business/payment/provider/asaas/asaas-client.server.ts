@@ -257,6 +257,22 @@ export async function deleteAsaasPayment(paymentId: string): Promise<boolean> {
   return deleted
 }
 
+/**
+ * Deletes a card plan with every installment still open. Deleting the first
+ * installment's charge leaves the others live, each one still carrying the
+ * row's id as its externalReference.
+ */
+export async function deleteAsaasInstallment(
+  installmentId: string,
+): Promise<boolean> {
+  const { deleted } = await asaasRequest(
+    "DELETE",
+    `/installments/${installmentId}`,
+    zod.object({ deleted: zod.boolean(), id: zod.string() }),
+  )
+  return deleted
+}
+
 // A charge's or a plan's refunds, as Asaas lists them on the resource itself.
 // Only the two fields that say how much and how far along; the rest -- dates,
 // receipts, splits -- is for the dashboard.

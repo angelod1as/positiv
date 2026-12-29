@@ -275,14 +275,14 @@ isOneToOne: false
                   ]
                 },"payment_webhook_events": {
                   Row: {
-                    "error": string | null,"event": Json | null,"event_type": string,"id": string,"payload": NonNullable<Json>,"processed_at": string | null,"provider_charge_id": string | null,"provider_event_id": string,"provider_plan_id": string | null,"received_at": string
+                    "error": string | null,"event": Json | null,"event_type": string,"id": string,"outcome": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider_charge_id": string | null,"provider_event_id": string,"provider_plan_id": string | null,"received_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "error"?: string | null,"event"?: Json | null,"event_type": string,"id"?: string,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider_charge_id"?: string | null,"provider_event_id": string,"provider_plan_id"?: string | null,"received_at"?: string
+                    "error"?: string | null,"event"?: Json | null,"event_type": string,"id"?: string,"outcome"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider_charge_id"?: string | null,"provider_event_id": string,"provider_plan_id"?: string | null,"received_at"?: string
                   }
                   Update: {
-                    "error"?: string | null,"event"?: Json | null,"event_type"?: string,"id"?: string,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider_charge_id"?: string | null,"provider_event_id"?: string,"provider_plan_id"?: string | null,"received_at"?: string
+                    "error"?: string | null,"event"?: Json | null,"event_type"?: string,"id"?: string,"outcome"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider_charge_id"?: string | null,"provider_event_id"?: string,"provider_plan_id"?: string | null,"received_at"?: string
                   }
                   Relationships: [
                     

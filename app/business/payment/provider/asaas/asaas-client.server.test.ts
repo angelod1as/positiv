@@ -7,6 +7,7 @@ import {
   asaasRequest,
   createAsaasCustomer,
   createAsaasPayment,
+  deleteAsaasInstallment,
   deleteAsaasPayment,
   findAsaasCustomerByCpf,
   getAsaasInstallmentRefunds,
@@ -480,6 +481,16 @@ describe("charges", () => {
 
     expect(await deleteAsaasPayment("pay_1")).toBe(true)
     expect(fetchMock.mock.calls[0][0]).toBe("https://api-sandbox.asaas.com/v3/payments/pay_1")
+    expect(initOf(0).method).toBe("DELETE")
+  })
+
+  it("deletes a card plan through the plan and reports whether Asaas confirmed it", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ deleted: true, id: "inst_1" }))
+
+    expect(await deleteAsaasInstallment("inst_1")).toBe(true)
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api-sandbox.asaas.com/v3/installments/inst_1",
+    )
     expect(initOf(0).method).toBe("DELETE")
   })
 

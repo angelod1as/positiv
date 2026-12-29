@@ -80,7 +80,11 @@ export const createPaymentOfferSchema = zod.object({
 })
 
 async function deleteReplacedCharges(
-  replaced: { id: string; provider_charge_id: string | null }[],
+  replaced: {
+    id: string
+    provider_charge_id: string | null
+    provider_plan_id: string | null
+  }[],
 ) {
   // Outside the transaction on purpose: an HTTP call inside one holds a row
   // lock for as long as the network takes, and a charge the provider refuses
@@ -93,7 +97,11 @@ async function deleteReplacedCharges(
       // place it shows. An undeleted charge stays payable
       // through the invoice the participant already has, and PR 11 cannot mark
       // a cancelled row paid -- the money would arrive and go unrecorded.
-      const deleted = await paymentProvider().cancelCharge(old.provider_charge_id)
+      // A card plan goes whole, or its later installments stay payable.
+      const deleted = await paymentProvider().cancelCharge({
+        chargeId: old.provider_charge_id,
+        planId: old.provider_plan_id,
+      })
       if (!deleted) {
         logger.error("The payment provider refused to delete the replaced charge", {
           ...(await readPaymentAlertContext(old.id)),
@@ -268,7 +276,7 @@ export async function openPaymentOffer(
         .set({ status: "cancelled" })
         .where("event_participant_id", "=", values.eventParticipantId)
         .where("status", "in", [...ACTIVE_PAYMENT_STATUSES])
-        .returning(["id", "provider_charge_id"])
+        .returning(["id", "provider_charge_id", "provider_plan_id"])
         .execute()
 
       const payment = await trx
