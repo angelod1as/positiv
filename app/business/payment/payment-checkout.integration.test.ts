@@ -452,6 +452,38 @@ describe("pickOption", () => {
     })
   })
 
+  it("shouts when Asaas refuses to delete the replaced card plan", async () => {
+    const payment = await openCharge()
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_card_1",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_card_1",
+      installmentId: "inst_card",
+    })
+    await pickOption({ paymentId: payment.id, profileId, optionId: "card_2" })
+    createAsaasPayment.mockResolvedValue({
+      id: "pay_pix",
+      status: "PENDING",
+      invoiceUrl: "https://sandbox.asaas.com/i/pay_pix",
+      installmentId: null,
+    })
+    deleteAsaasInstallment.mockResolvedValue(false)
+
+    const result = await pickOption({ paymentId: payment.id, profileId, optionId: "pix" })
+
+    // The participant still gets the Pix; the plan left live is for a person.
+    expect(result.success).toBe(true)
+    expect(logger.error).toHaveBeenCalledWith(
+      "The payment provider refused to delete the charge",
+      expect.objectContaining({
+        paymentId: payment.id,
+        chargeId: "pay_card_1",
+        planId: "inst_card",
+      }),
+    )
+    expect((await rowOf(payment.id)).provider_charge_id).toBe("pay_pix")
+  })
+
   it("logs the charge it creates and the one it deletes, by ids alone", async () => {
     const payment = await openCharge()
     createAsaasPayment.mockResolvedValue({

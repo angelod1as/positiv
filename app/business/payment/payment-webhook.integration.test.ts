@@ -846,6 +846,41 @@ describe("applyWebhookEvent", () => {
 
       expect(result.applied).toBe(true)
       expect((await statusOf(payment.id)).status).toBe("paid")
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          paymentId: payment.id,
+          chargeId: `pay_old_${counter}`,
+        }),
+      )
+    })
+
+    it("shouts when money arrives on the old charge of a row already paid", async () => {
+      const payment = await awaitingCharge({
+        status: "paid",
+        paid_at: new Date().toISOString(),
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      const result = await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          netValue: 220,
+        },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "paid_on_replaced_charge" })
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({
+          paymentId: payment.id,
+          chargeId: `pay_old_${counter}`,
+          providerEventId: expect.stringMatching(/^evt_test_/),
+        }),
+      )
     })
   })
 

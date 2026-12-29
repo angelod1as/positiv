@@ -375,6 +375,21 @@ async function applyToPayment(
           return { applied: false, reason: "paid_on_closed_payment" }
         }
 
+        // Money through a charge the participant replaced, on a row already
+        // paid through another: most likely paid twice, and one of them owed
+        // back.
+        if (stale) {
+          logger.error("Payment received on a replaced charge of a paid payment", {
+            paymentId: payment.id,
+            eventParticipantId: payment.event_participant_id,
+            status: payment.status,
+            chargeId: event.chargeId,
+            planId: event.planId,
+            providerEventId: event.eventId,
+          })
+          return { applied: false, reason: "paid_on_replaced_charge" }
+        }
+
         // Otherwise it was already paid — a redelivery, a second event about
         // the same payment, or a later installment of a plan the first one
         // already settled. The email has been sent once already.
@@ -382,9 +397,10 @@ async function applyToPayment(
       }
 
       // The money is real wherever it landed, so the row records it. But the
-      // charge it came through was meant to be gone.
+      // charge it came through was meant to be gone, and the one the row names
+      // is still open to a second payment: a person has to look.
       if (stale) {
-        logger.warn("Payment received on a charge the payment no longer names", {
+        logger.error("Payment received on a charge the payment no longer names", {
           paymentId: payment.id,
           eventParticipantId: payment.event_participant_id,
           chargeId: event.chargeId,

@@ -106,7 +106,16 @@ created by hand in the Asaas dashboard. `stale_charge` is an event about a
 charge the participant replaced (a card plan swapped for Pix, say), which must
 not move the row that now follows the new one. `paid_on_closed_payment` is
 money that landed on a cancelled or refunded payment; it also raises an error
-alert, and needs a person. Rows from before WEB-176 have no `outcome`.
+alert, and needs a person. `paid_on_replaced_charge` is money through a
+replaced charge on a payment already paid through another: most likely paid
+twice, so one of them is owed back. Rows from before WEB-176 have no
+`outcome`.
+
+When the site replaces or cancels a card plan it deletes the whole plan at
+Asaas. Asaas can refuse, for instance once an installment is paid, and the
+error "The payment provider refused to delete the charge" (with `planId`) then
+means the plan's open installments are still payable: delete them by hand in
+the Asaas dashboard.
 
 To follow one payment step by step, search the app logs for its `paymentId`
 or `eventParticipantId`: `charge_created`, `charge_deleted` and `webhook`
