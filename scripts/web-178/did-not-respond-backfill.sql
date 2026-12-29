@@ -8,9 +8,10 @@
 --    restore anything finer);
 -- 2. every 'finalised' application whose admin notes say "não respondeu",
 --    "sem resposta" or "sem retorno" (any case, with or without accents) gets
---    did_not_respond ticked too.
+--    did_not_respond ticked too. "não respondeu direito" (answered, but
+--    badly) is not silence and is left alone.
 --
--- The audit of 2026-12-29 found 21 rows for (1) and 3 for (2).
+-- The audit of 2026-12-29 found 21 rows for (1) and 2 for (2).
 
 UPDATE public.event_participants
    SET application_status = 'finalised',
@@ -20,5 +21,5 @@ UPDATE public.event_participants
       application_status = 'finalised'
       AND did_not_respond = false
       AND extensions.unaccent(lower(coalesce(admin_general_notes, '')))
-          ~ '(nao respondeu|sem resposta|sem retorno)'
+          ~ '(nao respondeu(?! direito)|sem resposta|sem retorno)'
     );

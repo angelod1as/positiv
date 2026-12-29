@@ -118,6 +118,10 @@ describe("WEB-178 did-not-respond backfill SQL", () => {
       application_status: "finalised",
       admin_general_notes: "Respondeu rápido, tudo certo",
     })
+    const answeredBadly = await application({
+      application_status: "finalised",
+      admin_general_notes: "Ele não respondeu direito, monossilábico",
+    })
     const talking = await application({
       application_status: "talking",
       admin_general_notes: "sem resposta ainda",
@@ -126,10 +130,10 @@ describe("WEB-178 did-not-respond backfill SQL", () => {
     const rows = await withBackfill(
       kysely,
       1,
-      readRows([answered.id, talking.id]),
+      readRows([answered.id, answeredBadly.id, talking.id]),
     )
 
-    expect(rows).toHaveLength(2)
+    expect(rows).toHaveLength(3)
     for (const row of rows) {
       expect(row.did_not_respond).toBe(false)
     }

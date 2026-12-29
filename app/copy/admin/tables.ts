@@ -136,7 +136,7 @@ export const adminTablesCopy = {
       wasSelectedForRotationTooltip: "Escolhide para rodízio neste evento",
       didNotRespond: "Não resp.?",
       didNotRespondTooltip:
-        "A pessoa parou de responder a equipe nesta candidatura, em qualquer status",
+        "A pessoa parou de responder à equipe nesta candidatura, em qualquer status",
       approvedToAttendTooltip:
         "Status de aprovação geral do perfil para participar dos eventos (independente de evento específico)",
       paymentStatus: "Pagamento",
