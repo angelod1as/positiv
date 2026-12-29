@@ -16,6 +16,7 @@ import {
   getProfilesWithExtraDataById,
   getRejectedEventParticipants,
 } from "~/business/application/event-participants.server"
+import type { ProfileApprovedToAttendStatus } from "~types/database/entities.types"
 import { getEventsForDashboard } from "~/business/event/event.server"
 
 describe("getParticipantFullEventHistory - Integration Tests", () => {
@@ -3319,7 +3320,7 @@ describe("general note required by the evaluation - Integration Tests", () => {
 
   const aProfile = (
     label: string,
-    data: { approved_to_attend?: "pending" | "approved" | "approved_with_reservations" | "rejected"; general_notes?: string | null } = {},
+    data: { approved_to_attend?: ProfileApprovedToAttendStatus; general_notes?: string | null } = {},
   ) =>
     createTestProfile(tracker, kysely, {
       user_id: null,

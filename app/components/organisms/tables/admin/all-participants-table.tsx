@@ -73,9 +73,10 @@ export const AllParticipantsTable: FC<AllParticipantsTableProps> = ({
   const gridApiRef = useRef<GridApi<ProfileGlobal> | null>(null)
 
   // The grid only flags a failed save; the reason is the admin's to read
-  const refusal = fetcher.data?.success === false && fetcher.data.errors?.[0]
+  const refusal =
+    fetcher.data?.success === false ? fetcher.data.errors?.[0]?.message : undefined
   useEffect(() => {
-    if (refusal) toast.error(refusal.message)
+    if (refusal) toast.error(refusal)
   }, [refusal])
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(
     null,

@@ -3,7 +3,8 @@ import { assertGeneralNoteKept } from "./general-note-rule.server"
 
 const executorWith = (row: unknown) => {
   const executeTakeFirst = vi.fn().mockResolvedValue(row)
-  const where = vi.fn().mockReturnValue({ executeTakeFirst })
+  const forUpdate = vi.fn().mockReturnValue({ executeTakeFirst })
+  const where = vi.fn().mockReturnValue({ forUpdate })
   const select = vi.fn().mockReturnValue({ where })
   const selectFrom = vi.fn().mockReturnValue({ select })
   return { selectFrom } as unknown as Parameters<

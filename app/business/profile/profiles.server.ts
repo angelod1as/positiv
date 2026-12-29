@@ -145,13 +145,15 @@ export const updateProfileApprovalStatus = applySchema(
 )(async (formData) => {
   const { profile_id, approved_to_attend } = formData
 
-  await assertGeneralNoteKept(db, profile_id, { approved_to_attend })
+  const result = await db.transaction().execute(async (transaction) => {
+    await assertGeneralNoteKept(transaction, profile_id, { approved_to_attend })
 
-  const result = await db
-    .updateTable("profiles")
-    .where("id", "=", profile_id)
-    .set({ approved_to_attend })
-    .execute()
+    return transaction
+      .updateTable("profiles")
+      .where("id", "=", profile_id)
+      .set({ approved_to_attend })
+      .execute()
+  })
 
   if (result.length === 0 || Number(result[0].numUpdatedRows) === 0) {
     throw new Error("Failed to update profile approval status")
@@ -191,13 +193,15 @@ export const updateProfileAdminNotes = applySchema(
     return { profile_id }
   }
 
-  await assertGeneralNoteKept(db, profile_id, updateData)
+  const result = await db.transaction().execute(async (transaction) => {
+    await assertGeneralNoteKept(transaction, profile_id, updateData)
 
-  const result = await db
-    .updateTable("profiles")
-    .where("id", "=", profile_id)
-    .set(updateData)
-    .execute()
+    return transaction
+      .updateTable("profiles")
+      .where("id", "=", profile_id)
+      .set(updateData)
+      .execute()
+  })
 
   if (result.length === 0 || Number(result[0].numUpdatedRows) === 0) {
     throw new Error("Failed to update profile admin notes")

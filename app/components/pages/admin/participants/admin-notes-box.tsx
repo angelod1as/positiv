@@ -31,7 +31,7 @@ type AdminNotesBoxProps = {
   flagNotes: string | null
   generalNotes: string | null
   isVeteran: boolean
-  approvedToAttend?: ProfileApprovedToAttendStatus
+  approvedToAttend: ProfileApprovedToAttendStatus | null
 }
 
 export const AdminNotesBox: FC<AdminNotesBoxProps> = ({

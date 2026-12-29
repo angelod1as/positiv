@@ -28,6 +28,8 @@ export async function assertGeneralNoteKept(
     .selectFrom("profiles")
     .select(["approved_to_attend", "general_notes"])
     .where("id", "=", profileId)
+    // Held until the caller's write, so two admins cannot each pass the check
+    .forUpdate()
     .executeTakeFirst()
 
   const status = change.approved_to_attend ?? current?.approved_to_attend
@@ -36,6 +38,7 @@ export async function assertGeneralNoteKept(
       ? change.general_notes
       : current?.general_notes
 
+  // No profile: nothing to check, the caller's write reports the missing row
   if (status && lacksRequiredGeneralNote({ status, note })) {
     throw new Error(adminParticipantsCopy.adminNotes.generalNoteRequired)
   }

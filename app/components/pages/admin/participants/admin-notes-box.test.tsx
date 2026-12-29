@@ -52,13 +52,14 @@ describe("AdminNotesBox", () => {
     flagNotes: string | null
     generalNotes: string | null
     isVeteran: boolean
-    approvedToAttend?: ProfileApprovedToAttendStatus
+    approvedToAttend: ProfileApprovedToAttendStatus | null
   } = {
     profileId: "test-profile-id",
     flag: "none",
     flagNotes: null,
     generalNotes: null,
     isVeteran: false,
+    approvedToAttend: null,
   }
 
   beforeEach(() => {
