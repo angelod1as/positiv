@@ -342,3 +342,13 @@ BEGIN
         LIMIT participant_count;
     END LOOP;
 END $$;
+
+-- ============================================================================
+-- WEB-178: some who stopped answering the team
+-- ============================================================================
+-- Only among those who already do not go (withdrew, not selected), as in
+-- production, so the lists of who goes stay the same.
+UPDATE public.event_participants
+   SET did_not_respond = true
+ WHERE attendance_status IN ('withdrew', 'not-selected')
+   AND random() < 0.4;
