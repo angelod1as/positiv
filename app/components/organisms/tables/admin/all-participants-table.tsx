@@ -2,6 +2,7 @@ import type { ColDef, GridApi, GridReadyEvent } from "ag-grid-community"
 import type { FC } from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFetcher } from "react-router"
+import { toast } from "sonner"
 import { AGDataTable } from "~/components/organisms/tables/ag-grid/base/ag-data-table"
 import type { AutoSaveParams } from "~/components/organisms/tables/ag-grid/base/types"
 import { getVeteranColumn } from "~/components/organisms/tables/ag-grid/columns/veteran-column"
@@ -64,8 +65,18 @@ type AllParticipantsTableProps = {
 export const AllParticipantsTable: FC<AllParticipantsTableProps> = ({
   profiles,
 }) => {
-  const fetcher = useFetcher<{ success?: boolean; error?: string }>()
+  const fetcher = useFetcher<{
+    success?: boolean
+    error?: string
+    errors?: { message: string }[]
+  }>()
   const gridApiRef = useRef<GridApi<ProfileGlobal> | null>(null)
+
+  // The grid only flags a failed save; the reason is the admin's to read
+  const refusal = fetcher.data?.success === false && fetcher.data.errors?.[0]
+  useEffect(() => {
+    if (refusal) toast.error(refusal.message)
+  }, [refusal])
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(
     null,
   )

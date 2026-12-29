@@ -13,6 +13,7 @@ import {
   updateEventParticipantByIdSchema,
   updateParticipantVsEventSchema,
 } from "./application-schemas"
+import { assertGeneralNoteKept } from "./general-note-rule.server"
 import { syncVeteransListmonkList } from "../newsletter/veterans-list.server"
 
 export type ProfileWithExtraData = Profile &
@@ -322,6 +323,8 @@ export const updateEventParticipantById = applySchema(
     formData
 
   const result = await db.transaction().execute(async (transaction) => {
+    await assertGeneralNoteKept(transaction, profile_id, { approved_to_attend })
+
     if (
       typeof is_veteran === "boolean" ||
       flag !== undefined ||

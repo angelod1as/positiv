@@ -14,10 +14,12 @@ import {
   SelectValue,
 } from "~/components/ui/select"
 import { TextArea } from "~/components/ui/textarea"
+import { lacksRequiredGeneralNote } from "~/business/application/general-note-rule"
 import { flagStatusOptions } from "~/lib/helpers/propMaps"
 import { useSyncedState } from "~/lib/hooks/use-synced-state"
 import type {
   ComposableFetcherData,
+  ProfileApprovedToAttendStatus,
   ProfileFlagStatus,
 } from "~types/database/entities.types"
 
@@ -29,6 +31,7 @@ type AdminNotesBoxProps = {
   flagNotes: string | null
   generalNotes: string | null
   isVeteran: boolean
+  approvedToAttend?: ProfileApprovedToAttendStatus
 }
 
 export const AdminNotesBox: FC<AdminNotesBoxProps> = ({
@@ -37,6 +40,7 @@ export const AdminNotesBox: FC<AdminNotesBoxProps> = ({
   flagNotes,
   generalNotes,
   isVeteran,
+  approvedToAttend,
 }) => {
   const fetcher = useFetcher<ComposableFetcherData>()
   const previousDataRef = useRef<ComposableFetcherData | undefined>(undefined)
@@ -104,6 +108,17 @@ export const AdminNotesBox: FC<AdminNotesBoxProps> = ({
     if (field === "flag_notes" && flag !== "none" && !value.trim()) {
       toast.warning(notesCopy.flagNotesEmpty)
       setLocalFlagNotes(originalValue ?? "")
+      return
+    }
+
+    // The evaluation owes the team its reason: the note cannot be emptied
+    if (
+      field === "general_notes" &&
+      approvedToAttend &&
+      lacksRequiredGeneralNote({ status: approvedToAttend, note: value })
+    ) {
+      toast.warning(notesCopy.generalNoteRequired)
+      setLocalGeneralNotes(originalValue ?? "")
       return
     }
 

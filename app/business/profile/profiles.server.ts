@@ -13,6 +13,7 @@ import {
   updateProfileAdminNotesSchema,
   updateProfileApprovalStatusSchema,
 } from "./profile-schemas"
+import { assertGeneralNoteKept } from "../application/general-note-rule.server"
 import { syncVeteransListmonkList } from "../newsletter/veterans-list.server"
 import { participantHistoryFields } from "../application/event-participants.server"
 
@@ -144,6 +145,8 @@ export const updateProfileApprovalStatus = applySchema(
 )(async (formData) => {
   const { profile_id, approved_to_attend } = formData
 
+  await assertGeneralNoteKept(db, profile_id, { approved_to_attend })
+
   const result = await db
     .updateTable("profiles")
     .where("id", "=", profile_id)
@@ -187,6 +190,8 @@ export const updateProfileAdminNotes = applySchema(
   if (Object.keys(updateData).length === 0) {
     return { profile_id }
   }
+
+  await assertGeneralNoteKept(db, profile_id, updateData)
 
   const result = await db
     .updateTable("profiles")
