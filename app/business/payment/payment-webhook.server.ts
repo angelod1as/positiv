@@ -110,10 +110,12 @@ async function findPayment(
       .forUpdate()
       .executeTakeFirst()
     if (byReference) {
-      // A row that names no charge yet is one whose charge is still being
-      // recorded, and this event is about that very charge.
+      // Any charge but the one the row names, including when it names none:
+      // a first pick's charge deleted before the row recorded it is still a
+      // charge the row never followed.
       const stale =
-        event.chargeId !== null && byReference.provider_charge_id !== null
+        event.chargeId !== null &&
+        byReference.provider_charge_id !== event.chargeId
       return { payment: byReference, stale }
     }
   }
@@ -314,6 +316,31 @@ export async function applyWebhookEvent(
   return { applied: result.applied, reason: result.reason }
 }
 
+/**
+ * Whether an earlier paid event about this charge, or another charge of its
+ * plan, is the one that paid the row. The charge and the plan are the
+ * provider's, so they point to one row.
+ */
+async function paidTheRow(
+  db: Kysely<Database>,
+  event: PaymentEvent,
+): Promise<boolean> {
+  const earlier = await db
+    .selectFrom("payment_webhook_events")
+    .select("id")
+    .where("outcome", "=", "applied")
+    .where(sql<string>`event->>'type'`, "=", "paid")
+    .where((eb) =>
+      eb.or([
+        eb("provider_charge_id", "=", event.chargeId),
+        ...(event.planId ? [eb("provider_plan_id", "=", event.planId)] : []),
+      ]),
+    )
+    .limit(1)
+    .executeTakeFirst()
+  return Boolean(earlier)
+}
+
 async function markProcessed(
   db: Kysely<Database>,
   inboxId: string,
@@ -405,8 +432,9 @@ async function applyToPayment(
 
         // Money through a charge the participant replaced, on a row already
         // paid through another: most likely paid twice, and one of them owed
-        // back.
-        if (stale) {
+        // back. Unless the replaced charge or its plan is what paid the row:
+        // then this is its confirmation or a later installment.
+        if (stale && !(await paidTheRow(db, event))) {
           logger.error("Payment received on a replaced charge of a paid payment", {
             paymentId: payment.id,
             eventParticipantId: payment.event_participant_id,
