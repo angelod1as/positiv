@@ -15,7 +15,7 @@ const numberFor = (label: string) => {
 describe("EventNumbers", () => {
   it("shows applications, accepted in the process, paid and capacity", () => {
     render(
-      <EventNumbers applications={42} acceptedInProcess={23} paid={12} capacity={137} />,
+      <EventNumbers applications={42} acceptedInProcess={23} didNotRespond={6} paid={12} capacity={137} />,
     )
 
     expect(numberFor("Candidaturas")).toHaveTextContent("42")
@@ -26,7 +26,7 @@ describe("EventNumbers", () => {
 
   it("leaves paid out for someone who cannot see payments", () => {
     render(
-      <EventNumbers applications={42} acceptedInProcess={23} paid={null} capacity={137} />,
+      <EventNumbers applications={42} acceptedInProcess={23} didNotRespond={6} paid={null} capacity={137} />,
     )
 
     expect(screen.queryByText("Pagos")).not.toBeInTheDocument()
@@ -34,14 +34,32 @@ describe("EventNumbers", () => {
       within(screen.getByRole("list", { name: "Números do evento" })).getAllByRole(
         "listitem",
       ),
-    ).toHaveLength(3)
+    ).toHaveLength(4)
   })
 
   it("marks a capacity that was never set", () => {
     render(
-      <EventNumbers applications={0} acceptedInProcess={0} paid={0} capacity={null} />,
+      <EventNumbers applications={0} acceptedInProcess={0} didNotRespond={0} paid={0} capacity={null} />,
     )
 
     expect(numberFor("Lotação")).toHaveTextContent("—")
+  })
+
+  it("shows how many did not respond and their share of the applications", () => {
+    render(
+      <EventNumbers applications={42} acceptedInProcess={23} didNotRespond={6} paid={12} capacity={137} />,
+    )
+
+    expect(numberFor("Não responderam")).toHaveTextContent("6")
+    expect(numberFor("Não responderam")).toHaveTextContent("14%")
+  })
+
+  it("gives no share when the event has no applications", () => {
+    render(
+      <EventNumbers applications={0} acceptedInProcess={0} didNotRespond={0} paid={0} capacity={null} />,
+    )
+
+    expect(numberFor("Não responderam")).toHaveTextContent("0")
+    expect(numberFor("Não responderam")).not.toHaveTextContent("%")
   })
 })

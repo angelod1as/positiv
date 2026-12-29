@@ -58,6 +58,20 @@ describe("ParticipantCards", () => {
     expect(within(card).getByText(/3 eventos/)).toBeInTheDocument()
   })
 
+  it("says when the person did not respond", () => {
+    renderCards([participant({ did_not_respond: true })])
+
+    const card = screen.getByRole("link", { name: /Bia/ })
+    expect(within(card).getByText(/Não respondeu/)).toBeInTheDocument()
+  })
+
+  it("says nothing about responding when the person did respond", () => {
+    renderCards([participant({ did_not_respond: false })])
+
+    const card = screen.getByRole("link", { name: /Bia/ })
+    expect(within(card).queryByText(/Não respondeu/)).not.toBeInTheDocument()
+  })
+
   it("leaves payment out for who cannot see payments", () => {
     renderCards([participant({ payment_status: "paid" })], false)
 

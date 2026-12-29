@@ -97,10 +97,12 @@ export const adminTablesCopy = {
       searchAriaLabel: "Buscar candidatura pelo nome",
       eventsCount: (count: number) =>
         count === 1 ? "1 evento" : `${count} eventos`,
+      didNotRespond: "Não respondeu",
     },
     header: {
       applications: (total: number) => `**${total}** candidates`,
       acceptedInProcess: (total: number) => `**${total}** aceites no processo`,
+      didNotRespond: (total: number) => `**${total}** não responderam`,
       rookies: (count: number) => `**${count}** N`,
       veterans: (count: number) => `**${count}** V`,
       generalLabel: "Geral",
@@ -132,6 +134,9 @@ export const adminTablesCopy = {
         "Se a pessoa compareceu ou não ao evento (confirmado após o evento acontecer)",
       wasSelectedForRotation: "Escolhide p/ rodízio?",
       wasSelectedForRotationTooltip: "Escolhide para rodízio neste evento",
+      didNotRespond: "Não resp.?",
+      didNotRespondTooltip:
+        "A pessoa parou de responder a equipe nesta candidatura, em qualquer status",
       approvedToAttendTooltip:
         "Status de aprovação geral do perfil para participar dos eventos (independente de evento específico)",
       paymentStatus: "Pagamento",

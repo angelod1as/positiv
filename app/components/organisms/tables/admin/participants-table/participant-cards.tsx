@@ -98,6 +98,9 @@ export function ParticipantCards({
               participantApplicationStatusPropMap(
                 participant.application_status,
               ),
+              participant.did_not_respond
+                ? tableCopy.cards.didNotRespond
+                : null,
               showPayments
                 ? paymentStatusPropMap(paymentStatusFilterValue(participant))
                 : null,

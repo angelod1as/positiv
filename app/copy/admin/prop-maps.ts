@@ -81,6 +81,7 @@ export const adminPropMapsCopy = {
     flag_notes: "Notas da Flag",
     updated_at: "Atualizado em",
     was_selected_for_rotation: "Escolhide para rodízio?",
+    did_not_respond: "Não respondeu?",
   },
   eventStatus: {
     Draft: "Rascunho",
@@ -99,6 +100,8 @@ export const adminPropMapsCopy = {
     sent_rules: "Regras enviadas",
     think_better: "Pensar melhor",
     finalised: "Finalizado",
+    // WEB-178: no longer offered. Kept only to name the old applications the
+    // backfill has not moved yet; goes with the enum value.
     no_response: "Não Respondeu",
   },
   attendanceStatus: {
@@ -129,6 +132,10 @@ export const adminPropMapsCopy = {
   isVeteran: {
     true: "Veterano",
     false: "Novate",
+  },
+  didNotRespond: {
+    true: "Não respondeu",
+    false: "Respondeu",
   },
   paymentStatus: {
     none: "Sem pagamento",

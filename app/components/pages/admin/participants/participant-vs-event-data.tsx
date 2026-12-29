@@ -38,6 +38,7 @@ const eventParticipantFormSchema = z.object({
   application_status: z.string(),
   spot_type: z.string(),
   was_selected_for_rotation: z.boolean(),
+  did_not_respond: z.boolean(),
   admin_general_notes: z.string(),
 })
 
@@ -65,6 +66,7 @@ export const ParticipantVsEventData: FC<ParticipantVsEventDataProps> = ({
     refunded,
     payment_status,
     was_selected_for_rotation,
+    did_not_respond,
     admin_general_notes,
     bond,
     companions,
@@ -82,6 +84,7 @@ export const ParticipantVsEventData: FC<ParticipantVsEventDataProps> = ({
       application_status,
       spot_type,
       was_selected_for_rotation,
+      did_not_respond,
       admin_general_notes: admin_general_notes ?? "",
     },
     fetcher,
@@ -196,6 +199,10 @@ export const ParticipantVsEventData: FC<ParticipantVsEventDataProps> = ({
                 <Label className="flex items-center gap-2 cursor-pointer">
                   <Checkbox {...register.checkbox("was_selected_for_rotation")} />
                   <span>{vsEventCopy.rotation}</span>
+                </Label>
+                <Label className="flex items-center gap-2 cursor-pointer">
+                  <Checkbox {...register.checkbox("did_not_respond")} />
+                  <span>{vsEventCopy.didNotRespond}</span>
                 </Label>
               </div>
             </div>

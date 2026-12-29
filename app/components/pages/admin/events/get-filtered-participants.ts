@@ -21,6 +21,7 @@ export const getWillGoToEventParticipants = (
     ]
     const notApproved: ProfileApprovedToAttendStatus[] = ["pending", "rejected"]
     if (
+      participant.did_not_respond ||
       notAttendance.includes(participant.attendance_status) ||
       notApplication.includes(participant.application_status) ||
       notApproved.includes(participant.approved_to_attend)

@@ -264,7 +264,7 @@ describe("createPaymentOffer", () => {
     expect(payment.base_amount).toBe(11000)
   })
 
-  it.each(["pending", "talking", "think_better", "no_response"])(
+  it.each(["pending", "talking", "think_better"])(
     "moves the funnel forward from %s",
     async (from) => {
       const participant = await makeParticipant({ application_status: from })
@@ -276,8 +276,8 @@ describe("createPaymentOffer", () => {
   )
 
   // paid, sent_rules and finalised are the statuses at or past the money.
-  // Everything else -- including the stalls, "Pensar melhor" and "Nao
-  // Respondeu" -- happens during the conversation, before it.
+  // Everything else -- including the stall, "Pensar melhor" -- happens during
+  // the conversation, before it.
   it.each(["paid", "sent_rules", "finalised"])(
     "leaves %s alone, since it comes after the payment",
     async (from) => {

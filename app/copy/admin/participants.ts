@@ -59,6 +59,7 @@ export const adminParticipantsCopy = {
     selectPlaceholder: "Selecione...",
     paid: "Pago",
     rotation: "Selecionado para Rodízio",
+    didNotRespond: "Não respondeu",
     adminNotes: "Notas Gerais do Evento",
     adminNotesPlaceholder: "Notas administrativas para este evento...",
     answers: "Respostas",

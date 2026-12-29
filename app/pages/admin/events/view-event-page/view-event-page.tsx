@@ -327,7 +327,8 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
 
   // Counted the way the applications table counts them, so the numbers on
   // top and the table under them never disagree.
-  const { applications, acceptedInProcess } = countParticipants(participants)
+  const { applications, acceptedInProcess, didNotRespond } =
+    countParticipants(participants)
 
   const tabsCopy = adminEventsCopy.viewEvent.tabs
   const { acceptsDirectAdditions, isClosed } = checkEventStatus(
@@ -359,6 +360,7 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
       <EventNumbers
         applications={applications.total}
         acceptedInProcess={acceptedInProcess.total}
+        didNotRespond={didNotRespond}
         paid={paidCount}
         capacity={event.total_spots}
       />
