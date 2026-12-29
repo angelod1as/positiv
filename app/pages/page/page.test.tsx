@@ -29,6 +29,10 @@ const { captured } = vi.hoisted(() => ({
   },
 }))
 
+// The root loader data is out of this route's reach in a unit test; today's
+// design stands.
+vi.mock("~/lib/hooks/use-new-design", () => ({ useNewDesign: () => false }))
+
 vi.mock("./draft-page-route", () => ({
   DraftPageRoute: ({ onPage }: { onPage: (page: unknown) => void }) => {
     captured.onPage = onPage

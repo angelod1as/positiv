@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { portableTextSchema } from "~/business/cms/content.schema"
 import {
   type PageSection,
@@ -14,10 +14,17 @@ import { renderWithRouter, screen, waitFor } from "~/test/test-utils"
 import type { Event } from "~types/database/entities.types"
 import { PageSections } from "./page-sections"
 
-const { mockTrack } = vi.hoisted(() => ({ mockTrack: vi.fn() }))
+const { mockTrack, mockNewDesign } = vi.hoisted(() => ({
+  mockTrack: vi.fn(),
+  mockNewDesign: vi.fn(() => false),
+}))
 
 vi.mock("~/lib/hooks/use-analytics", () => ({
   useAnalytics: () => ({ track: mockTrack }),
+}))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: mockNewDesign,
 }))
 
 const event = {
@@ -413,6 +420,50 @@ describe("PageSections", () => {
       screen.getByText("Seção incompleta: falta o título"),
     ).toBeInTheDocument()
     expect(renderedSectionTitles(page)).toEqual(sectionTitles(page))
+  })
+
+  describe("under the new design", () => {
+    beforeEach(() => {
+      mockNewDesign.mockReturnValue(true)
+    })
+
+    afterEach(() => {
+      mockNewDesign.mockReturnValue(false)
+    })
+
+    it("draws the homepage's Sections in the new design, in the Editor's order", async () => {
+      const page = await pageFixture("/")
+
+      renderWithRouter(
+        <PageSections
+          page={page.address}
+          sections={page.sections}
+          events={Promise.resolve([event])}
+          isLoggedIn={false}
+        />,
+      )
+
+      expect(await screen.findByTestId("event-date")).toBeInTheDocument()
+      expect(renderedSectionTitles(page)).toEqual(sectionTitles(page))
+      expect(screen.getAllByRole("figure").length).toBeGreaterThan(0)
+    })
+
+    it("draws a Lado-a-lado as steps", () => {
+      const parsed = pageSectionDocumentSchema.parse(sections.sideBySide)
+      if (parsed._type !== "sideBySide") throw new Error("Not a sideBySide")
+
+      renderWithRouter(
+        <PageSections
+          page="/"
+          sections={[parsed]}
+          events={undefined}
+          isLoggedIn={false}
+        />,
+      )
+
+      expect(screen.queryByRole("note")).not.toBeInTheDocument()
+      expect(screen.getAllByRole("list")[0].tagName).toBe("OL")
+    })
   })
 
   describe("click tracking", () => {

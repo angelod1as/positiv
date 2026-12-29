@@ -440,6 +440,47 @@
   --ring: var(--acc);
 }
 
+/* The texture as a surface. bg-malha is the texture alone, for borders and
+   details with nothing written on them. bg-malha-dim lays a shade over it so
+   white text meets WCAG AA on every stop, the yellow one included. */
+@utility bg-malha {
+  background: var(--malha) center / cover no-repeat;
+}
+
+@utility bg-malha-dim {
+  background:
+    linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)),
+    var(--malha) center / cover no-repeat;
+}
+
+/* The cover's light: a soft glow inside the texture at --light-x and
+   --light-y, which the pointer and the scroll move (new-design/cover.tsx).
+   Registered so the glow glides between positions. With reduced motion
+   nothing moves it, so it stays where it starts. */
+@property --light-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 25%;
+}
+
+@property --light-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 30%;
+}
+
+@utility cover-light {
+  background: radial-gradient(
+    circle at var(--light-x) var(--light-y),
+    rgb(255 255 255 / 0.4),
+    transparent 45%
+  );
+  mix-blend-mode: soft-light;
+  transition:
+    --light-x 400ms ease-out,
+    --light-y 400ms ease-out;
+}
+
 [data-design="new"][data-theme="light"] {
   color-scheme: light;
 }

@@ -3,6 +3,7 @@ import { Await } from "react-router"
 import type { PageSection } from "~/business/cms/page.schema"
 import type { Rule } from "~/business/cms/rules.schema"
 import { useAnalytics } from "~/lib/hooks/use-analytics"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import { AboutSection } from "./about-section"
 import { CalloutSection } from "./callout-section"
 import { CtaBannerSection } from "./cta-banner-section"
@@ -12,6 +13,7 @@ import { NextEventsSection } from "./next-events-section"
 import { NextEventsSectionSkeleton } from "./next-events-section-skeleton"
 import { TestimonialsSection } from "./testimonials-section"
 import type { Event } from "~types/database/entities.types"
+import { renderNewDesignSection } from "../new-design/new-design-section"
 import { PagePlaceholder } from "../placeholder/page-placeholder"
 import { ChartSection } from "./chart-section"
 import { ImageSection } from "./image-section"
@@ -44,6 +46,7 @@ export const PageSections = ({
   privateRules = null,
 }: PageSectionsProps) => {
   const { track } = useAnalytics()
+  const newDesign = useNewDesign()
 
   // Tracked here, not in each Section, so a link an Editor adds anywhere in a
   // Section is counted without a code change.
@@ -60,13 +63,16 @@ export const PageSections = ({
       className="contents"
       onClick={trackCta(section._type)}
     >
-      {renderSection(
-        section,
-        events,
-        isLoggedIn,
-        sections[index - 1]?._type,
-        privateRules,
-      )}
+      {(newDesign
+        ? renderNewDesignSection(section, events, sections[index - 1]?._type)
+        : undefined) ??
+        renderSection(
+          section,
+          events,
+          isLoggedIn,
+          sections[index - 1]?._type,
+          privateRules,
+        )}
     </div>
   ))
 }
