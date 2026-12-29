@@ -110,9 +110,9 @@ alert, and needs a person. `paid_on_replaced_charge` is money through a
 replaced charge on a payment already paid through another: most likely paid
 twice, so one of them is owed back. "Payment received on a charge the payment
 no longer names" is the other order: the row was marked paid through the
-replaced charge, and the charge it names is still open at Asaas, so delete that
-one by hand before it is paid too. The confirmation and later installments of
-that replaced charge or plan count as `already_paid`, not paid twice. A refund through a replaced charge leaves
+replaced charge and now names that charge and its plan, and the charge it named
+before is still open at Asaas, so delete that one by hand before it is paid
+too. A refund through a replaced charge leaves
 the payment as it is and raises "Refund on a charge the payment no longer
 names": check by hand which of the payments went back. A row with `error` has no `outcome`: it was
 not processed. Rows from before WEB-176 have no `outcome` either.

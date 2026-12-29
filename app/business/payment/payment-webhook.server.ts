@@ -316,31 +316,6 @@ export async function applyWebhookEvent(
   return { applied: result.applied, reason: result.reason }
 }
 
-/**
- * Whether an earlier paid event about this charge, or another charge of its
- * plan, is the one that paid the row. The charge and the plan are the
- * provider's, so they point to one row.
- */
-async function paidTheRow(
-  db: Kysely<Database>,
-  event: PaymentEvent,
-): Promise<boolean> {
-  const earlier = await db
-    .selectFrom("payment_webhook_events")
-    .select("id")
-    .where("outcome", "=", "applied")
-    .where(sql<string>`event->>'type'`, "=", "paid")
-    .where((eb) =>
-      eb.or([
-        eb("provider_charge_id", "=", event.chargeId),
-        ...(event.planId ? [eb("provider_plan_id", "=", event.planId)] : []),
-      ]),
-    )
-    .limit(1)
-    .executeTakeFirst()
-  return Boolean(earlier)
-}
-
 async function markProcessed(
   db: Kysely<Database>,
   inboxId: string,
@@ -408,7 +383,20 @@ async function applyToPayment(
       const amount = payment.amount ?? (event.amount || null)
       const updated = await db
         .updateTable("payments")
-        .set({ status: "paid", paid_at: now, amount })
+        .set({
+          status: "paid",
+          paid_at: now,
+          amount,
+          // The row follows the charge that paid it: its confirmation, later
+          // installments and refunds then find the row by that charge, and
+          // the one the row named becomes the replaced charge.
+          ...(stale
+            ? {
+                provider_charge_id: event.chargeId,
+                provider_plan_id: event.planId,
+              }
+            : {}),
+        })
         .where("id", "=", payment.id)
         .where("status", "in", PAYABLE)
         .returning("id")
@@ -432,9 +420,8 @@ async function applyToPayment(
 
         // Money through a charge the participant replaced, on a row already
         // paid through another: most likely paid twice, and one of them owed
-        // back. Unless the replaced charge or its plan is what paid the row:
-        // then this is its confirmation or a later installment.
-        if (stale && !(await paidTheRow(db, event))) {
+        // back.
+        if (stale) {
           logger.error("Payment received on a replaced charge of a paid payment", {
             paymentId: payment.id,
             eventParticipantId: payment.event_participant_id,
@@ -454,7 +441,7 @@ async function applyToPayment(
       }
 
       // The money is real wherever it landed, so the row records it. But the
-      // charge it came through was meant to be gone, and the one the row names
+      // charge it came through was meant to be gone, and the one the row named
       // is still open to a second payment: a person has to look.
       if (stale) {
         logger.error("Payment received on a charge the payment no longer names", {
