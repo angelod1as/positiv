@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { createMemoryRouter, RouterProvider } from "react-router"
-import { describe, expect, it } from "vitest"
+import { toast } from "sonner"
+import { describe, expect, it, vi } from "vitest"
 import { ApprovalStatusDropdown } from "./approval-status-dropdown"
 
 function renderWithRouter(component: React.ReactNode) {
@@ -10,6 +12,8 @@ function renderWithRouter(component: React.ReactNode) {
   )
   return render(<RouterProvider router={router} />)
 }
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 describe("ApprovalStatusDropdown", () => {
   const defaultProps = {
@@ -108,6 +112,29 @@ describe("ApprovalStatusDropdown", () => {
       )
 
       expect(screen.getByRole("combobox")).toBeInTheDocument()
+    })
+  })
+
+  describe("when the server refuses the change", () => {
+    it("tells the admin why, instead of a generic failure", async () => {
+      const reason = "Escreva a Nota Geral antes de marcar."
+      const router = createMemoryRouter(
+        [
+          {
+            path: "/",
+            element: <ApprovalStatusDropdown {...defaultProps} />,
+            action: () => ({ success: false, errors: [{ message: reason }] }),
+          },
+        ],
+        { initialEntries: ["/"] },
+      )
+      render(<RouterProvider router={router} />)
+
+      const user = userEvent.setup()
+      await user.click(screen.getByRole("combobox"))
+      await user.click(await screen.findByRole("option", { name: "Rejeitade" }))
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(reason))
     })
   })
 })

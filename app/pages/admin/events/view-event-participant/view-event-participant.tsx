@@ -67,7 +67,12 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (intent === "update-profile-approval-status") {
     const result = await updateProfileApprovalStatus(Object.fromEntries(formData))
-    return { success: result.success }
+    return result.success
+      ? { success: true }
+      : {
+          success: false,
+          errors: result.errors.map((error) => ({ message: error.message })),
+        }
   }
 
   if (intent === "update-profile-cpf-exempt") {
@@ -89,12 +94,25 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (intent === "update-profile-admin-notes") {
     const result = await updateProfileAdminNotes(Object.fromEntries(formData))
-    return { success: result.success, errors: result.success ? undefined : result.errors }
+    // Copied out as messages: the notes box shows them as they are.
+    return result.success
+      ? { success: true }
+      : {
+          success: false,
+          errors: { _global: result.errors.map((error) => error.message) },
+        }
   }
 
   if (intent === "update-event-participant") {
     const result = await updateEventParticipantById(Object.fromEntries(formData))
-    return { success: result.success, errors: result.success ? undefined : result.errors }
+    // Copied out as messages: React Router turns every Error in action data
+    // into "Unexpected Server Error" in a production build.
+    return result.success
+      ? { success: true }
+      : {
+          success: false,
+          errors: result.errors.map((error) => ({ message: error.message })),
+        }
   }
 
   const paymentResult = await handlePaymentIntent(

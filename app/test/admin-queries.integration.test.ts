@@ -7,6 +7,7 @@ import {
   getAllProfiles,
   getProfileById,
   updateProfileApprovalStatus,
+  updateProfileAdminNotes,
 } from "~/business/profile/profiles.server"
 import {
   updateEventParticipantById,
@@ -15,6 +16,7 @@ import {
   getProfilesWithExtraDataById,
   getRejectedEventParticipants,
 } from "~/business/application/event-participants.server"
+import type { ProfileApprovedToAttendStatus } from "~types/database/entities.types"
 import { getEventsForDashboard } from "~/business/event/event.server"
 
 describe("getParticipantFullEventHistory - Integration Tests", () => {
@@ -3027,6 +3029,7 @@ describe("updateProfileApprovalStatus - Integration Tests", () => {
     const profile = await createTestProfile(tracker, kysely, {
       user_id: null,
       email: "test-approval-status-reservations@example.com",
+      general_notes: "Motivo",
       full_name: "Test Approval Reservations",
       approved_to_attend: "pending"
     })
@@ -3052,6 +3055,7 @@ describe("updateProfileApprovalStatus - Integration Tests", () => {
     const profile = await createTestProfile(tracker, kysely, {
       user_id: null,
       email: "test-approval-status-rejected@example.com",
+      general_notes: "Motivo",
       full_name: "Test Approval Rejected",
       approved_to_attend: "approved"
     })
@@ -3177,6 +3181,7 @@ describe("updateEventParticipantById - approved_to_attend update via inline tabl
     const profile = await createTestProfile(tracker, kysely, {
       user_id: null,
       email: "test-approved-to-attend-rejected@example.com",
+      general_notes: "Motivo",
       full_name: "Test Rejected Status",
       approved_to_attend: "pending",
     })
@@ -3295,5 +3300,165 @@ describe("findProfileIdForAdminLookup - Integration Tests", () => {
 
     expect(byText).toEqual({ success: true, data: null, errors: [] })
     expect(byUnknownId).toEqual({ success: true, data: null, errors: [] })
+  })
+})
+
+describe("general note required by the evaluation - Integration Tests", () => {
+  const { tracker, kysely } = setupIntegrationTest()
+
+  beforeEach(async () => {
+    tracker.clear()
+    await kysely
+      .deleteFrom("profiles")
+      .where("email", "like", "test-note-required-%")
+      .execute()
+  })
+
+  afterEach(async () => {
+    await cleanupAfterTest(tracker, kysely)
+  })
+
+  const aProfile = (
+    label: string,
+    data: { approved_to_attend?: ProfileApprovedToAttendStatus; general_notes?: string | null } = {},
+  ) =>
+    createTestProfile(tracker, kysely, {
+      user_id: null,
+      email: `test-note-required-${label}@example.com`,
+      full_name: `Test Note Required ${label}`,
+      ...data,
+    })
+
+  const statusOf = async (profileId: string) =>
+    (
+      await kysely
+        .selectFrom("profiles")
+        .select("approved_to_attend")
+        .where("id", "=", profileId)
+        .executeTakeFirstOrThrow()
+    ).approved_to_attend
+
+  describe.each(["rejected", "approved_with_reservations"] as const)(
+    "evaluating as %s",
+    (status) => {
+      it("is refused through the approval dropdown without a general note", async () => {
+        const profile = await aProfile(`dropdown-${status}`)
+
+        const result = await updateProfileApprovalStatus({
+          intent: "update-profile-approval-status",
+          profile_id: profile.id,
+          approved_to_attend: status,
+        })
+
+        expect(result.success).toBe(false)
+        expect(await statusOf(profile.id)).toBe("pending")
+      })
+
+      it("is accepted through the approval dropdown when the profile has a note", async () => {
+        const profile = await aProfile(`dropdown-note-${status}`, {
+          general_notes: "Motivo",
+        })
+
+        const result = await updateProfileApprovalStatus({
+          intent: "update-profile-approval-status",
+          profile_id: profile.id,
+          approved_to_attend: status,
+        })
+
+        expect(result.success).toBe(true)
+        expect(await statusOf(profile.id)).toBe(status)
+      })
+
+      it("is refused through the table edit without a general note", async () => {
+        const profile = await aProfile(`notes-${status}`)
+
+        const result = await updateProfileAdminNotes({
+          intent: "update-profile-admin-notes",
+          profile_id: profile.id,
+          approved_to_attend: status,
+        })
+
+        expect(result.success).toBe(false)
+        expect(await statusOf(profile.id)).toBe("pending")
+      })
+
+      it("is accepted through the table edit when the same save brings the note", async () => {
+        const profile = await aProfile(`notes-with-${status}`)
+
+        const result = await updateProfileAdminNotes({
+          intent: "update-profile-admin-notes",
+          profile_id: profile.id,
+          approved_to_attend: status,
+          general_notes: "Motivo",
+        })
+
+        expect(result.success).toBe(true)
+        expect(await statusOf(profile.id)).toBe(status)
+      })
+
+      it("is refused through the participant row without a general note", async () => {
+        const profile = await aProfile(`row-${status}`)
+        const event = await createTestEvent(tracker, kysely, {
+          title: "Evento nota obrigatória",
+          time_event_start: new Date().toISOString(),
+        })
+        const participant = await createTestEventParticipant(tracker, kysely, {
+          profile_id: profile.id,
+          event_id: event.id,
+          is_user_applied: true,
+        })
+
+        const result = await updateEventParticipantById({
+          id: participant.id,
+          profile_id: profile.id,
+          intent: "update-event-participant",
+          approved_to_attend: status,
+        })
+
+        expect(result.success).toBe(false)
+        expect(await statusOf(profile.id)).toBe("pending")
+      })
+
+      it("does not let the note be emptied", async () => {
+        const profile = await aProfile(`empty-${status}`, {
+          approved_to_attend: status,
+          general_notes: "Motivo",
+        })
+
+        const result = await updateProfileAdminNotes({
+          intent: "update-profile-admin-notes",
+          profile_id: profile.id,
+          general_notes: "",
+        })
+
+        expect(result.success).toBe(false)
+      })
+    },
+  )
+
+  it("keeps the note optional for the other evaluations", async () => {
+    const profile = await aProfile("optional")
+
+    const result = await updateProfileApprovalStatus({
+      intent: "update-profile-approval-status",
+      profile_id: profile.id,
+      approved_to_attend: "approved",
+    })
+
+    expect(result.success).toBe(true)
+    expect(await statusOf(profile.id)).toBe("approved")
+  })
+
+  it("leaves someone already rejected without a note alone when another field changes", async () => {
+    const profile = await aProfile("legacy", { approved_to_attend: "rejected" })
+
+    const result = await updateProfileAdminNotes({
+      intent: "update-profile-admin-notes",
+      profile_id: profile.id,
+      is_veteran: true,
+    })
+
+    expect(result.success).toBe(true)
+    expect(await statusOf(profile.id)).toBe("rejected")
   })
 })

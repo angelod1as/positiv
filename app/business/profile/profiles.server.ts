@@ -13,6 +13,7 @@ import {
   updateProfileAdminNotesSchema,
   updateProfileApprovalStatusSchema,
 } from "./profile-schemas"
+import { assertGeneralNoteKept } from "../application/general-note-rule.server"
 import { syncVeteransListmonkList } from "../newsletter/veterans-list.server"
 import { participantHistoryFields } from "../application/event-participants.server"
 
@@ -144,11 +145,15 @@ export const updateProfileApprovalStatus = applySchema(
 )(async (formData) => {
   const { profile_id, approved_to_attend } = formData
 
-  const result = await db
-    .updateTable("profiles")
-    .where("id", "=", profile_id)
-    .set({ approved_to_attend })
-    .execute()
+  const result = await db.transaction().execute(async (transaction) => {
+    await assertGeneralNoteKept(transaction, profile_id, { approved_to_attend })
+
+    return transaction
+      .updateTable("profiles")
+      .where("id", "=", profile_id)
+      .set({ approved_to_attend })
+      .execute()
+  })
 
   if (result.length === 0 || Number(result[0].numUpdatedRows) === 0) {
     throw new Error("Failed to update profile approval status")
@@ -188,11 +193,15 @@ export const updateProfileAdminNotes = applySchema(
     return { profile_id }
   }
 
-  const result = await db
-    .updateTable("profiles")
-    .where("id", "=", profile_id)
-    .set(updateData)
-    .execute()
+  const result = await db.transaction().execute(async (transaction) => {
+    await assertGeneralNoteKept(transaction, profile_id, updateData)
+
+    return transaction
+      .updateTable("profiles")
+      .where("id", "=", profile_id)
+      .set(updateData)
+      .execute()
+  })
 
   if (result.length === 0 || Number(result[0].numUpdatedRows) === 0) {
     throw new Error("Failed to update profile admin notes")

@@ -77,6 +77,8 @@ export const adminParticipantsCopy = {
       "Notas da Flag não podem estar vazias enquanto uma flag está selecionada",
     flag: "Flag",
     flagPlaceholder: "Selecione uma flag",
+    generalNoteRequired:
+      "Escreva a Nota Geral antes de marcar como “Aprovade com Ressalvas” ou “Rejeitade”: a equipe precisa saber o motivo.",
     flagNotes: "Notas da Flag",
     flagNotesPlaceholder: "Notas sobre a flag...",
     generalNotes: "Notas Gerais",

@@ -76,7 +76,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (intent === "update-profile-admin-notes") {
     const result = await updateProfileAdminNotes(Object.fromEntries(formData))
-    return result
+    // Copied out as messages: React Router turns every Error in action data
+    // into "Unexpected Server Error" in a production build.
+    return result.success
+      ? result
+      : {
+          success: false,
+          errors: result.errors.map((error) => ({ message: error.message })),
+        }
   }
 
   if (intent === "sync-veterans-list") {

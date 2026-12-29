@@ -118,6 +118,7 @@ export const ParticipantDetail = ({
               flagNotes={profile.flag_notes}
               generalNotes={profile.general_notes}
               isVeteran={profile.is_veteran ?? false}
+            approvedToAttend={profile.approved_to_attend}
             />
             <Card className="py-4">
               <CardContent>
@@ -135,6 +136,7 @@ export const ParticipantDetail = ({
             flagNotes={profile.flag_notes}
             generalNotes={profile.general_notes}
             isVeteran={profile.is_veteran ?? false}
+            approvedToAttend={profile.approved_to_attend}
           />
         </div>
       )}

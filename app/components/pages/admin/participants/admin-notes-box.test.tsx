@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { ProfileFlagStatus } from "~types/database/entities.types"
+import type {
+  ProfileApprovedToAttendStatus,
+  ProfileFlagStatus,
+} from "~types/database/entities.types"
 import { adminParticipantsCopy } from "~/copy/admin/participants"
 import { AdminNotesBox } from "./admin-notes-box"
 
@@ -49,12 +52,14 @@ describe("AdminNotesBox", () => {
     flagNotes: string | null
     generalNotes: string | null
     isVeteran: boolean
+    approvedToAttend: ProfileApprovedToAttendStatus | null
   } = {
     profileId: "test-profile-id",
     flag: "none",
     flagNotes: null,
     generalNotes: null,
     isVeteran: false,
+    approvedToAttend: null,
   }
 
   beforeEach(() => {
@@ -278,6 +283,58 @@ describe("AdminNotesBox", () => {
 
       const formData = mockFetcher.submit.mock.calls[0][0] as FormData
       expect(formData.get("general_notes")).toBe("new general notes")
+    })
+  })
+
+  describe("general note required by the evaluation", () => {
+    it.each(["rejected", "approved_with_reservations"] as const)(
+      "does not let the note be emptied for someone %s",
+      async (approvedToAttend) => {
+        const user = userEvent.setup()
+        const router = createTestRouter({
+          ...defaultProps,
+          generalNotes: "Motivo",
+          approvedToAttend,
+        })
+        render(<RouterProvider router={router} />)
+
+        const textarea = screen.getByLabelText(notesCopy.generalNotes)
+        await user.clear(textarea)
+        await user.tab()
+
+        expect(toast.warning).toHaveBeenCalledWith(notesCopy.generalNoteRequired)
+        expect(mockFetcher.submit).not.toHaveBeenCalled()
+        expect(textarea).toHaveValue("Motivo")
+      },
+    )
+
+    it("lets the note be emptied when the evaluation does not need one", async () => {
+      const user = userEvent.setup()
+      const router = createTestRouter({
+        ...defaultProps,
+        generalNotes: "Motivo",
+        approvedToAttend: "approved",
+      })
+      render(<RouterProvider router={router} />)
+
+      await user.clear(screen.getByLabelText(notesCopy.generalNotes))
+      await user.tab()
+
+      await waitFor(() => expect(mockFetcher.submit).toHaveBeenCalledTimes(1))
+    })
+
+    it("shows the reason the server gave when it refuses a save", async () => {
+      mockFetcher = createMockFetcher({
+        success: false,
+        intent: "update-profile-admin-notes",
+        errors: { _global: [notesCopy.generalNoteRequired] },
+      })
+      const router = createTestRouter(defaultProps)
+      render(<RouterProvider router={router} />)
+
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(notesCopy.generalNoteRequired),
+      )
     })
   })
 

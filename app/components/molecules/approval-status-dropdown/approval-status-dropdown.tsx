@@ -29,7 +29,7 @@ export function ApprovalStatusDropdown({
   value,
   profileId,
 }: ApprovalStatusDropdownProps) {
-  const fetcher = useFetcher<{ success: boolean }>()
+  const fetcher = useFetcher<{ success: boolean; errors?: { message: string }[] }>()
   const revalidator = useRevalidator()
   const previousDataRef = useRef(fetcher.data)
   const isSubmitting = fetcher.state !== "idle"
@@ -40,7 +40,9 @@ export function ApprovalStatusDropdown({
         toast.success(approvalStatusCopy.updated)
         revalidator.revalidate()
       } else {
-        toast.error(approvalStatusCopy.updateFailed)
+        toast.error(
+          fetcher.data.errors?.[0]?.message ?? approvalStatusCopy.updateFailed,
+        )
       }
     }
     previousDataRef.current = fetcher.data
