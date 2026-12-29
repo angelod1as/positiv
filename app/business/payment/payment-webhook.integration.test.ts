@@ -968,6 +968,65 @@ describe("applyWebhookEvent", () => {
       )
     })
 
+    it("follows the old charge once it paid the row, so its refund gives the money back", async () => {
+      const payment = await awaitingCharge({
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          netValue: 220,
+        },
+      })
+      const result = await deliver({
+        event: "PAYMENT_REFUNDED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          refunds: [{ value: 221.99, status: "DONE" }],
+        },
+      })
+
+      expect(result.applied).toBe(true)
+      const after = await statusOf(payment.id)
+      expect(after.provider_charge_id).toBe(`pay_old_${counter}`)
+      expect(after.status).toBe("refunded")
+      expect(after.refund_amount).toBe(22199)
+    })
+
+    it("shouts when the charge the row named is paid after the old one paid it", async () => {
+      const payment = await awaitingCharge({
+        provider_charge_id: `pay_new_${counter}`,
+      })
+
+      await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: {
+          id: `pay_old_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          netValue: 220,
+        },
+      })
+      // Nobody deleted the Pix in time, and the participant paid it too.
+      const result = await deliver({
+        event: "PAYMENT_RECEIVED",
+        payment: {
+          id: `pay_new_${counter}`,
+          externalReference: payment.id,
+          value: 221.99,
+          netValue: 220,
+        },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "paid_on_replaced_charge" })
+    })
+
     it("leaves a row alone when a charge deleted before the row named it is reported deleted", async () => {
       // A first pick whose charge came back with no invoice: deleted at the
       // provider before the row recorded it.
