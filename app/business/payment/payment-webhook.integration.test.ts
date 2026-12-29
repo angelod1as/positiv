@@ -914,6 +914,76 @@ describe("applyWebhookEvent", () => {
         }),
       )
     })
+
+    it("calls the rest of an old plan that paid the row already paid, not paid twice", async () => {
+      const payment = await awaitingCharge({
+        provider_charge_id: `pay_new_${counter}`,
+      })
+      const plan = `inst_old_${counter}`
+
+      // The replaced card plan is the one that paid: its first installment
+      // settles the row, and Asaas goes on with the confirmation that follows
+      // and the installments of the months after.
+      const first = await deliver({
+        event: "PAYMENT_CONFIRMED",
+        payment: {
+          id: `pay_old_1_${counter}`,
+          installment: plan,
+          externalReference: payment.id,
+          value: 111,
+          netValue: 107,
+        },
+      })
+      const rest = [
+        await deliver({
+          event: "PAYMENT_RECEIVED",
+          payment: {
+            id: `pay_old_1_${counter}`,
+            installment: plan,
+            externalReference: payment.id,
+            value: 111,
+            netValue: 107,
+          },
+        }),
+        await deliver({
+          event: "PAYMENT_CONFIRMED",
+          payment: {
+            id: `pay_old_2_${counter}`,
+            installment: plan,
+            externalReference: payment.id,
+            value: 111,
+            netValue: 107,
+          },
+        }),
+      ]
+
+      expect(first.applied).toBe(true)
+      expect(rest).toEqual([
+        { applied: false, reason: "already_paid" },
+        { applied: false, reason: "already_paid" },
+      ])
+      expect(logger.error).not.toHaveBeenCalledWith(
+        "Payment received on a replaced charge of a paid payment",
+        expect.anything(),
+      )
+    })
+
+    it("leaves a row alone when a charge deleted before the row named it is reported deleted", async () => {
+      // A first pick whose charge came back with no invoice: deleted at the
+      // provider before the row recorded it.
+      const payment = await awaitingCharge({
+        status: "pending",
+        provider_charge_id: null,
+      })
+
+      const result = await deliver({
+        event: "PAYMENT_DELETED",
+        payment: { id: `pay_orphan_${counter}`, externalReference: payment.id },
+      })
+
+      expect(result).toEqual({ applied: false, reason: "stale_charge" })
+      expect((await statusOf(payment.id)).status).toBe("pending")
+    })
   })
 
   it.each(["cancelled", "refunded"] as const)(
