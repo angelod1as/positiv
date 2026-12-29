@@ -2,17 +2,17 @@ import { type RefObject, useEffect, useRef } from "react"
 import type { PageContent } from "~/business/cms/content.schema"
 import { RichText } from "~/components/atoms/rich-text/rich-text"
 
-// Where the light rests (as in app.css's @property) and how far down the
-// scroll carries it once the cover has scrolled out of view.
-const LIGHT_START_Y = 30
+// How far down the scroll carries the light once the cover has scrolled out
+// of view.
 const LIGHT_SCROLL_TRAVEL = 50
 
 const percent = (part: number, whole: number) =>
   `${Math.round((part / whole) * 100)}%`
 
-// Moves the cover's light through --light-x and --light-y, straight on the
-// element so a pointer move never re-renders React. Someone who asked for
-// reduced motion gets the light standing still.
+// Moves the cover's light through --light-x and --light-y (the pointer) and
+// --light-shift (the scroll), straight on the element so a pointer move never
+// re-renders React. Someone who asked for reduced motion gets no listeners;
+// app.css holds the light still should the setting change later.
 function useCoverLight(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const cover = ref.current
@@ -35,13 +35,19 @@ function useCoverLight(ref: RefObject<HTMLElement | null>) {
       )
     }
 
+    // Measured once a frame at most: reading the box forces layout.
+    let frame = 0
     const onScroll = () => {
-      const box = cover.getBoundingClientRect()
-      const scrolledPast = Math.min(Math.max(-box.top / box.height, 0), 1)
-      cover.style.setProperty(
-        "--light-y",
-        `${LIGHT_START_Y + Math.round(scrolledPast * LIGHT_SCROLL_TRAVEL)}%`,
-      )
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const box = cover.getBoundingClientRect()
+        const scrolledPast = Math.min(Math.max(-box.top / box.height, 0), 1)
+        cover.style.setProperty(
+          "--light-shift",
+          `${Math.round(scrolledPast * LIGHT_SCROLL_TRAVEL)}%`,
+        )
+      })
     }
 
     cover.addEventListener("pointermove", onPointerMove)
@@ -49,6 +55,7 @@ function useCoverLight(ref: RefObject<HTMLElement | null>) {
     return () => {
       cover.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
     }
   }, [ref])
 }

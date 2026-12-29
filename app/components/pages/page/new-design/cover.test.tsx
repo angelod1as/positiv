@@ -1,7 +1,7 @@
 import { fireEvent } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import type { PageContent } from "~/business/cms/content.schema"
-import { renderWithRouter, screen } from "~/test/test-utils"
+import { renderWithRouter, screen, waitFor } from "~/test/test-utils"
 import { Cover } from "./cover"
 
 const hero: PageContent["hero"] = {
@@ -75,15 +75,19 @@ describe("Cover", () => {
     expect(cover.style.getPropertyValue("--light-y")).toBe("75%")
   })
 
-  it("lowers the light as the page scrolls past the cover", () => {
+  it("lowers the light as the page scrolls past the cover, from where the pointer left it", async () => {
     prefersReducedMotion(false)
     const cover = renderCover()
+    movePointer(cover, 100, 150)
     cover.getBoundingClientRect = () =>
       ({ left: 0, top: -100, width: 400, height: 200 }) as DOMRect
 
     fireEvent.scroll(window)
 
-    expect(cover.style.getPropertyValue("--light-y")).toBe("55%")
+    await waitFor(() =>
+      expect(cover.style.getPropertyValue("--light-shift")).toBe("25%"),
+    )
+    expect(cover.style.getPropertyValue("--light-y")).toBe("75%")
   })
 
   it("keeps the light still for someone who asked for reduced motion", () => {

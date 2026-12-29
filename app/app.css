@@ -453,10 +453,11 @@
     var(--malha) center / cover no-repeat;
 }
 
-/* The cover's light: a soft glow inside the texture at --light-x and
-   --light-y, which the pointer and the scroll move (new-design/cover.tsx).
-   Registered so the glow glides between positions. With reduced motion
-   nothing moves it, so it stays where it starts. */
+/* The cover's light: a soft glow inside the texture. The pointer sets
+   --light-x and --light-y, the scroll sets --light-shift, which lowers the
+   glow from wherever the pointer left it (new-design/cover.tsx). Registered
+   so the glow glides between positions. With reduced motion the glow stands
+   at its start, even if the setting changes while the page is open. */
 @property --light-x {
   syntax: "<percentage>";
   inherits: true;
@@ -469,16 +470,29 @@
   initial-value: 30%;
 }
 
+@property --light-shift {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
 @utility cover-light {
   background: radial-gradient(
-    circle at var(--light-x) var(--light-y),
+    circle at var(--light-x) calc(var(--light-y) + var(--light-shift)),
     rgb(255 255 255 / 0.4),
     transparent 45%
   );
   mix-blend-mode: soft-light;
   transition:
     --light-x 400ms ease-out,
-    --light-y 400ms ease-out;
+    --light-y 400ms ease-out,
+    --light-shift 400ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    --light-x: 25%;
+    --light-y: 30%;
+    --light-shift: 0%;
+  }
 }
 
 [data-design="new"][data-theme="light"] {
