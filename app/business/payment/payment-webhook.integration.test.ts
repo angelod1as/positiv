@@ -855,7 +855,12 @@ describe("applyWebhookEvent", () => {
       const payment = await awaitingCharge({
         status,
         ...(status === "refunded"
-          ? { amount: 22199, refund_amount: 22199, refunded_at: new Date().toISOString() }
+          ? {
+              amount: 22199,
+              paid_at: new Date().toISOString(),
+              refund_amount: 22199,
+              refunded_at: new Date().toISOString(),
+            }
           : {}),
       })
 
