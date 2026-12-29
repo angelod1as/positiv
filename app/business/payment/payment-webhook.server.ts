@@ -389,6 +389,7 @@ async function applyToPayment(
             chargeId: event.chargeId,
             planId: event.planId,
             providerEventId: event.eventId,
+            amount: event.amount,
           })
           return { applied: false, reason: "paid_on_replaced_charge" }
         }
@@ -409,6 +410,7 @@ async function applyToPayment(
           chargeId: event.chargeId,
           planId: event.planId,
           providerEventId: event.eventId,
+          amount: event.amount,
         })
       }
 

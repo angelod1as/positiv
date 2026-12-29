@@ -114,6 +114,15 @@ replaced charge, and the charge it names is still open at Asaas, so delete that
 one by hand before it is paid too. A row with `error` has no `outcome`: it was
 not processed. Rows from before WEB-176 have no `outcome` either.
 
+Money that needs a person, behind those alerts:
+
+```sql
+SELECT event_type, provider_charge_id, provider_plan_id, outcome, received_at
+  FROM payment_webhook_events
+ WHERE outcome LIKE 'paid_on_%'
+ ORDER BY received_at DESC;
+```
+
 When the site replaces or cancels a card plan it deletes the whole plan at
 Asaas. Asaas can refuse, for instance once an installment is paid, and the
 error "The payment provider refused to delete the charge" (with `planId`) then
