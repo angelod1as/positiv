@@ -108,8 +108,11 @@ not move the row that now follows the new one. `paid_on_closed_payment` is
 money that landed on a cancelled or refunded payment; it also raises an error
 alert, and needs a person. `paid_on_replaced_charge` is money through a
 replaced charge on a payment already paid through another: most likely paid
-twice, so one of them is owed back. Rows from before WEB-176 have no
-`outcome`.
+twice, so one of them is owed back. "Payment received on a charge the payment
+no longer names" is the other order: the row was marked paid through the
+replaced charge, and the charge it names is still open at Asaas, so delete that
+one by hand before it is paid too. A row with `error` has no `outcome`: it was
+not processed. Rows from before WEB-176 have no `outcome` either.
 
 When the site replaces or cancels a card plan it deletes the whole plan at
 Asaas. Asaas can refuse, for instance once an installment is paid, and the

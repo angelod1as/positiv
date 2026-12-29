@@ -211,11 +211,14 @@ export async function applyWebhookEvent(
       const outcome = transition.applied
         ? "applied"
         : (transition.reason ?? "no_change")
-      const after = await trx
-        .selectFrom("payments")
-        .select("status")
-        .where("id", "=", payment.id)
-        .executeTakeFirstOrThrow()
+      // Only a transition that applied can have moved the status.
+      const after = transition.applied
+        ? await trx
+            .selectFrom("payments")
+            .select("status")
+            .where("id", "=", payment.id)
+            .executeTakeFirstOrThrow()
+        : { status: payment.status }
       await markProcessed(trx, inboxId, null, outcome)
 
       return {

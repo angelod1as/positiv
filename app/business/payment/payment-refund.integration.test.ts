@@ -11,11 +11,11 @@ import {
 } from "~/test/db-test-utils"
 const { deleteAsaasPayment, deleteAsaasInstallment, sendPaymentRefundEmail, logger } =
   vi.hoisted(() => ({
-  deleteAsaasPayment: vi.fn(),
-  deleteAsaasInstallment: vi.fn(),
-  sendPaymentRefundEmail: vi.fn(),
-  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
-}))
+    deleteAsaasPayment: vi.fn(),
+    deleteAsaasInstallment: vi.fn(),
+    sendPaymentRefundEmail: vi.fn(),
+    logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+  }))
 
 vi.mock("./provider/asaas/asaas-client.server", async (importOriginal) => {
   const original =
