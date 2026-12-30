@@ -1,4 +1,5 @@
-import { redirect } from "react-router"
+import { type ReactNode, useRef } from "react"
+import { Link, redirect } from "react-router"
 import { getUserContext } from "~/business/auth/auth.server"
 import { findUserApplication } from "~/business/application/find-user-application.server"
 import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
@@ -6,6 +7,8 @@ import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { Button } from "~/components/atoms/button/button"
+import { Button as NewDesignButton } from "~/components/design/button"
+import { useCoverLight } from "~/components/pages/page/new-design/use-cover-light"
 import {
   Card,
   CardContent,
@@ -15,6 +18,7 @@ import {
 } from "~/components/ui/card"
 import { createMetaArray } from "~/lib/helpers/meta"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
 import paths from "~/lib/paths"
 import type { Route } from "./+types/event-application-confirmation-page"
 import { applicationConfirmationCopy } from "~/copy/events"
@@ -49,6 +53,9 @@ const EventApplicationConfirmationPage = ({
     dashboardSystemCopyPage,
     loaderData.systemCopy,
   )
+  const newDesign = useNewDesignContext()
+
+  if (newDesign) return <NewDesignConfirmation text={text} live={live} />
 
   return (
     <Card className="my-12">
@@ -75,3 +82,48 @@ const EventApplicationConfirmationPage = ({
 }
 
 export default EventApplicationConfirmationPage
+
+type ConfirmationProps = {
+  text: ReturnType<typeof useSystemCopy<typeof dashboardSystemCopyPage>>["copy"]
+  live: ReactNode
+}
+
+/**
+ * The application sent, under the new design: the end of the most important
+ * form on the site gets the texture and the light that follows the pointer,
+ * the cover's moment (WEB-146). With reduced motion the light stays still.
+ * Every word is in the HTML from the start; nothing appears by animating.
+ */
+function NewDesignConfirmation({ text, live }: ConfirmationProps) {
+  const momentRef = useRef<HTMLDivElement>(null)
+  useCoverLight(momentRef)
+
+  return (
+    <section className="my-6 flex flex-col gap-8">
+      {live}
+      <div
+        ref={momentRef}
+        data-testid="confirmation-moment"
+        className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-cover bg-malha-dim px-6 py-10 text-white md:min-h-80 md:px-10 md:py-12"
+      >
+        <div
+          aria-hidden
+          className="cover-light pointer-events-none absolute inset-0 -z-10"
+        />
+        <h1 className="text-section text-white">
+          <SystemCopy inline value={text.confirmationTitle} />
+        </h1>
+      </div>
+
+      <div className="flex flex-col gap-4 text-body text-ink">
+        <SystemCopy value={text.confirmationReceived} />
+        <SystemCopy value={text.confirmationWarning} />
+        <SystemCopy value={text.confirmationEmail} />
+      </div>
+
+      <NewDesignButton asChild className="self-start">
+        <Link to={DASHBOARD}>{applicationConfirmationCopy.backToDashboard}</Link>
+      </NewDesignButton>
+    </section>
+  )
+}

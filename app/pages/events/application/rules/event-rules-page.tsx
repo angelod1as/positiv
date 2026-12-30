@@ -42,6 +42,8 @@ import {
   type RulesTexts,
 } from "~/components/pages/events/rules/rules-text"
 import { Button } from "~/components/atoms/button/button"
+import { Button as NewDesignButton } from "~/components/design/button"
+import { Card as NewDesignCard } from "~/components/design/card"
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert"
 import {
   Card,
@@ -51,6 +53,7 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 import { assertUuidParams } from "~/lib/helpers/assert-uuid-params"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
 import paths from "~/lib/paths"
 import type { FCC } from "~types/utils/utils.types"
 import type { Route } from "./+types/event-rules-page"
@@ -108,12 +111,37 @@ type WrapperProps = {
   notice?: string
   rules: Rules | null
   text: RulesTexts
+  newDesign: boolean
 }
 
-const Wrapper: FCC<WrapperProps> = ({ children, notice, rules, text }) => (
+const Wrapper: FCC<WrapperProps> = ({
+  children,
+  notice,
+  rules,
+  text,
+  newDesign,
+}) => (
   <>
     <RulesText rules={rules} text={text} />
 
+    {newDesign ? (
+      // The quiz is a quiet group of its own under the rules: the card
+      // color, no border, no shadow.
+      <NewDesignCard className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <h2>
+            <SystemCopy inline value={text.quizTitle} />
+          </h2>
+          <div className="text-support text-soft">
+            <SystemCopy value={text.shuffleNotice} />
+            {notice ? (
+              <p className="mt-2 font-bold text-ink">{notice}</p>
+            ) : null}
+          </div>
+        </div>
+        {children}
+      </NewDesignCard>
+    ) : (
     <Card>
       <CardHeader>
         <CardTitle>
@@ -128,6 +156,7 @@ const Wrapper: FCC<WrapperProps> = ({ children, notice, rules, text }) => (
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
+    )}
   </>
 )
 
@@ -138,6 +167,7 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
     rulesSystemCopyPage,
     loaderData.systemCopy,
   )
+  const newDesign = useNewDesignContext()
   const navigate = useNavigate()
   const navigationType = useNavigationType()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -286,6 +316,18 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
         ? text.eventCompleted
         : null
 
+  if (statusNotice && newDesign) {
+    return (
+      <NewDesignCard variant="outlined" className="flex flex-col gap-3">
+        {live}
+        <h2>
+          <SystemCopy inline value={text.closedTitle} />
+        </h2>
+        <SystemCopy value={statusNotice} />
+      </NewDesignCard>
+    )
+  }
+
   if (statusNotice) {
     return (
       <Alert>
@@ -303,7 +345,12 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
   }
 
   return (
-    <Wrapper notice={notice} rules={loaderData.rules} text={text}>
+    <Wrapper
+      notice={notice}
+      rules={loaderData.rules}
+      text={text}
+      newDesign={newDesign}
+    >
       {live}
       <FormRunner
         // The runtime seeds its answers and its first-attempt records once, at
@@ -357,7 +404,18 @@ const EventRulesPage = ({ params, loaderData }: Route.ComponentProps) => {
         }}
       />
 
-      {ENV.NODE_ENV !== "production" && (
+      {ENV.NODE_ENV !== "production" && newDesign && (
+        <NewDesignButton
+          variant="outlined"
+          onClick={() => {
+            void skipQuiz()
+          }}
+        >
+          {rulesQuizCopy.skipQuizDev}
+        </NewDesignButton>
+      )}
+
+      {ENV.NODE_ENV !== "production" && !newDesign && (
         <Button
           className="mt-8"
           variant="outline"

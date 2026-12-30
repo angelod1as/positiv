@@ -236,6 +236,7 @@ import EventRulesPage from "./event-rules-page"
 import { render, screen, waitFor } from "~/test/test-utils"
 import { rulesQuizCopy } from "~/copy/events"
 import { rulesSystemCopy } from "~/copy/system/rules"
+import { NewDesignContext } from "~/lib/hooks/new-design-context"
 
 const quiz = getRulesFormQuestions()
 
@@ -246,6 +247,7 @@ const renderPage = ({
   rules = rulesFixture,
   text = systemCopy,
   quiz: rulesQuiz = codeRulesQuiz(),
+  newDesign = false,
 }: {
   isVeteran?: boolean
   profileId?: string
@@ -253,15 +255,18 @@ const renderPage = ({
   rules?: Rules | null
   text?: typeof systemCopy
   quiz?: RulesQuiz
+  newDesign?: boolean
 } = {}) =>
   render(
-    <MemoryRouter initialEntries={["/dashboard/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c/regras"]}>
-      <EventRulesPage
-        {...({} as Route.ComponentProps)}
-        params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
-        loaderData={{ eventStatus, isVeteran, profileId, rules, systemCopy: text, quiz: rulesQuiz }}
-      />
-    </MemoryRouter>,
+    <NewDesignContext value={newDesign}>
+      <MemoryRouter initialEntries={["/dashboard/3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c/regras"]}>
+        <EventRulesPage
+          {...({} as Route.ComponentProps)}
+          params={{ id: "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c" }}
+          loaderData={{ eventStatus, isVeteran, profileId, rules, systemCopy: text, quiz: rulesQuiz }}
+        />
+      </MemoryRouter>
+    </NewDesignContext>,
   )
 
 // The card that holds the quiz has a heading of its own, so the question is
@@ -1121,5 +1126,61 @@ describe("event-rules-page analytics", () => {
 
     await waitFor(() => expect(globalThis.fetch).toHaveBeenCalled())
     expect(umamiTrack).not.toHaveBeenCalled()
+  })
+})
+
+describe("event-rules-page under the new design", () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+  })
+
+  it("keeps the rules, the quiz texts and the veteran's line", () => {
+    renderPage({ isVeteran: true, text: studio, newDesign: true })
+
+    for (const key of [
+      "rulesTitle",
+      "quizTitle",
+      "shuffleNotice",
+      "veteranWager",
+    ]) {
+      expect(screen.getByText(`Studio: ${key}`)).toBeInTheDocument()
+    }
+  })
+
+  it("asks one question at a time, and moves on once it is right", async () => {
+    const user = userEvent.setup()
+    renderPage({ newDesign: true })
+
+    const { prompt, entry } = await firstSingleAnswerQuestion()
+    expect(
+      screen.getByRole("radiogroup", { name: prompt }),
+    ).toBeInTheDocument()
+
+    await answer(user, entry.answers.correct[0])
+
+    await waitFor(() =>
+      expect(promptHeadings()[0]?.textContent).not.toBe(prompt),
+    )
+  })
+
+  it("says the event is closed, with no quiz", () => {
+    renderPage({ eventStatus: "Cancelled", newDesign: true })
+
+    expect(
+      screen.getByRole("heading", { name: rulesSystemCopy.closedTitle }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(rulesSystemCopy.eventCancelled)).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Continuar" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("still offers the skip in development", async () => {
+    renderPage({ newDesign: true })
+    await shownQuestion()
+
+    expect(
+      screen.getByRole("button", { name: rulesQuizCopy.skipQuizDev }),
+    ).toBeInTheDocument()
   })
 })
