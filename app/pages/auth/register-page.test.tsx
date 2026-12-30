@@ -3,6 +3,12 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+const newDesign = vi.hoisted(() => ({ on: false }))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: () => newDesign.on,
+}))
+
 const navigate = vi.fn()
 
 vi.mock("@marsidev/react-turnstile", () => ({
@@ -366,5 +372,35 @@ describe("RegisterPage analytics", () => {
     )
 
     expect(umamiTrack).not.toHaveBeenCalled()
+  })
+})
+
+describe("RegisterPage under the new design", () => {
+  beforeEach(() => {
+    newDesign.on = true
+  })
+
+  afterEach(() => {
+    newDesign.on = false
+  })
+
+  it("titles the screen and draws the fields of the new design", () => {
+    renderPage()
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(screen.getByLabelText("E-mail")).toHaveClass("rounded-field")
+    expect(screen.getByLabelText("Confirme a senha")).toHaveClass(
+      "rounded-field",
+    )
+    expect(screen.getByRole("checkbox")).toBeVisible()
+  })
+
+  it("keeps the way back to signing in in sight", () => {
+    renderPage()
+
+    expect(screen.getByRole("link", { name: /entr/i })).toHaveAttribute(
+      "href",
+      "/entrar",
+    )
   })
 })

@@ -9,7 +9,9 @@ import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildForgotPasswordQuestions } from "~/components/forms/custom/forgot-password/build-forgot-password-questions"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
+import { renderNewDesignQuestion } from "~/components/forms/runtime/new-design-render-question"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
+import { NewDesignAllAtOnce } from "~/components/forms/runtime/presentations/new-design-all-at-once"
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
 import {
@@ -20,9 +22,11 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
+import { NewDesignAuthScreen } from "~/components/organisms/auth-screen/new-design-auth-screen"
 import { forgotPasswordCopy } from "~/copy/auth"
 import { metaCopy } from "~/copy/meta"
 import { createMetaArray } from "~/lib/helpers/meta"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import paths from "~/lib/paths"
 import type { CommitResult } from "~types/forms/commit.types"
 import type { Route } from "./+types/forgot-password-page"
@@ -41,6 +45,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 const ForgotPasswordPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const newDesign = useNewDesign()
   const { copy: text, live } = useSystemCopy(
     authSystemCopyPage,
     loaderData.systemCopy,
@@ -63,6 +68,42 @@ const ForgotPasswordPage = ({ loaderData }: Route.ComponentProps) => {
     [questions, commit],
   )
 
+  const form = (
+    <FormRunner
+      questions={questions}
+      flow={flow}
+      presentation={newDesign ? NewDesignAllAtOnce : AllAtOnce}
+      renderQuestion={newDesign ? renderNewDesignQuestion : undefined}
+      continueLabel={forgotPasswordCopy.buttonLabel}
+      pendingLabel={forgotPasswordCopy.pendingButtonLabel}
+      onDone={() => {
+        toast.success(systemCopyText(text.forgotSent), {
+          duration: 10_000,
+        })
+        void navigate(LOGIN)
+      }}
+    />
+  )
+
+  if (newDesign) {
+    return (
+      <>
+        {live}
+        <NewDesignAuthScreen
+          title={<SystemCopy inline value={text.forgotTitle} />}
+          intro={<SystemCopy value={text.forgotIntro} />}
+          footer={
+            <p>
+              <Copy inline>{forgotPasswordCopy.loginPrompt(LOGIN)}</Copy>
+            </p>
+          }
+        >
+          {form}
+        </NewDesignAuthScreen>
+      </>
+    )
+  }
+
   return (
     <>
       {live}
@@ -74,19 +115,7 @@ const ForgotPasswordPage = ({ loaderData }: Route.ComponentProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <FormRunner
-            questions={questions}
-            flow={flow}
-            presentation={AllAtOnce}
-            continueLabel={forgotPasswordCopy.buttonLabel}
-            pendingLabel={forgotPasswordCopy.pendingButtonLabel}
-            onDone={() => {
-              toast.success(systemCopyText(text.forgotSent), {
-                duration: 10_000,
-              })
-              void navigate(LOGIN)
-            }}
-          />
+          {form}
         </CardContent>
         <CardFooter>
           <p className="text-sm text-muted-foreground">

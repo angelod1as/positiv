@@ -13,7 +13,9 @@ import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import { buildLoginQuestions } from "~/components/forms/custom/login/build-login-questions"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
+import { renderNewDesignQuestion } from "~/components/forms/runtime/new-design-render-question"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
+import { NewDesignAllAtOnce } from "~/components/forms/runtime/presentations/new-design-all-at-once"
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
 import {
@@ -24,10 +26,12 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
+import { NewDesignAuthScreen } from "~/components/organisms/auth-screen/new-design-auth-screen"
 import { loginCopy } from "~/copy/auth"
 import { metaCopy } from "~/copy/meta"
 import { createMetaArray } from "~/lib/helpers/meta"
 import { UMAMI_UNMEASURED } from "~/lib/analytics/admin-pages"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import { trackEvent } from "~/lib/analytics/umami"
 import { safeRedirect } from "~/lib/helpers/safe-redirect"
 import paths from "~/lib/paths"
@@ -68,6 +72,7 @@ export const loader = async ({ request, params }: Route.LoaderArgs) => {
 
 const LoginPage = ({ loaderData }: Route.ComponentProps) => {
   const navigate = useNavigate()
+  const newDesign = useNewDesign()
   const { copy: text, live } = useSystemCopy(
     authSystemCopyPage,
     loaderData.systemCopy,
@@ -117,6 +122,70 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
     [questions, commit],
   )
 
+  const form = (
+    <FormRunner
+      questions={questions}
+      flow={flow}
+      presentation={newDesign ? NewDesignAllAtOnce : AllAtOnce}
+      renderQuestion={newDesign ? renderNewDesignQuestion : undefined}
+      continueLabel={loginCopy.buttonLabel}
+      pendingLabel={loginCopy.pendingButtonLabel}
+      // No persistence, deliberately: the answers include a password, and
+      // persistence writes them to sessionStorage.
+      onDone={() => {
+        toast.success(systemCopyText(text.welcomeTitle), {
+          description: systemCopyText(text.welcomeBody),
+          duration: 10_000,
+          closeButton: true,
+        })
+        void navigate(destination.current)
+      }}
+    />
+  )
+
+  const signupPrompt = (
+    <p
+      className={newDesign ? undefined : "text-sm"}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("a")
+        ) {
+          trackEvent("auth_link_clicked", {
+            action: "signup",
+            area: "login_page",
+          })
+        }
+      }}
+    >
+      <Copy inline>{loginCopy.signupPrompt(LOGON)}</Copy>
+    </p>
+  )
+
+  if (newDesign) {
+    return (
+      <>
+        {live}
+        <NewDesignAuthScreen
+          title={<SystemCopy inline value={text.loginTitle} />}
+          intro={
+            <>
+              <SystemCopy value={text.loginIntro} />
+              {signupPrompt}
+            </>
+          }
+          footer={
+            <p>
+              <Link to={FORGOT_PASSWORD}>{loginCopy.forgotPassword}</Link>
+            </p>
+          }
+        >
+          {form}
+        </NewDesignAuthScreen>
+      </>
+    )
+  }
+
   return (
     <div className={cn("flex flex-col gap-6")}>
       {live}
@@ -125,42 +194,11 @@ const LoginPage = ({ loaderData }: Route.ComponentProps) => {
           <CardTitle className="text-2xl"><SystemCopy inline value={text.loginTitle} /></CardTitle>
           <CardDescription>
             <SystemCopy value={text.loginIntro} />
-            <p
-              className="text-sm"
-              onClick={(event) => {
-                if (
-                  event.target instanceof Element &&
-                  event.target.closest("a")
-                ) {
-                  trackEvent("auth_link_clicked", {
-                    action: "signup",
-                    area: "login_page",
-                  })
-                }
-              }}
-            >
-              <Copy inline>{loginCopy.signupPrompt(LOGON)}</Copy>
-            </p>
+            {signupPrompt}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <FormRunner
-            questions={questions}
-            flow={flow}
-            presentation={AllAtOnce}
-            continueLabel={loginCopy.buttonLabel}
-            pendingLabel={loginCopy.pendingButtonLabel}
-            // No persistence, deliberately: the answers include a password, and
-            // persistence writes them to sessionStorage.
-            onDone={() => {
-              toast.success(systemCopyText(text.welcomeTitle), {
-                description: systemCopyText(text.welcomeBody),
-                duration: 10_000,
-                closeButton: true,
-              })
-              void navigate(destination.current)
-            }}
-          />
+          {form}
         </CardContent>
         <CardFooter>
           <p className="text-sm text-muted-foreground">

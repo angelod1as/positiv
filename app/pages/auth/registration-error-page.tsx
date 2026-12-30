@@ -7,6 +7,8 @@ import {
   CardTitle,
 } from "~/components/ui/card"
 import { Button } from "~/components/atoms/button/button"
+import { Button as NewDesignButton } from "~/components/design/button"
+import { NewDesignAuthScreen } from "~/components/organisms/auth-screen/new-design-auth-screen"
 import { authSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { loadSystemCopy } from "~/business/cms/system-copy.server"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
@@ -17,6 +19,7 @@ import { sharedCopy } from "~/copy/shared"
 import paths from "~/lib/paths"
 import { POSITIV_WHATSAPP } from "~/lib/constants/constants"
 import { createMetaArray } from "~/lib/helpers/meta"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import type { Route } from "./+types/registration-error-page"
 
 const {
@@ -37,6 +40,38 @@ const RegistrationErrorPage = ({ loaderData }: Route.ComponentProps) => {
     loaderData.systemCopy,
   )
   const whatsappLink = `https://wa.me/${POSITIV_WHATSAPP}?text=${encodeURIComponent(registrationErrorCopy.whatsappMessage)}`
+
+  const newDesign = useNewDesign()
+
+  if (newDesign) {
+    return (
+      <>
+        {live}
+        <NewDesignAuthScreen
+          title={<SystemCopy inline value={text.registrationErrorTitle} />}
+        >
+          <SystemCopy value={text.registrationError} />
+          <div className="flex flex-wrap gap-3">
+            <NewDesignButton asChild>
+              <Link
+                variant="unstyled"
+                to={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {registrationErrorCopy.whatsappCta}
+              </Link>
+            </NewDesignButton>
+            <NewDesignButton asChild variant="outlined">
+              <Link variant="unstyled" to={HOME}>
+                {sharedCopy.actions.backHome}
+              </Link>
+            </NewDesignButton>
+          </div>
+        </NewDesignAuthScreen>
+      </>
+    )
+  }
 
   return (
     <Card className="my-12">

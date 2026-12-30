@@ -1,6 +1,12 @@
 import { render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const newDesign = vi.hoisted(() => ({ on: false }))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: () => newDesign.on,
+}))
 
 vi.mock("~/business/cms/system-copy.server", () => ({
   loadSystemCopy: vi.fn(),
@@ -70,5 +76,30 @@ describe("ConfirmEmailMessagePage", () => {
     })
 
     expect(screen.getByText("Falta confirmar")).toBeVisible()
+  })
+})
+
+describe("ConfirmEmailMessagePage under the new design", () => {
+  beforeEach(() => {
+    newDesign.on = true
+  })
+
+  afterEach(() => {
+    newDesign.on = false
+  })
+
+  it("titles the screen and keeps every text and the way home", () => {
+    renderPage()
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(screen.getByText(/Clique no link na mensagem/)).toBeVisible()
+    expect(screen.getByText(/caixa de Spam/)).toBeVisible()
+    expect(
+      screen.getByRole("link", { name: /esqueci minha senha/ }),
+    ).toHaveAttribute("href", "/entrar/esqueci")
+    expect(screen.getByRole("link", { name: "Voltar para a home" })).toHaveAttribute(
+      "href",
+      "/",
+    )
   })
 })

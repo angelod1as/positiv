@@ -3,6 +3,12 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const newDesign = vi.hoisted(() => ({ on: false }))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: () => newDesign.on,
+}))
 import type { Database } from "~/types/database/database.types"
 
 const navigate = vi.fn()
@@ -533,5 +539,43 @@ describe("Login Page analytics", () => {
     )
 
     expect(umamiTrack).not.toHaveBeenCalled()
+  })
+})
+
+describe("LoginPage under the new design", () => {
+  beforeEach(() => {
+    newDesign.on = true
+  })
+
+  afterEach(() => {
+    newDesign.on = false
+  })
+
+  it("titles the screen and draws the fields of the new design", () => {
+    renderPage()
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(screen.getByLabelText("E-mail")).toHaveClass("rounded-field")
+    expect(screen.getByLabelText("Senha")).toHaveClass("rounded-field")
+  })
+
+  it("keeps the ways to sign up and to a new password in sight", () => {
+    renderPage()
+
+    expect(screen.getByRole("link", { name: /cadastr|criar/i })).toBeVisible()
+    expect(
+      screen.getByRole("link", { name: /esqueci/i }),
+    ).toHaveAttribute("href", "/entrar/esqueci")
+  })
+
+  it("signs in the same way", async () => {
+    const user = userEvent.setup()
+    answers({ ok: true, redirectTo: "/minha-area", measured: true })
+    renderPage()
+
+    await answer(user)
+    await submit(user)
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/minha-area"))
   })
 })
