@@ -322,7 +322,7 @@ describe("AdminViewEventParticipantsTable", () => {
 
       // Should show "3 candidaturas" in the header statistics
       expect(screen.getByText("3")).toBeInTheDocument()
-      expect(screen.getByText(/candidatura/)).toBeInTheDocument()
+      expect(screen.getByText(/candidaturas$/)).toBeInTheDocument()
     })
 
     it("says candidatura for a single application", () => {
