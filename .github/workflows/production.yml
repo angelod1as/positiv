@@ -271,7 +271,7 @@ jobs:
       - name: Start the Coolify deployment
         id: start
         if: steps.head.outputs.current == 'true'
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
@@ -283,9 +283,32 @@ jobs:
 
           COOLIFY_URL=${COOLIFY_URL%/}
 
-          body=$(printf 'header = "Authorization: Bearer %s"\n' "$COOLIFY_DEPLOY_TOKEN" |
-            curl -sS --fail-with-body --max-time 60 -K - -X POST \
-              "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID&force=false")
+          # A connection timeout from the runner failed this step on 2026-12-24
+          # (WEB-181). Three tries, spaced, before giving up. A repeated POST is
+          # harmless, including when the first one reached Coolify and only its
+          # answer was lost, which can queue a second deployment of the same
+          # commit: Coolify builds the head of main, and the smoke job checks
+          # the commit of the deployment it is handed. An HTTP refusal (curl
+          # exit 22, from --fail-with-body) never turns into an answer, so it
+          # is not retried.
+          body=""
+          for delay in 10 20 ""; do
+            status=0
+            body=$(printf 'header = "Authorization: Bearer %s"\n' "$COOLIFY_DEPLOY_TOKEN" |
+              curl -sS --fail-with-body --max-time 30 -K - -X POST \
+                "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID&force=false") || status=$?
+
+            [ "$status" -ne 0 ] || break
+
+            echo "$body"
+            if [ "$status" -eq 22 ] || [ -z "$delay" ]; then
+              echo "::error::Coolify did not accept the deploy call (curl exit $status)"
+              exit 1
+            fi
+
+            echo "::warning::Coolify did not answer; trying again in ${delay}s"
+            sleep "$delay"
+          done
 
           deployment_uuid=$(jq -r '.deployments[0].deployment_uuid // empty' <<< "$body")
 
@@ -349,14 +372,63 @@ jobs:
     runs-on: ubuntu-latest
     needs: deploy-app
     if: needs.deploy-app.outputs.deployment_uuid != ''
+    outputs:
+      unreachable: ${{ steps.wait.outputs.unreachable }}
     # The deployment wait's 32 minutes plus the site fetch's worst case, 30
     # attempts of a 20-second timeout and a 20-second pause, with room left:
     # this limit kills a step without its error message.
     timeout-minutes: 60
 
     steps:
+      - uses: actions/checkout@v7
+
       # Builds take five to ten minutes; twenty-eight is room for a cold cache and a
       # deployment queued behind another.
+      #
+      # When this runner cannot reach Coolify at all (WEB-181), the script exits
+      # 3 and the step records it instead of failing: `smoke-retry` asks again
+      # from a fresh runner, and only a second failure turns the run red.
+      - name: Wait for the Coolify deployment of this commit
+        id: wait
+        timeout-minutes: 32
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
+          DEPLOYMENT_UUID: ${{ needs.deploy-app.outputs.deployment_uuid }}
+        run: |
+          status=0
+          scripts/wait-for-coolify-deployment.sh || status=$?
+
+          if [ "$status" -eq 3 ]; then
+            echo "unreachable=true" >> "$GITHUB_OUTPUT"
+            echo "Coolify unreachable from this runner; smoke-retry decides whether this deploy is proven." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          exit "$status"
+
+      # Not a secret — it is the address the site answers on.
+      - name: Fetch the site until it answers
+        if: steps.wait.outputs.unreachable != 'true'
+        env:
+          APP_URL: https://www.positivparty.com
+        run: scripts/fetch-site-until-it-answers.sh
+
+  # A fresh runner, so a fresh address, for the case `smoke` could not reach
+  # Coolify from its own. If this one cannot either, the deployment's state is
+  # unknown and the run says exactly that, rather than "did not finish".
+  #
+  # `smoke` ends green when it hands over, so this job is the real gate in that
+  # case: a run where it is skipped or cancelled proved nothing.
+  smoke-retry:
+    runs-on: ubuntu-latest
+    needs: [deploy-app, smoke]
+    if: needs.smoke.outputs.unreachable == 'true'
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Wait for the Coolify deployment of this commit
         timeout-minutes: 32
         env:
@@ -364,87 +436,17 @@ jobs:
           COOLIFY_DEPLOY_TOKEN: ${{ secrets.COOLIFY_DEPLOY_TOKEN }}
           DEPLOYMENT_UUID: ${{ needs.deploy-app.outputs.deployment_uuid }}
         run: |
-          COOLIFY_URL=${COOLIFY_URL%/}
+          status=0
+          scripts/wait-for-coolify-deployment.sh || status=$?
 
-          # A clock, not a count of attempts: an API that times out on every
-          # call makes each attempt 40 seconds instead of 20. Twenty-eight
-          # minutes plus one last attempt stays inside the step's 32, so the
-          # error below always prints.
-          attempt=0
+          if [ "$status" -eq 3 ]; then
+            echo "::error::Coolify unreachable from two runners; deployment state unknown. Check the deployment in Coolify before trusting or retrying this run"
+          fi
 
-          while [ "$SECONDS" -lt 1680 ]; do
-            attempt=$((attempt + 1))
-
-            # The HTTP code comes last, on its own line. A network failure
-            # leaves none, and reads as 000.
-            response=$(printf 'header = "Authorization: Bearer %s"\n' "$COOLIFY_DEPLOY_TOKEN" |
-              curl -sS --max-time 20 -K - -w '\n%{http_code}' \
-                "$COOLIFY_URL/api/v1/deployments/$DEPLOYMENT_UUID") || response=$'\n000'
-
-            code=${response##*$'\n'}
-            body=${response%$'\n'*}
-
-            # A refusal never turns into an answer, so it fails now rather than
-            # holding the production group for 28 minutes. Anything else that
-            # is not a 200 (a 5xx, a 429, the network) is retried like a
-            # deployment still running.
-            case "$code" in
-              401 | 403 | 404)
-                echo "::error::Coolify answered $code for deployment $DEPLOYMENT_UUID; check COOLIFY_URL and that the token has the read ability"
-                exit 1
-                ;;
-              200) ;;
-              *) body="{\"status\":\"HTTP $code\"}" ;;
-            esac
-
-            status=$(jq -r '.status // "unknown"' <<< "$body")
-            commit=$(jq -r '.commit // ""' <<< "$body")
-
-            case "$status" in
-              finished)
-                if [ "$commit" != "$GITHUB_SHA" ]; then
-                  echo "::error::Coolify finished deploying $commit, not $GITHUB_SHA"
-                  exit 1
-                fi
-
-                echo "deployment of $GITHUB_SHA finished on attempt $attempt"
-                exit 0
-                ;;
-              failed | cancelled-by-user)
-                echo "::error::Coolify deployment $DEPLOYMENT_UUID ended $status; the previous app is still serving"
-                exit 1
-                ;;
-            esac
-
-            echo "attempt $attempt: $status"
-            sleep 20
-          done
-
-          echo "::error::Coolify deployment $DEPLOYMENT_UUID did not finish in 28 minutes"
-          exit 1
+          exit "$status"
 
       # Not a secret — it is the address the site answers on.
       - name: Fetch the site until it answers
         env:
           APP_URL: https://www.positivparty.com
-        run: |
-          for attempt in $(seq 1 30); do
-            # curl writes its own 000 on a connection failure and exits
-            # non-zero with it, so appending a fallback would log 000 twice
-            # while somebody is reading this during an incident. Assigning on
-            # failure replaces the value instead of adding to it. Only stdout
-            # reaches the substitution, so -S still puts curl's reason for
-            # failing in the log next to the code.
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$APP_URL/") || code=000
-
-            if [ "$code" = "200" ]; then
-              echo "answered 200 on attempt $attempt"
-              exit 0
-            fi
-
-            echo "attempt $attempt: $code"
-            sleep 20
-          done
-
-          echo "::error::$APP_URL never answered 200 after 12 minutes"
-          exit 1
+        run: scripts/fetch-site-until-it-answers.sh
