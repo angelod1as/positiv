@@ -11,17 +11,20 @@ type ChartProps = {
   followsText?: boolean
 }
 
-// The Gráfico Section under the new design: the title and the Resumo on the
-// start of the column, the Resumo at a reading width, the same drawing as
-// before and an outlined button that opens the data as a table.
+// The Gráfico Section under the new design: the title with the Resumo under
+// it as the Block's subtitle, the same drawing as before and an outlined
+// button that opens the data as a table.
 export const Chart = ({ content, followsText }: ChartProps) => {
   const [showData, setShowData] = useState(false)
   const tableId = useId()
   const format = (value: number) => formatStatValue(value, content.unit)
 
   return (
-    <Block title={content.title} className={followsText ? "pt-0" : undefined}>
-      <p className="-mt-4 max-w-prose text-soft">{content.summary}</p>
+    <Block
+      title={content.title}
+      subtitle={content.summary}
+      className={followsText ? "pt-0" : undefined}
+    >
       <ChartDrawing content={content} format={format} />
       <div className="flex flex-col items-start gap-4">
         <Button

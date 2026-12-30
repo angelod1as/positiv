@@ -232,7 +232,7 @@ a Page, have a new-design version in `app/components/pages/page/new-design/`,
 picked by `renderNewDesignSection` and `PageHeader` while the key is on. Each
 sits in `Block`: the section space, one column, the title on its start.
 
-- Running text (a Texto Section, a Callout's body, a Resumo, a bio) is never
+- Running text (a Texto Section, a Callout's body, a bio, an intro) is never
   wider than `max-w-prose`, about 65 characters, and its links are bold.
 - A Callout is a note on `card` with a strip of the texture down its side.
   The Editor's colour is kept in the content but not drawn, as on the steps:

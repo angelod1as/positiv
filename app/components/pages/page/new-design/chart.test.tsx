@@ -16,13 +16,16 @@ const content = (() => {
 })()
 
 describe("Chart", () => {
-  it("renders the title and the summary at a reading width", () => {
+  it("renders the summary under the title, in the support colour", () => {
     render(<Chart content={content} />)
 
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Festas por ano" }),
-    ).toBeInTheDocument()
-    expect(screen.getByText(content.summary)).toHaveClass("max-w-prose")
+    const title = screen.getByRole("heading", {
+      level: 2,
+      name: "Festas por ano",
+    })
+    const summary = screen.getByText(content.summary).closest("p")
+    expect(summary).toHaveClass("text-soft")
+    expect(title.parentElement).toContainElement(summary)
   })
 
   it("opens the same data as a table from an outlined button", async () => {
