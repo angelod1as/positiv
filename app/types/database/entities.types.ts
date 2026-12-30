@@ -67,8 +67,6 @@ const participantApplicationStatus = [
   "sent_rules",
   "think_better",
   "finalised",
-  // WEB-178: no_response is still in the database enum until no row uses it,
-  // but did not respond is the did_not_respond tick now, never a status.
 ] as const satisfies ParticipantApplicationStatus[]
 
 export const participantApplicationStatusEnum = z.enum(
