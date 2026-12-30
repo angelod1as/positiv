@@ -135,6 +135,10 @@ export const adminPropMapsCopy = {
     true: "Não respondeu",
     false: "Respondeu",
   },
+  rulesVisited: {
+    true: "Sim",
+    false: "Não",
+  },
   paymentStatus: {
     none: "Sem pagamento",
     pending: "Aguardando escolha",
