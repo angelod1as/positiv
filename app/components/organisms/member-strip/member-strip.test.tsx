@@ -43,6 +43,15 @@ describe("MemberStrip", () => {
     expect(list).not.toHaveClass("grid")
   })
 
+  it("stacks the two numbers the same way when the date is missing", () => {
+    render(
+      <MemberStrip summary={{ attended: 1, since: null, surveysAnswered: 0 }} />,
+    )
+
+    const list = screen.getByText("Festas em que foi").closest("dl")
+    expect(list).toHaveClass("flex-col", "lg:grid-cols-2")
+  })
+
   it("leaves the first party's date out when none has one", () => {
     render(
       <MemberStrip summary={{ attended: 1, since: null, surveysAnswered: 0 }} />,
