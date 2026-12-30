@@ -156,7 +156,9 @@ A green `deploy-app` only means Coolify accepted the request: the app is live on
 
 **Purpose**: Prove the new app is live
 
-Polls the deployment `deploy-app` started until it finishes, fails if it failed or built another commit, then fetches the site until it answers 200.
+Polls the deployment `deploy-app` started until it finishes, fails if it failed or built another commit, then fetches the site until it answers 200. The polling is `scripts/wait-for-coolify-deployment.sh`.
+
+If the runner cannot connect to Coolify at all (six calls in a row, about four minutes; seen on 2026-12-24, 12-28 and 12-30 while the deployment itself finished in four), the script exits 3 and `smoke-retry` repeats the wait on a fresh runner. When that one cannot reach Coolify either, the run fails with "Coolify unreachable from two runners; deployment state unknown": look at the deployment in Coolify before trusting or retrying it. `deploy-app` likewise tries the deploy call three times.
 
 Runs share the `production` concurrency group: one at a time, and a run in progress is never cancelled. Why the order: [ADR 2026-11-06](architecture/decisions/20261106-production-ships-tests-migration-app-smoke.md).
 

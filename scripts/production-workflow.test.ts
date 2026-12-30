@@ -18,6 +18,10 @@ const workflow = readFileSync(
 )
 
 // Every stubbed step runs in a directory under this one, removed after the suite.
+// The deployment wait lives in a script of its own: two jobs run it, and a
+// script is not copied between them.
+const waitScript = join(import.meta.dirname, "wait-for-coolify-deployment.sh")
+
 const scratch = mkdtempSync(join(tmpdir(), "production-workflow-"))
 
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))
@@ -146,8 +150,9 @@ describe("production workflow", () => {
     const smoke = jobBlock("smoke")
 
     expect(smoke).toContain("needs: deploy-app")
-    expect(smoke).toContain("/api/v1/deployments/")
-    expect(smoke).toContain('"$GITHUB_SHA"')
+    expect(smoke).toContain("wait-for-coolify-deployment.sh")
+    expect(readFileSync(waitScript, "utf8")).toContain("/api/v1/deployments/")
+    expect(readFileSync(waitScript, "utf8")).toContain('"$GITHUB_SHA"')
     expect(smoke).not.toContain("sleep 120")
   })
 
@@ -191,7 +196,7 @@ describe("production workflow", () => {
       writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
       chmodSync(join(dir, "curl"), 0o755)
       chmodSync(join(dir, "sleep"), 0o755)
-      writeFileSync(script, runScript("Wait for the Coolify deployment of this commit"))
+      writeFileSync(script, readFileSync(waitScript, "utf8"))
 
       const result = spawnSync("bash", ["-e", script], {
         encoding: "utf8",
@@ -250,6 +255,74 @@ describe("production workflow", () => {
     })
   })
 
+  describe("when the runner cannot reach Coolify", () => {
+    // WEB-181: on 2026-12-24, 12-28 and 12-30 a runner timed out connecting to
+    // Coolify on every call for 28 minutes while the deployment finished in
+    // four. Another call from the same runner never helped, so the script
+    // reports "unreachable" with its own exit code and the workflow tries once
+    // from a fresh runner. curl exits 28 on a connect timeout, 7 on a refusal.
+    function waitWithCurlExit(exitCode: number, secondsAtStart = "0") {
+      const dir = mkdtempSync(join(scratch, "step-"))
+      const script = join(dir, "step.sh")
+
+      writeFileSync(join(dir, "curl"), `#!/bin/sh\ncat > /dev/null\nexit ${exitCode}\n`)
+      writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
+      chmodSync(join(dir, "curl"), 0o755)
+      chmodSync(join(dir, "sleep"), 0o755)
+      writeFileSync(script, readFileSync(waitScript, "utf8"))
+
+      const result = spawnSync("bash", ["-e", script], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          SECONDS: secondsAtStart,
+          COOLIFY_URL: "https://coolify.invalid",
+          COOLIFY_DEPLOY_TOKEN: "not-a-token",
+          DEPLOYMENT_UUID: "dep-1",
+          GITHUB_SHA: "a".repeat(40),
+        },
+      })
+
+      return { status: result.status, stdout: result.stdout }
+    }
+
+    it.each([28, 7])("stops with exit code 3 after repeated connection failures (curl %i)", (curlExit) => {
+      const result = waitWithCurlExit(curlExit)
+
+      expect(result.status).toBe(3)
+      expect(result.stdout).toContain("Coolify unreachable from this runner")
+      expect(result.stdout).toContain("attempt 6: HTTP 000")
+      expect(result.stdout).not.toContain("attempt 7:")
+      expect(result.stdout).not.toContain("did not finish")
+    })
+
+    it("says so, instead of 'did not finish', when the clock runs out while unreachable", () => {
+      const result = waitWithCurlExit(28, "1679")
+
+      expect(result.status).toBe(3)
+      expect(result.stdout).toContain("Coolify unreachable from this runner")
+    })
+  })
+
+  it("tries the deployment wait once more from a fresh runner when Coolify is unreachable", () => {
+    const smoke = jobBlock("smoke")
+    const retry = jobBlock("smoke-retry")
+
+    expect(smoke).toContain("unreachable=true")
+    expect(smoke).toMatch(/unreachable: \$\{\{ steps\.wait\.outputs\.unreachable \}\}/)
+    expect(smoke).toContain("steps.wait.outputs.unreachable != 'true'")
+    expect(retry).toContain("needs: [deploy-app, smoke]")
+    expect(retry).toContain("needs.smoke.outputs.unreachable == 'true'")
+    expect(retry).toContain("wait-for-coolify-deployment.sh")
+  })
+
+  it("fails the run, naming the cause, when the second runner cannot reach Coolify either", () => {
+    const retry = jobBlock("smoke-retry")
+
+    expect(retry).toContain("deployment state unknown")
+  })
+
   it("gives up waiting on a clock, so its error prints before the step timeout", () => {
     // Counting attempts, an API that times out on every call stretched the
     // loop past the step's timeout-minutes, and GitHub killed it without the
@@ -262,7 +335,7 @@ describe("production workflow", () => {
     writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
     chmodSync(join(dir, "curl"), 0o755)
     chmodSync(join(dir, "sleep"), 0o755)
-    writeFileSync(script, runScript("Wait for the Coolify deployment of this commit"))
+    writeFileSync(script, readFileSync(waitScript, "utf8"))
 
     const result = spawnSync("bash", ["-e", script], {
       encoding: "utf8",
@@ -331,6 +404,58 @@ describe("production workflow", () => {
       expect(result.output).toBe("")
     })
 
+    // curl fails with exit 28 (connect timeout) `failures` times, then answers.
+    function startDeploymentAfterTimeouts(failures: number) {
+      const dir = mkdtempSync(join(scratch, "step-"))
+      const script = join(dir, "step.sh")
+      const output = join(dir, "output")
+      const counter = join(dir, "calls")
+
+      writeFileSync(counter, "0")
+      writeFileSync(
+        join(dir, "curl"),
+        `#!/bin/sh\ncat > /dev/null\nn=$(($(cat '${counter}') + 1))\necho $n > '${counter}'\n` +
+          `if [ $n -le ${failures} ]; then echo "curl: (28) Connection timed out" >&2; exit 28; fi\n` +
+          `echo '{"deployments":[{"deployment_uuid":"dep-1"}]}'\n`,
+      )
+      writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
+      chmodSync(join(dir, "curl"), 0o755)
+      chmodSync(join(dir, "sleep"), 0o755)
+      writeFileSync(script, runScript("Start the Coolify deployment"))
+      writeFileSync(output, "")
+
+      const result = spawnSync("bash", ["-e", script], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          COOLIFY_URL: "https://coolify.invalid/",
+          COOLIFY_DEPLOY_TOKEN: "not-a-token",
+          COOLIFY_APP_UUID: "app",
+          GITHUB_SHA: "a".repeat(40),
+          GITHUB_OUTPUT: output,
+        },
+      })
+
+      return { status: result.status, calls: readFileSync(counter, "utf8").trim(), output: readFileSync(output, "utf8") }
+    }
+
+    it("tries again after a connection timeout, as 2026-12-24 needed", () => {
+      const result = startDeploymentAfterTimeouts(2)
+
+      expect(result.status).toBe(0)
+      expect(result.calls).toBe("3")
+      expect(result.output).toBe("deployment_uuid=dep-1\n")
+    })
+
+    it("fails the run when every attempt times out", () => {
+      const result = startDeploymentAfterTimeouts(99)
+
+      expect(result.status).not.toBe(0)
+      expect(result.calls).toBe("3")
+      expect(result.output).toBe("")
+    })
+
     it("fails the run when the answer is not JSON", () => {
       const result = startDeployment("<html>502 Bad Gateway</html>")
 
@@ -346,7 +471,7 @@ describe("production workflow", () => {
     const smoke = jobBlock("smoke")
     const jobTimeout = Number(smoke.match(/\n {4}timeout-minutes: (\d+)/)?.[1])
     const waitTimeout = Number(
-      smoke.match(/- name: Wait for the Coolify deployment of this commit\n +timeout-minutes: (\d+)/)?.[1],
+      smoke.match(/- name: Wait for the Coolify deployment of this commit\n(?: +id: wait\n)? +timeout-minutes: (\d+)/)?.[1],
     )
     const fetch = runScript("Fetch the site until it answers")
     const attempts = Number(fetch.match(/seq 1 (\d+)/)?.[1])
@@ -360,7 +485,7 @@ describe("production workflow", () => {
   it("keeps the Coolify token off every command line", () => {
     // This repository is public. The token reaches curl as a config file on
     // stdin, never as an argument, where it would sit in the process list.
-    const commandLines = workflow
+    const commandLines = `${workflow}\n${readFileSync(waitScript, "utf8")}`
       .split("\n")
       .filter((line) => /\bcurl\b/.test(line) && !line.trim().startsWith("#"))
 
@@ -368,8 +493,8 @@ describe("production workflow", () => {
       expect(line).not.toMatch(/TOKEN|Authorization|Bearer/)
     }
 
-    const coolifyCalls = workflow.match(/\$COOLIFY_URL\/api\//g) ?? []
-    const stdinConfigs = workflow.match(/\bcurl\b[^\n]* -K - /g) ?? []
+    const coolifyCalls = `${workflow}\n${readFileSync(waitScript, "utf8")}`.match(/\$COOLIFY_URL\/api\//g) ?? []
+    const stdinConfigs = `${workflow}\n${readFileSync(waitScript, "utf8")}`.match(/\bcurl\b[^\n]* -K - /g) ?? []
 
     expect(coolifyCalls.length).toBeGreaterThan(0)
     expect(stdinConfigs).toHaveLength(coolifyCalls.length)
