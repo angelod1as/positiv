@@ -16,6 +16,7 @@ export const homepageCopy = {
   founders: {
     pronounsLabel: (pronouns: string) => `(${pronouns})`,
     instagramIconAlt: "Instagram icon",
+    instagramHandle: (handle: string) => `@${handle}`,
   },
   stats: {
     min: "mín.",
