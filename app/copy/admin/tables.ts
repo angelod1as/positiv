@@ -98,11 +98,13 @@ export const adminTablesCopy = {
       eventsCount: (count: number) =>
         count === 1 ? "1 evento" : `${count} eventos`,
       didNotRespond: "Não respondeu",
+      rulesVisited: (date: string) => `Viu as regras ${date}`,
     },
     header: {
       applications: (total: number) => `**${total}** candidates`,
       acceptedInProcess: (total: number) => `**${total}** aceites no processo`,
       didNotRespond: (total: number) => `**${total}** não responderam`,
+      rulesVisited: (total: number) => `**${total}** viram as regras`,
       rookies: (count: number) => `**${count}** N`,
       veterans: (count: number) => `**${count}** V`,
       generalLabel: "Geral",
@@ -135,6 +137,9 @@ export const adminTablesCopy = {
       wasSelectedForRotation: "Escolhide p/ rodízio?",
       wasSelectedForRotationTooltip: "Escolhide para rodízio neste evento",
       didNotRespond: "Não resp.?",
+      rulesVisitedAt: "Viu as regras",
+      rulesVisitedAtTooltip:
+        "Quando a pessoa abriu as regras pela primeira vez pelo link de regras da festa",
       didNotRespondTooltip:
         "A pessoa parou de responder à equipe nesta candidatura, em qualquer status",
       approvedToAttendTooltip:

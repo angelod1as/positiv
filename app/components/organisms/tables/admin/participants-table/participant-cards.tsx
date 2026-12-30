@@ -10,6 +10,7 @@ import {
   paymentStatusPropMap,
 } from "~/lib/helpers/propMaps"
 import paths from "~/lib/paths"
+import { formatDateTime } from "~/lib/helpers/format-date-time"
 
 const {
   admin: {
@@ -100,6 +101,12 @@ export function ParticipantCards({
               ),
               participant.did_not_respond
                 ? tableCopy.cards.didNotRespond
+                : null,
+              participant.rules_visited_at
+                ? tableCopy.cards.rulesVisited(
+                    formatDateTime(participant.rules_visited_at, "numeric")
+                      .full ?? "",
+                  )
                 : null,
               showPayments
                 ? paymentStatusPropMap(paymentStatusFilterValue(participant))

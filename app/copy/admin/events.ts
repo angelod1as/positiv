@@ -63,6 +63,9 @@ export const adminEventsCopy = {
   buttons: {
     download: "Baixar dados",
     moreActions: "Mais ações",
+    copyRulesLink: "Copiar link de regras",
+    rulesLinkCopied: "Link de regras copiado",
+    rulesLinkCopyFailed: "Não foi possível copiar o link de regras",
   },
   downloadData: {
     staff: "Staff",

@@ -395,7 +395,11 @@ describe("RLS Security - Integration Tests", () => {
         "non_monogamy_since",
         "non_monogamy_not_living",
       ],
-      event_participants: ["admin_general_notes", "did_not_respond"],
+      event_participants: [
+        "admin_general_notes",
+        "did_not_respond",
+        "rules_visited_at",
+      ],
     } as const
     const tables = Object.keys(adminOnly)
 

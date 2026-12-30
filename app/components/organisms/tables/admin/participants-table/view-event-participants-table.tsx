@@ -33,6 +33,7 @@ import { adminEventsCopy } from "~/copy/admin/events"
 import { adminTablesCopy } from "~/copy/admin/tables"
 import { getEventCountColors } from "~/lib/helpers/cell-colors"
 import { formatCurrency } from "~/lib/helpers/format-currency"
+import { formatDateTime } from "~/lib/helpers/format-date-time"
 import {
   NO_PAYMENT_STATUS,
   isSettledPayment,
@@ -60,6 +61,10 @@ import { eventCountComparator } from "./event-count-column-helpers"
 import { ParticipantCards } from "./participant-cards"
 import { shouldAutoCheckWasSelectedForRotation } from "./rotation-column-helpers"
 import {
+  rulesVisitedFilterValue,
+  rulesVisitedOptions,
+} from "./rules-visited-column-helpers"
+import {
   acceptedInProcessTooltipContent,
   generalTooltipContent,
 } from "./tooltip-contents"
@@ -85,6 +90,7 @@ const STORAGE_KEYS = {
   paymentStatus: "participants-filter-payment_status",
   spotType: "participants-filter-spot_type",
   didNotRespond: "participants-filter-did_not_respond",
+  rulesVisited: "participants-filter-rules_visited",
 }
 
 const tableCopy = adminTablesCopy.eventParticipants
@@ -231,6 +237,9 @@ export const AdminViewEventParticipantsTable: FC<
   const [didNotRespondFilter, setDidNotRespondFilter] = useState<string[]>(
     () => getStoredFilter(STORAGE_KEYS.didNotRespond),
   )
+  const [rulesVisitedFilter, setRulesVisitedFilter] = useState<string[]>(
+    () => getStoredFilter(STORAGE_KEYS.rulesVisited),
+  )
 
   // Persist all filter states to sessionStorage
   useEffect(() => {
@@ -267,6 +276,10 @@ export const AdminViewEventParticipantsTable: FC<
       STORAGE_KEYS.didNotRespond,
       JSON.stringify(didNotRespondFilter),
     )
+    sessionStorage.setItem(
+      STORAGE_KEYS.rulesVisited,
+      JSON.stringify(rulesVisitedFilter),
+    )
   }, [
     applicationStatusFilter,
     attendanceStatusFilter,
@@ -277,6 +290,7 @@ export const AdminViewEventParticipantsTable: FC<
     paymentStatusFilter,
     spotTypeFilter,
     didNotRespondFilter,
+    rulesVisitedFilter,
   ])
 
   // Note: Filtering is now delegated to AG Grid via BaseMultiSelectFilter's doesFilterPass.
@@ -534,6 +548,23 @@ export const AdminViewEventParticipantsTable: FC<
         ...compactCell,
       },
       {
+        // WEB-179: the first visit from the party's rules link.
+        field: "rules_visited_at",
+        headerName: tableCopy.columns.rulesVisitedAt,
+        headerTooltip: tableCopy.columns.rulesVisitedAtTooltip,
+        sortable: true,
+        valueFormatter: (params) =>
+          formatDateTime(params.value, "numeric").full ?? "",
+        filter: BaseMultiSelectFilter,
+        filterParams: {
+          options: rulesVisitedOptions,
+          getValue: (node: IRowNode<ProfileWithExtraData>) =>
+            rulesVisitedFilterValue(node.data),
+          model: rulesVisitedFilter,
+          onModelChange: setRulesVisitedFilter,
+        },
+      },
+      {
         field: "approved_to_attend",
         headerName: profilePropMap("approved_to_attend"),
         headerTooltip: tableCopy.columns.approvedToAttendTooltip,
@@ -698,6 +729,7 @@ export const AdminViewEventParticipantsTable: FC<
       paymentStatusFilter,
       spotTypeFilter,
       didNotRespondFilter,
+      rulesVisitedFilter,
       onManagePayment,
     ],
   )
@@ -712,55 +744,70 @@ export const AdminViewEventParticipantsTable: FC<
     setPaymentStatusFilter([])
     setSpotTypeFilter([])
     setDidNotRespondFilter([])
+    setRulesVisitedFilter([])
   }, [])
 
-  const { acceptedInProcess, applications, didNotRespond } =
+  const { acceptedInProcess, applications, didNotRespond, rulesVisited } =
     countParticipants(participants)
 
+  // Two lines (WEB-179): the totals, then the same applications split into
+  // novices and veterans. One line wrapped wherever it ran out of room.
   const tableHeader = (
-    <div className="flex items-center gap-4 text-sm flex-wrap">
-      <p>
-        <Copy inline>{tableCopy.header.applications(applications.total)}</Copy>
-      </p>
-      <p>
-        <Copy inline>
-          {tableCopy.header.acceptedInProcess(acceptedInProcess.total)}
-        </Copy>
-      </p>
-      <p>
-        <Copy inline>{tableCopy.header.didNotRespond(didNotRespond)}</Copy>
-      </p>
-      <span>|</span>
-      <CategoryLabelWithTooltip
-        label={tableCopy.header.generalLabel}
-        tooltipContent={generalTooltipContent}
-      />
-      <p>
-        <Copy inline>{tableCopy.header.rookies(applications.rookies)}</Copy>
-      </p>
-      <p>
-        <Copy inline>{tableCopy.header.veterans(applications.veterans)}</Copy>
-      </p>
-      <span>|</span>
-      <CategoryLabelWithTooltip
-        label={tableCopy.header.acceptedInProcessLabel}
-        tooltipContent={acceptedInProcessTooltipContent}
-      />
-      <p>
-        <Copy inline>{tableCopy.header.rookies(acceptedInProcess.rookies)}</Copy>
-      </p>
-      <p>
-        <Copy inline>
-          {tableCopy.header.veterans(acceptedInProcess.veterans)}
-        </Copy>
-      </p>
-      {bulkPaymentOffer && !isPhone && (
-        <BulkPaymentOffer
-          rows={selectedRows}
-          disabledReason={bulkPaymentOffer.disabledReason}
-          onSent={clearSelection}
-        />
-      )}
+    <div className="flex flex-col gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <p>
+          <Copy inline>{tableCopy.header.applications(applications.total)}</Copy>
+        </p>
+        <p>
+          <Copy inline>
+            {tableCopy.header.acceptedInProcess(acceptedInProcess.total)}
+          </Copy>
+        </p>
+        <p>
+          <Copy inline>{tableCopy.header.didNotRespond(didNotRespond)}</Copy>
+        </p>
+        <p>
+          <Copy inline>{tableCopy.header.rulesVisited(rulesVisited)}</Copy>
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex items-center gap-4">
+          <CategoryLabelWithTooltip
+            label={tableCopy.header.generalLabel}
+            tooltipContent={generalTooltipContent}
+          />
+          <p>
+            <Copy inline>{tableCopy.header.rookies(applications.rookies)}</Copy>
+          </p>
+          <p>
+            <Copy inline>{tableCopy.header.veterans(applications.veterans)}</Copy>
+          </p>
+        </div>
+        <span className="hidden sm:inline">|</span>
+        <div className="flex items-center gap-4">
+          <CategoryLabelWithTooltip
+            label={tableCopy.header.acceptedInProcessLabel}
+            tooltipContent={acceptedInProcessTooltipContent}
+          />
+          <p>
+            <Copy inline>
+              {tableCopy.header.rookies(acceptedInProcess.rookies)}
+            </Copy>
+          </p>
+          <p>
+            <Copy inline>
+              {tableCopy.header.veterans(acceptedInProcess.veterans)}
+            </Copy>
+          </p>
+        </div>
+        {bulkPaymentOffer && !isPhone && (
+          <BulkPaymentOffer
+            rows={selectedRows}
+            disabledReason={bulkPaymentOffer.disabledReason}
+            onSent={clearSelection}
+          />
+        )}
+      </div>
     </div>
   )
 

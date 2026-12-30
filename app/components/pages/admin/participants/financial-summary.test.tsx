@@ -38,6 +38,7 @@ const createMockHistoryItem = (
   updated_at: "2024-02-15T10:00:00",
   was_selected_for_rotation: false,
   did_not_respond: false,
+  rules_visited_at: null,
   ...overrides,
 })
 

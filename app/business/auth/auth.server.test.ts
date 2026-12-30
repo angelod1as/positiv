@@ -1073,6 +1073,31 @@ describe("getUserContext", () => {
       expect.any(String),
     )
   })
+
+  it("brings someone signed out back to the party's rules link after the login (WEB-179)", async () => {
+    const { createServerClient } = await import("~/lib/supabase/server")
+    vi.mocked(createServerClient).mockReturnValue({
+      supabase: signedOutSupabase() as unknown as DBClient,
+      headers: new Headers(),
+    })
+
+    const { redirectWithError } = await import("remix-toast")
+    const party = "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c"
+
+    await expect(
+      getUserContext(
+        new Request(
+          `http://localhost:5173/dashboard/regras?festa=${party}&utm_source=whatsapp&utm_medium=grupo&utm_campaign=regras`,
+        ),
+        {},
+      ),
+    ).rejects.toThrow()
+
+    expect(redirectWithError).toHaveBeenCalledWith(
+      `/entrar?redirect_to=${encodeURIComponent(`/dashboard/regras?festa=${party}`)}&utm_source=whatsapp&utm_medium=grupo&utm_campaign=regras`,
+      expect.any(String),
+    )
+  })
 })
 
 describe("registerUser signup guard", () => {

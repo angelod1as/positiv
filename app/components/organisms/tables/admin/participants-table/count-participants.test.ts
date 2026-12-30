@@ -11,6 +11,7 @@ const participant = (
     approved_to_attend: "approved",
     is_veteran: false,
     did_not_respond: false,
+    rules_visited_at: null,
     ...overrides,
   }) as ProfileWithExtraData
 
@@ -31,5 +32,18 @@ describe("countParticipants", () => {
 
   it("counts none when nobody is marked", () => {
     expect(countParticipants([participant()]).didNotRespond).toBe(0)
+  })
+
+  it("counts who saw the rules, in any status (WEB-179)", () => {
+    const { rulesVisited } = countParticipants([
+      participant({ rules_visited_at: "2026-12-30T15:30:00.000Z" }),
+      participant({
+        rules_visited_at: "2026-12-29T10:00:00.000Z",
+        application_status: "talking",
+      }),
+      participant(),
+    ])
+
+    expect(rulesVisited).toBe(2)
   })
 })

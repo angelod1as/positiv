@@ -67,6 +67,7 @@ const mockEventParticipant: EventParticipantWithEvent = {
   updated_at: "2024-01-01",
   was_selected_for_rotation: false,
   did_not_respond: false,
+  rules_visited_at: null,
 }
 
 const createTestRouter = (

@@ -24,7 +24,7 @@ export const EventHeader: FC<EventHeaderProps> = ({ event, children }) => {
         {date && <p className="m-0 text-muted-foreground">{date}</p>}
       </div>
       {children && (
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
+        <div className="flex w-full flex-col gap-3 sm:w-auto">
           {children}
         </div>
       )}

@@ -77,7 +77,20 @@ import { readFormData } from "~/lib/request/read-form-data.server"
 const {
   admin: { ADMIN_DASHBOARD },
   root: { SURVEY },
+  dash: {
+    participant: { RULES },
+  },
 } = paths
+
+// WEB-179: the party in the link records who opened it; the UTMs are what
+// Umami counts, anonymously, as the campaign's clicks.
+const rulesLinkFor = (origin: string, eventId: string) =>
+  `${origin}${RULES}?${new URLSearchParams({
+    festa: eventId,
+    utm_source: "whatsapp",
+    utm_medium: "grupo",
+    utm_campaign: "regras",
+  })}`
 
 /** ACTION */
 export async function action({ request, params }: Route.ActionArgs) {
@@ -279,6 +292,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     surveyEnabled,
     surveyResults,
     surveyUrl: `${origin}${SURVEY(eventId)}`,
+    rulesUrl: rulesLinkFor(origin, eventId),
     demographics: demographics?.success ? demographics.data : undefined,
     canManagePayments,
     canAddParticipantsDirectly: can(
@@ -323,6 +337,7 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
     surveyEnabled,
     surveyResults,
     surveyUrl,
+    rulesUrl,
   } = loaderData
 
   // Counted the way the applications table counts them, so the numbers on
@@ -354,6 +369,7 @@ const AdminViewEventPage = ({ loaderData }: Route.ComponentProps) => {
           participants={participants}
           isListStale={isListStale}
           fetcher={fetcher}
+          rulesUrl={rulesUrl}
         />
       </EventHeader>
 
