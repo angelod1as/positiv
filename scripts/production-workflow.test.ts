@@ -12,16 +12,17 @@ import { afterAll, describe, expect, it } from "vitest"
 //
 // Two things made a cancelled job into wrong numbers on the site, and these are
 // the guards for both.
+// The deployment wait and the site fetch live in scripts of their own: two jobs
+// run each, and a script is not copied between them.
+const waitScript = join(import.meta.dirname, "wait-for-coolify-deployment.sh")
+const fetchScript = join(import.meta.dirname, "fetch-site-until-it-answers.sh")
+
 const workflow = readFileSync(
   join(import.meta.dirname, "..", ".github", "workflows", "production.yml"),
   "utf8",
 )
 
 // Every stubbed step runs in a directory under this one, removed after the suite.
-// The deployment wait lives in a script of its own: two jobs run it, and a
-// script is not copied between them.
-const waitScript = join(import.meta.dirname, "wait-for-coolify-deployment.sh")
-
 const scratch = mkdtempSync(join(tmpdir(), "production-workflow-"))
 
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))
@@ -482,13 +483,23 @@ describe("production workflow", () => {
     const waitTimeout = Number(
       smoke.match(/- name: Wait for the Coolify deployment of this commit\n(?: +id: wait\n)? +timeout-minutes: (\d+)/)?.[1],
     )
-    const fetch = runScript("Fetch the site until it answers")
+    const fetch = readFileSync(fetchScript, "utf8")
     const attempts = Number(fetch.match(/seq 1 (\d+)/)?.[1])
     const maxTime = Number(fetch.match(/--max-time (\d+)/)?.[1])
     const pause = Number(fetch.match(/sleep (\d+)/)?.[1])
     const fetchWorstMinutes = (attempts * (maxTime + pause)) / 60
 
     expect(jobTimeout).toBeGreaterThan(waitTimeout + fetchWorstMinutes)
+
+    // smoke-retry waits and fetches the same way, so it gets the same room.
+    const retry = jobBlock("smoke-retry")
+
+    expect(Number(retry.match(/\n {4}timeout-minutes: (\d+)/)?.[1])).toBeGreaterThan(
+      Number(retry.match(/- name: Wait for the Coolify deployment of this commit\n +timeout-minutes: (\d+)/)?.[1]) +
+        fetchWorstMinutes,
+    )
+    expect(retry).toContain("scripts/fetch-site-until-it-answers.sh")
+    expect(smoke).toContain("scripts/fetch-site-until-it-answers.sh")
   })
 
   it("keeps the Coolify token off every command line", () => {

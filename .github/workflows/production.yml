@@ -407,27 +407,7 @@ jobs:
         if: steps.wait.outputs.unreachable != 'true'
         env:
           APP_URL: https://www.positivparty.com
-        run: |
-          for attempt in $(seq 1 30); do
-            # curl writes its own 000 on a connection failure and exits
-            # non-zero with it, so appending a fallback would log 000 twice
-            # while somebody is reading this during an incident. Assigning on
-            # failure replaces the value instead of adding to it. Only stdout
-            # reaches the substitution, so -S still puts curl's reason for
-            # failing in the log next to the code.
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$APP_URL/") || code=000
-
-            if [ "$code" = "200" ]; then
-              echo "answered 200 on attempt $attempt"
-              exit 0
-            fi
-
-            echo "attempt $attempt: $code"
-            sleep 20
-          done
-
-          echo "::error::$APP_URL never answered 200 after 12 minutes"
-          exit 1
+        run: scripts/fetch-site-until-it-answers.sh
 
   # A fresh runner, so a fresh address, for the case `smoke` could not reach
   # Coolify from its own. If this one cannot either, the deployment's state is
@@ -461,24 +441,4 @@ jobs:
       - name: Fetch the site until it answers
         env:
           APP_URL: https://www.positivparty.com
-        run: |
-          for attempt in $(seq 1 30); do
-            # curl writes its own 000 on a connection failure and exits
-            # non-zero with it, so appending a fallback would log 000 twice
-            # while somebody is reading this during an incident. Assigning on
-            # failure replaces the value instead of adding to it. Only stdout
-            # reaches the substitution, so -S still puts curl's reason for
-            # failing in the log next to the code.
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$APP_URL/") || code=000
-
-            if [ "$code" = "200" ]; then
-              echo "answered 200 on attempt $attempt"
-              exit 0
-            fi
-
-            echo "attempt $attempt: $code"
-            sleep 20
-          done
-
-          echo "::error::$APP_URL never answered 200 after 12 minutes"
-          exit 1
+        run: scripts/fetch-site-until-it-answers.sh

@@ -14,7 +14,9 @@ COOLIFY_URL=${COOLIFY_URL%/}
 # On 2026-12-24, 12-28 and 12-30 a runner timed out connecting to Coolify on
 # every call for 28 minutes while the deployment finished in four. Another
 # call from the same runner never helped. Six in a row (about four minutes)
-# is taken as "this runner cannot reach it", which a fresh runner may.
+# is taken as "this runner cannot reach it", which a fresh runner may. Only
+# a failure to connect (curl's 000) counts: a 502 or 504 from a proxy means
+# something answered, and keeps the plain wait.
 unreachable_after=6
 failures=0
 
