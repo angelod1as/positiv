@@ -3,6 +3,7 @@ import { pagesQuery } from "./pages-query"
 const siteLinkProjection = `{ _key, label, "page": page->{ address }, url }`
 
 export const siteSettingsQuery = `*[_id == "siteSettings"][0]{
+  mainNavigation[]${siteLinkProjection},
   navigation[]${siteLinkProjection},
   footer{
     columns[]{ _key, title, links[]${siteLinkProjection} },

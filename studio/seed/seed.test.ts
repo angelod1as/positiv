@@ -261,6 +261,7 @@ describe("seedDocuments", () => {
     ) as
       | {
           _type: string
+          mainNavigation?: Link[]
           navigation?: Link[]
           footer?: {
             columns?: { links?: Link[] }[]
@@ -288,6 +289,18 @@ describe("seedDocuments", () => {
       expect(
         navigation.filter((link) => link.url?.startsWith("https://")),
       ).toHaveLength(1)
+    })
+
+    it("seeds main links to seeded Pages, within the bar's four", () => {
+      const pageIds = pages.map((page) => page._id)
+      const mainNavigation = siteSettings?.mainNavigation ?? []
+      const toPages = mainNavigation.filter((link) => link.page)
+
+      expect(toPages.length).toBeGreaterThan(0)
+      expect(mainNavigation.length).toBeLessThanOrEqual(4)
+      expect(pageIds).toEqual(
+        expect.arrayContaining(toPages.map((link) => link.page?._ref)),
+      )
     })
 
     it("seeds a full footer", () => {

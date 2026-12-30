@@ -136,6 +136,22 @@
       }
     ]
   },
+  "mainNavigation": [
+    {
+      "_key": "sobre",
+      "label": "Sobre",
+      "page": {
+        "address": "/sobre"
+      },
+      "url": null
+    },
+    {
+      "_key": "eventos",
+      "label": "Eventos",
+      "page": null,
+      "url": "/eventos"
+    }
+  ],
   "navigation": [
     {
       "_key": "sobre",

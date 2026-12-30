@@ -83,6 +83,39 @@ describe("siteSettings", () => {
     expect(pathsOf(errors)).toContain("navigation.empty")
   })
 
+  it("accepts up to four main links", async () => {
+    const link = (key: string) => ({
+      _type: "siteLink",
+      _key: key,
+      label: key,
+      url: `/${key}`,
+    })
+
+    expect(
+      await validate({
+        ...siteSettings,
+        mainNavigation: ["a", "b", "c", "d"].map(link),
+      }),
+    ).toEqual([])
+    expect(
+      pathsOf(
+        await validate({
+          ...siteSettings,
+          mainNavigation: ["a", "b", "c", "d", "e"].map(link),
+        }),
+      ),
+    ).toContain("mainNavigation")
+  })
+
+  it("checks every main link has one target", async () => {
+    const errors = await validate({
+      ...siteSettings,
+      mainNavigation: [{ _type: "siteLink", _key: "empty", label: "Sobre" }],
+    })
+
+    expect(pathsOf(errors)).toContain("mainNavigation.empty")
+  })
+
   it("requires the footer text", async () => {
     const errors = await validate({
       ...siteSettings,
