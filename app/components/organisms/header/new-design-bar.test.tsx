@@ -200,6 +200,28 @@ describe("NewDesignBar — a visitor", () => {
     document.cookie = "theme=; Path=/; Max-Age=0"
   })
 
+  it("follows the theme the loader reads again, set elsewhere", async () => {
+    const element = (theme: "light" | "dark" | null) => (
+      <NewDesignBar
+        profile={null}
+        isThereAnyNews={false}
+        mainNavigation={[]}
+        navigation={[]}
+        theme={theme}
+      />
+    )
+    const router = createMemoryRouter([{ path: "*", element: element(null) }])
+    const { rerender } = render(<RouterProvider router={router} />)
+    const next = createMemoryRouter([{ path: "*", element: element("dark") }])
+    rerender(<RouterProvider router={next} />)
+
+    await openMenu()
+
+    expect(
+      within(panel()).getByRole("button", { name: headerCopy.themeDark }),
+    ).toHaveAttribute("aria-pressed", "true")
+  })
+
   it("opens a link to another site in a new tab", async () => {
     renderBar()
 

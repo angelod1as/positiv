@@ -57,9 +57,15 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
   const { pathname } = useLocation()
   const { track } = useAnalytics()
   const [isOpen, setIsOpen] = useState(false)
-  // The menu unmounts when closed; the choice made in it outlives it here
-  // until the loader reads the new cookie on the next navigation.
+  // The menu unmounts when closed; the choice made in it outlives it here.
+  // When the loader reads a different cookie (set in another tab, say), that
+  // one wins.
   const [chosenTheme, setChosenTheme] = useState(theme)
+  const [loadedTheme, setLoadedTheme] = useState(theme)
+  if (theme !== loadedTheme) {
+    setLoadedTheme(theme)
+    setChosenTheme(theme)
+  }
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
