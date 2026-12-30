@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process"
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
@@ -318,6 +318,32 @@ describe("production workflow", () => {
     expect(retry).toContain("needs: [deploy-app, smoke]")
     expect(retry).toContain("needs.smoke.outputs.unreachable == 'true'")
     expect(retry).toContain("wait-for-coolify-deployment.sh")
+  })
+
+  it.each([
+    [0, 0, ""],
+    [3, 0, "unreachable=true\n"],
+    [1, 1, ""],
+  ])("lets smoke end as the wait script says: exit %i becomes %i", (scriptExit, stepExit, output) => {
+    // Exit 3 is the handover to smoke-retry, so the step records it and
+    // succeeds; anything else the script says stands.
+    const dir = mkdtempSync(join(scratch, "step-"))
+    const outputFile = join(dir, "output")
+
+    mkdirSync(join(dir, "scripts"))
+    writeFileSync(join(dir, "scripts", "wait-for-coolify-deployment.sh"), `#!/bin/sh\nexit ${scriptExit}\n`)
+    chmodSync(join(dir, "scripts", "wait-for-coolify-deployment.sh"), 0o755)
+    writeFileSync(join(dir, "step.sh"), runScript("Wait for the Coolify deployment of this commit"))
+    writeFileSync(outputFile, "")
+
+    const result = spawnSync("bash", ["-e", join(dir, "step.sh")], {
+      encoding: "utf8",
+      cwd: dir,
+      env: { ...process.env, GITHUB_OUTPUT: outputFile },
+    })
+
+    expect(result.status).toBe(stepExit)
+    expect(readFileSync(outputFile, "utf8")).toBe(output)
   })
 
   it("fails the run, naming the cause, when the second runner cannot reach Coolify either", () => {
