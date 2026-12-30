@@ -46,3 +46,14 @@ describe("Menu", () => {
     expect(trigger).toHaveFocus()
   })
 })
+
+describe("MenuLabel", () => {
+  it("keeps the label size next to its color", async () => {
+    const user = userEvent.setup()
+    renderMenu()
+
+    await user.click(screen.getByRole("button", { name: "Opções" }))
+
+    expect(screen.getByText("Candidatura")).toHaveClass("text-label", "text-soft")
+  })
+})
