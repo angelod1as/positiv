@@ -42,7 +42,7 @@ describe("NewDesignAuthScreen", () => {
     expect(screen.getByText("Bem-vinda de volta")).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "Esqueci a senha" }).closest("div"),
-    ).toHaveClass("[&_p_a]:font-bold", "[&_p_a]:text-ink")
+    ).toHaveClass("[&_:is(p,li)_a]:font-bold", "[&_:is(p,li)_a]:text-ink")
   })
 
   it("leaves a link drawn as a button its own colors", () => {

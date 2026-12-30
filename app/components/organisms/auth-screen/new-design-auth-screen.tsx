@@ -11,9 +11,10 @@ type NewDesignAuthScreenProps = {
 }
 
 // Links in text are bold and underlined in the text color
-// (docs/design-system.md, Links in text). Only those inside a paragraph: a
-// link drawn as a button keeps the button's colors.
-const textLinks = "[&_p_a]:font-bold [&_p_a]:text-ink"
+// (docs/design-system.md, Links in text). Only those inside a paragraph or a
+// list item, which is where the Studio's texts put them: a link drawn as a
+// button keeps the button's colors.
+const textLinks = "[&_:is(p,li)_a]:font-bold [&_:is(p,li)_a]:text-ink"
 
 /**
  * A screen of signing in or up under the new design: the title, what it is

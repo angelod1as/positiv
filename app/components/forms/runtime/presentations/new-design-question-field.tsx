@@ -32,6 +32,8 @@ export const NewDesignQuestionField = ({
   const errorId = `${question.id}-error`
   // A box draws its own prompt beside it and its own error under it.
   const carriesPrompt = !ownsItsPrompt(question)
+  // The help describes the control wherever it is drawn (above a field, under
+  // a box); the error only when this field draws it, not the box itself.
   const describedBy =
     [question.help && helpId, carriesPrompt && error && errorId]
       .filter(Boolean)
