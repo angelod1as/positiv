@@ -6,8 +6,9 @@ import { RichText } from "~/components/atoms/rich-text/rich-text"
 // of view.
 const LIGHT_SCROLL_TRAVEL = 50
 
+// A zero-sized box (hidden, or before layout) counts as 1px, never NaN.
 const percent = (part: number, whole: number) =>
-  `${Math.round((part / whole) * 100)}%`
+  `${Math.round((part / Math.max(whole, 1)) * 100)}%`
 
 // Moves the cover's light through --light-x and --light-y (the pointer) and
 // --light-shift (the scroll), straight on the element so a pointer move never
