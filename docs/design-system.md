@@ -119,8 +119,16 @@ is under [Built components](#built-components).
 - **Step**: `card` background, the number in a texture square.
 - **Testimonial**: a texture border, initial and age, no round avatar.
 - **Call to action block**: outlined card, a section title, one filled button.
-- **Menu**: logo, a few links, one filled "Entrar". To be redrawn; the moon
-  and sun button is a placeholder until then.
+- **Menu** (WEB-175): the logo, then up to four main links in sight (Site
+  Settings → Links principais) from 1024px up. A visitor gets one filled
+  "Entrar" and a menu button; the menu holds the main links on smaller
+  screens, the menu links (Links do menu) and the theme: Claro, Escuro,
+  Sistema. Someone signed in gets one filled "Minha área" instead, a single
+  menu with the greeting, Meus eventos, Minha conta, Novidades, Área admin,
+  "Mais da Positiv" (the menu links), the theme and Sair. A dot on "Minha
+  área" says there is news. On a phone the menu takes the screen under the
+  bar; from 640px it drops below its button, outlined. It closes on Escape
+  (focus back on its button), on a click outside and on leaving the page.
 - **Forms**: the label always visible above the field, never only inside it.
   The error shows below, in text, saying what to do. Fields have an `ink`
   border; focus adds the `acc` ring; error turns the border `danger`.

@@ -10,7 +10,17 @@ export const headerCopy = {
   openMenu: "Abrir menu",
   menuTitle: "Menu",
   news: "Novidades",
-  themeToggle: "Alternar entre modo claro e escuro",
+  theme: "Tema",
+  themeLight: "Claro",
+  themeDark: "Escuro",
+  themeSystem: "Sistema",
+  myArea: "Minha área",
+  myAreaWithNews: "Minha área, há novidades",
+  myEvents: "Meus eventos",
+  myAccount: "Minha conta",
+  logout: "Sair",
+  moreLinks: "Mais da Positiv",
+  closeMenu: "Fechar menu",
 } as const
 
 export const footerCopy = {

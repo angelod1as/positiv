@@ -82,6 +82,26 @@ describe("siteSettingsSchema", () => {
     })
   })
 
+  describe("main navigation", () => {
+    it("resolves the main links like the menu links", () => {
+      const result = siteSettingsSchema.parse(
+        siteSettingsDocument({ mainNavigation: [linkToPage("Sobre", "/sobre")] }),
+      )
+
+      expect(result.mainNavigation).toEqual([
+        { _key: "sobre", label: "Sobre", href: "/sobre" },
+      ])
+    })
+
+    it("is empty when the Editors left it out, as it starts", () => {
+      expect(
+        siteSettingsSchema.parse(siteSettingsDocument({ mainNavigation: null }))
+          .mainNavigation,
+      ).toEqual([])
+      expect(siteSettingsSchema.parse(siteSettingsDocument()).mainNavigation).toEqual([])
+    })
+  })
+
   describe("footer", () => {
     it("is required", () => {
       rejects(siteSettingsDocument({ footer: null }))

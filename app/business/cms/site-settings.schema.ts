@@ -39,6 +39,8 @@ const noticeSchema = zod
   .transform((notice) => (notice && !isBlank(notice) ? notice : null))
 
 export const siteSettingsSchema = zod.object({
+  // The new design's bar shows these; navigation holds the menu's links.
+  mainNavigation: listSchema(siteLinkSchema),
   navigation: listSchema(siteLinkSchema),
   footer: zod.object({
     columns: listSchema(

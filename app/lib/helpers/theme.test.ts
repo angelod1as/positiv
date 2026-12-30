@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { THEME_COOKIE, themeCookie, themeFromCookieHeader } from "./theme"
+import {
+  forgetThemeCookie,
+  THEME_COOKIE,
+  themeCookie,
+  themeFromCookieHeader,
+} from "./theme"
 
 describe("themeFromCookieHeader", () => {
   it("reads a dark choice", () => {
@@ -30,6 +35,14 @@ describe("themeCookie", () => {
   it("remembers the choice for a year on the whole site", () => {
     expect(themeCookie("dark")).toBe(
       `${THEME_COOKIE}=dark; Path=/; Max-Age=31536000; SameSite=Lax`,
+    )
+  })
+})
+
+describe("forgetThemeCookie", () => {
+  it("drops the choice, so the page follows the system again", () => {
+    expect(forgetThemeCookie()).toBe(
+      `${THEME_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`,
     )
   })
 })

@@ -793,6 +793,10 @@ export function seedDocuments(photoAssetId: string): SeedDocument[] {
     {
       _id: SITE_SETTINGS_ID,
       _type: "siteSettings",
+      mainNavigation: [
+        linkToPage("sobre", "Sobre", "seed-page-sobre"),
+        linkToUrl("eventos", "Eventos", "/eventos"),
+      ],
       navigation: [
         linkToPage("sobre", "Sobre", "seed-page-sobre"),
         linkToPage("equipe", "Equipe", "seed-page-sobre-equipe"),

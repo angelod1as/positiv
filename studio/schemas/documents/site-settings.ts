@@ -12,10 +12,19 @@ export const siteSettings = defineType({
   icon: CogIcon,
   fields: [
     defineField({
-      name: "navigation",
-      title: "Navegação",
+      name: "mainNavigation",
+      title: "Links principais",
       description:
-        "Os links do topo do site, na ordem em que aparecem. Entrar, painel e conta são da plataforma e não entram aqui.",
+        "Até 4 links sempre à vista na barra do topo, no design novo. Vazio, a barra mostra só o logo e os botões. Entrar, painel e conta são da plataforma e não entram aqui.",
+      type: "array",
+      of: [links],
+      validation: (rule) => rule.max(4),
+    }),
+    defineField({
+      name: "navigation",
+      title: "Links do menu",
+      description:
+        "Os links do menu (☰) do topo do site, na ordem em que aparecem. Entrar, painel e conta são da plataforma e não entram aqui.",
       type: "array",
       of: [links],
     }),

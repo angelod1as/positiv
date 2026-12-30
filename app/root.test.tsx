@@ -32,12 +32,21 @@ vi.mock("~/components/ui/tooltip", () => ({
 vi.mock("~/components/organisms/header/header", () => ({
   Header: ({
     navigation,
+    mainNavigation,
     newDesign,
+    theme,
   }: {
     navigation?: Array<{ label?: string }>
+    mainNavigation?: Array<{ label?: string }>
     newDesign?: boolean
+    theme?: string | null
   }) => (
-    <div data-testid="chrome" data-new-design={String(Boolean(newDesign))}>
+    <div
+      data-testid="chrome"
+      data-new-design={String(Boolean(newDesign))}
+      data-main={mainNavigation?.[0]?.label ?? "NONE"}
+      data-theme-choice={theme ?? "NONE"}
+    >
       {navigation?.[0]?.label ?? "NONE"}
     </div>
   ),
@@ -494,7 +503,10 @@ describe("App chrome on admin pages", () => {
 })
 
 describe("App chrome with the new design", () => {
-  async function renderWith(newDesign?: boolean) {
+  async function renderWith(
+    newDesign?: boolean,
+    loaderData: Record<string, unknown> = {},
+  ) {
     vi.resetModules()
     const { MemoryRouter } = await import("react-router")
     const { default: App } = await import("./root")
@@ -502,7 +514,12 @@ describe("App chrome with the new design", () => {
       <MemoryRouter initialEntries={["/"]}>
         <App
           {...({
-            loaderData: { draftMode: false, siteSettings: null, newDesign },
+            loaderData: {
+              draftMode: false,
+              siteSettings: null,
+              newDesign,
+              ...loaderData,
+            },
           } as Route.ComponentProps)}
         />
       </MemoryRouter>,
@@ -519,6 +536,19 @@ describe("App chrome with the new design", () => {
     await renderWith(undefined)
 
     expect(screen.getByTestId("chrome")).toHaveAttribute("data-new-design", "false")
+  })
+
+  it("hands the header the main links and the theme the person chose", { timeout: 15000 }, async () => {
+    await renderWith(true, {
+      siteSettings: { navigation: [], mainNavigation: [{ label: "MAIN" }] },
+      theme: "dark",
+    })
+
+    expect(screen.getByTestId("chrome")).toHaveAttribute("data-main", "MAIN")
+    expect(screen.getByTestId("chrome")).toHaveAttribute(
+      "data-theme-choice",
+      "dark",
+    )
   })
 })
 
