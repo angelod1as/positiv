@@ -401,6 +401,7 @@ jobs:
 
           if [ "$status" -eq 3 ]; then
             echo "unreachable=true" >> "$GITHUB_OUTPUT"
+            echo "Coolify unreachable from this runner; smoke-retry decides whether this deploy is proven." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 

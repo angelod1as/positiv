@@ -339,7 +339,7 @@ describe("production workflow", () => {
     const result = spawnSync("bash", ["-e", join(dir, "step.sh")], {
       encoding: "utf8",
       cwd: dir,
-      env: { ...process.env, GITHUB_OUTPUT: outputFile },
+      env: { ...process.env, GITHUB_OUTPUT: outputFile, GITHUB_STEP_SUMMARY: join(dir, "summary") },
     })
 
     expect(result.status).toBe(stepExit)
