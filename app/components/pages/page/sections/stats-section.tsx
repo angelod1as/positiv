@@ -1,6 +1,6 @@
 import type { PageSection } from "~/business/cms/page.schema"
 import { homepageCopy } from "~/copy/homepage"
-import { formatStatChange, formatStatValue } from "./format-stat"
+import { formatStatChange, formatStatValue, headlineSize } from "./format-stat"
 import { cn } from "~/lib/utils"
 import { SectionTitle } from "./section-title"
 
@@ -72,16 +72,6 @@ const StatCard = ({ card }: { card: Card }) => {
     case "statComparison":
       return <Comparison card={card} />
   }
-}
-
-// Values never wrap, so a long one steps down a size. The steps fit the
-// narrowest card, two columns on a 640px screen, about 9 characters wide at
-// the largest size.
-const headlineSize = (value: string) => {
-  if (value.length <= 9) return "text-4xl"
-  if (value.length <= 12) return "text-3xl"
-  if (value.length <= 15) return "text-2xl"
-  return "text-xl"
 }
 
 // Every card opens the same way, value then caption, and anything else goes

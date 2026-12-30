@@ -58,34 +58,7 @@ export const ChartSection = ({ content, followsText }: ChartSectionProps) => {
         <p className="mx-auto max-w-[700px] text-center text-muted-foreground md:text-xl">
           {content.summary}
         </p>
-        <div
-          aria-hidden="true"
-          style={
-            content.chartType === "proportion"
-              ? undefined
-              : { height: drawingHeight(content) }
-          }
-        >
-          {content.chartType === "proportion" ? (
-            <ProportionBar
-              format={format}
-              parts={content.rows.map((row) => ({
-                key: row._key,
-                label: row.label,
-                value: row.values[0] ?? 0,
-                highlight: row.highlight,
-              }))}
-            />
-          ) : (
-            <Suspense fallback={null}>
-              <ChartSectionDrawing
-                content={content}
-                chartType={content.chartType}
-                format={format}
-              />
-            </Suspense>
-          )}
-        </div>
+        <ChartDrawing content={content} format={format} />
         <div className="flex flex-col items-center gap-4">
           <Button
             variant="outline"
@@ -106,7 +79,45 @@ export const ChartSection = ({ content, followsText }: ChartSectionProps) => {
   )
 }
 
-const DataTable = ({
+// Hidden from screen readers, which get the title, the Resumo and the table.
+export const ChartDrawing = ({
+  content,
+  format,
+}: {
+  content: ChartContent
+  format: (value: number) => string
+}) => (
+  <div
+    aria-hidden="true"
+    style={
+      content.chartType === "proportion"
+        ? undefined
+        : { height: drawingHeight(content) }
+    }
+  >
+    {content.chartType === "proportion" ? (
+      <ProportionBar
+        format={format}
+        parts={content.rows.map((row) => ({
+          key: row._key,
+          label: row.label,
+          value: row.values[0] ?? 0,
+          highlight: row.highlight,
+        }))}
+      />
+    ) : (
+      <Suspense fallback={null}>
+        <ChartSectionDrawing
+          content={content}
+          chartType={content.chartType}
+          format={format}
+        />
+      </Suspense>
+    )}
+  </div>
+)
+
+export const DataTable = ({
   content,
   format,
 }: {
