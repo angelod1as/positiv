@@ -183,6 +183,23 @@ describe("NewDesignBar — a visitor", () => {
     ).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("still marks the theme just chosen after closing and reopening", async () => {
+    renderBar({ theme: null })
+
+    await openMenu()
+    await userEvent.click(
+      within(panel()).getByRole("button", { name: headerCopy.themeDark }),
+    )
+    await userEvent.keyboard("{Escape}")
+    await openMenu()
+
+    expect(
+      within(panel()).getByRole("button", { name: headerCopy.themeDark }),
+    ).toHaveAttribute("aria-pressed", "true")
+    document.documentElement.removeAttribute("data-theme")
+    document.cookie = "theme=; Path=/; Max-Age=0"
+  })
+
   it("opens a link to another site in a new tab", async () => {
     renderBar()
 

@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { headerCopy } from "~/copy/layout"
 import { render, screen } from "~/test/test-utils"
 import { ThemeChoice } from "./theme-choice"
@@ -66,5 +66,14 @@ describe("ThemeChoice", () => {
     expect(html.hasAttribute("data-theme")).toBe(false)
     expect(document.cookie).not.toContain("theme=")
     expect(pressed(headerCopy.themeSystem)).toBe("true")
+  })
+  it("reports each choice, the system as none", async () => {
+    const onChoose = vi.fn()
+    render(<ThemeChoice theme={null} onChoose={onChoose} />)
+
+    await userEvent.click(button(headerCopy.themeDark))
+    await userEvent.click(button(headerCopy.themeSystem))
+
+    expect(onChoose.mock.calls).toEqual([["dark"], [null]])
   })
 })

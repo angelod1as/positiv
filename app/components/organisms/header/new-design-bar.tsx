@@ -57,6 +57,9 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
   const { pathname } = useLocation()
   const { track } = useAnalytics()
   const [isOpen, setIsOpen] = useState(false)
+  // The menu unmounts when closed; the choice made in it outlives it here
+  // until the loader reads the new cookie on the next navigation.
+  const [chosenTheme, setChosenTheme] = useState(theme)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
@@ -244,8 +247,8 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
           role="region"
           aria-label={headerCopy.menuTitle}
           className={cn(
-            "fixed inset-x-0 top-(--site-header-height) bottom-0 overflow-y-auto overscroll-contain bg-bg px-4 py-4",
-            "sm:absolute sm:inset-x-auto sm:right-7 sm:top-full sm:bottom-auto sm:mt-2 sm:max-h-[calc(100dvh-var(--site-header-height)-1rem)] sm:w-80 sm:rounded-card sm:border-2 sm:border-ink sm:px-2 sm:py-2",
+            "fixed inset-x-0 top-[var(--site-header-height,4rem)] bottom-0 overflow-y-auto overscroll-contain bg-bg px-4 py-4",
+            "sm:absolute sm:inset-x-auto sm:right-7 sm:top-full sm:bottom-auto sm:mt-2 sm:max-h-[calc(100dvh-var(--site-header-height,4rem)-1rem)] sm:w-80 sm:rounded-card sm:border-2 sm:border-ink sm:px-2 sm:py-2",
           )}
         >
           {theMainLinksOnSmallScreens}
@@ -305,7 +308,7 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
 
           {section(
             <div className="px-3 py-1">
-              <ThemeChoice theme={theme} />
+              <ThemeChoice theme={chosenTheme} onChoose={setChosenTheme} />
             </div>,
           )}
 

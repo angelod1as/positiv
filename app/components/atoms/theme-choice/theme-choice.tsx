@@ -14,7 +14,15 @@ const choices: { value: Choice; label: string }[] = [
 // The new design's light, dark or system choice. The server renders the
 // stored choice, so the pressed button is right on the first paint; with no
 // choice the page follows the system in CSS.
-export function ThemeChoice({ theme }: { theme: Theme | null }) {
+// onChoose reports the choice (null for the system) to a parent that may
+// unmount this and draw it again, so it comes back with the right one pressed.
+export function ThemeChoice({
+  theme,
+  onChoose,
+}: {
+  theme: Theme | null
+  onChoose?: (theme: Theme | null) => void
+}) {
   const labelId = useId()
   const [choice, setChoice] = useState<Choice>(theme ?? "system")
 
@@ -28,6 +36,7 @@ export function ThemeChoice({ theme }: { theme: Theme | null }) {
       document.cookie = themeCookie(next)
     }
     setChoice(next)
+    onChoose?.(next === "system" ? null : next)
   }
 
   return (
