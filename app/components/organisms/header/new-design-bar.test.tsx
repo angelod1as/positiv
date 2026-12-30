@@ -225,6 +225,28 @@ describe("NewDesignBar — a visitor", () => {
     ).toHaveFocus()
   })
 
+  it("leaves an Escape another handler already took", async () => {
+    renderBar()
+    await openMenu()
+    const takeEscape = (event: KeyboardEvent) => event.preventDefault()
+    document.addEventListener("keydown", takeEscape, { capture: true })
+
+    await userEvent.keyboard("{Escape}")
+
+    document.removeEventListener("keydown", takeEscape, { capture: true })
+    expect(panel()).toBeInTheDocument()
+  })
+
+  it("holds the page still behind the menu on a phone, and lets it go", async () => {
+    renderBar()
+
+    await openMenu()
+    expect(document.body).toHaveClass("max-sm:overflow-hidden")
+
+    await userEvent.keyboard("{Escape}")
+    expect(document.body).not.toHaveClass("max-sm:overflow-hidden")
+  })
+
   it("closes on a click outside it", async () => {
     renderBar()
 

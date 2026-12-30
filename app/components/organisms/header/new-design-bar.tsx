@@ -71,7 +71,13 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
 
   const close = () => setIsOpen(false)
 
-  useEffect(close, [pathname])
+  // Leaving the page closes the menu, reset while rendering rather than in an
+  // effect, so the new page never paints with the menu still open.
+  const [shownPath, setShownPath] = useState(pathname)
+  if (pathname !== shownPath) {
+    setShownPath(pathname)
+    setIsOpen(false)
+  }
 
   useEffect(() => {
     if (!isOpen) return
@@ -85,13 +91,17 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
       close()
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || dialogIsOpen()) return
+      if (event.key !== "Escape" || event.defaultPrevented || dialogIsOpen())
+        return
       close()
       buttonRef.current?.focus()
     }
     document.addEventListener("pointerdown", onPointerDown)
     document.addEventListener("keydown", onKeyDown)
+    // On a phone the menu takes the screen, so the page behind holds still.
+    document.body.classList.add("max-sm:overflow-hidden")
     return () => {
+      document.body.classList.remove("max-sm:overflow-hidden")
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("keydown", onKeyDown)
     }
@@ -234,7 +244,7 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
           role="region"
           aria-label={headerCopy.menuTitle}
           className={cn(
-            "fixed inset-x-0 top-(--site-header-height) bottom-0 overflow-y-auto bg-bg px-4 py-4",
+            "fixed inset-x-0 top-(--site-header-height) bottom-0 overflow-y-auto overscroll-contain bg-bg px-4 py-4",
             "sm:absolute sm:inset-x-auto sm:right-7 sm:top-full sm:bottom-auto sm:mt-2 sm:max-h-[calc(100dvh-var(--site-header-height)-1rem)] sm:w-80 sm:rounded-card sm:border-2 sm:border-ink sm:px-2 sm:py-2",
           )}
         >
