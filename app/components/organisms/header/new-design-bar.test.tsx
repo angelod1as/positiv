@@ -84,6 +84,22 @@ describe("NewDesignBar — a visitor", () => {
     ).toEqual(["Sobre a Positiv", "Regras e acordos"])
   })
 
+  it("keeps the bar to four links, should a document carry more", () => {
+    renderBar({
+      mainNavigation: ["a", "b", "c", "d", "e"].map((key) => ({
+        _key: key,
+        label: key,
+        href: `/${key}`,
+      })),
+    })
+
+    expect(
+      within(bar())
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["a", "b", "c", "d"])
+  })
+
   it("leaves the bar without links when the Editors chose none", () => {
     renderBar({ mainNavigation: [] })
 

@@ -50,10 +50,12 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
   profile,
   userEmail,
   isThereAnyNews,
-  mainNavigation,
+  mainNavigation: mainLinks,
   navigation,
   theme,
 }) => {
+  // The Studio allows four; a document edited around it still fits the bar.
+  const mainNavigation = mainLinks.slice(0, 4)
   const { pathname } = useLocation()
   const { track } = useAnalytics()
   const [isOpen, setIsOpen] = useState(false)
