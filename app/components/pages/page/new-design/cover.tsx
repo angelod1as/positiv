@@ -42,7 +42,8 @@ function useCoverLight(ref: RefObject<HTMLElement | null>) {
       frame = requestAnimationFrame(() => {
         frame = 0
         const box = cover.getBoundingClientRect()
-        const scrolledPast = Math.min(Math.max(-box.top / box.height, 0), 1)
+        const height = Math.max(box.height, 1)
+        const scrolledPast = Math.min(Math.max(-box.top / height, 0), 1)
         cover.style.setProperty(
           "--light-shift",
           `${Math.round(scrolledPast * LIGHT_SCROLL_TRAVEL)}%`,
