@@ -25,7 +25,7 @@ const dayOffsets: Record<DayOffsets, number> = {
   time_group_start: -4,
   time_group_end: 30,
   time_payment_start: -21,
-  time_payment_end: -9,
+  time_payment_end: -10,
 }
 
 export type PickedDay = keyof typeof dayOffsets

@@ -174,7 +174,7 @@ describe("EventForm", () => {
         "2026-01-11T08:00",
       )
       expect(screen.getByLabelText(labels.time_payment_end)).toHaveValue(
-        "2026-01-23T22:00",
+        "2026-01-22T22:00",
       )
     })
 
