@@ -237,6 +237,29 @@ describe("AdminViewEventParticipantsTable", () => {
     })
   })
 
+  describe("did not respond (WEB-178)", () => {
+    it("shows a did-not-respond column", async () => {
+      renderWithRouter()
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(tableCopy.columns.didNotRespond),
+        ).toBeInTheDocument()
+      })
+    })
+
+    it("counts who did not respond in the header", () => {
+      renderWithRouter([
+        createMockParticipant({ id: "ep-1", did_not_respond: true }),
+        createMockParticipant({ id: "ep-2", did_not_respond: false }),
+      ])
+
+      expect(screen.getByText(/não responderam/)).toHaveTextContent(
+        "1 não responderam",
+      )
+    })
+  })
+
   describe("quick filter (search)", () => {
     it("renders search input", () => {
       renderWithRouter()

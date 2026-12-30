@@ -57,6 +57,10 @@ export const countParticipants = (participants: ProfileWithExtraData[]) => {
 
       applications.total = applications.total + 1
 
+      if (curr.did_not_respond) {
+        prev.didNotRespond = prev.didNotRespond + 1
+      }
+
       return prev
     },
     {
@@ -70,6 +74,7 @@ export const countParticipants = (participants: ProfileWithExtraData[]) => {
         veterans: 0,
         rookies: 0,
       },
+      didNotRespond: 0,
     },
   )
 }

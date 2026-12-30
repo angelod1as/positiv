@@ -40,6 +40,7 @@ const mockParticipantHistory: ParticipantEventHistoryData[] = [
     approved_to_attend: "approved",
     updated_at: "2024-02-15T10:00:00",
     was_selected_for_rotation: false,
+    did_not_respond: false,
   },
   {
     id: "2",
@@ -72,6 +73,7 @@ const mockParticipantHistory: ParticipantEventHistoryData[] = [
     approved_to_attend: "approved",
     updated_at: "2024-02-01T10:00:00",
     was_selected_for_rotation: false,
+    did_not_respond: false,
   },
 ]
 

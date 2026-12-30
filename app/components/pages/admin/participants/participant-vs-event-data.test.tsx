@@ -66,6 +66,7 @@ const mockEventParticipant: EventParticipantWithEvent = {
   created_at: "2024-01-01",
   updated_at: "2024-01-01",
   was_selected_for_rotation: false,
+  did_not_respond: false,
 }
 
 const createTestRouter = (
@@ -260,6 +261,31 @@ describe("ParticipantVsEventData", () => {
 
       const formData = mockFetcher.submit.mock.calls[0][0] as FormData
       expect(formData.get("was_selected_for_rotation")).toBe("true")
+    })
+
+    it("should auto-save when did_not_respond is toggled", async () => {
+      const user = userEvent.setup()
+      const router = createTestRouter(mockEventParticipant)
+      render(<RouterProvider router={router} />)
+
+      await user.click(screen.getByLabelText(/não respondeu/i))
+
+      await waitFor(() => {
+        expect(mockFetcher.submit).toHaveBeenCalled()
+      })
+
+      const formData = mockFetcher.submit.mock.calls[0][0] as FormData
+      expect(formData.get("did_not_respond")).toBe("true")
+    })
+
+    it("shows the did_not_respond tick already set", () => {
+      const router = createTestRouter({
+        ...mockEventParticipant,
+        did_not_respond: true,
+      })
+      render(<RouterProvider router={router} />)
+
+      expect(screen.getByLabelText(/não respondeu/i)).toBeChecked()
     })
 
     it("should auto-save admin_general_notes on blur", async () => {

@@ -51,6 +51,7 @@ export const updateEventParticipantByIdSchema = zod.object({
   spot_type: spotTypeEnum.optional(),
   is_veteran: parseBoolean.optional(),
   was_selected_for_rotation: parseBoolean.optional(),
+  did_not_respond: parseBoolean.optional(),
   flag: profileFlagStatusEnum.optional(),
   flag_notes: zod.string().nullable().optional(),
   notes: zod.string().optional(),

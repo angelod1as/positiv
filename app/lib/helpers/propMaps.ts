@@ -9,6 +9,7 @@ import {
   type Profile,
   type ProfileApprovedToAttendStatus,
   type ProfileFlagStatus,
+  participantApplicationStatusEnum,
 } from "~types/database/entities.types"
 
 export const profilePropMap = (property: keyof Profile) => {
@@ -68,10 +69,10 @@ export const profileApprovedToAttendStatusPropMap = (
 export const applicationStatusOptions: Array<{
   name: string
   value: ParticipantApplicationStatus
-}> = Object.entries(participantApplicationStatus).map(([value, name]) => ({
-  name: name,
-  label: name,
-  value: value as ParticipantApplicationStatus,
+}> = participantApplicationStatusEnum.options.map((value) => ({
+  name: participantApplicationStatus[value],
+  label: participantApplicationStatus[value],
+  value,
 }))
 
 export const attendanceStatusOptions: Array<{
@@ -90,6 +91,16 @@ export const approvedToAttendStatusOptions: Array<{
   name: name,
   label: name,
   value: value as ProfileApprovedToAttendStatus,
+}))
+
+export const didNotRespondOptions: Array<{
+  name: string
+  value: string
+  label: string
+}> = Object.entries(adminPropMapsCopy.didNotRespond).map(([value, name]) => ({
+  name,
+  label: name,
+  value,
 }))
 
 const isVeteranStatusMap: Record<string, string> = adminPropMapsCopy.isVeteran

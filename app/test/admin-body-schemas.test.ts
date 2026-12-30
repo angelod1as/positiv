@@ -140,3 +140,28 @@ describe("admin body schemas refuse an id that is not a uuid", () => {
     }
   }
 })
+
+describe("updateEventParticipantByIdSchema did not respond (WEB-178)", () => {
+  const UUID = "3f2c9a1e-5b7d-4c8e-9f10-2a3b4c5d6e7f"
+
+  it("takes the did-not-respond tick as the form sends it", () => {
+    const result = updateEventParticipantByIdSchema.safeParse({
+      id: UUID,
+      profile_id: UUID,
+      did_not_respond: "true",
+    })
+
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.did_not_respond).toBe(true)
+  })
+
+  it("no longer takes no_response as an application status", () => {
+    const result = updateEventParticipantByIdSchema.safeParse({
+      id: UUID,
+      profile_id: UUID,
+      application_status: "no_response",
+    })
+
+    expect(result.success).toBe(false)
+  })
+})

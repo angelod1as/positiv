@@ -42,6 +42,7 @@ import {
   applicationStatusOptions,
   approvedToAttendStatusOptions,
   attendanceStatusOptions,
+  didNotRespondOptions,
   eventParticipantPropMap,
   genderFilterOptions,
   orientationFilterOptions,
@@ -83,6 +84,7 @@ const STORAGE_KEYS = {
   isVeteran: "participants-filter-is_veteran",
   paymentStatus: "participants-filter-payment_status",
   spotType: "participants-filter-spot_type",
+  didNotRespond: "participants-filter-did_not_respond",
 }
 
 const tableCopy = adminTablesCopy.eventParticipants
@@ -96,6 +98,7 @@ const EDITABLE_FIELDS = [
   "notes",
   "admin_general_notes",
   "was_selected_for_rotation",
+  "did_not_respond",
 ] as const
 
 const compactCell = {
@@ -225,6 +228,9 @@ export const AdminViewEventParticipantsTable: FC<
   const [spotTypeFilter, setSpotTypeFilter] = useState<string[]>(() =>
     getStoredFilter(STORAGE_KEYS.spotType),
   )
+  const [didNotRespondFilter, setDidNotRespondFilter] = useState<string[]>(
+    () => getStoredFilter(STORAGE_KEYS.didNotRespond),
+  )
 
   // Persist all filter states to sessionStorage
   useEffect(() => {
@@ -257,6 +263,10 @@ export const AdminViewEventParticipantsTable: FC<
       STORAGE_KEYS.spotType,
       JSON.stringify(spotTypeFilter),
     )
+    sessionStorage.setItem(
+      STORAGE_KEYS.didNotRespond,
+      JSON.stringify(didNotRespondFilter),
+    )
   }, [
     applicationStatusFilter,
     attendanceStatusFilter,
@@ -266,6 +276,7 @@ export const AdminViewEventParticipantsTable: FC<
     isVeteranFilter,
     paymentStatusFilter,
     spotTypeFilter,
+    didNotRespondFilter,
   ])
 
   // Note: Filtering is now delegated to AG Grid via BaseMultiSelectFilter's doesFilterPass.
@@ -507,6 +518,22 @@ export const AdminViewEventParticipantsTable: FC<
         ...compactCell,
       },
       {
+        field: "did_not_respond",
+        headerName: tableCopy.columns.didNotRespond,
+        headerTooltip: tableCopy.columns.didNotRespondTooltip,
+        editable: true,
+        cellEditor: "agCheckboxCellEditor",
+        cellRenderer: "agCheckboxCellRenderer",
+        filter: BaseMultiSelectFilter,
+        filterParams: {
+          options: didNotRespondOptions,
+          field: "did_not_respond",
+          model: didNotRespondFilter,
+          onModelChange: setDidNotRespondFilter,
+        },
+        ...compactCell,
+      },
+      {
         field: "approved_to_attend",
         headerName: profilePropMap("approved_to_attend"),
         headerTooltip: tableCopy.columns.approvedToAttendTooltip,
@@ -670,6 +697,7 @@ export const AdminViewEventParticipantsTable: FC<
       isVeteranFilter,
       paymentStatusFilter,
       spotTypeFilter,
+      didNotRespondFilter,
       onManagePayment,
     ],
   )
@@ -683,9 +711,11 @@ export const AdminViewEventParticipantsTable: FC<
     setIsVeteranFilter([])
     setPaymentStatusFilter([])
     setSpotTypeFilter([])
+    setDidNotRespondFilter([])
   }, [])
 
-  const { acceptedInProcess, applications } = countParticipants(participants)
+  const { acceptedInProcess, applications, didNotRespond } =
+    countParticipants(participants)
 
   const tableHeader = (
     <div className="flex items-center gap-4 text-sm flex-wrap">
@@ -696,6 +726,9 @@ export const AdminViewEventParticipantsTable: FC<
         <Copy inline>
           {tableCopy.header.acceptedInProcess(acceptedInProcess.total)}
         </Copy>
+      </p>
+      <p>
+        <Copy inline>{tableCopy.header.didNotRespond(didNotRespond)}</Copy>
       </p>
       <span>|</span>
       <CategoryLabelWithTooltip
