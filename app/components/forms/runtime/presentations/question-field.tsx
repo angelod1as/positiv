@@ -2,22 +2,10 @@ import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { Error } from "~/components/forms/base/error"
 import { cn } from "~/lib/utils"
 import { Label } from "~/components/ui/label"
-import type { Question } from "~/components/forms/runtime/question.types"
+import { isChoice } from "./is-choice"
 import { ownsItsPrompt } from "./owns-its-prompt"
+import type { Question } from "~/components/forms/runtime/question.types"
 import type { RenderQuestion } from "./presentation.types"
-
-/**
- * A radio, checkbox, chip, Likert, rating or year question is a group rather
- * than one labelable control, so htmlFor has nothing to point at and the
- * prompt reaches the group through aria-labelledby.
- */
-const isChoice = (question: Question) =>
-  question.input.kind === "radio" ||
-  question.input.kind === "checkbox" ||
-  question.input.kind === "chips" ||
-  question.input.kind === "likert" ||
-  question.input.kind === "rating" ||
-  question.input.kind === "year"
 
 type QuestionFieldProps = {
   question: Question

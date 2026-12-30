@@ -22,6 +22,7 @@ import {
 import { getToast } from "remix-toast"
 import { toast as notify, Toaster } from "sonner"
 import { Toaster as NewDesignToaster } from "~/components/design/toaster"
+import { NewDesignContext } from "~/lib/hooks/new-design-context"
 import { ENV } from "varlock/env"
 import {
   isAdminPath,
@@ -470,7 +471,9 @@ function AppShell({
             : "flex flex-col grow mt-[var(--site-header-height,4rem)]"
         }
       >
-        <Outlet />
+        <NewDesignContext value={newDesign && !isAdmin}>
+          <Outlet />
+        </NewDesignContext>
       </div>
       {!isAdmin && (
         <Footer

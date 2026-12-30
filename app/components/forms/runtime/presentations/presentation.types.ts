@@ -21,6 +21,8 @@ export type RenderQuestion = (args: {
    */
   describedBy?: string
   error?: string
+  /** Set by the new design's presentations, which want its controls. */
+  newDesign?: boolean
 }) => ReactNode
 
 /**
