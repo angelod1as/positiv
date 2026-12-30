@@ -1,7 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
+import axe from "axe-core"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
+import { NewDesignContext } from "~/lib/hooks/new-design-context"
 import { buildLikertFlow } from "./build-likert-flow"
 import { buildLikertQuestions } from "./build-likert-questions"
 import { LikertOneAtATime } from "./likert-one-at-a-time"
@@ -11,21 +13,23 @@ const questions = buildLikertQuestions([
   { key: "consentimento", text: "Pergunto antes de tocar." },
 ])
 
-const setup = () => {
+const setup = ({ newDesign = false }: { newDesign?: boolean } = {}) => {
   const commit = vi.fn().mockResolvedValue({ ok: true })
   const onDone = vi.fn()
   const user = userEvent.setup()
 
-  render(
-    <FormRunner
-      questions={questions}
-      flow={buildLikertFlow(questions, commit)}
-      presentation={LikertOneAtATime}
-      onDone={onDone}
-    />,
+  const { container } = render(
+    <NewDesignContext value={newDesign}>
+      <FormRunner
+        questions={questions}
+        flow={buildLikertFlow(questions, commit)}
+        presentation={LikertOneAtATime}
+        onDone={onDone}
+      />
+    </NewDesignContext>,
   )
 
-  return { user, commit, onDone }
+  return { user, commit, onDone, container }
 }
 
 const first = () =>
@@ -346,5 +350,67 @@ describe("LikertOneAtATime review", () => {
     })
     expect(sending).toHaveLength(2)
     for (const button of sending) expect(button).toBeDisabled()
+  })
+})
+
+describe("LikertOneAtATime under the new design", () => {
+  it.each([
+    ["1", "Discordo totalmente"],
+    ["5", "Concordo totalmente"],
+  ])("picks the option numbered %s from the keyboard", async (key, choice) => {
+    const { user } = setup({ newDesign: true })
+
+    await user.keyboard(key)
+
+    expect(screen.getByRole("radio", { name: new RegExp(`^${choice}`) })).toBeChecked()
+    expect(screen.getByRole("radio", { name: new RegExp(`^${choice}`) })).toHaveFocus()
+  })
+
+  it("names the scale by its statement and offers the comment", async () => {
+    setup({ newDesign: true })
+
+    expect(
+      await screen.findByRole("radiogroup", { name: "Sinto ciúme e tudo bem." }),
+    ).toBeInTheDocument()
+    expect(comment()).toBeInTheDocument()
+  })
+
+  it("answers the whole scale, reviews, edits and sends from the keyboard", async () => {
+    const { user, commit, onDone } = setup({ newDesign: true })
+
+    await user.keyboard("2{Enter}")
+    expect(
+      await screen.findByRole("heading", { name: "Pergunto antes de tocar." }),
+    ).toBeVisible()
+    await user.keyboard("5{Enter}")
+    expect(await reviewHeading()).toBeVisible()
+
+    await user.click(edit("Sinto ciúme e tudo bem."))
+    await user.keyboard("4{Enter}")
+    expect(await reviewHeading()).toBeVisible()
+    expect(card("Sinto ciúme e tudo bem.")).toHaveTextContent("Concordo")
+
+    await user.click(confirmButtons()[0])
+
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(commit).toHaveBeenCalledWith({
+      ciume: { choice: "agree" },
+      consentimento: { choice: "strongly_agree" },
+    })
+  })
+
+  it("has no accessibility violation on a statement", async () => {
+    const { container } = setup({ newDesign: true })
+    await screen.findByRole("radiogroup", { name: "Sinto ciúme e tudo bem." })
+
+    const results = await axe.run(container, {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+      },
+      rules: { "color-contrast": { enabled: false } },
+    })
+
+    expect(results.violations.map(({ id }) => id)).toEqual([])
   })
 })
