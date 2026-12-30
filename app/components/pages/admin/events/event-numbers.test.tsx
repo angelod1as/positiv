@@ -62,4 +62,44 @@ describe("EventNumbers", () => {
     expect(numberFor("Não responderam")).toHaveTextContent("0")
     expect(numberFor("Não responderam")).not.toHaveTextContent("%")
   })
+
+  it("shows the share of the applications for accepted and paid, none for applications", () => {
+    render(
+      <EventNumbers applications={42} acceptedInProcess={21} didNotRespond={6} paid={12} capacity={137} />,
+    )
+
+    expect(numberFor("Aceites no processo")).toHaveTextContent("50% das candidaturas")
+    expect(numberFor("Pagos")).toHaveTextContent("29% das candidaturas")
+    expect(numberFor("Candidaturas")).not.toHaveTextContent("%")
+  })
+
+  it("shows how much of the capacity is filled by paid people", () => {
+    render(
+      <EventNumbers applications={42} acceptedInProcess={21} didNotRespond={6} paid={12} capacity={48} />,
+    )
+
+    expect(numberFor("Lotação")).toHaveTextContent("25% da lotação preenchida")
+  })
+
+  it("gives no capacity share without capacity or without payment access", () => {
+    const { unmount } = render(
+      <EventNumbers applications={42} acceptedInProcess={21} didNotRespond={6} paid={12} capacity={null} />,
+    )
+    expect(numberFor("Lotação")).not.toHaveTextContent("%")
+    unmount()
+
+    render(
+      <EventNumbers applications={42} acceptedInProcess={21} didNotRespond={6} paid={null} capacity={48} />,
+    )
+    expect(numberFor("Lotação")).not.toHaveTextContent("%")
+  })
+
+  it("gives no application share on any card when there are no applications", () => {
+    render(
+      <EventNumbers applications={0} acceptedInProcess={0} didNotRespond={0} paid={0} capacity={null} />,
+    )
+
+    expect(numberFor("Aceites no processo")).not.toHaveTextContent("%")
+    expect(numberFor("Pagos")).not.toHaveTextContent("%")
+  })
 })

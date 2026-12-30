@@ -38,9 +38,10 @@ export const adminEventsCopy = {
       applications: "Candidaturas",
       acceptedInProcess: "Aceites no processo",
       didNotRespond: "Não responderam",
-      didNotRespondShare: (percent: number) => `${percent}% das candidaturas`,
+      applicationsShare: (percent: number) => `${percent}% das candidaturas`,
       paid: "Pagos",
       capacity: "Lotação",
+      capacityShare: (percent: number) => `${percent}% da lotação preenchida`,
       noCapacity: "—",
     },
     tabs: {
