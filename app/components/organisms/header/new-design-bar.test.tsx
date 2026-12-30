@@ -1,7 +1,7 @@
 import userEvent from "@testing-library/user-event"
 import type { ComponentProps } from "react"
 import { createMemoryRouter, RouterProvider } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { headerCopy, newsDialogCopy } from "~/copy/layout"
 import paths from "~/lib/paths"
 import { render, screen, within } from "~/test/test-utils"
@@ -72,6 +72,12 @@ const openMyArea = () =>
 const panel = () => screen.getByRole("region", { name: headerCopy.menuTitle })
 
 beforeEach(() => mockTrack.mockClear())
+
+// Choosing a theme in a test writes it to the page and the cookie.
+afterEach(() => {
+  document.documentElement.removeAttribute("data-theme")
+  document.cookie = "theme=; Path=/; Max-Age=0"
+})
 
 describe("NewDesignBar — a visitor", () => {
   it("shows the main links in the bar, in order", () => {
@@ -212,8 +218,6 @@ describe("NewDesignBar — a visitor", () => {
     expect(
       within(panel()).getByRole("button", { name: headerCopy.themeDark }),
     ).toHaveAttribute("aria-pressed", "true")
-    document.documentElement.removeAttribute("data-theme")
-    document.cookie = "theme=; Path=/; Max-Age=0"
   })
 
   it("follows the theme the loader reads again, set elsewhere", async () => {
