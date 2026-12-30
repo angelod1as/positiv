@@ -261,12 +261,12 @@ describe("production workflow", () => {
     // four. Another call from the same runner never helped, so the script
     // reports "unreachable" with its own exit code and the workflow tries once
     // from a fresh runner. curl exits 28 on a connect timeout, 7 on a refusal.
-    function waitWithCurlExit(exitCode: number, secondsAtStart = "0") {
+    function waitWithCurlExit(exitCode: number, secondsAtStart = "0", pause = "exit 0") {
       const dir = mkdtempSync(join(scratch, "step-"))
       const script = join(dir, "step.sh")
 
       writeFileSync(join(dir, "curl"), `#!/bin/sh\ncat > /dev/null\nexit ${exitCode}\n`)
-      writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
+      writeFileSync(join(dir, "sleep"), `#!/bin/sh\n${pause}\n`)
       chmodSync(join(dir, "curl"), 0o755)
       chmodSync(join(dir, "sleep"), 0o755)
       writeFileSync(script, readFileSync(waitScript, "utf8"))
@@ -299,7 +299,8 @@ describe("production workflow", () => {
 
     it("does not call a slow deployment unreachable because the last call failed", () => {
       // One trailing timeout when the clock runs out is not six in a row.
-      const result = waitWithCurlExit(28, "1679")
+      // A real second between calls, so the clock passes the deadline after one.
+      const result = waitWithCurlExit(28, "1679", "sleep 1")
 
       expect(result.status).toBe(1)
       expect(result.stdout).toContain("did not finish")
