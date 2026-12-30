@@ -129,6 +129,26 @@ is under [Built components](#built-components).
   área" says there is news. On a phone the menu takes the screen under the
   bar; from 640px it drops below its button, outlined. It closes on Escape
   (focus back on its button), on a click outside and on leaving the page.
+- **Card** (WEB-142): filled with `card` for steps and quiet groups, or
+  outlined in `ink` for events and calls to action. No shadow, no thin grey
+  border.
+- **Dialog** (WEB-142): outlined in `ink` on the page color, a strip of the
+  texture on top, the title in DM Sans Black and a round close button. The
+  page behind fades into the page color, never blurs. A question that must be
+  answered is a confirm dialog: it opens on the safe choice, and only its two
+  buttons close it.
+- **Menu of actions** (WEB-142): outlined in `ink` under its button, the
+  highlighted item filled with `acc`, like an open select. The bar's own menu
+  is WEB-175's, above.
+- **Tabs** (WEB-142): a row of labels over a `line` divider; the chosen one in
+  `ink` with a thick bar under it, the rest in `soft`.
+- **Notice (toast)** (WEB-142): on the page color, outlined in `ink`
+  (`danger` for an error), the icon in a texture square. It covers every
+  `toast()` the site sends while the key is on.
+- **Footer** (WEB-142): one `card` block with a texture strip on top: the logo
+  and the footer text, then each link group of the Site Settings as a row (a
+  label, then its links side by side; never four columns), then Instagram,
+  Novidades and the Open Source line.
 - **Forms**: the label always visible above the field, never only inside it.
   The error shows below, in text, saying what to do. Fields have an `ink`
   border; focus adds the `acc` ring; error turns the border `danger`.
@@ -164,6 +184,8 @@ moves it to these.
   field, in `danger`, saying what to do. The control is described by the hint
   and the error, after any `aria-describedby` the caller gives, and is
   `aria-invalid` while there is an error.
+- `cn` knows the text sizes above, so `text-body` and `text-ink` live side by
+  side in it and a later size replaces an earlier one.
 - The shared pieces are in `field.ts` (ids, ARIA, class names) and
   `field-shell.tsx` (label, hint, error).
 
@@ -178,6 +200,15 @@ moves it to these.
 | `Checkbox` | `checkbox.tsx` | A yes or no sent with a form, or one of several choices. |
 | `RadioGroup` | `radio-group.tsx` | One choice among a few, all in view. `options`; the arrow keys move the choice. |
 | `Switch` | `switch.tsx` | On or off, applied at once. A choice that waits for a submit is a `Checkbox`. |
+| `Card` | `card.tsx` | `variant="filled"` (default) or `"outlined"`. `asChild` hands the look to an `article`, a `li` or a link. |
+| `Dialog` | `dialog.tsx` | `Dialog`, `DialogTrigger`, `DialogClose` and `DialogContent` with `title`, an optional `description` and the body. Escape, the close button and a click outside close it; the focus goes back to the trigger. `container` renders it somewhere other than the body. |
+| `ConfirmDialog` | `confirm-dialog.tsx` | Asks before something that cannot be undone: `trigger`, `title`, `description`, `confirmLabel`, `cancelLabel` ("Cancelar" by default), `onConfirm`. An `alertdialog`, open on the safe choice. |
+| `Menu` | `menu.tsx` | Actions behind a button: `trigger`, then `MenuItem`, `MenuLabel` and `MenuSeparator`. The arrows move, Enter acts, Escape closes. For links that lead somewhere, a list of links, not a menu. |
+| `Tabs` | `tabs.tsx` | Views of one place: `label` names the list, `tabs` holds `value`, `label`, `content` and `disabled`. The arrows move and show each tab at once. |
+| `Toaster` | `toaster.tsx` | Mounted once by `root.tsx` while the key is on, so every `toast.success`, `toast.error` and the others take the new look. Nothing to import in a screen. |
+
+The footer is `app/components/organisms/footer/new-design-footer.tsx`, picked
+by `Footer` while the key is on, as the header picks `NewDesignBar`.
 
 ## Rules
 
