@@ -90,6 +90,17 @@ describe("Cover", () => {
     expect(cover.style.getPropertyValue("--light-y")).toBe("75%")
   })
 
+  it("places the light for a page that opens already scrolled", async () => {
+    prefersReducedMotion(false)
+    const cover = renderCover()
+    cover.getBoundingClientRect = () =>
+      ({ left: 0, top: -100, width: 400, height: 200 }) as DOMRect
+
+    await waitFor(() =>
+      expect(cover.style.getPropertyValue("--light-shift")).toBe("25%"),
+    )
+  })
+
   it("keeps the light still for someone who asked for reduced motion", () => {
     prefersReducedMotion(true)
     const cover = renderCover()

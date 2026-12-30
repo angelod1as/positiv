@@ -52,6 +52,8 @@ function useCoverLight(ref: RefObject<HTMLElement | null>) {
 
     cover.addEventListener("pointermove", onPointerMove)
     window.addEventListener("scroll", onScroll, { passive: true })
+    // A reload or a back navigation can open the page already scrolled.
+    onScroll()
     return () => {
       cover.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("scroll", onScroll)
