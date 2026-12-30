@@ -39,7 +39,10 @@ const StepTitle = ({
         >
           {number}
         </span>
-      )}{" "}
+      )}
+      {/* Keeps the number apart from the title in the heading's accessible
+          name ("4 Aprovação"); the flex gap does the visual spacing. */}
+      {" "}
       {emoji && <span aria-hidden>{emoji}</span>}
       <span>{rest}</span>
     </Heading>
