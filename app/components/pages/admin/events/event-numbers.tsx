@@ -21,24 +21,41 @@ export const EventNumbers: FC<EventNumbersProps> = ({
   paid,
   capacity,
 }) => {
+  // A share of nothing says nothing: no applications, no percentage.
+  const shareOfApplications = (count: number) =>
+    applications > 0
+      ? numbersCopy.applicationsShare(Math.round((count / applications) * 100))
+      : undefined
+
   const numbers: { label: string; value: number | string; detail?: string }[] = [
     { label: numbersCopy.applications, value: applications },
-    { label: numbersCopy.acceptedInProcess, value: acceptedInProcess },
+    {
+      label: numbersCopy.acceptedInProcess,
+      value: acceptedInProcess,
+      detail: shareOfApplications(acceptedInProcess),
+    },
     {
       label: numbersCopy.didNotRespond,
       value: didNotRespond,
-      // A share of nothing says nothing: no applications, no percentage.
-      detail:
-        applications > 0
-          ? numbersCopy.didNotRespondShare(
-              Math.round((didNotRespond / applications) * 100),
-            )
-          : undefined,
+      detail: shareOfApplications(didNotRespond),
     },
-    ...(paid === null ? [] : [{ label: numbersCopy.paid, value: paid }]),
+    ...(paid === null
+      ? []
+      : [
+          {
+            label: numbersCopy.paid,
+            value: paid,
+            detail: shareOfApplications(paid),
+          },
+        ]),
     {
       label: numbersCopy.capacity,
       value: capacity ?? numbersCopy.noCapacity,
+      // Paid people against the capacity; needs payment access and a capacity.
+      detail:
+        capacity && paid !== null
+          ? numbersCopy.capacityShare(Math.round((paid / capacity) * 100))
+          : undefined,
     },
   ]
 
@@ -54,9 +71,7 @@ export const EventNumbers: FC<EventNumbersProps> = ({
         >
           <span className="text-sm text-muted-foreground">{label}</span>
           <span className="text-2xl font-bold tabular-nums">{value}</span>
-          {detail && (
-            <span className="text-xs text-muted-foreground">{detail}</span>
-          )}
+          <span className="min-h-4 text-xs text-muted-foreground">{detail}</span>
         </li>
       ))}
     </ul>
