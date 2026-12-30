@@ -301,7 +301,11 @@ jobs:
             [ "$status" -ne 0 ] || break
 
             echo "$body"
-            { [ "$status" -ne 22 ] && [ -n "$delay" ]; } || exit 1
+            if [ "$status" -eq 22 ] || [ -z "$delay" ]; then
+              echo "::error::Coolify did not accept the deploy call (curl exit $status)"
+              exit 1
+            fi
+
             echo "::warning::Coolify did not answer; trying again in ${delay}s"
             sleep "$delay"
           done
