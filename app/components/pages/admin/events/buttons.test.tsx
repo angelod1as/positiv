@@ -1,5 +1,6 @@
 import userEvent from "@testing-library/user-event"
 import type { FetcherWithComponents } from "react-router"
+import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithRouter, screen, waitFor } from "~/test/test-utils"
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
@@ -9,6 +10,8 @@ import type {
   Event,
 } from "~types/database/entities.types"
 import { Buttons } from "./buttons"
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 vi.mock("~/lib/helpers/download-csv", async (importOriginal) => ({
   ...(await importOriginal<typeof import("~/lib/helpers/download-csv")>()),
@@ -63,6 +66,9 @@ const withdrewParticipant = {
   attendance_status: "withdrew",
 } as ProfileWithExtraData
 
+const rulesUrl =
+  "https://positiv.test/dashboard/regras?festa=event-1&utm_source=whatsapp&utm_medium=grupo&utm_campaign=regras"
+
 const renderButtons = (
   participants: ProfileWithExtraData[],
   {
@@ -81,6 +87,7 @@ const renderButtons = (
       participants={participants}
       isListStale={isListStale}
       fetcher={fetcher}
+      rulesUrl={rulesUrl}
     />,
   )
 
@@ -115,6 +122,39 @@ describe("Buttons", () => {
     const [content] = vi.mocked(downloadCSV).mock.calls[0]
     expect(content).toContain("João Silva")
     expect(content).not.toContain("Maria Santos")
+  })
+
+  describe("the party's rules link (WEB-179)", () => {
+    it("copies the party's rules link for its WhatsApp group", async () => {
+      const user = userEvent.setup()
+      const writeText = vi
+        .spyOn(navigator.clipboard, "writeText")
+        .mockResolvedValue(undefined)
+      renderButtons([goingParticipant])
+
+      await user.click(
+        screen.getByRole("button", { name: "Copiar link de regras" }),
+      )
+
+      expect(writeText).toHaveBeenCalledWith(rulesUrl)
+      expect(toast.success).toHaveBeenCalledWith("Link de regras copiado")
+    })
+
+    it("says so when the link cannot be copied", async () => {
+      const user = userEvent.setup()
+      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+        new Error("denied"),
+      )
+      renderButtons([goingParticipant])
+
+      await user.click(
+        screen.getByRole("button", { name: "Copiar link de regras" }),
+      )
+
+      expect(toast.error).toHaveBeenCalledWith(
+        "Não foi possível copiar o link de regras",
+      )
+    })
   })
 
   it("links to the edit page", () => {

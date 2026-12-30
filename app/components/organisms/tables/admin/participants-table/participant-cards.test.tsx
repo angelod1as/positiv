@@ -72,6 +72,24 @@ describe("ParticipantCards", () => {
     expect(within(card).queryByText(/Não respondeu/)).not.toBeInTheDocument()
   })
 
+  it("says when the person saw the rules (WEB-179)", () => {
+    renderCards([
+      participant({ rules_visited_at: "2026-12-30T15:30:00.000Z" }),
+    ])
+
+    const card = screen.getByRole("link", { name: /Bia/ })
+    expect(
+      within(card).getByText(/Viu as regras 30\/12\/26, às 12h30/),
+    ).toBeInTheDocument()
+  })
+
+  it("says nothing about the rules when the person has not seen them", () => {
+    renderCards([participant({ rules_visited_at: null })])
+
+    const card = screen.getByRole("link", { name: /Bia/ })
+    expect(within(card).queryByText(/Viu as regras/)).not.toBeInTheDocument()
+  })
+
   it("leaves payment out for who cannot see payments", () => {
     renderCards([participant({ payment_status: "paid" })], false)
 

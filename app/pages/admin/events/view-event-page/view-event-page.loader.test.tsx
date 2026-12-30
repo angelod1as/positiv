@@ -295,4 +295,15 @@ describe("view event page loader", () => {
       )
     },
   )
+
+  it("hands the buttons the party's rules link, marked for the WhatsApp group (WEB-179)", async () => {
+    vi.mocked(getRejectedEventParticipants).mockResolvedValue([])
+
+    const data = await runLoader()
+
+    expect(data.rulesUrl).toMatch(
+      /\/dashboard\/regras\?festa=3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b9c&utm_source=whatsapp&utm_medium=grupo&utm_campaign=regras$/,
+    )
+    expect(data.rulesUrl.startsWith(data.appOrigin)).toBe(true)
+  })
 })

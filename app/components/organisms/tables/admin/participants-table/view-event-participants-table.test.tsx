@@ -260,6 +260,38 @@ describe("AdminViewEventParticipantsTable", () => {
     })
   })
 
+  describe("rules visited (WEB-179)", () => {
+    it("shows a column with when each person saw the rules", async () => {
+      renderWithRouter([
+        createMockParticipant({
+          id: "ep-1",
+          rules_visited_at: "2026-12-30T15:30:00.000Z",
+        }),
+      ])
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(tableCopy.columns.rulesVisitedAt),
+        ).toBeInTheDocument()
+      })
+      expect(await screen.findByText("30/12/26, às 12h30")).toBeInTheDocument()
+    })
+
+    it("counts who saw the rules in the header", () => {
+      renderWithRouter([
+        createMockParticipant({
+          id: "ep-1",
+          rules_visited_at: "2026-12-30T15:30:00.000Z",
+        }),
+        createMockParticipant({ id: "ep-2", rules_visited_at: null }),
+      ])
+
+      expect(screen.getByText(/viram as regras/)).toHaveTextContent(
+        "1 viram as regras",
+      )
+    })
+  })
+
   describe("quick filter (search)", () => {
     it("renders search input", () => {
       renderWithRouter()

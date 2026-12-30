@@ -82,6 +82,7 @@ export const adminPropMapsCopy = {
     updated_at: "Atualizado em",
     was_selected_for_rotation: "Escolhide para rodízio?",
     did_not_respond: "Não respondeu?",
+    rules_visited_at: "Viu as regras",
   },
   eventStatus: {
     Draft: "Rascunho",

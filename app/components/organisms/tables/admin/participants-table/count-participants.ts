@@ -61,6 +61,10 @@ export const countParticipants = (participants: ProfileWithExtraData[]) => {
         prev.didNotRespond = prev.didNotRespond + 1
       }
 
+      if (curr.rules_visited_at) {
+        prev.rulesVisited = prev.rulesVisited + 1
+      }
+
       return prev
     },
     {
@@ -75,6 +79,7 @@ export const countParticipants = (participants: ProfileWithExtraData[]) => {
         rookies: 0,
       },
       didNotRespond: 0,
+      rulesVisited: 0,
     },
   )
 }

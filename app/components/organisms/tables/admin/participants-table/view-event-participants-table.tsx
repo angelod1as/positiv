@@ -33,6 +33,7 @@ import { adminEventsCopy } from "~/copy/admin/events"
 import { adminTablesCopy } from "~/copy/admin/tables"
 import { getEventCountColors } from "~/lib/helpers/cell-colors"
 import { formatCurrency } from "~/lib/helpers/format-currency"
+import { formatDateTime } from "~/lib/helpers/format-date-time"
 import {
   NO_PAYMENT_STATUS,
   isSettledPayment,
@@ -534,6 +535,15 @@ export const AdminViewEventParticipantsTable: FC<
         ...compactCell,
       },
       {
+        // WEB-179: the first visit from the party's rules link.
+        field: "rules_visited_at",
+        headerName: tableCopy.columns.rulesVisitedAt,
+        headerTooltip: tableCopy.columns.rulesVisitedAtTooltip,
+        sortable: true,
+        valueFormatter: (params) =>
+          formatDateTime(params.value, "numeric").full ?? "",
+      },
+      {
         field: "approved_to_attend",
         headerName: profilePropMap("approved_to_attend"),
         headerTooltip: tableCopy.columns.approvedToAttendTooltip,
@@ -714,7 +724,7 @@ export const AdminViewEventParticipantsTable: FC<
     setDidNotRespondFilter([])
   }, [])
 
-  const { acceptedInProcess, applications, didNotRespond } =
+  const { acceptedInProcess, applications, didNotRespond, rulesVisited } =
     countParticipants(participants)
 
   const tableHeader = (
@@ -729,6 +739,9 @@ export const AdminViewEventParticipantsTable: FC<
       </p>
       <p>
         <Copy inline>{tableCopy.header.didNotRespond(didNotRespond)}</Copy>
+      </p>
+      <p>
+        <Copy inline>{tableCopy.header.rulesVisited(rulesVisited)}</Copy>
       </p>
       <span>|</span>
       <CategoryLabelWithTooltip

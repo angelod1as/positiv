@@ -2,10 +2,12 @@ import {
   AlertTriangleIcon,
   ChevronDownIcon,
   DownloadIcon,
+  Link2Icon,
   RefreshCwIcon,
 } from "lucide-react"
 import { useState, type FC } from "react"
 import type { FetcherWithComponents } from "react-router"
+import { toast } from "sonner"
 
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
 import { Button } from "~/components/atoms/button/button"
@@ -36,12 +38,15 @@ type ButtonProps = {
   participants: ProfileWithExtraData[]
   isListStale: boolean
   fetcher: FetcherWithComponents<ComposableFetcherData>
+  // The party's rules link for its WhatsApp group (WEB-179).
+  rulesUrl: string
 }
 export const Buttons: FC<ButtonProps> = ({
   event,
   participants,
   isListStale,
   fetcher,
+  rulesUrl,
 }) => {
   const { id, event_status, listmonk_list_id } = event
   const [isListmonkModalOpen, setIsListmonkModalOpen] = useState(false)
@@ -56,10 +61,27 @@ export const Buttons: FC<ButtonProps> = ({
     downloadCSV(buildCsv(mapParticipantsToDownloadFormat(filteredParticipants)))
   }
 
+  const copyRulesLink = async () => {
+    try {
+      await navigator.clipboard.writeText(rulesUrl)
+      toast.success(adminEventsCopy.buttons.rulesLinkCopied)
+    } catch {
+      toast.error(adminEventsCopy.buttons.rulesLinkCopyFailed)
+    }
+  }
+
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex flex-wrap gap-2 items-center">
       <Button variant="outline" to={ADMIN_EDIT_EVENT(id)}>
         {sharedCopy.actions.edit}
+      </Button>
+      <Button
+        variant="outline"
+        className="flex items-center gap-2"
+        onClick={copyRulesLink}
+      >
+        <Link2Icon className="h-4 w-4" aria-hidden />
+        {adminEventsCopy.buttons.copyRulesLink}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

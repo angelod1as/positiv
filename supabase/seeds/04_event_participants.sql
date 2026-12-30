@@ -352,3 +352,14 @@ UPDATE public.event_participants
    SET did_not_respond = true
  WHERE attendance_status IN ('withdrew', 'not-selected')
    AND random() < 0.4;
+
+-- ============================================================================
+-- WEB-179: some who opened the Rules from their party's rules link
+-- ============================================================================
+-- Only among standing applications, the only ones the link records, at some
+-- moment in the week before the seed ran.
+UPDATE public.event_participants
+   SET rules_visited_at = now() - random() * interval '7 days'
+ WHERE is_user_applied = true
+   AND application_status IN ('sent_rules', 'paid', 'finalised')
+   AND random() < 0.5;
