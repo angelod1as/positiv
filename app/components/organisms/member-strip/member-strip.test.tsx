@@ -39,7 +39,7 @@ describe("MemberStrip", () => {
     )
 
     const list = screen.getByText("Festas em que foi").closest("dl")
-    expect(list).toHaveClass("flex-col", "lg:grid")
+    expect(list).toHaveClass("flex-col", "lg:grid", "lg:grid-cols-[1fr_1.3fr_1fr]")
     expect(list).not.toHaveClass("grid")
   })
 
