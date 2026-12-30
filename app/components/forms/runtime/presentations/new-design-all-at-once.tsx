@@ -1,5 +1,4 @@
 import { Button } from "~/components/design/button"
-import { FieldError } from "~/components/design/field-shell"
 import type { Presentation } from "./presentation.types"
 import { NewDesignQuestionField } from "./new-design-question-field"
 import { RejectionNotice } from "./rejection-notice"
@@ -43,9 +42,9 @@ export const NewDesignAllAtOnce: Presentation = ({
     ))}
 
     {formError ? (
-      <div role="alert">
-        <FieldError id="form-error">{formError}</FieldError>
-      </div>
+      <p role="alert" className="text-support font-bold text-danger">
+        {formError}
+      </p>
     ) : null}
 
     <RejectionNotice
