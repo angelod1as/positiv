@@ -32,13 +32,13 @@ export function MemberStrip({ summary }: MemberStripProps) {
   return (
     <section
       aria-label={copy.label}
-      className="flex flex-col gap-4 rounded-xl border bg-card px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-5"
+      className="flex flex-col gap-4 rounded-xl border bg-card px-5 py-4 shadow-sm lg:flex-row lg:items-center lg:gap-6 lg:px-8 lg:py-5"
     >
       <dl
         className={
           stats.length === 3
-            ? "grid flex-1 grid-cols-[1fr_1.3fr_1fr]"
-            : "grid flex-1 grid-cols-2"
+            ? "flex flex-1 flex-col divide-y lg:grid lg:grid-cols-[1fr_1.3fr_1fr] lg:divide-y-0"
+            : "flex flex-1 flex-col divide-y lg:grid lg:grid-cols-2 lg:divide-y-0"
         }
       >
         {stats.map((stat, index) => (
@@ -46,14 +46,14 @@ export function MemberStrip({ summary }: MemberStripProps) {
             key={stat.label}
             className={
               index === 0
-                ? "flex flex-col-reverse pr-2 sm:pr-6"
-                : "flex flex-col-reverse border-l px-2 sm:px-6"
+                ? "flex flex-row-reverse items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0 lg:flex-col-reverse lg:justify-start lg:gap-0 lg:py-0 lg:pr-6"
+                : "flex flex-row-reverse items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0 lg:flex-col-reverse lg:justify-start lg:gap-0 lg:border-l lg:px-6 lg:py-0"
             }
           >
-            <dt className="text-xs leading-tight text-muted-foreground sm:text-sm">
+            <dt className="text-sm leading-tight text-muted-foreground">
               {stat.label}
             </dt>
-            <dd className="whitespace-nowrap font-dm text-base leading-tight font-semibold sm:text-3xl">
+            <dd className="whitespace-nowrap font-dm text-xl leading-tight font-semibold lg:text-3xl">
               {stat.value}
             </dd>
           </div>

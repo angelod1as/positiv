@@ -27,6 +27,31 @@ describe("MemberStrip", () => {
     )
   })
 
+  it("stacks the numbers on a phone and lines them up from desktop width", () => {
+    render(
+      <MemberStrip
+        summary={{
+          attended: 7,
+          since: "2024-03-15T22:00:00.000Z",
+          surveysAnswered: 4,
+        }}
+      />,
+    )
+
+    const list = screen.getByText("Festas em que foi").closest("dl")
+    expect(list).toHaveClass("flex-col", "lg:grid", "lg:grid-cols-[1fr_1.3fr_1fr]")
+    expect(list).not.toHaveClass("grid")
+  })
+
+  it("stacks the two numbers the same way when the date is missing", () => {
+    render(
+      <MemberStrip summary={{ attended: 1, since: null, surveysAnswered: 0 }} />,
+    )
+
+    const list = screen.getByText("Festas em que foi").closest("dl")
+    expect(list).toHaveClass("flex-col", "lg:grid-cols-2")
+  })
+
   it("leaves the first party's date out when none has one", () => {
     render(
       <MemberStrip summary={{ attended: 1, since: null, surveysAnswered: 0 }} />,
