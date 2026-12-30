@@ -38,4 +38,13 @@ describe("Tabs", () => {
     await user.keyboard("{ArrowRight}")
     expect(screen.getByRole("tab", { name: "Próximos" })).toHaveFocus()
   })
+
+  it("starts on the first tab that can be chosen", () => {
+    render(<Tabs label="Eventos" tabs={[tabs[2], tabs[1]]} />)
+
+    expect(screen.getByRole("tab", { name: "Passados" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+  })
 })

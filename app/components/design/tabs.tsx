@@ -25,7 +25,7 @@ type TabsProps = {
 export function Tabs({ label, tabs, defaultValue, value, onValueChange }: TabsProps) {
   return (
     <TabsPrimitive.Root
-      defaultValue={defaultValue ?? tabs[0]?.value}
+      defaultValue={defaultValue ?? tabs.find((tab) => !tab.disabled)?.value}
       value={value}
       onValueChange={onValueChange}
       className="flex flex-col gap-6"
