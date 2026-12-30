@@ -6,7 +6,8 @@ import { toasterCopy } from "~/copy/layout"
  * The notices of the new design, for every `toast()` the site sends
  * (sonner). Each sits on the page color, outlined in ink, with a texture
  * square for its icon; an error is outlined in `danger`. No shadow, no
- * colored fill.
+ * colored fill. A caller's toastOptions (duration, closeButton...) are kept,
+ * but not its classNames or unstyled: the look is the system's.
  */
 export function Toaster({ toastOptions, ...props }: ToasterProps) {
   return (

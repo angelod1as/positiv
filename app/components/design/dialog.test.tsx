@@ -48,4 +48,15 @@ describe("Dialog", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
+
+  it("closes on a click outside", async () => {
+    // The page behind a modal takes no pointer, as in a browser.
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    renderDialog()
+
+    await user.click(screen.getByRole("button", { name: "Ver regras" }))
+    await user.click(document.body)
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
 })
