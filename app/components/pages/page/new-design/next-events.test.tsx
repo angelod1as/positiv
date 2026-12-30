@@ -71,6 +71,19 @@ describe("NextEvents", () => {
     expect(piece).toHaveAttribute("aria-hidden", "true")
   })
 
+  it("keeps the event but draws no date piece when its start is not set", () => {
+    renderWithRouter(
+      <NextEvents
+        content={content}
+        events={[{ ...event, time_event_start: null }]}
+      />,
+    )
+
+    expect(
+      within(eventItem("Encontro de verão")).queryByTestId("event-date"),
+    ).toBeNull()
+  })
+
   it("says the applications are open as plain text", () => {
     renderWithRouter(<NextEvents content={content} events={[event]} />)
 
