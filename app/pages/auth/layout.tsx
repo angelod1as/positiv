@@ -13,11 +13,18 @@ const Layout = () => {
   const newDesign = useNewDesign()
 
   // Under the new design the texture stands beside the form from 1024px up,
-  // in its own rounded block; on a phone the form is alone.
+  // in its own rounded block; on a phone the form is alone. The texture is
+  // drawn as the Malha mock draws it: its own colors, a touch more saturated,
+  // with no shade, since only the logo sits on it. It is a layer of its own so
+  // the filter leaves the logo alone.
   if (newDesign) {
     return (
       <div className="grid grow gap-6 px-4 lg:grid-cols-2 lg:py-6">
-        <div className="hidden items-center justify-center rounded-cover bg-malha-dim lg:flex">
+        <div className="relative isolate hidden items-center justify-center overflow-hidden rounded-cover lg:flex">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-malha saturate-130 brightness-104"
+          />
           <Link to={HOME} variant="unstyled">
             <img src={PositivWhite} alt={authLayoutCopy.logoAlt} width={300} />
           </Link>

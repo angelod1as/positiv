@@ -41,6 +41,12 @@ describe("the sign-in layout", () => {
     expect(screen.getByText("o formulário").parentElement).toHaveClass(
       "max-w-md",
     )
-    expect(screen.getByRole("link").parentElement).toHaveClass("bg-malha-dim")
+    // The texture as the Malha mock draws it: its own colors, a touch more
+    // saturated, with no dark shade over it.
+    const panel = screen.getByRole("link").parentElement
+    const texture = panel?.querySelector(".bg-malha")
+    expect(texture).toHaveClass("saturate-130", "brightness-104")
+    expect(texture).toHaveAttribute("aria-hidden")
+    expect(panel?.querySelector(".bg-malha-dim")).toBeNull()
   })
 })
