@@ -101,7 +101,7 @@ export const adminTablesCopy = {
       rulesVisited: (date: string) => `Viu as regras ${date}`,
     },
     header: {
-      applications: (total: number) => `**${total}** candidates`,
+      applications: (total: number) => `**${total}** candidaturas`,
       acceptedInProcess: (total: number) => `**${total}** aceites no processo`,
       didNotRespond: (total: number) => `**${total}** não responderam`,
       rulesVisited: (total: number) => `**${total}** viram as regras`,
