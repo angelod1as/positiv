@@ -31,6 +31,16 @@ export const footerCopy = {
   instagram: "Siga nosso instagram",
 } as const
 
+// The new design's dialog and notices (WEB-142).
+export const dialogCopy = {
+  close: "Fechar",
+  cancel: "Cancelar",
+} as const
+
+export const toasterCopy = {
+  closeLabel: "Fechar aviso",
+} as const
+
 // The age question's buttons. Its title and question are edited in the Studio
 // (Sistema → Textos compartilhados → Aviso +18).
 export const ageGateCopy = {
