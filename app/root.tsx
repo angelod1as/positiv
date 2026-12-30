@@ -62,7 +62,7 @@ import { siteSettingsFromDraft } from "./business/cms/site-settings-from-draft.s
 import { newsCookie } from "./lib/request/cookies.server"
 import { isAgeConfirmed } from "./lib/request/age-gate.server"
 import { resolveNewDesign } from "./lib/request/new-design.server"
-import { themeFromCookieHeader } from "./lib/helpers/theme"
+import { type Theme, themeFromCookieHeader } from "./lib/helpers/theme"
 import { AgeGate } from "./components/organisms/age-gate/age-gate"
 import { Footer } from "./components/organisms/footer/footer"
 import { Header } from "./components/organisms/header/header"
@@ -411,6 +411,7 @@ type AppShellProps = {
   siteSettings: SiteSettings | null
   editorialSystemUnavailable: boolean
   newDesign: boolean
+  theme: Theme | null
 }
 
 // Effect-free chrome, so re-rendering it as live edits arrive is side-effect
@@ -428,6 +429,7 @@ function AppShell({
   siteSettings,
   editorialSystemUnavailable,
   newDesign,
+  theme,
 }: AppShellProps) {
   // The admin carries its own menu, so the site's header and footer stay out.
   const isAdmin = isAdminPath(currentPath)
@@ -441,6 +443,8 @@ function AppShell({
           userEmail={userEmail}
           isThereAnyNews={isThereAnyNews}
           navigation={siteSettings?.navigation}
+          mainNavigation={siteSettings?.mainNavigation}
+          theme={theme}
           notice={siteSettings?.notice}
           editorialSystemUnavailable={editorialSystemUnavailable}
           newDesign={newDesign}
@@ -493,6 +497,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
     liveSnapshot,
     measured = true,
     newDesign = false,
+    theme = null,
   } = loaderData
 
   const location = useLocation()
@@ -539,6 +544,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         siteSettings={activeSiteSettings}
         editorialSystemUnavailable={editorialSystemUnavailable}
         newDesign={newDesign}
+        theme={theme}
       />
       <AgeGate
         signedIn={Boolean(currentUser)}

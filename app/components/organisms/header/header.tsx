@@ -7,7 +7,6 @@ import PositivLogo from "~/assets/brand/positiv-logo-colors.png"
 import { Button } from "~/components/atoms/button/button"
 import { ContentLink } from "~/components/atoms/content-link/content-link"
 import { Link } from "~/components/atoms/link/link"
-import { ThemeToggle } from "~/components/atoms/theme-toggle/theme-toggle"
 import {
   Sheet,
   SheetContent,
@@ -21,8 +20,10 @@ import { useAnalytics } from "~/lib/hooks/use-analytics"
 import paths from "~/lib/paths"
 import type { PortableText } from "~/business/cms/content.schema"
 import type { SiteLink } from "~/business/cms/site-settings.schema"
+import type { Theme } from "~/lib/helpers/theme"
 import type { ProfileWithRoles } from "~types/database/entities.types"
 import { NewsDialog } from "../news-dialog/news-dialog"
+import { NewDesignBar } from "./new-design-bar"
 import { Notice } from "../notice/notice"
 
 const {
@@ -41,6 +42,8 @@ type HeaderProps = {
   isProdInDev?: boolean
   isThereAnyNews: boolean
   navigation?: SiteLink[]
+  mainNavigation?: SiteLink[]
+  theme?: Theme | null
   notice?: PortableText | null
   editorialSystemUnavailable?: boolean
   newDesign?: boolean
@@ -52,6 +55,8 @@ export const Header: FC<HeaderProps> = ({
   isProdInDev,
   isThereAnyNews,
   navigation = [],
+  mainNavigation = [],
+  theme = null,
   notice = null,
   editorialSystemUnavailable = false,
   newDesign = false,
@@ -101,6 +106,16 @@ export const Header: FC<HeaderProps> = ({
           notice={notice}
           editorialSystemUnavailable={editorialSystemUnavailable}
         />
+        {newDesign ? (
+          <NewDesignBar
+            profile={profile}
+            userEmail={userEmail}
+            isThereAnyNews={isThereAnyNews}
+            mainNavigation={mainNavigation}
+            navigation={navigation}
+            theme={theme}
+          />
+        ) : (
         <header className="flex items-center justify-between gap-2 p-4 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60 px-[1.75rem]">
           <div className="min-w-0 sm:shrink-0 text-xl font-bold">
             <Link variant="unstyled" to={HOME}>
@@ -112,8 +127,6 @@ export const Header: FC<HeaderProps> = ({
             </Link>
           </div>
           <div className="flex min-w-0 shrink-0 sm:shrink items-center space-x-2">
-            {/* A plain moon and sun until the new menu is drawn (WEB-140). */}
-            {newDesign && <ThemeToggle />}
             {showButton &&
               (showButtons ? (
                 <div className="hidden sm:flex min-w-0 items-center space-x-2">
@@ -252,6 +265,7 @@ export const Header: FC<HeaderProps> = ({
             )}
           </div>
         </header>
+        )}
       </div>
     </>
   )

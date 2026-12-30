@@ -20,3 +20,7 @@ export function themeFromCookieHeader(header: string | null): Theme | null {
 export function themeCookie(theme: Theme): string {
   return `${THEME_COOKIE}=${theme}; Path=/; Max-Age=${ONE_YEAR_IN_SECONDS}; SameSite=Lax`
 }
+
+export function forgetThemeCookie(): string {
+  return `${THEME_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`
+}

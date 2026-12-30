@@ -500,22 +500,71 @@ describe("Header — click tracking", () => {
   })
 })
 
-describe("Header — the light and dark switch", () => {
-  it("shows the switch with the new design on", () => {
-    renderWithRouter(
-      <Header profile={null} isThereAnyNews={false} newDesign />,
+describe("Header — the new design", () => {
+  const signedIn = {
+    id: "profile-1",
+    email: "someone@example.com",
+    full_name: "Someone",
+    basic_data_filled: true,
+    created_at: "2024-01-01T00:00:00Z",
+    permissions: [],
+  }
+  const mainNavigation = [{ _key: "sobre", label: "Sobre", href: "/sobre" }]
+
+  it("draws the new bar, with the main links in sight", () => {
+    renderWithDataRouter(
+      <Header
+        profile={signedIn}
+        isThereAnyNews={false}
+        navigation={navigation}
+        mainNavigation={mainNavigation}
+        newDesign
+      />,
     )
 
     expect(
-      screen.getByRole("button", { name: headerCopy.themeToggle }),
+      screen.getByRole("button", { name: headerCopy.myArea }),
     ).toBeInTheDocument()
+    expect(
+      within(
+        screen.getByRole("navigation", { name: headerCopy.navigationLabel }),
+      ).getByRole("link", { name: "Sobre" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByTitle(headerCopy.dashboardTitle),
+    ).not.toBeInTheDocument()
   })
 
-  it("leaves today's design without it", () => {
-    renderWithRouter(<Header profile={null} isThereAnyNews={false} />)
+  it("leaves today's design as it was, main links unused", () => {
+    renderWithDataRouter(
+      <Header
+        profile={signedIn}
+        isThereAnyNews={false}
+        mainNavigation={mainNavigation}
+      />,
+    )
+
+    expect(screen.getByTitle(headerCopy.dashboardTitle)).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: headerCopy.myArea }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: "Sobre" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("keeps the Notice above the new bar", () => {
+    renderWithRouter(
+      <Header
+        profile={null}
+        isThereAnyNews={false}
+        editorialSystemUnavailable
+        newDesign
+      />,
+    )
 
     expect(
-      screen.queryByRole("button", { name: headerCopy.themeToggle }),
-    ).not.toBeInTheDocument()
+      screen.getByText(noticeCopy.editorialSystemUnavailable),
+    ).toBeInTheDocument()
   })
 })
