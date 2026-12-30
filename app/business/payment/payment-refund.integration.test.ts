@@ -9,16 +9,18 @@ import {
   createTestPayment,
   createTestProfile,
 } from "~/test/db-test-utils"
-const { deleteAsaasPayment, sendPaymentRefundEmail, logger } = vi.hoisted(() => ({
-  deleteAsaasPayment: vi.fn(),
-  sendPaymentRefundEmail: vi.fn(),
-  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
-}))
+const { deleteAsaasPayment, deleteAsaasInstallment, sendPaymentRefundEmail, logger } =
+  vi.hoisted(() => ({
+    deleteAsaasPayment: vi.fn(),
+    deleteAsaasInstallment: vi.fn(),
+    sendPaymentRefundEmail: vi.fn(),
+    logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+  }))
 
 vi.mock("./provider/asaas/asaas-client.server", async (importOriginal) => {
   const original =
     await importOriginal<typeof import("./provider/asaas/asaas-client.server")>()
-  return { ...original, deleteAsaasPayment }
+  return { ...original, deleteAsaasPayment, deleteAsaasInstallment }
 })
 
 vi.mock("./payment-emails.server", async (importOriginal) => {
@@ -279,6 +281,8 @@ describe("cancelPayment", () => {
     tracker.clear()
     deleteAsaasPayment.mockReset()
     deleteAsaasPayment.mockResolvedValue(true)
+    deleteAsaasInstallment.mockReset()
+    deleteAsaasInstallment.mockResolvedValue(true)
     logger.error.mockClear()
     const testId = Date.now()
     const event = await createTestEvent(tracker, kysely, {
@@ -382,6 +386,25 @@ describe("cancelPayment", () => {
     await cancelPayment({ paymentId: payment.id })
 
     expect(deleteAsaasPayment).toHaveBeenCalledWith(asaasPaymentId)
+  })
+
+  it("deletes a card plan whole on Asaas, not just its first installment", async () => {
+    const payment = await createTestPayment(tracker, kysely, {
+      event_participant_id: participantId,
+      kind: "online",
+      status: "awaiting_payment",
+      amount: 20000,
+      method: "credit_card",
+      installment_count: 2,
+      paid_at: null,
+      provider_charge_id: `pay_cancel_plan_${Date.now()}`,
+      provider_plan_id: `inst_cancel_${Date.now()}`,
+    })
+
+    await cancelPayment({ paymentId: payment.id })
+
+    expect(deleteAsaasInstallment).toHaveBeenCalledWith(payment.provider_plan_id)
+    expect(deleteAsaasPayment).not.toHaveBeenCalled()
   })
 
   it("calls Asaas for nothing when the charge never reached it", async () => {

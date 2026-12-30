@@ -20,8 +20,14 @@ export type PaymentProvider = {
    * `count` is at least 1.
    */
   splitInstallments(total: number, count: number): number[]
-  /** Calls off an unpaid charge. False when the provider refused. */
-  cancelCharge(chargeId: string): Promise<boolean>
+  /**
+   * Calls off an unpaid charge -- a card plan's whole, every installment, when
+   * `planId` is set. False when the provider refused.
+   */
+  cancelCharge(charge: {
+    chargeId: string
+    planId: string | null
+  }): Promise<boolean>
   /**
    * Every refund of a charge as the provider lists it now -- a card plan's
    * from the plan. Refunds are done in the provider's dashboard; the site only

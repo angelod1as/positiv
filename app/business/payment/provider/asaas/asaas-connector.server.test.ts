@@ -5,6 +5,7 @@ import {
   AsaasError,
   createAsaasCustomer,
   createAsaasPayment,
+  deleteAsaasInstallment,
   deleteAsaasPayment,
   findAsaasCustomerByCpf,
   getAsaasInstallmentRefunds,
@@ -21,6 +22,7 @@ vi.mock("./asaas-client.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./asaas-client.server")>()),
   createAsaasCustomer: vi.fn(),
   createAsaasPayment: vi.fn(),
+  deleteAsaasInstallment: vi.fn(),
   deleteAsaasPayment: vi.fn(),
   findAsaasCustomerByCpf: vi.fn(),
   getAsaasInstallmentRefunds: vi.fn(),
@@ -132,8 +134,20 @@ describe("asaasConnector", () => {
     it("deletes the charge and says whether Asaas agreed", async () => {
       vi.mocked(deleteAsaasPayment).mockResolvedValue(false)
 
-      expect(await asaasConnector.cancelCharge("pay_1")).toBe(false)
+      expect(
+        await asaasConnector.cancelCharge({ chargeId: "pay_1", planId: null }),
+      ).toBe(false)
       expect(deleteAsaasPayment).toHaveBeenCalledWith("pay_1")
+    })
+
+    it("deletes a card plan whole, not just its first installment", async () => {
+      vi.mocked(deleteAsaasInstallment).mockResolvedValue(true)
+
+      expect(
+        await asaasConnector.cancelCharge({ chargeId: "pay_1", planId: "inst_1" }),
+      ).toBe(true)
+      expect(deleteAsaasInstallment).toHaveBeenCalledWith("inst_1")
+      expect(deleteAsaasPayment).not.toHaveBeenCalled()
     })
   })
 

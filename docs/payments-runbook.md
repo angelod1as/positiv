@@ -100,8 +100,44 @@ SELECT event_type, provider_charge_id, received_at, processed_at, error
 ```
 
 A row with `error` was answered 500, so Asaas will retry it. A row with
-`processed_at` and no error was applied, or was about a charge that is not ours,
-such as one created by hand in the Asaas dashboard.
+`processed_at` and no error was handled, and `outcome` says how: `applied`, or
+why nothing changed. `unknown_payment` is a charge that is not ours, such as one
+created by hand in the Asaas dashboard. `stale_charge` is an event about a
+charge the participant replaced (a card plan swapped for Pix, say), which must
+not move the row that now follows the new one. `paid_on_closed_payment` is
+money that landed on a cancelled or refunded payment; it also raises an error
+alert, and needs a person. `paid_on_replaced_charge` is money through a
+replaced charge on a payment already paid through another: most likely paid
+twice, so one of them is owed back. "Payment received on a charge the payment
+no longer names" is the other order: the row was marked paid through the
+replaced charge and now names that charge and its plan, and the charge it named
+before is still open at Asaas, so delete that one by hand before it is paid
+too. A refund through a replaced charge leaves
+the payment as it is and raises "Refund on a charge the payment no longer
+names": check by hand which of the payments went back.
+
+A row with `error` has no `outcome`: it was not processed. Rows from before
+WEB-176 have no `outcome` either.
+
+Money that needs a person, behind those alerts:
+
+```sql
+SELECT event_type, provider_charge_id, provider_plan_id, outcome, received_at
+  FROM payment_webhook_events
+ WHERE outcome LIKE 'paid_on_%'
+ ORDER BY received_at DESC;
+```
+
+When the site replaces or cancels a card plan it deletes the whole plan at
+Asaas. Asaas can refuse, for instance once an installment is paid, and the
+error "The payment provider refused to delete the charge" (with `planId`) then
+means the plan's open installments are still payable: delete them by hand in
+the Asaas dashboard.
+
+To follow one payment step by step, search the app logs for its `paymentId`
+or `eventParticipantId`: `charge_created`, `charge_deleted` and `webhook`
+lines carry the charge, plan and event ids and the status before and after,
+and never the person's data.
 
 `provider_plan_id`, on `payments` and on `payment_webhook_events`, holds the
 Asaas installment id of a card plan, not a subscription. The connector fills it
