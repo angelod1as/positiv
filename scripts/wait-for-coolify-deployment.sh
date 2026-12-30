@@ -24,7 +24,8 @@ failures=0
 # error below always prints.
 attempt=0
 
-# So the next failure says which runner address could not get through.
+# So the next failure says which runner address could not get through. The
+# lookup is a third-party service, used for this one log line and nowhere else.
 report_unreachable() {
   echo "runner address: $(curl -sS --max-time 5 https://api.ipify.org 2>/dev/null || echo unknown)"
   echo "::warning::Coolify unreachable from this runner: $1"
@@ -89,11 +90,6 @@ while [ "$SECONDS" -lt 1680 ]; do
 
   sleep 20
 done
-
-if [ "$failures" -gt 0 ]; then
-  report_unreachable "the last $failures calls failed to connect"
-  exit 3
-fi
 
 echo "::error::Coolify deployment $DEPLOYMENT_UUID did not finish in 28 minutes"
 exit 1

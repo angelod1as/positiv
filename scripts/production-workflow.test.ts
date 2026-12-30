@@ -297,11 +297,12 @@ describe("production workflow", () => {
       expect(result.stdout).not.toContain("did not finish")
     })
 
-    it("says so, instead of 'did not finish', when the clock runs out while unreachable", () => {
+    it("does not call a slow deployment unreachable because the last call failed", () => {
+      // One trailing timeout when the clock runs out is not six in a row.
       const result = waitWithCurlExit(28, "1679")
 
-      expect(result.status).toBe(3)
-      expect(result.stdout).toContain("Coolify unreachable from this runner")
+      expect(result.status).toBe(1)
+      expect(result.stdout).toContain("did not finish")
     })
   })
 
@@ -405,7 +406,7 @@ describe("production workflow", () => {
     })
 
     // curl fails with exit 28 (connect timeout) `failures` times, then answers.
-    function startDeploymentAfterTimeouts(failures: number) {
+    function startDeploymentAfterTimeouts(failures: number, curlExit = 28) {
       const dir = mkdtempSync(join(scratch, "step-"))
       const script = join(dir, "step.sh")
       const output = join(dir, "output")
@@ -415,7 +416,7 @@ describe("production workflow", () => {
       writeFileSync(
         join(dir, "curl"),
         `#!/bin/sh\ncat > /dev/null\nn=$(($(cat '${counter}') + 1))\necho $n > '${counter}'\n` +
-          `if [ $n -le ${failures} ]; then echo "curl: (28) Connection timed out" >&2; exit 28; fi\n` +
+          `if [ $n -le ${failures} ]; then echo "curl: (${curlExit})" >&2; exit ${curlExit}; fi\n` +
           `echo '{"deployments":[{"deployment_uuid":"dep-1"}]}'\n`,
       )
       writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n")
@@ -446,6 +447,13 @@ describe("production workflow", () => {
       expect(result.status).toBe(0)
       expect(result.calls).toBe("3")
       expect(result.output).toBe("deployment_uuid=dep-1\n")
+    })
+
+    it("does not retry an HTTP refusal", () => {
+      const result = startDeploymentAfterTimeouts(99, 22)
+
+      expect(result.status).not.toBe(0)
+      expect(result.calls).toBe("1")
     })
 
     it("fails the run when every attempt times out", () => {

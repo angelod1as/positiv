@@ -285,17 +285,23 @@ jobs:
 
           # A connection timeout from the runner failed this step on 2026-12-24
           # (WEB-181). Three tries, spaced, before giving up. A repeated POST is
-          # harmless: Coolify builds the same head of main, and the smoke job
-          # checks the commit of the deployment it is handed.
+          # harmless, including when the first one reached Coolify and only its
+          # answer was lost, which can queue a second deployment of the same
+          # commit: Coolify builds the head of main, and the smoke job checks
+          # the commit of the deployment it is handed. An HTTP refusal (curl
+          # exit 22, from --fail-with-body) never turns into an answer, so it
+          # is not retried.
           body=""
           for delay in 10 20 ""; do
-            if body=$(printf 'header = "Authorization: Bearer %s"\n' "$COOLIFY_DEPLOY_TOKEN" |
+            status=0
+            body=$(printf 'header = "Authorization: Bearer %s"\n' "$COOLIFY_DEPLOY_TOKEN" |
               curl -sS --fail-with-body --max-time 30 -K - -X POST \
-                "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID&force=false"); then
-              break
-            fi
+                "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID&force=false") || status=$?
 
-            [ -n "$delay" ] || exit 1
+            [ "$status" -ne 0 ] || break
+
+            echo "$body"
+            { [ "$status" -ne 22 ] && [ -n "$delay" ]; } || exit 1
             echo "::warning::Coolify did not answer; trying again in ${delay}s"
             sleep "$delay"
           done
