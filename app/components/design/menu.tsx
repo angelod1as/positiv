@@ -25,14 +25,12 @@ export function Menu({ trigger, children, align = "start", container }: MenuProp
           align={align}
           sideOffset={6}
           collisionPadding={16}
-          // Not through cn: tailwind-merge reads text-body as a color and
-          // would drop it next to text-ink.
-          className={[
+          className={cn(
             "z-50 min-w-56 max-w-(--radix-dropdown-menu-content-available-width) overflow-y-auto p-1",
             "max-h-(--radix-dropdown-menu-content-available-height)",
             "rounded-field border-2 border-ink bg-bg text-body text-ink",
             "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0",
-          ].join(" ")}
+          )}
         >
           {children}
         </MenuPrimitive.Content>
@@ -66,8 +64,10 @@ export function MenuLabel({
 }: ComponentProps<typeof MenuPrimitive.Label>) {
   return (
     <MenuPrimitive.Label
-      // text-label stays outside cn, which would drop it next to text-soft.
-      className={`text-label ${cn("px-3 pt-2 pb-1 font-bold uppercase text-soft", className)}`}
+      className={cn(
+        "px-3 pt-2 pb-1 text-label font-bold uppercase text-soft",
+        className,
+      )}
       {...props}
     />
   )

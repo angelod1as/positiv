@@ -184,6 +184,8 @@ moves it to these.
   field, in `danger`, saying what to do. The control is described by the hint
   and the error, after any `aria-describedby` the caller gives, and is
   `aria-invalid` while there is an error.
+- `cn` knows the text sizes above, so `text-body` and `text-ink` live side by
+  side in it and a later size replaces an earlier one.
 - The shared pieces are in `field.ts` (ids, ARIA, class names) and
   `field-shell.tsx` (label, hint, error).
 

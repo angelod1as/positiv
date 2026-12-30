@@ -1,5 +1,15 @@
 import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// The new design's text sizes (app/app.css, --text-*). Without them
+// tailwind-merge takes text-body for a color and drops it beside text-ink.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["cover", "section", "card-title", "body", "support", "label"],
+    },
+  },
+})
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
