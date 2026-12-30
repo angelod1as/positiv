@@ -117,4 +117,3 @@ describe("Footer under the new design", () => {
     ).toHaveAttribute("rel", "noopener noreferrer")
   })
 })
-

@@ -42,6 +42,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className={dialogOverlayClassName} />
       <DialogPrimitive.Content
         className={cn(dialogContentClassName, className)}
+        // Without a description, say so, or Radix warns about a missing one.
         {...(description ? {} : { "aria-describedby": undefined })}
       >
         <div aria-hidden className={dialogStripClassName} />
