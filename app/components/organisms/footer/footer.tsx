@@ -9,6 +9,7 @@ import { footerCopy } from "~/copy/layout"
 import { useAnalytics } from "~/lib/hooks/use-analytics"
 import type { ProfileWithRoles } from "~types/database/entities.types"
 import { NewsDialog } from "../news-dialog/news-dialog"
+import { NewDesignFooter } from "./new-design-footer"
 
 const FALLBACK_INSTAGRAM_URL = "https://instagram.com/positivparty"
 const REPOSITORY_URL = "https://github.com/angelod1as/positiv"
@@ -17,6 +18,8 @@ type FooterProps = {
   isThereAnyNews: boolean
   currentProfile?: ProfileWithRoles | null
   siteSettings?: SiteSettings | null
+  /** The new design's footer (WEB-142), only with its key on. */
+  newDesign?: boolean
 }
 
 const InstagramLink: FC<{ url: string }> = ({ url }) => {
@@ -44,8 +47,20 @@ export const Footer: FC<FooterProps> = ({
   isThereAnyNews,
   currentProfile,
   siteSettings,
+  newDesign = false,
 }) => {
   const { track } = useAnalytics()
+  if (newDesign) {
+    return (
+      <NewDesignFooter
+        isThereAnyNews={isThereAnyNews}
+        currentProfile={currentProfile}
+        siteSettings={siteSettings}
+        instagramFallbackUrl={FALLBACK_INSTAGRAM_URL}
+        repositoryUrl={REPOSITORY_URL}
+      />
+    )
+  }
   const footer = siteSettings?.footer
   const columns = footer?.columns ?? []
   const hasColumns = columns.length > 0

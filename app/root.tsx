@@ -21,6 +21,7 @@ import {
 } from "react-router"
 import { getToast } from "remix-toast"
 import { toast as notify, Toaster } from "sonner"
+import { Toaster as NewDesignToaster } from "~/components/design/toaster"
 import { ENV } from "varlock/env"
 import {
   isAdminPath,
@@ -387,7 +388,11 @@ export function Layout(props: { children: ReactNode }) {
       </head>
       <body className="h-screen flex flex-col">
         <TooltipProvider delayDuration={0}>
-          <Toaster richColors position="top-center" />
+          {newDesign ? (
+            <NewDesignToaster />
+          ) : (
+            <Toaster richColors position="top-center" />
+          )}
           <GlobalLoading />
           {props.children}
           <ScrollRestoration />
@@ -472,6 +477,7 @@ function AppShell({
           isThereAnyNews={isThereAnyNews}
           currentProfile={profile}
           siteSettings={siteSettings}
+          newDesign={newDesign}
         />
       )}
     </>
