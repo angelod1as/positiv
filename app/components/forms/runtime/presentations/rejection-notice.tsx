@@ -6,6 +6,8 @@ type RejectionNoticeProps = {
   /** The runtime's signal that an advance was refused, and by which questions. */
   rejection: { questionIds: string[] } | null
   errors: Record<string, string>
+  /** The look of the warning, for a presentation that draws its own. */
+  className?: string
 }
 
 /**
@@ -22,6 +24,7 @@ type RejectionNoticeProps = {
 export const RejectionNotice = ({
   rejection,
   errors,
+  className,
 }: RejectionNoticeProps) => {
   const noticeRef = useRef<HTMLDivElement>(null)
   const errorsRef = useRef(errors)
@@ -53,7 +56,7 @@ export const RejectionNotice = ({
   if (!standing) return null
 
   return (
-    <Error ref={noticeRef} role="alert">
+    <Error ref={noticeRef} role="alert" className={className}>
       {formRuntimeCopy.fieldsRejected}
     </Error>
   )
