@@ -300,7 +300,7 @@ describe("production workflow", () => {
     it("does not call a slow deployment unreachable because the last call failed", () => {
       // One trailing timeout when the clock runs out is not six in a row.
       // A real second between calls, so the clock passes the deadline after one.
-      const result = waitWithCurlExit(28, "1679", "sleep 1")
+      const result = waitWithCurlExit(28, "1679", "/bin/sleep 1")
 
       expect(result.status).toBe(1)
       expect(result.stdout).toContain("did not finish")
