@@ -412,6 +412,9 @@ jobs:
   # A fresh runner, so a fresh address, for the case `smoke` could not reach
   # Coolify from its own. If this one cannot either, the deployment's state is
   # unknown and the run says exactly that, rather than "did not finish".
+  #
+  # `smoke` ends green when it hands over, so this job is the real gate in that
+  # case: a run where it is skipped or cancelled proved nothing.
   smoke-retry:
     runs-on: ubuntu-latest
     needs: [deploy-app, smoke]
