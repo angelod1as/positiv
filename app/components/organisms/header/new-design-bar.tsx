@@ -164,7 +164,20 @@ export const NewDesignBar: FC<NewDesignBarProps> = ({
     )
 
   return (
-    <div ref={rootRef} className="relative border-b border-line bg-bg">
+    <div
+      ref={rootRef}
+      className="relative border-b border-line bg-bg"
+      // Tabbing past the menu closes it, so focus never lands on the page
+      // hidden behind it on a phone. Focus moving into the news dialog, or
+      // to nowhere (a click on the panel itself), keeps it open.
+      onBlur={(event) => {
+        const next = event.relatedTarget
+        if (!(next instanceof Element)) return
+        if (event.currentTarget.contains(next)) return
+        if (next.closest('[role="alertdialog"]')) return
+        close()
+      }}
+    >
       <header className="flex items-center gap-6 px-4 py-3 sm:px-7">
         <Link variant="unstyled" to={HOME} className="shrink-0">
           <img

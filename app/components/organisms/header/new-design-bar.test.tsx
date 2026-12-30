@@ -264,6 +264,40 @@ describe("NewDesignBar — a visitor", () => {
     expect(document.body).not.toHaveClass("max-sm:overflow-hidden")
   })
 
+  it("closes once the keyboard takes focus past it, to the page behind", async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "*",
+          element: (
+            <>
+              <NewDesignBar
+                profile={null}
+                isThereAnyNews={false}
+                mainNavigation={[]}
+                navigation={[]}
+                theme={null}
+              />
+              <button type="button">Behind</button>
+            </>
+          ),
+        },
+      ],
+      { initialEntries: ["/"] },
+    )
+    render(<RouterProvider router={router} />)
+
+    await openMenu()
+    // From the menu button through Claro, Escuro and Sistema, then out.
+    for (let step = 0; step < 4; step++) await userEvent.tab()
+
+    expect(screen.getByRole("button", { name: "Behind" })).toHaveFocus()
+
+    expect(
+      screen.queryByRole("region", { name: headerCopy.menuTitle }),
+    ).not.toBeInTheDocument()
+  })
+
   it("closes on a click outside it", async () => {
     renderBar()
 

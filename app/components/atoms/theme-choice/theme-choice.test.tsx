@@ -67,6 +67,7 @@ describe("ThemeChoice", () => {
     expect(document.cookie).not.toContain("theme=")
     expect(pressed(headerCopy.themeSystem)).toBe("true")
   })
+
   it("reports each choice, the system as none", async () => {
     const onChoose = vi.fn()
     render(<ThemeChoice theme={null} onChoose={onChoose} />)
