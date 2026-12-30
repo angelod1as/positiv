@@ -2,6 +2,8 @@ import { formatInTimeZone } from "date-fns-tz"
 import { ptBR } from "date-fns/locale"
 import { sharedCopy } from "~/copy/shared"
 
+const TIME_ZONE = "America/Sao_Paulo"
+
 // Define the type for length options
 type DateLengthOption = "long" | "short" | "numeric"
 
@@ -15,7 +17,7 @@ export function formatDateTime(
 } {
   if (!dateString) return { full: undefined, date: undefined, time: undefined }
 
-  const timeZone = "America/Sao_Paulo"
+  const timeZone = TIME_ZONE
 
   let datePattern: string
   const minutes = formatInTimeZone(dateString, timeZone, "mm")
@@ -47,4 +49,12 @@ export function formatDateTime(
     date: formattedDate,
     time: formattedTime,
   }
+}
+
+/** The day and the short month apart, as an event's date piece shows them. */
+export function formatDayAndMonth(dateString: string) {
+  const format = (pattern: string) =>
+    formatInTimeZone(dateString, TIME_ZONE, pattern, { locale: ptBR })
+
+  return { day: format("dd"), month: format("MMM") }
 }

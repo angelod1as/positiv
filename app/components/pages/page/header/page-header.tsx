@@ -1,4 +1,6 @@
 import type { PageHeader as PageHeaderContent } from "~/business/cms/page.schema"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
+import { Cover } from "../new-design/cover"
 import { PagePlaceholder } from "../placeholder/page-placeholder"
 import { HomepageHero } from "./homepage-hero"
 import { PageHero } from "./page-hero"
@@ -9,9 +11,15 @@ type PageHeaderProps = {
 }
 
 export const PageHeader = ({ header }: PageHeaderProps) => {
+  const newDesign = useNewDesign()
+
   switch (header._type) {
     case "homepageHero":
-      return <HomepageHero content={header} />
+      return newDesign ? (
+        <Cover content={header} />
+      ) : (
+        <HomepageHero content={header} />
+      )
     case "pageHero":
       return <PageHero content={header} />
     case "pageTitle":

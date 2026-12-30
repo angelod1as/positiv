@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { PageHeader as PageHeaderContent } from "~/business/cms/page.schema"
 import { renderWithRouter, screen } from "~/test/test-utils"
 import { PageHeader } from "./page-header"
+
+const { mockNewDesign } = vi.hoisted(() => ({
+  mockNewDesign: vi.fn(() => false),
+}))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: mockNewDesign,
+}))
 
 const subtitle = (text: string) => [
   {
@@ -98,5 +106,27 @@ describe("PageHeader", () => {
     )
 
     expect(container.querySelector("p")).toBeNull()
+  })
+
+  describe("under the new design", () => {
+    afterEach(() => {
+      mockNewDesign.mockReturnValue(false)
+    })
+
+    it("opens the homepage with the cover", () => {
+      mockNewDesign.mockReturnValue(true)
+
+      renderWithRouter(<PageHeader header={headers.homepageHero} />)
+
+      expect(screen.getByTestId("cover")).toHaveTextContent(
+        "evento de gente pelada",
+      )
+    })
+
+    it("keeps today's hero without the key", () => {
+      renderWithRouter(<PageHeader header={headers.homepageHero} />)
+
+      expect(screen.queryByTestId("cover")).not.toBeInTheDocument()
+    })
   })
 })

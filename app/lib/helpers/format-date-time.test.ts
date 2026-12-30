@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatDateTime } from "./format-date-time"
+import { formatDateTime, formatDayAndMonth } from "./format-date-time"
 
 describe("formatDateTime - GMT-3 Timezone Verification", () => {
   it("should handle null or undefined input", () => {
@@ -176,6 +176,15 @@ describe("formatDateTime - GMT-3 Timezone Verification", () => {
       const result = formatDateTime(dateString, "numeric")
 
       expect(result.full).toBe("17/01/25, às 20h")
+    })
+  })
+})
+
+describe("formatDayAndMonth", () => {
+  it("splits the day and the short month, in São Paulo time", () => {
+    expect(formatDayAndMonth("2026-12-26T02:00:00Z")).toEqual({
+      day: "25",
+      month: "dez",
     })
   })
 })
