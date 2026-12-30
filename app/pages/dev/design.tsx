@@ -1,4 +1,5 @@
 import { FormComponentsDemo } from "~/components/pages/dev/design/form-components-demo"
+import { StructureComponentsDemo } from "~/components/pages/dev/design/structure-components-demo"
 import { ThemePanels } from "~/components/pages/dev/design/theme-panels"
 import { useRootData } from "~/lib/hooks/use-root-data"
 
@@ -8,7 +9,7 @@ export function meta() {
 
 /** Internal page with every component of the new design (WEB-136). */
 export default function DesignPage() {
-  const { newDesign } = useRootData()
+  const { newDesign, siteSettings } = useRootData()
 
   if (!newDesign) {
     return (
@@ -37,6 +38,14 @@ export default function DesignPage() {
       <ThemePanels title="Formulários">
         {(portalContainer) => (
           <FormComponentsDemo portalContainer={portalContainer} />
+        )}
+      </ThemePanels>
+      <ThemePanels title="Estrutura">
+        {(portalContainer) => (
+          <StructureComponentsDemo
+            portalContainer={portalContainer}
+            siteSettings={siteSettings}
+          />
         )}
       </ThemePanels>
     </main>
