@@ -8,7 +8,7 @@ import { toasterCopy } from "~/copy/layout"
  * square for its icon; an error is outlined in `danger`. No shadow, no
  * colored fill.
  */
-export function Toaster(props: ToasterProps) {
+export function Toaster({ toastOptions, ...props }: ToasterProps) {
   return (
     <Sonner
       position="top-center"
@@ -22,6 +22,7 @@ export function Toaster(props: ToasterProps) {
       }}
       {...props}
       toastOptions={{
+        ...toastOptions,
         unstyled: true,
         closeButtonAriaLabel: toasterCopy.closeLabel,
         classNames: {

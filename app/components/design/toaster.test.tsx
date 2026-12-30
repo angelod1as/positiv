@@ -47,4 +47,17 @@ describe("Toaster", () => {
       ).not.toBeInTheDocument(),
     )
   })
+
+  it("keeps the caller's toast options next to its own", async () => {
+    render(<Toaster toastOptions={{ closeButton: true }} />)
+
+    act(() => {
+      toast("Rascunho salvo")
+    })
+
+    await screen.findByText("Rascunho salvo")
+    expect(
+      screen.getByRole("button", { name: toasterCopy.closeLabel }),
+    ).toBeInTheDocument()
+  })
 })

@@ -1,4 +1,4 @@
-import type { FC } from "react"
+import { type FC, useId } from "react"
 import PositivLogo from "~/assets/brand/positiv-logo-colors.png"
 import Instagram from "~/assets/social/instagram.svg"
 import type { SiteSettings } from "~/business/cms/site-settings.schema"
@@ -38,6 +38,8 @@ export const NewDesignFooter: FC<NewDesignFooterProps> = ({
   repositoryUrl,
 }) => {
   const { track } = useAnalytics()
+  // Unique per footer: /dev/design shows two next to the page's own.
+  const idPrefix = useId()
   const footer = siteSettings?.footer
   const columns = footer?.columns ?? []
   const socialLinks = footer
@@ -74,13 +76,13 @@ export const NewDesignFooter: FC<NewDesignFooterProps> = ({
                   className="flex flex-col gap-1 @xl:flex-row @xl:items-center @xl:gap-6"
                 >
                   <p
-                    id={`footer-column-${column._key}`}
+                    id={`${idPrefix}-column-${column._key}`}
                     className="text-label font-bold uppercase text-soft @xl:w-40 @xl:shrink-0"
                   >
                     {column.title}
                   </p>
                   <ul
-                    aria-labelledby={`footer-column-${column._key}`}
+                    aria-labelledby={`${idPrefix}-column-${column._key}`}
                     className="flex flex-wrap gap-x-6"
                   >
                     {column.links.map((link) => (
@@ -115,6 +117,7 @@ export const NewDesignFooter: FC<NewDesignFooterProps> = ({
                   key={social._key}
                   variant="unstyled"
                   target="_blank"
+                  rel="noopener noreferrer"
                   to={social.url}
                   className={`${linkClassName} gap-2`}
                   onClick={() =>

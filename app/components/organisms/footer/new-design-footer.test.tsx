@@ -93,4 +93,28 @@ describe("Footer under the new design", () => {
       screen.queryByRole("list", { name: "A Positiv" }),
     ).not.toBeInTheDocument()
   })
+
+  it("names each link group on its own when two footers share a page", () => {
+    renderWithDataRouter(
+      <>
+        <Footer newDesign isThereAnyNews={false} siteSettings={siteSettings} />
+        <Footer newDesign isThereAnyNews={false} siteSettings={siteSettings} />
+      </>,
+    )
+
+    const ids = screen
+      .getAllByText("A Positiv")
+      .map((title) => title.getAttribute("id"))
+    expect(new Set(ids).size).toBe(2)
+    expect(screen.getAllByRole("list", { name: "A Positiv" })).toHaveLength(2)
+  })
+
+  it("opens Instagram in a new tab without handing it this page", () => {
+    renderFooter(siteSettings)
+
+    expect(
+      screen.getByRole("link", { name: new RegExp(footerCopy.instagram) }),
+    ).toHaveAttribute("rel", "noopener noreferrer")
+  })
 })
+
