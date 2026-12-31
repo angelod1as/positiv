@@ -10,7 +10,9 @@ type VideoProps = {
 
 // The Vídeo Section under the new design: the title on the start of the
 // column, the video in a horizontal frame with the card's corners. The link
-// is cleaned of the preview's hidden characters before it becomes an address.
+// and the frame's name are cleaned of the preview's hidden characters, so the
+// address works and a screen reader hears only the name. The embed loads only
+// as the reader nears it.
 export const Video = ({ content }: VideoProps) => {
   const { title, videoUrl, videoTitle } = content
   const overlay = useOverlay()
@@ -30,7 +32,8 @@ export const Video = ({ content }: VideoProps) => {
           <iframe
             className="h-full w-full rounded-card"
             src={videoSrc}
-            title={videoTitle}
+            title={stegaClean(videoTitle) ?? undefined}
+            loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen={true}

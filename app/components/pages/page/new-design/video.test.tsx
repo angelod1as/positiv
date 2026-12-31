@@ -1,3 +1,8 @@
+import type {
+  ContentSourceMap,
+  InitializedStegaConfig,
+} from "@sanity/client/stega"
+import { stegaClean, stegaEncodeSourceMap } from "@sanity/client/stega"
 import { describe, expect, it } from "vitest"
 import { render, screen, waitFor } from "~/test/test-utils"
 import { OverlayProvider } from "../overlay/overlay-provider"
@@ -11,7 +16,47 @@ const content = {
   videoTitle: "Vídeo de apresentação da Positiv",
 }
 
+// The video's title as the Presentation preview hands it over: with the
+// hidden characters that tell Studio where it came from.
+const asInPreview = (value: string) => {
+  const sourceMap: ContentSourceMap = {
+    documents: [{ _id: "page-home", _type: "page" }],
+    paths: ["$['sections'][0]['videoTitle']"],
+    mappings: {
+      "$['v']": {
+        type: "value",
+        source: { type: "documentValue", document: 0, path: 0 },
+      },
+    },
+  }
+  const config = {
+    enabled: true,
+    studioUrl: "https://positiv.sanity.studio",
+    filter: () => true,
+  } as unknown as InitializedStegaConfig
+  return (stegaEncodeSourceMap({ v: value }, sourceMap, config) as { v: string })
+    .v
+}
+
 describe("Video", () => {
+  it("waits to load the embed until the reader nears it", () => {
+    render(<Video content={content} />)
+
+    expect(screen.getByTitle("Vídeo de apresentação da Positiv")).toHaveAttribute(
+      "loading",
+      "lazy",
+    )
+  })
+
+  it("names the frame without the preview's hidden characters", () => {
+    const videoTitle = asInPreview("Vídeo de apresentação da Positiv")
+    expect(videoTitle).not.toBe(stegaClean(videoTitle))
+
+    render(<Video content={{ ...content, videoTitle }} />)
+
+    expect(screen.getByTitle("Vídeo de apresentação da Positiv")).toBeInTheDocument()
+  })
+
   it("embeds the Editor's YouTube video in a horizontal frame under its title", () => {
     render(<Video content={content} />)
 
