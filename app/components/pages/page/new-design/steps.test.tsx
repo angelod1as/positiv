@@ -81,6 +81,18 @@ describe("Steps", () => {
     expect(within(heading).getByTestId("step-number")).toHaveTextContent("4")
   })
 
+  it("draws the number's square on the texture as the Malha mock does, with no dark shade", () => {
+    renderWithRouter(
+      <Steps content={sideBySide({ items: [step("a", "4. Aprovação"), step("b", "5. Grupo")] })} />,
+    )
+
+    const [square] = screen.getAllByTestId("step-number")
+    const texture = square.querySelector(".bg-malha")
+    expect(texture).toHaveClass("saturate-130", "brightness-104")
+    expect(texture).toHaveAttribute("aria-hidden")
+    expect(square).not.toHaveClass("bg-malha-dim")
+  })
+
   it("leaves a title without a number whole, with no square", () => {
     renderWithRouter(
       <Steps content={sideBySide({ items: [step("a", "Ingresso"), step("b", "Bebidas")] })} />,
