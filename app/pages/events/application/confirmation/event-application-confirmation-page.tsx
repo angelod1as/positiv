@@ -104,8 +104,18 @@ function NewDesignConfirmation({ text, live }: ConfirmationProps) {
       <div
         ref={momentRef}
         data-testid="confirmation-moment"
-        className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-cover bg-malha-dim px-6 py-10 text-white md:min-h-80 md:px-10 md:py-12"
+        className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-cover px-6 py-10 text-white md:min-h-80 md:px-10 md:py-12"
       >
+        {/* The texture in its own colors, as the sign-in draws it, with a
+            shade only where the title sits so the white still reads. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-malha saturate-130 brightness-104"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-black/55 to-transparent"
+        />
         <div
           aria-hidden
           className="cover-light pointer-events-none absolute inset-0 -z-10"

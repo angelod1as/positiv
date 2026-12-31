@@ -11,16 +11,12 @@ import { cn } from "~/lib/utils"
  * as they always did.
  */
 const toggleInputClassName = cn(
-  "size-6 shrink-0 cursor-pointer appearance-none border-2 border-ink bg-bg",
+  "mt-0.5 size-6 shrink-0 cursor-pointer appearance-none border-2 border-ink bg-bg",
   "motion-safe:transition-colors motion-safe:duration-150",
   "group-hover:not-disabled:border-acc",
   "in-aria-invalid:border-danger",
   "disabled:cursor-not-allowed disabled:border-line",
 )
-
-// An alternative can run to several lines: the control sits by the first
-// one, and the rows keep apart so two long alternatives read as two.
-const choiceRowClassName = cn(toggleRowClassName, "items-start py-2.5")
 
 // The ink disc with the page's color in the middle, as the design's radio.
 const radioInputClassName = cn(
@@ -31,7 +27,7 @@ const radioInputClassName = cn(
 
 const boxInputClassName = cn(
   toggleInputClassName,
-  "peer rounded-box checked:bg-ink group-hover:not-disabled:checked:bg-acc",
+  "peer mt-0 rounded-box checked:bg-ink group-hover:not-disabled:checked:bg-acc",
 )
 
 export function Radio({
@@ -39,7 +35,7 @@ export function Radio({
   ...props
 }: { label: ReactNode } & Omit<ComponentProps<"input">, "type">) {
   return (
-    <label className={choiceRowClassName}>
+    <label className={toggleRowClassName}>
       <input type="radio" className={radioInputClassName} {...props} />
       <span>{label}</span>
     </label>
@@ -51,8 +47,8 @@ export function Box({
   ...props
 }: { label: ReactNode } & Omit<ComponentProps<"input">, "type">) {
   return (
-    <label className={choiceRowClassName}>
-      <span className="relative grid shrink-0 place-items-center">
+    <label className={toggleRowClassName}>
+      <span className="relative mt-0.5 grid shrink-0 place-items-center">
         <input type="checkbox" className={boxInputClassName} {...props} />
         <CheckIcon
           aria-hidden
@@ -99,7 +95,7 @@ export function Scale({
     >
       <div
         aria-hidden="true"
-        className="absolute top-[1.375rem] right-[10%] left-[10%] h-0.5 bg-line"
+        className="absolute top-[1.4375rem] right-[10%] left-[10%] h-0.5 bg-line"
       />
       {points.map((point) => (
         <label

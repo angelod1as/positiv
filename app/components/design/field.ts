@@ -60,9 +60,13 @@ export const fieldBoxClassName = cn(
   "disabled:cursor-not-allowed disabled:border-line disabled:text-soft",
 )
 
-/** The row of a checkbox, a switch or a radio option: 44px tall, all clickable. */
+/**
+ * The row of a checkbox, a switch or a radio option: 44px tall, all clickable.
+ * The control sits by the label's first line, so a label that runs to several
+ * lines flows down under itself, and two long options still read as two.
+ */
 export const toggleRowClassName =
-  "group flex min-h-11 cursor-pointer items-center gap-3 text-body text-ink has-disabled:cursor-not-allowed has-disabled:text-soft"
+  "group flex min-h-11 cursor-pointer items-start gap-3 py-2 text-body text-ink has-disabled:cursor-not-allowed has-disabled:text-soft"
 
 /** Ink outline, filled when on; the accent on hover, danger when invalid. */
 export const toggleStateClassName = cn(
