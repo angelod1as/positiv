@@ -93,11 +93,11 @@ importers:
         specifier: ^4.1.5
         version: 4.1.5(@sanity/client@8.18.0(vitest@4.1.12))
       '@sanity/react-loader':
-        specifier: ^2.3.0
-        version: 2.3.0(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(react@19.3.1)(typescript@5.9.3)(vitest@4.1.12)
+        specifier: ^2.3.2
+        version: 2.3.2(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(react@19.3.1)(typescript@5.9.3)(vitest@4.1.12)
       '@sanity/visual-editing':
-        specifier: ^6.2.1
-        version: 6.2.1(@sanity/client@8.18.0(vitest@4.1.12))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(vitest@4.1.12)
+        specifier: ^6.3.0
+        version: 6.3.0(@sanity/client@8.18.0(vitest@4.1.12))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(vitest@4.1.12)
       '@supabase/ssr':
         specifier: ^0.12.7
         version: 0.12.7(@supabase/supabase-js@2.120.1(@opentelemetry/api@1.9.1))
@@ -1898,8 +1898,20 @@ packages:
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
 
+  '@floating-ui/core@1.8.1':
+    resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
+
   '@floating-ui/dom@1.8.0':
     resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/dom@1.8.1':
+    resolution: {integrity: sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ==}
+
+  '@floating-ui/react-dom@2.1.10':
+    resolution: {integrity: sha512-rbjyfi7cBNlrZQ1lV1v1WDz3U8C9licdR8uN0f2c3k3Oe7ows+ZEX8wXeMAeJDPaum007laTEP2P3KesMNOd3Q==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
 
   '@floating-ui/react-dom@2.1.9':
     resolution: {integrity: sha512-JDjEFGCpImxDCA7JJKviA0M9+RtmJdj0m/NVU5IMgBK+AmZouAQQ7/+2GLH0GXXY0YMw9oXPB8hKdbPYg5QLYg==}
@@ -1909,6 +1921,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@floating-ui/utils@0.2.13':
+    resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
   '@fontsource/dm-sans@5.3.1':
     resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
@@ -4183,10 +4198,6 @@ packages:
     resolution: {integrity: sha512-hITQbBmzsECXXd+vJkbpk0sA0Mc31imOcq4MCRRel7aZyQ9CdTZQyJn0y6f9AHg4UQ2d4mitQqke92J6fpqRmQ==}
     engines: {node: '>=20'}
 
-  '@sanity/client@8.17.0':
-    resolution: {integrity: sha512-X7qnv2HdKPZUKlrLBRsjw+8yKqjCJd2i2V3cV1CRY5zq9k0wB1mhWpiwXiJhcRTBza8wdQtNSCdQCh8hBoZ71g==}
-    engines: {node: '>=22.12.0'}
-
   '@sanity/client@8.18.0':
     resolution: {integrity: sha512-TnTpFoVOpiapDOHgEYwKcqjSB/Pp9ze3WJAX5BJ9BbXrT0bO+XtgoE8XKTszkI3rg8iZcxFPBrEvicZIi9CiHw==}
     engines: {node: '>=22.12.0'}
@@ -4208,8 +4219,12 @@ packages:
     resolution: {integrity: sha512-gCnltbeB8BmXVLSr/6XHAA3tQmhJDMKXufOVRXYxAhIEv+5n9CtnxupjY5IzmdI+7v+G67TZV/8zCQhvaFlVww==}
     engines: {node: '>=20.19 <22 || >=22.12'}
 
-  '@sanity/core-loader@2.3.0':
-    resolution: {integrity: sha512-EldV7cQm2gSlJ4TUhkJ+QMdl3nAcx/OHkl04RLWYnHs2PAJNQD0KBcsunKSkgI4E7+U1+erCIM7wHBUpUMLMcg==}
+  '@sanity/comlink@4.1.2':
+    resolution: {integrity: sha512-Ci/zlZQBOLst/NQIV/AJGyjQCmlpd6Z0fvXyda+9Jz2xUeT1S7jRWH+4P5xIj/QKTc/L/UGWsYr5eOfuy2yPBg==}
+    engines: {node: '>=20.19 <22 || >=22.12'}
+
+  '@sanity/core-loader@2.3.2':
+    resolution: {integrity: sha512-+LmGZAWbHBAuCX3FCCfTL22lCKWMmPDN8XU2YKMgrbmUmIMpRmKC8B3uEoLOthZgtafM9Zo0mKrBpCrBK/wPOQ==}
     engines: {node: '>=18'}
 
   '@sanity/descriptors@1.3.0':
@@ -4244,12 +4259,6 @@ packages:
 
   '@sanity/generate-help-url@4.0.0':
     resolution: {integrity: sha512-Ooa4xkLT3TLaX+mw/13fq3IeGdnAkx4rbpVASvRVixzBBvvcL6jPqj50fjlCd+EhgB5GRXBCNNAy/hWXwjZEUA==}
-
-  '@sanity/icons@5.4.0':
-    resolution: {integrity: sha512-yoLkmg+VT3ZLByf2mMYo8itpSKvmlGyBbViaXKa1HtrA2ebFHJkAKur1I16TYm5mY0glya0BxI+Ndc+gEjYtvg==}
-    engines: {node: '>=20.19 <22 || >=22.12'}
-    peerDependencies:
-      react: ^18 || ^19
 
   '@sanity/icons@5.4.1':
     resolution: {integrity: sha512-vgqnyq3S/wdpleoNdpnkV5gEaEUSEaHRLpNn5NUrgsVdasSW1MJ+P7TsezQtjpJcJGAG2+4PEvb1kMPbTt/PbA==}
@@ -4330,6 +4339,10 @@ packages:
     resolution: {integrity: sha512-XRsLYFNq6DhMm+Ddt+lWzV4nuARmteYAYHrrbKFzpOpt9hCBsLjWbvTELxohEzhIFNoxbVBaRcY6GDB1/ANRFw==}
     engines: {node: '>=20.19 <22 || >=22.12'}
 
+  '@sanity/presentation-comlink@2.2.6':
+    resolution: {integrity: sha512-fKRzVRKbd2cgEXZJf3aKPD0fP9M0ESMxg1iJgKqLSzRwz+JeGlwcO/tcsXkep4wP2S63yza/hzJjT9d9I4ihKw==}
+    engines: {node: '>=20.19 <22 || >=22.12'}
+
   '@sanity/preview-url-secret@4.1.5':
     resolution: {integrity: sha512-XDmLWn734GI0ssfegDjp24LwSKkPqwPkzwg9klApVfUFFWqfWt9o/WTN2+Vc940TV6fzD7hmVcWCwccMrPXGvQ==}
     engines: {node: '>=20.19 <22 || >=22.12'}
@@ -4344,8 +4357,8 @@ packages:
       prismjs:
         optional: true
 
-  '@sanity/react-loader@2.3.0':
-    resolution: {integrity: sha512-KsR5UyU3dUFOWEMwCk1FXT44eAQx7RHYMlvFsn511J/5ZsnnmZ9NuJf1wSE64j0zEctKcDHTkx8itXrWVCYdrA==}
+  '@sanity/react-loader@2.3.2':
+    resolution: {integrity: sha512-CRk5byL3qmPsZD2cAKt5dxNepByresBEsSzBdG33eFx0BgEPEFxvL0v1SWPOXsVVAM7S5lwn33TGEF8/8zwiow==}
     engines: {node: '>=18'}
     peerDependencies:
       react: ^18.3 || ^19
@@ -4401,16 +4414,22 @@ packages:
     peerDependencies:
       '@types/react': '*'
 
-  '@sanity/ui@4.4.12':
-    resolution: {integrity: sha512-6vUZBrg1gK3e2FIZ/6cSjJusKsoyAWdDGD8KT5b/ckFMi9rYHBrYKuO8yIeUTSOcClvyI+q4RzY+Bz+rIRmqyQ==}
+  '@sanity/types@7.1.0':
+    resolution: {integrity: sha512-K1yTKe0G8+95MXHIsGHK5egUDLbatkLRTdxMLXu2VNEDJUwB2U48bL9hJ0hhG2uvKjGGCEfTIvrO/HFa0tS99A==}
+    engines: {node: '>=22.21'}
+    peerDependencies:
+      '@types/react': '*'
+
+  '@sanity/ui@4.4.16':
+    resolution: {integrity: sha512-jLcBx4M+wxxQSEAtDEqiTOCBnsdx/eRK5WlvBWNFvmt3eQwQPwvgbpAsfApmgXTPLyi6snykHYAq8DbLwvKMjg==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: ^19.2
       react-dom: ^19.2
       styled-components: ^6.1 || ^7.0.0-0
 
-  '@sanity/ui@4.4.16':
-    resolution: {integrity: sha512-jLcBx4M+wxxQSEAtDEqiTOCBnsdx/eRK5WlvBWNFvmt3eQwQPwvgbpAsfApmgXTPLyi6snykHYAq8DbLwvKMjg==}
+  '@sanity/ui@4.4.17':
+    resolution: {integrity: sha512-NwJoVRzlKVIitbrKfM+XMbcfo/1GVUgxhVIuoQA9VvMXo1pa5n0CAmyX06epB2mtbAg05AXlz9VtI8qSjWV0vA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: ^19.2
@@ -4471,8 +4490,8 @@ packages:
       '@sanity/types':
         optional: true
 
-  '@sanity/visual-editing@6.2.1':
-    resolution: {integrity: sha512-5SKy0lGIPZZZrg+7SGWA2+XeEloKeegqWxmDaK74Iai+f5GBl2QFPULOYHZmcPvItlZy9vnYvwf9z6M969ozrg==}
+  '@sanity/visual-editing@6.3.0':
+    resolution: {integrity: sha512-3I+/FO32QfELu7KO2EdSDW9HGvB3wnWh09jj5nmP8PhlyEagEEuZiPmq9Rv0xb95xkas/J6Ie5G3Ief3YNZiQA==}
     engines: {node: '>=22.12'}
     peerDependencies:
       '@sanity/client': ^7.28.0 || ^8.11.0
@@ -7200,20 +7219,6 @@ packages:
       react-dom:
         optional: true
 
-  framer-motion@14.14.0:
-    resolution: {integrity: sha512-fidRX0VzkZdA9OovFiBSzJtt9/jLcJpna78Z+KCqQQZIWoIpN3tOhEXAhhAw/FObUUh+o3Y18yx1F4BP0mVJ8Q==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
-      remix: ^3.1.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-      remix:
-        optional: true
-
   framer-motion@15.0.3:
     resolution: {integrity: sha512-JTZdDOaGU8bSoBSuZfgd6ChDjS69q3ikNblzl0BCzYAT54thl14AO3/l8vzJDZljazP1/Kf7AviquG89TkpJVA==}
     peerDependencies:
@@ -8717,34 +8722,14 @@ packages:
   motion-dom@11.18.1:
     resolution: {integrity: sha512-g76KvA001z+atjfxczdRtw/RXOM3OMSdd1f4DL77qCTF/+avrRJiawSG4yDibEQ215sr9kpinSlX2pCTJ9zbhw==}
 
-  motion-dom@14.14.0:
-    resolution: {integrity: sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==}
-
   motion-dom@15.0.3:
     resolution: {integrity: sha512-eqM+FHP/Xs49ZkeDbb6FTUeq/XETWiUgKESk5eMRhPYU2F0rg9plGEjMDw9q6+5GNSHjtl8VeOVJdCfHF5qsRQ==}
 
   motion-utils@11.18.1:
     resolution: {integrity: sha512-49Kt+HKjtbJKLtgO/LKj9Ld+6vw9BjH5d9sc40R/kVyH8GLAXgT42M2NnuPcJNuA3s9ZfZBUcwIgpmZWGEE+hA==}
 
-  motion-utils@14.7.0:
-    resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
-
   motion-utils@15.0.0:
     resolution: {integrity: sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==}
-
-  motion@14.14.0:
-    resolution: {integrity: sha512-a306U6sV5VKq1abtzKiinB+UQjiY88jrsvQzWORP3WPv/DFANyoYVlPbdnmJPMEbusyPXB4GyQJVANaq/pSIYQ==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
-      remix: ^3.1.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-      remix:
-        optional: true
 
   motion@15.0.3:
     resolution: {integrity: sha512-TNEN/ALprlMM/uhPSZyTnf3volbuE383YZ2U54Vs46KMahPt6nUu6uE5/d/S3IkGgkFiF4Eo/x4bbgjP/8JBgQ==}
@@ -11367,6 +11352,9 @@ packages:
   xstate@5.33.4:
     resolution: {integrity: sha512-eGNMu3BNqU0Z85P+ouYG5OCZqIABU+QsW6vUieFt9p9gOGs3C+BL10Exg7XdRPSXPQKlP6XoYpYf93r9VmW8mQ==}
 
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
+
   xtend@4.0.2:
     resolution: {integrity: sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==}
     engines: {node: '>=0.4'}
@@ -12909,7 +12897,7 @@ snapshots:
       '@emotion/memoize': 0.9.0
       '@emotion/unitless': 0.10.0
       '@emotion/utils': 1.4.2
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@emotion/sheet@1.4.0': {}
 
@@ -13278,10 +13266,25 @@ snapshots:
     dependencies:
       '@floating-ui/utils': 0.2.12
 
+  '@floating-ui/core@1.8.1':
+    dependencies:
+      '@floating-ui/utils': 0.2.13
+
   '@floating-ui/dom@1.8.0':
     dependencies:
       '@floating-ui/core': 1.8.0
       '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.1':
+    dependencies:
+      '@floating-ui/core': 1.8.1
+      '@floating-ui/utils': 0.2.13
+
+  '@floating-ui/react-dom@2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@floating-ui/dom': 1.8.1
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/react-dom@2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -13290,6 +13293,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@floating-ui/utils@0.2.13': {}
 
   '@fontsource/dm-sans@5.3.1': {}
 
@@ -14250,11 +14255,11 @@ snapshots:
       '@portabletext/schema': 3.1.2
       '@portabletext/to-html': 6.0.0
       '@sanity/diff-match-patch': 3.2.1
-      '@xstate/react': 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.4)
+      '@xstate/react': 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
       obug: 3.0.0
       react: 19.3.1
       scroll-into-view-if-needed: 3.2.1
-      xstate: 5.33.4
+      xstate: 5.33.5
     transitivePeerDependencies:
       - '@types/react'
 
@@ -14285,9 +14290,9 @@ snapshots:
   '@portabletext/plugin-input-rule@7.0.32(@portabletext/editor@8.3.0(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
       '@portabletext/editor': 8.3.0(@types/react@19.3.4)(react@19.3.1)
-      '@xstate/react': 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.4)
+      '@xstate/react': 6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)
       react: 19.3.1
-      xstate: 5.33.4
+      xstate: 5.33.5
     transitivePeerDependencies:
       - '@types/react'
 
@@ -14345,7 +14350,7 @@ snapshots:
   '@portabletext/sanity-bridge@5.0.4(@types/react@19.3.4)(vitest@4.1.12)':
     dependencies:
       '@portabletext/schema': 3.1.2
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
     transitivePeerDependencies:
       - '@types/react'
       - vitest
@@ -15257,7 +15262,7 @@ snapshots:
     dependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
       '@sanity/icons': 5.4.1(react@19.3.1)
-      '@sanity/ui': 4.4.16(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@sanity/ui': 4.4.17(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       react: 19.3.1
       react-rx: 7.1.0(react@19.3.1)(rxjs@7.8.2)
       rxjs: 7.8.2
@@ -15318,7 +15323,7 @@ snapshots:
       '@sanity/generate-help-url': 4.0.0
       '@sanity/schema': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/telemetry': 1.1.0(react@19.3.1)
-      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/workbench-cli': 2.24.1(@noble/hashes@2.4.0)(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@7.29.7)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(@types/node@24.19.5)(@types/react@19.3.4)(esbuild@0.28.2)(immer@11.2.9)(jiti@2.7.0)(react@19.3.1)(tsx@4.23.16)(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vitest@4.1.12)(xstate@5.33.4)(yaml@2.9.1)
       '@vitejs/plugin-react': 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@7.29.7)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       browserslist: 4.29.6
@@ -15373,7 +15378,7 @@ snapshots:
       '@inquirer/core': 12.1.1(@types/node@24.19.5)
       '@inquirer/prompts': 8.8.1(@types/node@24.19.5)
       '@oclif/core': 4.14.0
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       boxen: 8.0.1
       empathic: 2.1.0
       get-it: 9.7.0(vitest@4.1.12)
@@ -15472,7 +15477,7 @@ snapshots:
       '@sanity/schema-descriptor-utils': 1.4.0
       '@sanity/telemetry': 1.1.0(react@19.3.1)
       '@sanity/template-validator': 3.1.1
-      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/util': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/validation': 6.28.2(@types/react@19.3.4)(typescript@5.9.3)(vitest@4.1.12)
       '@sanity/workbench-cli': 2.24.1(@noble/hashes@2.4.0)(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@7.29.7)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(@types/node@24.19.5)(@types/react@19.3.4)(esbuild@0.28.2)(immer@11.2.9)(jiti@2.7.0)(react@19.3.1)(tsx@4.23.16)(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.3.1))(vitest@4.1.12)(xstate@5.33.4)(yaml@2.9.1)
@@ -15561,15 +15566,6 @@ snapshots:
       nanoid: 3.3.20
       rxjs: 7.8.2
 
-  '@sanity/client@8.17.0(vitest@4.1.12)':
-    dependencies:
-      eventsource: 5.1.5
-      get-it: 9.7.0(vitest@4.1.12)
-      obug: 3.0.0
-      rxjs: 7.8.2
-    transitivePeerDependencies:
-      - vitest
-
   '@sanity/client@8.18.0(vitest@4.1.12)':
     dependencies:
       eventsource: 5.1.5
@@ -15601,7 +15597,7 @@ snapshots:
       prettier: 3.10.1
       reselect: 5.3.0
       tsconfig-paths: 4.2.0
-      valibot: 1.5.0(typescript@5.9.3)
+      valibot: 1.6.0(typescript@5.9.3)
     transitivePeerDependencies:
       - react
       - supports-color
@@ -15613,15 +15609,21 @@ snapshots:
     dependencies:
       rxjs: 7.8.2
       uuid: 14.0.3
-      xstate: 5.33.4
+      xstate: 5.33.5
 
-  '@sanity/core-loader@2.3.0(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)(vitest@4.1.12)':
+  '@sanity/comlink@4.1.2':
+    dependencies:
+      rxjs: 7.8.2
+      uuid: 14.0.3
+      xstate: 5.33.5
+
+  '@sanity/core-loader@2.3.2(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)(vitest@4.1.12)':
     dependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
-      '@sanity/comlink': 4.0.3
-      '@sanity/presentation-comlink': 2.2.3(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
-      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
-      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
+      '@sanity/comlink': 4.1.2
+      '@sanity/presentation-comlink': 2.2.6(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(vitest@4.1.12)
+      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
+      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))
     transitivePeerDependencies:
       - '@sanity/types'
       - typescript
@@ -15670,10 +15672,6 @@ snapshots:
       - vitest
 
   '@sanity/generate-help-url@4.0.0': {}
-
-  '@sanity/icons@5.4.0(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
 
   '@sanity/icons@5.4.1(react@19.3.1)':
     dependencies:
@@ -15744,13 +15742,13 @@ snapshots:
 
   '@sanity/message-protocol@0.24.0':
     dependencies:
-      '@sanity/comlink': 4.0.3
+      '@sanity/comlink': 4.1.2
 
   '@sanity/migrate@8.0.5(@types/react@19.3.4)(vitest@4.1.12)(xstate@5.33.4)':
     dependencies:
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       '@sanity/mutate': 0.18.4(vitest@4.1.12)(xstate@5.33.4)
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/util': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
       arrify: 3.0.0
       get-it: 9.7.0(vitest@4.1.12)
@@ -15778,6 +15776,21 @@ snapshots:
     transitivePeerDependencies:
       - vitest
 
+  '@sanity/mutate@0.18.4(vitest@4.1.12)(xstate@5.33.5)':
+    dependencies:
+      '@isaacs/ttlcache': 2.1.5
+      '@sanity/client': 8.18.0(vitest@4.1.12)
+      '@sanity/diff-match-patch': 3.2.1
+      '@sanity/uuid': 3.0.3
+      hotscript: 1.0.13
+      mendoza: 6.0.0
+      nanoid: 6.0.2
+      rxjs: 7.8.2
+    optionalDependencies:
+      xstate: 5.33.5
+    transitivePeerDependencies:
+      - vitest
+
   '@sanity/mutator@6.25.0(@types/react@19.3.4)(vitest@4.1.12)':
     dependencies:
       '@sanity/diff-match-patch': 3.2.1
@@ -15800,23 +15813,24 @@ snapshots:
       - '@types/react'
       - vitest
 
-  '@sanity/presentation-comlink@2.2.3(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))':
-    dependencies:
-      '@sanity/client': 7.28.0
-      '@sanity/comlink': 4.0.3
-      '@sanity/visual-editing-types': 2.1.1(@sanity/client@7.28.0)(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
-      xstate: 5.33.4
-    transitivePeerDependencies:
-      - '@sanity/types'
-
   '@sanity/presentation-comlink@2.2.3(@sanity/types@6.28.2(@types/react@19.3.4)(vitest@4.1.12))':
     dependencies:
       '@sanity/client': 7.28.0
-      '@sanity/comlink': 4.0.3
+      '@sanity/comlink': 4.1.2
       '@sanity/visual-editing-types': 2.1.1(@sanity/client@7.28.0)(@sanity/types@6.28.2(@types/react@19.3.4)(vitest@4.1.12))
-      xstate: 5.33.4
+      xstate: 5.33.5
     transitivePeerDependencies:
       - '@sanity/types'
+
+  '@sanity/presentation-comlink@2.2.6(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(vitest@4.1.12)':
+    dependencies:
+      '@sanity/client': 8.18.0(vitest@4.1.12)
+      '@sanity/comlink': 4.1.2
+      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))
+      xstate: 5.33.5
+    transitivePeerDependencies:
+      - '@sanity/types'
+      - vitest
 
   '@sanity/preview-url-secret@4.1.5(@sanity/client@8.18.0(vitest@4.1.12))':
     dependencies:
@@ -15825,11 +15839,12 @@ snapshots:
 
   '@sanity/prism-groq@1.1.2': {}
 
-  '@sanity/react-loader@2.3.0(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(react@19.3.1)(typescript@5.9.3)(vitest@4.1.12)':
+  '@sanity/react-loader@2.3.2(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(react@19.3.1)(typescript@5.9.3)(vitest@4.1.12)':
     dependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
-      '@sanity/core-loader': 2.3.0(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)(vitest@4.1.12)
-      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
+      '@sanity/core-loader': 2.3.2(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)(vitest@4.1.12)
+      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
+      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))
       react: 19.3.1
     transitivePeerDependencies:
       - '@sanity/types'
@@ -15851,7 +15866,7 @@ snapshots:
       '@sanity/blueprints-parser': 0.5.0
       '@sanity/cli-build': 7.7.5(3e30989acec5861ede574cd98f7b7166)
       '@sanity/cli-core': 3.16.0(@noble/hashes@2.4.0)(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(vitest@4.1.12)(yaml@2.9.1)
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       adm-zip: 0.6.1
       array-treeify: 0.2.0
       cardinal: 2.1.1
@@ -15929,7 +15944,7 @@ snapshots:
       '@sanity/icons': 5.4.1(react@19.3.1)
       '@sanity/message-protocol': 0.24.0
       '@sanity/sdk': 3.22.0(@types/react@19.3.4)(immer@11.2.9)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(vitest@4.1.12)(xstate@5.33.4)
-      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
       '@sanity/ui': 5.0.0-alpha.34(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-compiler-runtime: 1.0.0(react@19.3.1)
@@ -15947,7 +15962,7 @@ snapshots:
     dependencies:
       '@sanity/bifur-client': 2.0.2
       '@sanity/client': 8.18.0(vitest@4.1.12)
-      '@sanity/comlink': 4.0.3
+      '@sanity/comlink': 4.1.2
       '@sanity/diff-match-patch': 3.2.1
       '@sanity/diff-patch': 7.0.0
       '@sanity/id-utils': 2.0.0
@@ -15956,7 +15971,7 @@ snapshots:
       '@sanity/message-protocol': 0.24.0
       '@sanity/mutate': 0.18.4(vitest@4.1.12)(xstate@5.33.4)
       '@sanity/telemetry': 1.1.0(react@19.3.1)
-      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
       '@sentry/browser': 11.28.0
       groq: 7.1.0
       groq-js: 2.0.4
@@ -16002,14 +16017,22 @@ snapshots:
     transitivePeerDependencies:
       - vitest
 
-  '@sanity/ui@4.4.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12)':
+    dependencies:
+      '@sanity/client': 8.18.0(vitest@4.1.12)
+      '@sanity/media-library-types': 2.0.0
+      '@types/react': 19.3.4
+    transitivePeerDependencies:
+      - vitest
+
+  '@sanity/ui@4.4.16(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@sanity/color': 3.0.9
-      '@sanity/icons': 5.4.0(react@19.3.1)
+      '@sanity/icons': 5.4.1(react@19.3.1)
       clsx: 2.1.1
       csstype: 3.2.3
-      motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 19.3.1
@@ -16019,9 +16042,9 @@ snapshots:
     transitivePeerDependencies:
       - remix
 
-  '@sanity/ui@4.4.16(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@sanity/ui@4.4.17(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
-      '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@floating-ui/react-dom': 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@sanity/color': 3.0.9
       '@sanity/icons': 5.4.1(react@19.3.1)
       clsx: 2.1.1
@@ -16064,7 +16087,7 @@ snapshots:
     dependencies:
       '@date-fns/tz': 1.5.0
       '@date-fns/utc': 2.1.1
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
       date-fns: 4.4.0
       get-it: 9.7.0(vitest@4.1.12)
@@ -16148,20 +16171,14 @@ snapshots:
       - styled-components
       - vitest
 
-  '@sanity/visual-editing-csm@3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)':
+  '@sanity/visual-editing-csm@3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)':
     dependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
-      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
-      valibot: 1.5.0(typescript@5.9.3)
+      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))
+      valibot: 1.6.0(typescript@5.9.3)
     transitivePeerDependencies:
       - '@sanity/types'
       - typescript
-
-  '@sanity/visual-editing-types@2.1.1(@sanity/client@7.28.0)(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))':
-    dependencies:
-      '@sanity/client': 7.28.0
-    optionalDependencies:
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
 
   '@sanity/visual-editing-types@2.1.1(@sanity/client@7.28.0)(@sanity/types@6.28.2(@types/react@19.3.4)(vitest@4.1.12))':
     dependencies:
@@ -16169,23 +16186,23 @@ snapshots:
     optionalDependencies:
       '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
 
-  '@sanity/visual-editing-types@2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))':
+  '@sanity/visual-editing-types@2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))':
     dependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
     optionalDependencies:
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
 
-  '@sanity/visual-editing@6.2.1(@sanity/client@8.18.0(vitest@4.1.12))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(vitest@4.1.12)':
+  '@sanity/visual-editing@6.3.0(@sanity/client@8.18.0(vitest@4.1.12))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)(vitest@4.1.12)':
     dependencies:
-      '@sanity/comlink': 4.0.3
-      '@sanity/icons': 5.4.0(react@19.3.1)
-      '@sanity/mutate': 0.18.4(vitest@4.1.12)(xstate@5.33.4)
-      '@sanity/presentation-comlink': 2.2.3(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
+      '@sanity/comlink': 4.1.2
+      '@sanity/icons': 5.4.1(react@19.3.1)
+      '@sanity/mutate': 0.18.4(vitest@4.1.12)(xstate@5.33.5)
+      '@sanity/presentation-comlink': 2.2.6(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(vitest@4.1.12)
       '@sanity/preview-url-secret': 4.1.5(@sanity/client@8.18.0(vitest@4.1.12))
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
-      '@sanity/ui': 4.4.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
-      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
-      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@6.25.0(@types/react@19.3.4)(vitest@4.1.12))
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/ui': 4.4.17(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@sanity/visual-editing-csm': 3.0.19(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))(typescript@5.9.3)
+      '@sanity/visual-editing-types': 2.1.1(@sanity/client@8.18.0(vitest@4.1.12))(@sanity/types@7.1.0(@types/react@19.3.4)(vitest@4.1.12))
       '@vercel/stega': 1.1.0
       dequal: 2.0.3
       lodash-es: 4.18.1
@@ -16195,7 +16212,7 @@ snapshots:
       rxjs: 7.8.2
       scroll-into-view-if-needed: 3.2.1
       styled-components: 6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      xstate: 5.33.4
+      xstate: 5.33.5
     optionalDependencies:
       '@sanity/client': 8.18.0(vitest@4.1.12)
       react-router: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -16211,7 +16228,7 @@ snapshots:
       '@module-federation/vite': 1.26.0(typescript@5.9.3)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@sanity/cli-core': 3.19.1(@noble/hashes@2.4.0)(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(vitest@4.1.12)(yaml@2.9.1)
       '@sanity/sdk': 3.22.0(@types/react@19.3.4)(immer@11.2.9)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))(vitest@4.1.12)(xstate@5.33.4)
-      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 7.1.0(@types/react@19.3.4)(vitest@4.1.12)
       '@vitejs/plugin-react': 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.7(supports-color@8.1.1))(@babel/runtime@7.29.7)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       form-data: 4.0.7
       open: 11.0.4
@@ -16256,7 +16273,7 @@ snapshots:
       '@oclif/core': 4.14.0
       '@oclif/plugin-help': 6.3.0
       '@sanity/cli-core': 3.19.1(@noble/hashes@2.4.0)(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(vitest@4.1.12)(yaml@2.9.1)
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       '@sanity/telemetry': 1.1.0(react@19.3.1)
       '@sanity/workflows': 0.39.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)(vitest@4.1.12)
       boxen: 8.0.1
@@ -16273,12 +16290,12 @@ snapshots:
 
   '@sanity/workflows@0.39.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)(vitest@4.1.12)':
     dependencies:
-      '@sanity/client': 8.17.0(vitest@4.1.12)
+      '@sanity/client': 8.18.0(vitest@4.1.12)
       '@sanity/id-utils': 1.1.0
       '@sanity/telemetry': 1.1.0(react@19.3.1)
-      '@sanity/types': 6.25.0(@types/react@19.3.4)(vitest@4.1.12)
+      '@sanity/types': 6.28.2(@types/react@19.3.4)(vitest@4.1.12)
       groq-js: 1.30.3(supports-color@8.1.1)
-      valibot: 1.5.0(typescript@5.9.3)
+      valibot: 1.6.0(typescript@5.9.3)
     transitivePeerDependencies:
       - '@types/react'
       - react
@@ -16746,7 +16763,7 @@ snapshots:
     dependencies:
       '@types/prop-types': 15.7.15
       '@types/scheduler': 0.26.0
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@types/react@19.3.4':
     dependencies:
@@ -17116,6 +17133,16 @@ snapshots:
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
       xstate: 5.33.4
+    transitivePeerDependencies:
+      - '@types/react'
+
+  '@xstate/react@6.1.0(@types/react@19.3.4)(react@19.3.1)(xstate@5.33.5)':
+    dependencies:
+      react: 19.3.1
+      use-isomorphic-layout-effect: 1.2.1(@types/react@19.3.4)(react@19.3.1)
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      xstate: 5.33.5
     transitivePeerDependencies:
       - '@types/react'
 
@@ -18457,7 +18484,7 @@ snapshots:
   dom-helpers@5.2.1:
     dependencies:
       '@babel/runtime': 7.29.7
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   dom-serializer@0.1.1:
     dependencies:
@@ -19419,15 +19446,6 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       '@emotion/is-prop-valid': 1.4.0
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
-  framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      motion-dom: 14.14.0
-      motion-utils: 14.7.0
-      tslib: 2.8.1
-    optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -20435,7 +20453,7 @@ snapshots:
   jss@10.10.0:
     dependencies:
       '@babel/runtime': 7.29.7
-      csstype: 3.2.3
+      csstype: 3.2.4
       is-in-browser: 1.1.3
       tiny-warning: 1.0.3
 
@@ -21074,27 +21092,13 @@ snapshots:
     dependencies:
       motion-utils: 11.18.1
 
-  motion-dom@14.14.0:
-    dependencies:
-      motion-utils: 14.7.0
-
   motion-dom@15.0.3:
     dependencies:
       motion-utils: 15.0.0
 
   motion-utils@11.18.1: {}
 
-  motion-utils@14.7.0: {}
-
   motion-utils@15.0.0: {}
-
-  motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      framer-motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      tslib: 2.8.1
-    optionalDependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -24094,6 +24098,8 @@ snapshots:
   xmlhttprequest-ssl@1.6.3: {}
 
   xstate@5.33.4: {}
+
+  xstate@5.33.5: {}
 
   xtend@4.0.2: {}
 
