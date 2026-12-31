@@ -326,11 +326,15 @@ export const updateParticipantVsEvent = applySchema(
   await db.transaction().execute(async (transaction) => {
     const current = await transaction
       .selectFrom("event_participants")
-      .select("spot_type")
+      .select(["spot_type", "application_status"])
       .where("event_id", "=", event_id)
       .where("profile_id", "=", profile_id)
       .forUpdate()
       .executeTakeFirst()
+
+    // The form sends every field, so a status that differs from the row is
+    // one the admin picked in this save, and it wins over the spot's.
+    const statusPicked = current?.application_status !== data.application_status
 
     await transaction
       .updateTable("event_participants")
@@ -339,11 +343,13 @@ export const updateParticipantVsEvent = applySchema(
       .set({
         ...data,
         // A spot changed to staff or social is paid (WEB-187).
-        application_status: applicationStatusForSpot({
-          spotType: data.spot_type,
-          previousSpotType: current?.spot_type ?? null,
-          applicationStatus: data.application_status,
-        }),
+        application_status: statusPicked
+          ? data.application_status
+          : applicationStatusForSpot({
+              spotType: data.spot_type,
+              previousSpotType: current?.spot_type ?? null,
+              applicationStatus: data.application_status,
+            }),
       })
       .execute()
   })
@@ -384,8 +390,9 @@ export const updateEventParticipantById = applySchema(
     )
 
     if (Object.keys(data).length > 0 && notAllUndefined) {
-      // A spot changed to staff or social is paid (WEB-187).
-      const current = data.spot_type
+      // A spot changed to staff or social is paid (WEB-187), unless the same
+      // request picked a status of its own.
+      const current = data.spot_type && !data.application_status
         ? await transaction
             .selectFrom("event_participants")
             .select(["spot_type", "application_status"])
@@ -398,8 +405,7 @@ export const updateEventParticipantById = applySchema(
           ? applicationStatusForSpot({
               spotType: data.spot_type,
               previousSpotType: current.spot_type,
-              applicationStatus:
-                data.application_status ?? current.application_status,
+              applicationStatus: current.application_status,
             })
           : data.application_status
 

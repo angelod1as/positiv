@@ -89,6 +89,19 @@ describe("choosing a staff or social spot", () => {
       expect(await statusOf(participant.id)).toBe("finalised")
     })
 
+    it("keeps a status sent along with the new spot", async () => {
+      const participant = await aParticipant("sent_payment_data")
+
+      await updateEventParticipantById({
+        id: participant.id,
+        profile_id: participant.profile_id,
+        spot_type: "staff",
+        application_status: "talking",
+      })
+
+      expect(await statusOf(participant.id)).toBe("talking")
+    })
+
     it("leaves the status alone for a regular spot or another field", async () => {
       const regular = await aParticipant("talking", "staff")
       await updateEventParticipantById({
@@ -136,6 +149,14 @@ describe("choosing a staff or social spot", () => {
 
     it("keeps the status the admin chose when the spot stays the same", async () => {
       const participant = await aParticipant("paid", "social")
+
+      await save(participant, "social", "talking")
+
+      expect(await statusOf(participant.id)).toBe("talking")
+    })
+
+    it("keeps a status the admin changed in the same save as the new spot", async () => {
+      const participant = await aParticipant("sent_payment_data")
 
       await save(participant, "social", "talking")
 
