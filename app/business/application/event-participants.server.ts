@@ -14,6 +14,12 @@ import {
   updateParticipantVsEventSchema,
 } from "./application-schemas"
 import { assertGeneralNoteKept } from "./general-note-rule.server"
+import {
+  ACCEPTED_APPLICATION_STATUSES,
+  ACCEPTED_APPROVED_TO_ATTEND_STATUSES,
+  ACCEPTED_ATTENDANCE_STATUSES,
+} from "./accepted-in-process"
+import { applicationStatusForSpot, SPOTS_IN_WITHOUT_PAYMENT } from "./spot-paid"
 import { syncVeteransListmonkList } from "../newsletter/veterans-list.server"
 
 export type ProfileWithExtraData = Profile &
@@ -222,9 +228,11 @@ export const getProfilesWithExtraDataById = composable(
   },
 )
 
-// The paid among the applications the event page's table lists: standing
-// applications from profiles that were not rejected. event_participant_payments
-// is one row per participant, so the count is one per paid person.
+// The paid among the accepted in the process the event page counts, so the
+// share of the accepted reaches 100% and never passes it. A staff or social
+// spot is in without money and counts as paid (WEB-187).
+// event_participant_payments is one row per participant, so the count is one
+// per person.
 export async function countPaidApplications(eventId: string): Promise<number> {
   const { paid } = await db
     .selectFrom("event_participants as ep")
@@ -237,8 +245,15 @@ export async function countPaidApplications(eventId: string): Promise<number> {
     .select(sql<number>`count(*)::int`.as("paid"))
     .where("ep.event_id", "=", eventId)
     .where("ep.is_user_applied", "=", true)
-    .where("p.approved_to_attend", "!=", "rejected")
-    .where("epp.has_paid", "=", true)
+    .where("ep.application_status", "in", ACCEPTED_APPLICATION_STATUSES)
+    .where("ep.attendance_status", "in", ACCEPTED_ATTENDANCE_STATUSES)
+    .where("p.approved_to_attend", "in", ACCEPTED_APPROVED_TO_ATTEND_STATUSES)
+    .where((eb) =>
+      eb.or([
+        eb("epp.has_paid", "=", true),
+        eb("ep.spot_type", "in", SPOTS_IN_WITHOUT_PAYMENT),
+      ]),
+    )
     .executeTakeFirstOrThrow()
 
   return paid
@@ -308,12 +323,30 @@ export const updateParticipantVsEvent = applySchema(
 )(async (formData) => {
   const { intent, event_id, profile_id, ...data } = formData
 
-  await db
-    .updateTable("event_participants")
-    .where("event_id", "=", event_id)
-    .where("profile_id", "=", profile_id)
-    .set(data)
-    .execute()
+  await db.transaction().execute(async (transaction) => {
+    const current = await transaction
+      .selectFrom("event_participants")
+      .select("spot_type")
+      .where("event_id", "=", event_id)
+      .where("profile_id", "=", profile_id)
+      .forUpdate()
+      .executeTakeFirst()
+
+    await transaction
+      .updateTable("event_participants")
+      .where("event_id", "=", event_id)
+      .where("profile_id", "=", profile_id)
+      .set({
+        ...data,
+        // A spot changed to staff or social is paid (WEB-187).
+        application_status: applicationStatusForSpot({
+          spotType: data.spot_type,
+          previousSpotType: current?.spot_type ?? null,
+          applicationStatus: data.application_status,
+        }),
+      })
+      .execute()
+  })
 })
 
 export const updateEventParticipantById = applySchema(
@@ -351,10 +384,29 @@ export const updateEventParticipantById = applySchema(
     )
 
     if (Object.keys(data).length > 0 && notAllUndefined) {
+      // A spot changed to staff or social is paid (WEB-187).
+      const current = data.spot_type
+        ? await transaction
+            .selectFrom("event_participants")
+            .select(["spot_type", "application_status"])
+            .where("id", "=", id)
+            .forUpdate()
+            .executeTakeFirst()
+        : undefined
+      const application_status =
+        data.spot_type && current
+          ? applicationStatusForSpot({
+              spotType: data.spot_type,
+              previousSpotType: current.spot_type,
+              applicationStatus:
+                data.application_status ?? current.application_status,
+            })
+          : data.application_status
+
       await transaction
         .updateTable("event_participants")
         .where("id", "=", id)
-        .set(data)
+        .set({ ...data, application_status })
         .execute()
     }
   })

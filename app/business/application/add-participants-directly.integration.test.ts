@@ -113,6 +113,60 @@ describe("adding participants directly", () => {
     expect((await rowOf(eventId, second.id))?.spot_type).toBe("regular")
   })
 
+  // WEB-187: staff and social are in the party without money.
+  it("adds a staff or social person as paid and a regular one as pending", async () => {
+    const { id: eventId } = await event()
+    const staff = await profile()
+    const social = await profile()
+    const regular = await profile()
+
+    await addParticipantsDirectly({
+      eventId,
+      people: [
+        { profileId: staff.id, spotType: "staff" },
+        { profileId: social.id, spotType: "social" },
+        { profileId: regular.id, spotType: "regular" },
+      ],
+    })
+
+    expect((await rowOf(eventId, staff.id))?.application_status).toBe("paid")
+    expect((await rowOf(eventId, social.id))?.application_status).toBe("paid")
+    expect((await rowOf(eventId, regular.id))?.application_status).toBe(
+      "pending",
+    )
+  })
+
+  it("reactivates as paid a cancelled application given a social spot, never from past the payment", async () => {
+    const { id: eventId } = await event()
+    const talking = await profile()
+    const finalised = await profile()
+    for (const [person, application_status] of [
+      [talking, "talking"],
+      [finalised, "finalised"],
+    ] as const) {
+      await createTestEventParticipant(tracker, kysely, {
+        event_id: eventId,
+        profile_id: person.id,
+        is_user_applied: false,
+        spot_type: "regular",
+        application_status,
+      })
+    }
+
+    await addParticipantsDirectly({
+      eventId,
+      people: [
+        { profileId: talking.id, spotType: "social" },
+        { profileId: finalised.id, spotType: "social" },
+      ],
+    })
+
+    expect((await rowOf(eventId, talking.id))?.application_status).toBe("paid")
+    expect((await rowOf(eventId, finalised.id))?.application_status).toBe(
+      "finalised",
+    )
+  })
+
   it("counts a regular spot toward the limit and closes registrations when it is reached", async () => {
     const { id: eventId } = await event("Registration Open")
     await setLimit(1)

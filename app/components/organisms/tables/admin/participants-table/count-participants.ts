@@ -1,4 +1,9 @@
 import type { ProfileWithExtraData } from "~/business/application/event-participants.server"
+import {
+  ACCEPTED_APPLICATION_STATUSES,
+  ACCEPTED_APPROVED_TO_ATTEND_STATUSES,
+  ACCEPTED_ATTENDANCE_STATUSES,
+} from "~/business/application/accepted-in-process"
 import type {
   ParticipantApplicationStatus,
   ParticipantAttendanceStatus,
@@ -8,24 +13,12 @@ import type {
 const isParticipantAcceptedInProcess = (
   participant: ProfileWithExtraData,
 ): boolean => {
-  const allowedApplicationStatuses: ParticipantApplicationStatus[] = [
-    "sent_payment_data",
-    "paid",
-    "sent_rules",
-    "talking",
-    "finalised",
-  ]
-
-  const allowedAttendanceStatuses: ParticipantAttendanceStatus[] = [
-    "attended",
-    "pending",
-  ]
-
-  const allowedApprovedToAttendStatuses: ProfileApprovedToAttendStatus[] = [
-    "approved",
-    "approved_with_reservations",
-    "pending",
-  ]
+  const allowedApplicationStatuses: readonly ParticipantApplicationStatus[] =
+    ACCEPTED_APPLICATION_STATUSES
+  const allowedAttendanceStatuses: readonly ParticipantAttendanceStatus[] =
+    ACCEPTED_ATTENDANCE_STATUSES
+  const allowedApprovedToAttendStatuses: readonly ProfileApprovedToAttendStatus[] =
+    ACCEPTED_APPROVED_TO_ATTEND_STATUSES
 
   return (
     allowedApplicationStatuses.includes(participant.application_status) &&
