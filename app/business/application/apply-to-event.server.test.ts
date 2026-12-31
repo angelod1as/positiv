@@ -293,12 +293,32 @@ describe("applyToEvent", () => {
       })
     })
 
+    // Staff is in the party without money (WEB-187). The re-apply's status
+    // is an expression that keeps one past the payment; the integration test
+    // reads what it writes.
+    it("writes a staff application as paid", async () => {
+      await applyToEvent(validValues, contextWith(["events.apply_as_staff"]))
+
+      expect(mockValues.mock.calls[0][0]).toMatchObject({
+        application_status: "paid",
+      })
+      expect(mockDoUpdateSet.mock.calls[0][0]).toHaveProperty(
+        "application_status",
+      )
+    })
+
     // The column defaults to regular, and a returning applicant keeps the spot
     // an admin gave them.
     it("leaves the spot type alone for everybody else", async () => {
       await applyToEvent(validValues, contextWith(["events.apply_direct"]))
 
       expect(mockValues.mock.calls[0][0]).not.toHaveProperty("spot_type")
+      expect(mockValues.mock.calls[0][0]).not.toHaveProperty(
+        "application_status",
+      )
+      expect(mockDoUpdateSet.mock.calls[0][0]).not.toHaveProperty(
+        "application_status",
+      )
     })
 
     it("ignores a spot type sent along with the answers", async () => {

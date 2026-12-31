@@ -8,8 +8,9 @@ type EventNumbersProps = {
   acceptedInProcess: number
   // Applications marked as did not respond, in any status (WEB-178).
   didNotRespond: number
-  // Null for someone who cannot see payments: a count of paid people is
-  // payment data too.
+  // The accepted who are in: paid, or on a staff or social spot. Null for
+  // someone who cannot see payments: a count of paid people is payment data
+  // too.
   paid: number | null
   capacity: number | null
 }
@@ -25,6 +26,13 @@ export const EventNumbers: FC<EventNumbersProps> = ({
   const shareOfApplications = (count: number) =>
     applications > 0
       ? numbersCopy.applicationsShare(Math.round((count / applications) * 100))
+      : undefined
+
+  // Paid against the accepted (WEB-187): the share reaches 100% once
+  // everyone accepted is in, so it shows how much payment is still missing.
+  const shareOfAccepted = (count: number) =>
+    acceptedInProcess > 0
+      ? numbersCopy.acceptedShare(Math.round((count / acceptedInProcess) * 100))
       : undefined
 
   const numbers: { label: string; value: number | string; detail?: string }[] = [
@@ -45,7 +53,7 @@ export const EventNumbers: FC<EventNumbersProps> = ({
           {
             label: numbersCopy.paid,
             value: paid,
-            detail: shareOfApplications(paid),
+            detail: shareOfAccepted(paid),
           },
         ]),
     {

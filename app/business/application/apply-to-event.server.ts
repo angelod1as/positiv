@@ -1,4 +1,5 @@
 import { applySchema } from "composable-functions"
+import { sql } from "kysely"
 import { can, PERMISSIONS } from "~/business/auth/permissions"
 import { systemCopyText } from "~/business/cms/system-copy"
 import { dashboardSystemCopyPage } from "~/business/cms/system-copy-pages"
@@ -11,6 +12,8 @@ import { findValidInvite, markInviteUsed } from "../event/event-invite.server"
 import { sendApplicationMail } from "./send-application-mail.server"
 import { db } from "~/lib/supabase/db.server"
 import { logger } from "~/lib/logger/logger.server"
+import { POST_PAYMENT_STATUSES } from "~/business/payment/post-payment-statuses"
+import type { ParticipantApplicationStatus } from "~types/database/entities.types"
 
 class RegistrationClosedError extends Error {}
 
@@ -66,8 +69,26 @@ export const applyToEvent = applySchema(
     is_user_applied: true,
     cancellation_date: null,
     cancellation_reason: null,
-    ...(appliesAsStaff && { spot_type: "staff" as const }),
+    ...(appliesAsStaff && {
+      spot_type: "staff" as const,
+      // Staff is in the party without money, so the application is paid from
+      // the start (WEB-187).
+      application_status: "paid" as const,
+    }),
   }
+
+  // A re-apply moves a staff application to paid too, but never back from
+  // past the payment, like the paid webhook.
+  const reapplication = appliesAsStaff
+    ? {
+        ...application,
+        application_status: sql<ParticipantApplicationStatus>`case
+          when event_participants.application_status in (${sql.join(POST_PAYMENT_STATUSES)})
+          then event_participants.application_status
+          else 'paid'::application_status_enum
+        end`,
+      }
+    : application
 
   // The invite is read locked, and the application and the stamp on the
   // invite are written in the same transaction: an admin revoking the invite
@@ -88,7 +109,7 @@ export const applyToEvent = applySchema(
       .insertInto("event_participants")
       .values({ ...application, event_id: eventId, profile_id: profileId })
       .onConflict((oc) =>
-        oc.columns(["event_id", "profile_id"]).doUpdateSet(application),
+        oc.columns(["event_id", "profile_id"]).doUpdateSet(reapplication),
       )
       .execute()
 

@@ -11,8 +11,8 @@ import {
 } from "~/test/integration-setup"
 import { countPaidApplications } from "./event-participants.server"
 
-// The event page's Pagos counts the same people as its applications table:
-// standing applications from profiles that were not rejected.
+// The event page's Pagos counts the accepted in the process who are in: they
+// paid, or hold a staff or social spot, which is in without money (WEB-187).
 describe("countPaidApplications", () => {
   const { tracker, kysely } = setupIntegrationTest()
 
@@ -41,10 +41,14 @@ describe("countPaidApplications", () => {
       is_user_applied = true,
       approved_to_attend = "approved" as const,
       paid = true,
+      spot_type = "regular" as const,
+      attendance_status = "pending" as const,
     }: {
       is_user_applied?: boolean
       approved_to_attend?: "approved" | "rejected"
       paid?: boolean
+      spot_type?: "regular" | "social" | "staff"
+      attendance_status?: "pending" | "withdrew"
     } = {},
   ) => {
     const profile = await createTestProfile(tracker, kysely, {
@@ -58,6 +62,8 @@ describe("countPaidApplications", () => {
       event_id: eventId,
       is_user_applied,
       application_status: "finalised",
+      spot_type,
+      attendance_status,
     })
     if (paid) {
       await createTestPayment(tracker, kysely, {
@@ -80,6 +86,29 @@ describe("countPaidApplications", () => {
     await aPaidApplicant(other.id)
 
     expect(await countPaidApplications(event.id)).toBe(2)
+  })
+
+  it("counts staff and social as paid, with or without money", async () => {
+    const event = await anEvent("Paid count - staff and social")
+    await aPaidApplicant(event.id, { spot_type: "staff", paid: false })
+    await aPaidApplicant(event.id, { spot_type: "social", paid: false })
+    await aPaidApplicant(event.id, { spot_type: "social" })
+    await aPaidApplicant(event.id, { spot_type: "regular", paid: false })
+
+    expect(await countPaidApplications(event.id)).toBe(3)
+  })
+
+  it("leaves out whoever is no longer accepted, so the share never passes the accepted", async () => {
+    const event = await anEvent("Paid count - withdrew")
+    await aPaidApplicant(event.id)
+    await aPaidApplicant(event.id, { attendance_status: "withdrew" })
+    await aPaidApplicant(event.id, {
+      spot_type: "staff",
+      paid: false,
+      attendance_status: "withdrew",
+    })
+
+    expect(await countPaidApplications(event.id)).toBe(1)
   })
 
   it("gives an event nobody paid for zero", async () => {

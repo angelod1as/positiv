@@ -63,14 +63,32 @@ describe("EventNumbers", () => {
     expect(numberFor("Não responderam")).not.toHaveTextContent("%")
   })
 
-  it("shows the share of the applications for accepted and paid, none for applications", () => {
+  it("shows the share of the applications for accepted, none for applications", () => {
     render(
       <EventNumbers applications={42} acceptedInProcess={21} didNotRespond={6} paid={12} capacity={137} />,
     )
 
     expect(numberFor("Aceites no processo")).toHaveTextContent("50% das candidaturas")
-    expect(numberFor("Pagos")).toHaveTextContent("29% das candidaturas")
     expect(numberFor("Candidaturas")).not.toHaveTextContent("%")
+  })
+
+  // WEB-187: paid against the accepted, so the card reaches 100% once
+  // everyone accepted is in.
+  it("shows paid as a share of the accepted in the process", () => {
+    render(
+      <EventNumbers applications={42} acceptedInProcess={16} didNotRespond={6} paid={12} capacity={137} />,
+    )
+
+    expect(numberFor("Pagos")).toHaveTextContent("75% dos aceites")
+    expect(numberFor("Pagos")).not.toHaveTextContent("candidaturas")
+  })
+
+  it("gives paid no share when nobody is accepted yet", () => {
+    render(
+      <EventNumbers applications={42} acceptedInProcess={0} didNotRespond={6} paid={0} capacity={137} />,
+    )
+
+    expect(numberFor("Pagos")).not.toHaveTextContent("%")
   })
 
   it("shows how much of the capacity is filled by paid people", () => {

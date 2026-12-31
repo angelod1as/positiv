@@ -6,6 +6,7 @@ import { db } from "~/lib/supabase/db.server"
 import type { Database as Schema } from "~/types/database/database.types"
 import type { Database } from "~/types/database/kysely.types"
 import { markInviteUsed } from "../event/event-invite.server"
+import { applicationStatusForSpot } from "./spot-paid"
 
 type SpotType = Schema["public"]["Enums"]["spot_type"]
 
@@ -82,7 +83,7 @@ async function addOne(
 
   const existing = await trx
     .selectFrom("event_participants")
-    .select(["id", "is_user_applied"])
+    .select(["id", "is_user_applied", "application_status"])
     .where("event_id", "=", eventId)
     .where("profile_id", "=", profileId)
     .forUpdate()
@@ -93,6 +94,13 @@ async function addOne(
   const spot = {
     is_user_applied: true,
     spot_type: spotType,
+    // A staff or social spot is in without money, so it is paid (WEB-187).
+    // The spot is chosen afresh here, even on a cancelled row that held it.
+    application_status: applicationStatusForSpot({
+      spotType,
+      previousSpotType: null,
+      applicationStatus: existing?.application_status ?? "pending",
+    }),
     referred: MANUALLY_ADDED_REFERRED,
     application_date: new Date().toISOString(),
     cancellation_date: null,
