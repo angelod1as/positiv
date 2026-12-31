@@ -123,7 +123,9 @@ export const ChipSelect = ({
       aria-describedby={describedBy}
       className={cn("flex flex-col gap-2", className)}
     >
-      <div className={newDesign ? "flex flex-wrap gap-2" : "flex flex-wrap gap-1.5"}>
+      <div
+        className={newDesign ? "flex flex-wrap gap-2" : "flex flex-wrap gap-1.5"}
+      >
         {options.map((option) => {
           const isOn = value.includes(option.value)
 
@@ -179,21 +181,21 @@ export const ChipSelect = ({
               </button>
             </span>
           ) : (
-          <Badge
-            key={item}
-            variant="secondary"
-            className="min-h-7 gap-1 rounded-full px-3 py-0.5 text-xs leading-4 pointer-coarse:min-h-11"
-          >
-            {item}
-            <button
-              type="button"
-              aria-label={chipSelectCopy.remove(item)}
-              onClick={() => remove(item)}
-              className="cursor-pointer rounded-full opacity-70 hover:opacity-100"
+            <Badge
+              key={item}
+              variant="secondary"
+              className="min-h-7 gap-1 rounded-full px-3 py-0.5 text-xs leading-4 pointer-coarse:min-h-11"
             >
-              <X className="size-3" />
-            </button>
-          </Badge>
+              {item}
+              <button
+                type="button"
+                aria-label={chipSelectCopy.remove(item)}
+                onClick={() => remove(item)}
+                className="cursor-pointer rounded-full opacity-70 hover:opacity-100"
+              >
+                <X className="size-3" />
+              </button>
+            </Badge>
           ),
         )}
       </div>
@@ -201,7 +203,7 @@ export const ChipSelect = ({
       {allowOther && newDesign ? (
         <div className="flex gap-2">
           <input
-            aria-labelledby={labelledBy}
+            aria-label={otherPlaceholder ?? chipSelectCopy.otherPlaceholder}
             className={fieldBoxClassName}
             value={draft}
             placeholder={otherPlaceholder ?? chipSelectCopy.otherPlaceholder}

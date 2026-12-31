@@ -15,6 +15,7 @@ type HarnessProps = {
   allowOther?: boolean
   otherPlaceholder?: string
   onChange?: (value: string[]) => void
+  newDesign?: boolean
 }
 
 const Harness = ({
@@ -22,6 +23,7 @@ const Harness = ({
   allowOther = true,
   otherPlaceholder,
   onChange,
+  newDesign,
 }: HarnessProps) => {
   const [value, setValue] = useState<string[]>(initial)
 
@@ -38,6 +40,7 @@ const Harness = ({
         allowOther={allowOther}
         otherPlaceholder={otherPlaceholder}
         labelledBy="prompt"
+        newDesign={newDesign}
       />
     </>
   )
@@ -278,6 +281,31 @@ describe("ChipSelect", () => {
 
       await user.click(screen.getByRole("button", { name: "Remover Bigênere" }))
       expect(screen.getByRole("status")).toHaveTextContent("Bigênere removido")
+    })
+  })
+
+  describe("in the new design", () => {
+    it("adds what was typed once when Add is clicked", async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      render(<Harness newDesign onChange={onChange} />)
+
+      await user.type(field(), "Neutrois")
+      await user.click(screen.getByRole("button", { name: "Adicionar" }))
+
+      expect(
+        screen.getAllByRole("button", { name: "Remover Neutrois" }),
+      ).toHaveLength(1)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenLastCalledWith(["Neutrois"])
+    })
+
+    it("names the field for an answer of one's own by its invitation", () => {
+      render(<Harness newDesign />)
+
+      expect(
+        screen.getByRole("textbox", { name: "Outro? Escreva aqui" }),
+      ).toBeInTheDocument()
     })
   })
 })
