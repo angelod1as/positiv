@@ -210,6 +210,21 @@ moves it to these.
 The footer is `app/components/organisms/footer/new-design-footer.tsx`, picked
 by `Footer` while the key is on, as the header picks `NewDesignBar`.
 
+### Forms of the runtime
+
+A screen that runs a form through `FormRunner` gets the new design by picking,
+while `useNewDesign()` is on, `NewDesignAllAtOnce` as its presentation and
+`renderNewDesignQuestion` as its renderer (both in
+`app/components/forms/runtime/`). They draw the label above, the help under
+it, the error below tied to the control, and one filled button. So far they
+draw one-line text, e-mail and password fields and the yes-or-no box (WEB-145,
+the sign-in and sign-up screens); every other kind falls back to today's
+control until the screen that asks it draws it (WEB-146 for the application).
+
+The sign-in, sign-up and password screens share
+`app/components/organisms/auth-screen/new-design-auth-screen.tsx`: the title,
+the intro, the form or message in an outlined card, then the links onward.
+
 ## Rules
 
 - Texture on the cover and in details only.

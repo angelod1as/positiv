@@ -9,7 +9,9 @@ import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { useSystemCopy } from "~/components/atoms/system-copy/use-system-copy"
 import type { CommitResult } from "~types/forms/commit.types"
 import { FormRunner } from "~/components/forms/runtime/form-runner"
+import { renderNewDesignQuestion } from "~/components/forms/runtime/new-design-render-question"
 import { AllAtOnce } from "~/components/forms/runtime/presentations/all-at-once"
+import { NewDesignAllAtOnce } from "~/components/forms/runtime/presentations/new-design-all-at-once"
 import type { RenderQuestion } from "~/components/forms/runtime/presentations/presentation.types"
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { buildSingleScreenFlow } from "~/components/forms/runtime/single-screen-flow"
@@ -22,7 +24,9 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
+import { NewDesignAuthScreen } from "~/components/organisms/auth-screen/new-design-auth-screen"
 import { trackEvent } from "~/lib/analytics/umami"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import { getTurnstileConfig } from "~/lib/request/get-turnstile-config.server"
 import { createMetaArray } from "~/lib/helpers/meta"
 import paths from "~/lib/paths"
@@ -52,6 +56,7 @@ const RegisterPage = ({}: Route.ComponentProps) => {
   const { turnstileSiteKey, systemCopy } = useLoaderData<typeof loader>()
   const { copy: text, live } = useSystemCopy(authSystemCopyPage, systemCopy)
   const navigate = useNavigate()
+  const newDesign = useNewDesign()
 
   const questions = useMemo(() => buildRegisterQuestions(), [])
 
@@ -82,7 +87,10 @@ const RegisterPage = ({}: Route.ComponentProps) => {
 
   const renderQuestion = useCallback<RenderQuestion>(
     (args) => {
-      if (args.question.id !== "captchaToken") return defaultRenderQuestion(args)
+      if (args.question.id !== "captchaToken")
+        return newDesign
+          ? renderNewDesignQuestion(args)
+          : defaultRenderQuestion(args)
 
       return (
         <>
@@ -111,8 +119,56 @@ const RegisterPage = ({}: Route.ComponentProps) => {
         </>
       )
     },
-    [turnstileSiteKey],
+    [turnstileSiteKey, newDesign],
   )
+
+  const form = (
+    <FormRunner
+      questions={questions}
+      flow={flow}
+      presentation={newDesign ? NewDesignAllAtOnce : AllAtOnce}
+      renderQuestion={renderQuestion}
+      // No persistence, deliberately: the answers include two passwords,
+      // and persistence writes them to sessionStorage.
+      onDone={() => {
+        void navigate(LOGON_EMAIL_MESSAGE)
+      }}
+    />
+  )
+
+  const loginPrompt = (
+    <p
+      className={newDesign ? undefined : "text-sm text-muted-foreground"}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("a")
+        ) {
+          trackEvent("auth_link_clicked", {
+            action: "login",
+            area: "register_page",
+          })
+        }
+      }}
+    >
+      <Copy inline>{registerCopy.loginPrompt(LOGIN)}</Copy>
+    </p>
+  )
+
+  if (newDesign) {
+    return (
+      <>
+        {live}
+        <NewDesignAuthScreen
+          title={<SystemCopy inline value={text.registerTitle} />}
+          intro={<SystemCopy value={text.registerIntro} />}
+          footer={loginPrompt}
+        >
+          {form}
+        </NewDesignAuthScreen>
+      </>
+    )
+  }
 
   return (
     <div className={cn("flex flex-col gap-6")}>
@@ -125,35 +181,10 @@ const RegisterPage = ({}: Route.ComponentProps) => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <FormRunner
-            questions={questions}
-            flow={flow}
-            presentation={AllAtOnce}
-            renderQuestion={renderQuestion}
-            // No persistence, deliberately: the answers include two passwords,
-            // and persistence writes them to sessionStorage.
-            onDone={() => {
-              void navigate(LOGON_EMAIL_MESSAGE)
-            }}
-          />
+          {form}
         </CardContent>
         <CardFooter>
-          <p
-            className="text-sm text-muted-foreground"
-            onClick={(event) => {
-              if (
-                event.target instanceof Element &&
-                event.target.closest("a")
-              ) {
-                trackEvent("auth_link_clicked", {
-                  action: "login",
-                  area: "register_page",
-                })
-              }
-            }}
-          >
-            <Copy inline>{registerCopy.loginPrompt(LOGIN)}</Copy>
-          </p>
+          {loginPrompt}
         </CardFooter>
       </Card>
     </div>

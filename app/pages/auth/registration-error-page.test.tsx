@@ -1,6 +1,12 @@
 import { render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const newDesign = vi.hoisted(() => ({ on: false }))
+
+vi.mock("~/lib/hooks/use-new-design", () => ({
+  useNewDesign: () => newDesign.on,
+}))
 
 vi.mock("~/business/cms/system-copy.server", () => ({
   loadSystemCopy: vi.fn(),
@@ -62,5 +68,30 @@ describe("RegistrationErrorPage", () => {
     })
 
     expect(screen.getByText("Deu ruim")).toBeVisible()
+  })
+})
+
+describe("RegistrationErrorPage under the new design", () => {
+  beforeEach(() => {
+    newDesign.on = true
+  })
+
+  afterEach(() => {
+    newDesign.on = false
+  })
+
+  it("titles the screen and keeps the WhatsApp and the way home", () => {
+    renderPage()
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeVisible()
+    expect(screen.getByText("ERR-001")).toBeVisible()
+    expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/"),
+    )
+    expect(screen.getByRole("link", { name: "Voltar para a home" })).toHaveAttribute(
+      "href",
+      "/",
+    )
   })
 })

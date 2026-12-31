@@ -15,6 +15,12 @@ export type RenderQuestion = (args: {
   onChange: (value: unknown) => void
   /** Set when the presentation labels the control with something other than a <label for>. */
   labelledBy?: string
+  /**
+   * The ids of the help and the error the presentation drew for the control,
+   * and the error itself, for a renderer that ties them to it (the new design's).
+   */
+  describedBy?: string
+  error?: string
 }) => ReactNode
 
 /**

@@ -11,10 +11,14 @@ import {
 } from "~/components/ui/card"
 
 import { Button } from "~/components/atoms/button/button"
+import { Link } from "~/components/atoms/link/link"
+import { Button as NewDesignButton } from "~/components/design/button"
+import { NewDesignAuthScreen } from "~/components/organisms/auth-screen/new-design-auth-screen"
 import { metaCopy } from "~/copy/meta"
 import { sharedCopy } from "~/copy/shared"
 import paths from "~/lib/paths"
 import { createMetaArray } from "~/lib/helpers/meta"
+import { useNewDesign } from "~/lib/hooks/use-new-design"
 import type { Route } from "./+types/confirm-email-message-page"
 
 const {
@@ -34,6 +38,34 @@ const ConfirmEmailMessagePage = ({ loaderData }: Route.ComponentProps) => {
     authSystemCopyPage,
     loaderData.systemCopy,
   )
+
+  const newDesign = useNewDesign()
+
+  if (newDesign) {
+    return (
+      <>
+        {live}
+        <NewDesignAuthScreen
+          title={<SystemCopy inline value={text.confirmTitle} />}
+          footer={
+            <p>
+              <SystemCopy inline value={text.confirmRetry} />
+            </p>
+          }
+        >
+          <SystemCopy value={text.confirmInstruction} />
+          <p className="text-support text-soft">
+            <SystemCopy inline value={text.confirmSpam} />
+          </p>
+          <NewDesignButton asChild className="self-start">
+            <Link variant="unstyled" to={HOME}>
+              {sharedCopy.actions.backHome}
+            </Link>
+          </NewDesignButton>
+        </NewDesignAuthScreen>
+      </>
+    )
+  }
 
   return (
     <Card className="my-12">
