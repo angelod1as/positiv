@@ -25,11 +25,13 @@ const asObject = (value: unknown): Record<string, unknown> =>
     ? (value as Record<string, unknown>)
     : {}
 
-const yearsBackFromNow = () =>
-  Array.from(
-    { length: new Date().getFullYear() - FIRST_YEAR + 1 },
-    (_, index) => new Date().getFullYear() - index,
+const yearsBackFromNow = () => {
+  const thisYear = new Date().getFullYear()
+  return Array.from(
+    { length: thisYear - FIRST_YEAR + 1 },
+    (_, index) => thisYear - index,
   )
+}
 
 /**
  * The controls of the new design (docs/design-system.md, Forms), for every
@@ -342,7 +344,7 @@ export const renderNewDesignQuestion: RenderQuestion = (args) => {
             <select
               id={yearId}
               disabled={optedOut}
-              aria-invalid={invalid}
+              aria-invalid={optedOut ? undefined : invalid}
               className={cn(fieldBoxClassName, "cursor-pointer")}
               value={year === undefined ? "" : String(year)}
               onChange={(event) =>

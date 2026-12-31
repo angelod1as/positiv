@@ -13,6 +13,7 @@ import { AllAtOnce } from "./presentations/all-at-once"
 import { gridPresentation } from "./presentations/grid"
 import { OneAtATime } from "./presentations/one-at-a-time"
 import type { Question } from "./question.types"
+import { renderNewDesignQuestion } from "./new-design-render-question"
 import { renderQuestion } from "./render-question"
 
 // What e2e/utils/accessibility.ts checks: WCAG 2.2 A and AA.
@@ -237,6 +238,26 @@ describe("forms under the new design", () => {
     )
 
     expect(screen.getByRole("combobox", { name: yearCopy.year })).toBeDisabled()
+  })
+
+  it("leaves the year out of the error once the question does not apply", () => {
+    const since = questions.find((question) => question.id === "since")
+    if (!since) throw new Error("the form has no year question")
+    render(
+      <>
+        {renderNewDesignQuestion({
+          question: since,
+          value: { none: true },
+          onChange: () => {},
+          error: "Escolha um ano",
+          newDesign: true,
+        })}
+      </>,
+    )
+
+    expect(
+      screen.getByRole("combobox", { name: yearCopy.year }),
+    ).not.toHaveAttribute("aria-invalid")
   })
 
   it("says what to do under a field that was left wrong", async () => {
