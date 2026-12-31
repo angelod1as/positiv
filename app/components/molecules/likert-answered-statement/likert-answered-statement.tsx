@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { LikertAnswerScale } from "~/components/molecules/likert-answer-scale/likert-answer-scale"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
 import { cn } from "~/lib/utils"
 
 type LikertAnsweredStatementProps = {
@@ -23,8 +24,17 @@ export function LikertAnsweredStatement({
   action,
   className,
 }: LikertAnsweredStatementProps) {
+  // Under the new design a quiet card: the card color, no thin grey border.
+  const newDesign = useNewDesignContext()
+
   return (
-    <li className={cn("flex flex-col gap-3 rounded-lg border p-4", className)}>
+    <li
+      className={cn(
+        "flex flex-col gap-3 p-4",
+        newDesign ? "rounded-card bg-card text-ink" : "rounded-lg border",
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <span className="text-sm font-semibold text-muted-foreground">
           {number}

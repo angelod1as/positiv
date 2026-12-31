@@ -31,7 +31,7 @@ export function Checkbox({
         <CheckboxPrimitive.Root
           id={ids.controlId}
           className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-box border-2 border-ink bg-bg text-bg",
+            "mt-0.5 grid size-6 shrink-0 place-items-center rounded-box border-2 border-ink bg-bg text-bg",
             toggleStateClassName,
             className,
           )}

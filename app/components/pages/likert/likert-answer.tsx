@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { SystemCopy as SystemCopyValue } from "~/business/cms/system-copy"
 import type { likertSystemCopyPage } from "~/business/cms/system-copy-pages"
 import { Button } from "~/components/atoms/button/button"
+import { Button as NewDesignButton } from "~/components/design/button"
 import { SystemCopy } from "~/components/atoms/system-copy/system-copy"
 import { buildLikertFlow } from "~/components/forms/custom/likert/build-likert-flow"
 import { buildLikertQuestions } from "~/components/forms/custom/likert/build-likert-questions"
@@ -23,6 +24,7 @@ import {
 import type { Answers } from "~/components/forms/runtime/question.types"
 import { Skeleton } from "~/components/ui/skeleton"
 import { likertPageCopy as copy } from "~/copy/account"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
 import type { CommitResult } from "~types/forms/commit.types"
 
 type Statement = { key: string; text: string }
@@ -57,6 +59,7 @@ export const LikertAnswer = ({
   const [order, setOrder] = useState<string[] | null>(null)
 
   const [isLeaving, setIsLeaving] = useState(false)
+  const newDesign = useNewDesignContext()
 
   useEffect(() => {
     if (!statements) return
@@ -137,7 +140,11 @@ export const LikertAnswer = ({
             </div>
           )}
           <div role="status">
-            {isLeaving ? (
+            {isLeaving && newDesign ? (
+              <NewDesignButton className="w-full" disabled>
+                {copy.sending}
+              </NewDesignButton>
+            ) : isLeaving ? (
               <Button className="w-full" disabled>
                 {copy.sending}
               </Button>

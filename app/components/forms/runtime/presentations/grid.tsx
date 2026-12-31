@@ -1,9 +1,12 @@
 import type { ReactNode } from "react"
 import { Button } from "~/components/atoms/button/button"
+import { Button as NewDesignButton } from "~/components/design/button"
 import { Error } from "~/components/forms/base/error"
 import { cn } from "~/lib/utils"
 import type { Answers } from "~/components/forms/runtime/question.types"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
 import type { Presentation } from "./presentation.types"
+import { NewDesignQuestionField } from "./new-design-question-field"
 import { QuestionField } from "./question-field"
 import { RejectionNotice } from "./rejection-notice"
 
@@ -60,6 +63,8 @@ const SPAN_CLASS: Record<GridSpan, string> = {
  *
  * A question the slots forgot is drawn at the end in full width rather than
  * dropped, so adding one to the flow can never make it vanish.
+ *
+ * Under the new design the questions, the warnings and the button take its look.
  */
 export function gridPresentation(slots: GridSlot[]): Presentation {
   return function Grid({
@@ -76,6 +81,8 @@ export function gridPresentation(slots: GridSlot[]): Presentation {
     pendingLabel,
     renderQuestion,
   }) {
+    const newDesign = useNewDesignContext()
+    const Field = newDesign ? NewDesignQuestionField : QuestionField
     const placed = new Set(
       slots.flatMap((slot) => (slot.kind === "question" ? [slot.id] : [])),
     )
@@ -114,7 +121,7 @@ export function gridPresentation(slots: GridSlot[]): Presentation {
             if (!question) return null
 
             return (
-              <QuestionField
+              <Field
                 key={question.id}
                 question={question}
                 value={answers[question.id]}
@@ -127,13 +134,33 @@ export function gridPresentation(slots: GridSlot[]): Presentation {
           })}
         </div>
 
-        {formError ? <Error role="alert">{formError}</Error> : null}
+        {formError ? (
+          newDesign ? (
+            <p role="alert" className="text-support font-bold text-danger">
+              {formError}
+            </p>
+          ) : (
+            <Error role="alert">{formError}</Error>
+          )
+        ) : null}
 
-        <RejectionNotice rejection={advanceRejection} errors={errors} />
+        <RejectionNotice
+          rejection={advanceRejection}
+          errors={errors}
+          className={
+            newDesign ? "text-support font-bold text-danger" : undefined
+          }
+        />
 
-        <Button type="submit" disabled={isBusy}>
-          {isBusy ? pendingLabel : continueLabel}
-        </Button>
+        {newDesign ? (
+          <NewDesignButton type="submit" disabled={isBusy}>
+            {isBusy ? pendingLabel : continueLabel}
+          </NewDesignButton>
+        ) : (
+          <Button type="submit" disabled={isBusy}>
+            {isBusy ? pendingLabel : continueLabel}
+          </Button>
+        )}
       </form>
     )
   }

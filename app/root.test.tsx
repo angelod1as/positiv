@@ -590,3 +590,43 @@ describe("App age gate", () => {
     })
   })
 })
+
+describe("App new design context", () => {
+  async function renderAt(path: string) {
+    vi.resetModules()
+    const { default: App } = await import("./root")
+    const { useNewDesignContext } = await import(
+      "~/lib/hooks/new-design-context"
+    )
+    const { createMemoryRouter, RouterProvider } = await import("react-router")
+    function Probe() {
+      return <p data-testid="probe">{String(useNewDesignContext())}</p>
+    }
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: (
+            <App
+              {...({
+                loaderData: { siteSettings: null, newDesign: true },
+              } as Route.ComponentProps)}
+            />
+          ),
+          children: [{ path: "*", element: <Probe /> }],
+        },
+      ],
+      { initialEntries: [path] },
+    )
+    render(<RouterProvider router={router} />)
+    return (await screen.findByTestId("probe")).textContent
+  }
+
+  it("hands the new design to the forms of the site with the key on", { timeout: 15000 }, async () => {
+    expect(await renderAt("/eventos")).toBe("true")
+  })
+
+  it("keeps the admin's forms as they are today, key or not", { timeout: 15000 }, async () => {
+    expect(await renderAt("/admin/eventos")).toBe("false")
+  })
+})

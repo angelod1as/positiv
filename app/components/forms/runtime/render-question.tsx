@@ -12,6 +12,7 @@ import {
   yearCopy,
 } from "~/copy/forms"
 import { CommentField } from "./comment-field"
+import { renderNewDesignQuestion } from "./new-design-render-question"
 import { LIKERT_CHOICES, type LikertAnswer } from "./likert"
 import { RATING_SCORES, type RatingAnswer } from "./rating"
 import { FIRST_YEAR, type YearAnswer } from "./year"
@@ -52,7 +53,15 @@ const yearsBackFromNow = () =>
 
 const affixClassName = "text-sm text-muted-foreground shrink-0"
 
-export const renderQuestion: RenderQuestion = ({
+/**
+ * The built-in controls. A presentation of the new design asks for its own
+ * with `newDesign`, and a caller's renderer that hands the rest on here keeps
+ * that, so every form follows the key without knowing about it.
+ */
+export const renderQuestion: RenderQuestion = (args) =>
+  args.newDesign ? renderNewDesignQuestion(args) : renderTodaysQuestion(args)
+
+const renderTodaysQuestion: RenderQuestion = ({
   question,
   value,
   onChange,

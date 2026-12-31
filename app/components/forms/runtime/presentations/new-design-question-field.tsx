@@ -2,6 +2,8 @@ import { ReplayHidden } from "~/components/atoms/replay-hidden/replay-hidden"
 import { fieldLabelClassName } from "~/components/design/field"
 import { FieldError, FieldHint } from "~/components/design/field-shell"
 import type { Question } from "~/components/forms/runtime/question.types"
+import { cn } from "~/lib/utils"
+import { isChoice } from "./is-choice"
 import { ownsItsPrompt } from "./owns-its-prompt"
 import type { RenderQuestion } from "./presentation.types"
 
@@ -11,6 +13,7 @@ type NewDesignQuestionFieldProps = {
   error: string | undefined
   onAnswer: (value: unknown) => void
   renderQuestion: RenderQuestion
+  className?: string
 }
 
 /**
@@ -18,8 +21,8 @@ type NewDesignQuestionFieldProps = {
  * always above, the help under it, the control, and the error below saying
  * what to do, tied to the control so a screen reader reads them with it.
  *
- * Today only one-line fields and the yes-or-no box: the kinds that answer
- * as a group of alternatives join with the screens that ask them.
+ * A group of alternatives has no single control for a label to point at, so
+ * its prompt names the group through aria-labelledby instead.
  */
 export const NewDesignQuestionField = ({
   question,
@@ -27,7 +30,10 @@ export const NewDesignQuestionField = ({
   error,
   onAnswer,
   renderQuestion,
+  className,
 }: NewDesignQuestionFieldProps) => {
+  const promptId = `${question.id}-prompt`
+  const choice = isChoice(question)
   const helpId = `${question.id}-help`
   const errorId = `${question.id}-error`
   // A box draws its own prompt beside it and its own error under it.
@@ -41,8 +47,21 @@ export const NewDesignQuestionField = ({
 
   return (
     // The id rides on the wrapper, where the rejection notice finds the field.
-    <div data-question-id={question.id} className="flex flex-col gap-2">
-      {carriesPrompt ? (
+    <div
+      data-question-id={question.id}
+      className={cn("flex flex-col gap-2", className)}
+    >
+      {question.input.kind === "likert" && question.input.theme ? (
+        <span className="text-label font-bold text-soft uppercase">
+          {question.input.theme}
+        </span>
+      ) : null}
+
+      {carriesPrompt && choice ? (
+        <span id={promptId} className={fieldLabelClassName}>
+          {question.prompt}
+        </span>
+      ) : carriesPrompt ? (
         <label htmlFor={question.id} className={fieldLabelClassName}>
           {question.prompt}
         </label>
@@ -57,8 +76,10 @@ export const NewDesignQuestionField = ({
           question,
           value,
           onChange: onAnswer,
+          labelledBy: carriesPrompt && choice ? promptId : undefined,
           describedBy,
           error,
+          newDesign: true,
         })}
       </ReplayHidden>
 

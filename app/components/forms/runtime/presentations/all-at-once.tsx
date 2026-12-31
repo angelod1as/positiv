@@ -1,10 +1,19 @@
 import { Button } from "~/components/atoms/button/button"
 import { Error } from "~/components/forms/base/error"
+import { useNewDesignContext } from "~/lib/hooks/new-design-context"
+import { NewDesignAllAtOnce } from "./new-design-all-at-once"
 import type { Presentation } from "./presentation.types"
 import { QuestionField } from "./question-field"
 import { RejectionNotice } from "./rejection-notice"
 
-export const AllAtOnce: Presentation = ({
+export const AllAtOnce: Presentation = (props) =>
+  useNewDesignContext() ? (
+    <NewDesignAllAtOnce {...props} />
+  ) : (
+    <TodaysAllAtOnce {...props} />
+  )
+
+const TodaysAllAtOnce: Presentation = ({
   step,
   questions,
   answers,

@@ -70,7 +70,8 @@ each is redrawn. New code uses the names above, not the shadcn ones.
   Whole only on the cover, with white text. Elsewhere only in small pieces:
   the event date, the step number, the testimonial border.
 - The only light effect is on the cover, following the mouse inside the
-  texture. With reduced motion it stays still.
+  texture, and on the one other big moment, the application sent (WEB-146),
+  through the same `useCoverLight`. With reduced motion it stays still.
 
 ## Type
 
@@ -212,14 +213,26 @@ by `Footer` while the key is on, as the header picks `NewDesignBar`.
 
 ### Forms of the runtime
 
-A screen that runs a form through `FormRunner` gets the new design by picking,
-while `useNewDesign()` is on, `NewDesignAllAtOnce` as its presentation and
-`renderNewDesignQuestion` as its renderer (both in
-`app/components/forms/runtime/`). They draw the label above, the help under
-it, the error below tied to the control, and one filled button. So far they
-draw one-line text, e-mail and password fields and the yes-or-no box (WEB-145,
-the sign-in and sign-up screens); every other kind falls back to today's
-control until the screen that asks it draws it (WEB-146 for the application).
+Every form run through `FormRunner` on the Public Site follows the key by
+itself (WEB-146): `root.tsx` hands `NewDesignContext`
+(`app/lib/hooks/new-design-context.ts`, the same answer as `useNewDesign()`,
+off in the admin) to the page, and `AllAtOnce`, `OneAtATime`, grids,
+`FormProgress` and the Likert's review read it. Under it they draw the label
+above, the help under it, the error below tied to the control, and one filled
+button, and ask the renderer for `renderNewDesignQuestion` (`newDesign` in
+its arguments), so a screen's own renderer that hands the rest on to
+`renderQuestion` follows too. A screen picks nothing; `NewDesignAllAtOnce`
+and `renderNewDesignQuestion` can still be passed directly.
+
+The renderer draws every kind: text, e-mail, password, number, dates, long
+text, select and the yes-or-no box in the field box; radios and checkboxes
+as native inputs drawn like `RadioGroup` and `Checkbox`
+(`new-design-choices.tsx`), so the arrows, Space and the Likert's number keys
+keep working; chips as outlined pills, filled with `ink` when on; the Likert
+and the rating as a five-point scale with its line, the key of each point
+shown beside a fine pointer; the year as a select and its opt-out box; the
+comment box under a choice. See them all at `/dev/form-runtime` with the key
+on.
 
 The sign-in, sign-up and password screens share
 `app/components/organisms/auth-screen/new-design-auth-screen.tsx`: the title,
@@ -244,7 +257,7 @@ sits in `Block`: the section space, one column, the title on its start.
 
 - Texture on the cover and in details only.
 - One filled action per block; the rest is outlined or a link.
-- Light only on the cover.
+- Light only on the cover and the application sent.
 - No gradient in text: titles and numbers stay in the text color.
 - No loose heart or plus, neither as icon nor decoration: they are already in
   the logo.

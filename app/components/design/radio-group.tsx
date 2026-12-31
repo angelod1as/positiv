@@ -56,7 +56,7 @@ export function RadioGroup({
                 value={option.value}
                 disabled={option.disabled}
                 className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-bg",
+                  "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-bg",
                   toggleStateClassName,
                   "in-aria-invalid:border-danger",
                 )}

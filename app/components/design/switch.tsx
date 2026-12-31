@@ -30,7 +30,7 @@ export function Switch({
         <SwitchPrimitive.Root
           id={ids.controlId}
           className={cn(
-            "inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-ink bg-bg px-1",
+            "-mt-0.5 inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-ink bg-bg px-1",
             toggleStateClassName,
             className,
           )}
