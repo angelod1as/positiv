@@ -164,7 +164,7 @@ describe("AdminViewEventParticipantsTable", () => {
     it("keeps the applications counts above the cards", () => {
       renderWithRouter()
 
-      expect(screen.getByText(/candidates/)).toBeInTheDocument()
+      expect(screen.getByText(/candidatura/)).toBeInTheDocument()
     })
   })
 
@@ -184,7 +184,7 @@ describe("AdminViewEventParticipantsTable", () => {
     it("renders participant count statistics", () => {
       renderWithRouter()
 
-      expect(screen.getByText(/candidates/)).toBeInTheDocument()
+      expect(screen.getByText(/candidatura/)).toBeInTheDocument()
     })
 
     it("renders participant data in the table", async () => {
@@ -320,9 +320,15 @@ describe("AdminViewEventParticipantsTable", () => {
     it("displays total participant count", () => {
       renderWithRouter(mockParticipantsMultiple)
 
-      // Should show "3 candidates" in the header statistics
+      // Should show "3 candidaturas" in the header statistics
       expect(screen.getByText("3")).toBeInTheDocument()
-      expect(screen.getByText(/candidates/)).toBeInTheDocument()
+      expect(screen.getByText(/candidaturas$/)).toBeInTheDocument()
+    })
+
+    it("says candidatura for a single application", () => {
+      renderWithRouter(mockParticipants)
+
+      expect(screen.getByText(/candidatura$/)).toBeInTheDocument()
     })
 
     it("displays veteran and rookie labels in statistics", () => {

@@ -62,12 +62,12 @@ export const EventNumbers: FC<EventNumbersProps> = ({
   return (
     <ul
       aria-label={numbersCopy.label}
-      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4"
+      className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]"
     >
       {numbers.map(({ label, value, detail }) => (
         <li
           key={label}
-          className="flex flex-col rounded-xl border border-border px-4 py-3 sm:min-w-36"
+          className="flex flex-col rounded-xl border border-border px-4 py-3 max-lg:last:odd:col-span-2"
         >
           <span className="text-sm text-muted-foreground">{label}</span>
           <span className="text-2xl font-bold tabular-nums">{value}</span>

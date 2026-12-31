@@ -71,13 +71,17 @@ export const Buttons: FC<ButtonProps> = ({
   }
 
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <Button variant="outline" to={ADMIN_EDIT_EVENT(id)}>
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <Button
+        variant="outline"
+        className="w-full sm:w-auto"
+        to={ADMIN_EDIT_EVENT(id)}
+      >
         {sharedCopy.actions.edit}
       </Button>
       <Button
         variant="outline"
-        className="flex items-center gap-2"
+        className="order-last col-span-2 flex items-center justify-center gap-2 sm:order-none"
         onClick={copyRulesLink}
       >
         <Link2Icon className="h-4 w-4" aria-hidden />
@@ -85,7 +89,10 @@ export const Buttons: FC<ButtonProps> = ({
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="flex w-full items-center justify-center gap-2 sm:w-auto"
+          >
             {/* The menu hides the newsletter entry, so what it would say
                 (syncing, or out of date) sits on the button that opens it. */}
             {offersListmonk && isSyncingListmonk && (

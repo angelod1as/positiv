@@ -16,15 +16,15 @@ export const EventHeader: FC<EventHeaderProps> = ({ event, children }) => {
   const date = formatDateTime(time_event_start, "long").full
 
   return (
-    <header className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-5">
-      <div className="flex min-w-0 flex-col gap-2">
+    <header className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <h1 className="m-0">
           {emoji} {title}
         </h1>
         {date && <p className="m-0 text-muted-foreground">{date}</p>}
       </div>
       {children && (
-        <div className="flex w-full flex-col gap-3 sm:w-auto">
+        <div className="flex w-full flex-col gap-3 lg:w-[31rem] lg:shrink-0">
           {children}
         </div>
       )}
