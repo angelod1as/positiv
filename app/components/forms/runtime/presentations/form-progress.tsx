@@ -31,7 +31,7 @@ export function FormProgress({ index, total }: FormProgressProps) {
           className="h-2 w-full overflow-hidden rounded-full bg-card"
         >
           <div
-            className="h-full rounded-full bg-malha motion-safe:transition-[width] motion-safe:duration-300"
+            className="h-full rounded-full bg-malha brightness-104 saturate-130 motion-safe:transition-[width] motion-safe:duration-300"
             style={{ width: `${(index / total) * 100}%` }}
           />
         </div>
