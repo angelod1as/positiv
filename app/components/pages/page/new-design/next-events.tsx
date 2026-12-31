@@ -18,7 +18,9 @@ const {
 const { nextEvents } = homepageCopy
 
 // The date on a piece of the texture. Screen readers skip it: the schedule
-// beside it says the same date in full.
+// beside it says the same date in full. The texture is drawn as the Malha
+// mock draws it, its own colours a touch more saturated and no dark shade, on
+// a layer of its own so the filter leaves the date alone.
 const DatePiece = ({ start }: { start: string }) => {
   const { day, month } = formatDayAndMonth(start)
 
@@ -26,8 +28,9 @@ const DatePiece = ({ start }: { start: string }) => {
     <div
       aria-hidden
       data-testid="event-date"
-      className="flex size-20 shrink-0 flex-col items-center justify-center rounded-field bg-malha-dim text-white"
+      className="relative isolate flex size-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-field text-white"
     >
+      <div className="absolute inset-0 -z-10 bg-malha saturate-130 brightness-104" />
       <span className="font-dm text-card-title font-black">{day}</span>
       <span className="text-label font-bold uppercase">{month}</span>
     </div>

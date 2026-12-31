@@ -53,3 +53,13 @@ function signed(value: number) {
   if (rounded === "0" || rounded === "-0") return "0"
   return value > 0 ? `+${rounded}` : rounded
 }
+
+// Values never wrap, so a long one steps down a size. The steps fit the
+// narrowest card, two columns on a 640px screen, about 9 characters wide at
+// the largest size.
+export const headlineSize = (value: string) => {
+  if (value.length <= 9) return "text-4xl"
+  if (value.length <= 12) return "text-3xl"
+  if (value.length <= 15) return "text-2xl"
+  return "text-xl"
+}

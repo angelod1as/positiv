@@ -448,6 +448,28 @@ describe("PageSections", () => {
       expect(screen.getAllByRole("figure").length).toBeGreaterThan(0)
     })
 
+    it("draws every kind of Section in the new design, none in today's look", async () => {
+      const page = await pageFixture("/pagina-de-teste")
+
+      const { container } = renderWithRouter(
+        <PageSections
+          page={page.address}
+          sections={page.sections}
+          events={Promise.resolve([event])}
+          isLoggedIn={false}
+          privateRules={rulesFixture.privateRules}
+        />,
+      )
+
+      expect(await screen.findByTestId("event-date")).toBeInTheDocument()
+      expect(renderedSectionTitles(page)).toEqual(sectionTitles(page))
+      const drawn = [...container.querySelectorAll("section")]
+      expect(drawn.length).toBeGreaterThan(0)
+      for (const section of drawn) {
+        expect(section).toHaveClass("bg-bg", "py-section")
+      }
+    })
+
     it("draws a Lado-a-lado as steps", () => {
       const parsed = pageSectionDocumentSchema.parse(sections.sideBySide)
       if (parsed._type !== "sideBySide") throw new Error("Not a sideBySide")

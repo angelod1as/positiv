@@ -64,7 +64,13 @@ export const PageSections = ({
       onClick={trackCta(section._type)}
     >
       {(newDesign
-        ? renderNewDesignSection(section, events, sections[index - 1]?._type)
+        ? renderNewDesignSection(
+            section,
+            events,
+            sections[index - 1]?._type,
+            isLoggedIn,
+            privateRules,
+          )
         : undefined) ??
         renderSection(
           section,

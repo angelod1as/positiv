@@ -225,6 +225,21 @@ The sign-in, sign-up and password screens share
 `app/components/organisms/auth-screen/new-design-auth-screen.tsx`: the title,
 the intro, the form or message in an outlined card, then the links onward.
 
+### Sanity pages
+
+Every Section an Editor can place on a Page, and the Hero and Title that open
+a Page, have a new-design version in `app/components/pages/page/new-design/`,
+picked by `renderNewDesignSection` and `PageHeader` while the key is on. Each
+sits in `Block`: the section space, one column, the title on its start.
+
+- Running text (a Texto Section, a Callout's body, a bio, an intro) is never
+  wider than `max-w-prose`, about 65 characters, and its links are bold.
+- A Callout is a note on `card` with a strip of the texture down its side.
+  The Editor's colour is kept in the content but not drawn, as on the steps:
+  brand colour stays in the texture.
+- Numbers and bars are in `ink`, never a brand colour; a chart's own palette
+  stays, since a chart needs colours to tell its series apart.
+
 ## Rules
 
 - Texture on the cover and in details only.

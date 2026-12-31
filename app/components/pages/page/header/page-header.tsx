@@ -1,6 +1,7 @@
 import type { PageHeader as PageHeaderContent } from "~/business/cms/page.schema"
 import { useNewDesign } from "~/lib/hooks/use-new-design"
 import { Cover } from "../new-design/cover"
+import { PageIntro } from "../new-design/page-intro"
 import { PagePlaceholder } from "../placeholder/page-placeholder"
 import { HomepageHero } from "./homepage-hero"
 import { PageHero } from "./page-hero"
@@ -21,9 +22,17 @@ export const PageHeader = ({ header }: PageHeaderProps) => {
         <HomepageHero content={header} />
       )
     case "pageHero":
-      return <PageHero content={header} />
+      return newDesign ? (
+        <PageIntro content={header} />
+      ) : (
+        <PageHero content={header} />
+      )
     case "pageTitle":
-      return <PageTitle content={header} />
+      return newDesign ? (
+        <PageIntro content={header} />
+      ) : (
+        <PageTitle content={header} />
+      )
     case "placeholder":
       return <PagePlaceholder variant="header" missing={header.missing} />
   }

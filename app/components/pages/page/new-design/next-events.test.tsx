@@ -71,6 +71,18 @@ describe("NextEvents", () => {
     expect(piece).toHaveAttribute("aria-hidden", "true")
   })
 
+  it("draws the date piece on the texture as the Malha mock does, with no dark shade", () => {
+    renderWithRouter(<NextEvents content={content} events={[event]} />)
+
+    const piece = within(eventItem("Encontro de verão")).getByTestId(
+      "event-date",
+    )
+    const texture = piece.querySelector(".bg-malha")
+    expect(texture).toHaveClass("saturate-130", "brightness-104")
+    expect(piece.querySelector(".bg-malha-dim")).toBeNull()
+    expect(piece).not.toHaveClass("bg-malha-dim")
+  })
+
   it("keeps the event but draws no date piece when its start is not set", () => {
     renderWithRouter(
       <NextEvents

@@ -123,6 +123,21 @@ describe("PageHeader", () => {
       )
     })
 
+    it.each([headers.pageHero, headers.pageTitle])(
+      "opens every other Page with the new introduction ($_type)",
+      (header) => {
+        mockNewDesign.mockReturnValue(true)
+
+        renderWithRouter(<PageHeader header={header} />)
+
+        expect(
+          screen.getByRole("heading", { level: 1, name: header.title })
+            .className,
+        ).not.toMatch(/bg-clip-text/)
+        expect(screen.getByRole("banner")).toHaveClass("bg-bg")
+      },
+    )
+
     it("keeps today's hero without the key", () => {
       renderWithRouter(<PageHeader header={headers.homepageHero} />)
 

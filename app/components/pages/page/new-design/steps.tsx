@@ -35,8 +35,14 @@ const StepTitle = ({
       {number && (
         <span
           data-testid="step-number"
-          className="flex size-11 shrink-0 items-center justify-center rounded-field bg-malha-dim text-white"
+          className="relative isolate flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-field text-white"
         >
+          {/* The texture as the Malha mock draws it, with no dark shade, on a
+              layer of its own so the filter leaves the number alone. */}
+          <span
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-malha saturate-130 brightness-104"
+          />
           {number}
         </span>
       )}
